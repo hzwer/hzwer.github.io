@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>What’s the most advanced algorithm you’ve used in everyday life? | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/everyday-algorithms.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="projects.html">Projects</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#happy-bullfight">Happy Bullfight</a><ul>
+<li><a href="#background">Background</a></li>
+<li><a href="#problem-statement">Problem statement</a></li>
+<li><a href="#input">Input</a></li>
+<li><a href="#output">Output</a></li>
+<li><a href="#sample-input">Sample input</a></li>
+<li><a href="#sample-output">Sample output</a></li>
+<li><a href="#explanation">Explanation</a></li>
+<li><a href="#constraints">Constraints</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>What’s the most advanced algorithm you’ve used in everyday life?</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2018-03-11">Mar 11, 2018</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://www.zhihu.com/answer/338997577">你在生活中用过最高级的算法知识是什么？</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/answers/2018-03-11%20%E4%BD%A0%E5%9C%A8%E7%94%9F%E6%B4%BB%E4%B8%AD%E7%94%A8%E8%BF%87%E6%9C%80%E9%AB%98%E7%BA%A7%E7%9A%84%E7%AE%97%E6%B3%95%E7%9F%A5%E8%AF%86%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F.md">Source on GitHub</a></p>
+<p>I wrote a program to help me play Happy Bullfight, the version where you see four cards and have a few seconds to decide whether to bid to be the banker. I later turned it into a programming problem.</p>
+<p>I enumerated the possibilities for the last card, calculated an expected score using a scoring system I’d made up, and used that to decide whether to bid.</p>
+<p>It worked beautifully. Starting from scratch I won hundreds of thousands of Happy Beans in an hour.</p>
+<p>Then I was playing a round at a high-multiplier table and got a very high expected score. I went straight for the banker’s seat. Three other players had “Bull Bull.” I lost everything in an instant.</p>
+<p>Here’s the full problem.</p>
+<h2 id="happy-bullfight">Happy Bullfight</h2>
+<h3 id="background">Background</h3>
+<p>To earn Happy Beans more quickly, hzwer decides to play Happy Bullfight. Unfortunately, his luck is so bad that in an hour he loses all the Happy Beans on 20 QQ accounts. (The system gives each account 4,000 free Happy Beans a day.) The next day he’s ready to try again in the mode where players bid to be the banker. Since he’s not much of a thinker, he needs a program to decide whether to bid.</p>
+<h3 id="problem-statement">Problem statement</h3>
+<p>Before the player decides whether to bid, the system deals four cards, called the starting hand. The last card is dealt after the decision. Each card can be 1 through 10, J, Q or K. Assume, as hzwer does, that each rank is equally likely for the last card. Given the following scoring rules for five cards, find the expected score of the starting hand.</p>
+<p>In Bullfight, J, Q and K are worth 10 points each. In other words, treat 11, 12 and 13 as 10 when checking for a “head” or adding up points. Ignore suits throughout.</p>
+<p>First check for special hands.</p>
+<p><strong>Four of a kind:</strong> Four of the five cards have the same rank (e.g. 33334). Score: 40.</p>
+<p><strong>Five Face Cards:</strong> All five cards are J, Q or K (e.g. JQJQK). Score: 50.</p>
+<p><strong>Five Small Bulls:</strong> Each card is worth less than 5 and the total is at most 10 (e.g. 11223). Score: 60.</p>
+<p>If more than one special hand applies, use the highest score. For example, 11112 counts as Five Small Bulls.</p>
+<p>If the hand isn’t special, check whether it has a “head.” A head is any three cards whose values sum to a multiple of 10, such as 1K9. A hand with no head scores zero.</p>
+<p>Score a hand with a head as follows:</p>
+<p>Let <code>t</code> be the sum of all five cards. If <code>t % 10 = 0</code>, the hand is “Bull Bull” and scores 30. Otherwise, if <code>t % 10 &lt; 7</code>, the hand is a “Small Bull” and scores <code>t % 10</code>. In all other cases the score is <code>(t % 10) * 2</code>.</p>
+<h3 id="input">Input</h3>
+<p>The first line contains an integer T, the number of test cases.</p>
+<p>Each test case occupies one line and consists of four integers. The numbers 11, 12 and 13 represent J, Q and K respectively.</p>
+<h3 id="output">Output</h3>
+<p>For each line of four cards, output the expected score rounded to the nearest integer.</p>
+<h3 id="sample-input">Sample input</h3>
+<pre><code>2
+2 2 2 2
+10 4 5 12
+</code></pre>
+<h3 id="sample-output">Sample output</h3>
+<pre><code>43
+9
+</code></pre>
+<h3 id="explanation">Explanation</h3>
+<p>For <code>2 2 2 2</code>, a last card of 1 or 2 gives Five Small Bulls. Anything else gives four of a kind. The expected score is (2 × 60 + 11 × 40) / 13 ≈ 43.08.</p>
+<p>For <code>10 4 5 12</code>, the scores for last cards 1 through 13 are 30, 0, 0, 0, 4, 5, 0, 0, 0, 18, 18, 18 and 18. The expected score is 111 / 13 ≈ 8.54.</p>
+<p>A 1 gives Bull Bull, a 5 gives four points, a 6 gives five points, and ranks 10 through 13 give a remainder of nine. The others give no head.</p>
+<h3 id="constraints">Constraints</h3>
+<p>For 30% of the test cases, T ≤ 5.</p>
+<p>For 70%, T ≤ 100,000.</p>
+<p>For 100%, T ≤ 1,000,000.</p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://www.zhihu.com/answer/338997577">Read in Chinese</a> · <a href="about.html#views">View counts</a></footer>
+</body></html>

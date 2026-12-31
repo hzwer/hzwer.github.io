@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>Ever spent over a week chasing a bug that turned out to be incredibly stupid? | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/bugs-that-took-weeks.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="no-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="projects.html">Projects</a><a href="about.html">About</a></nav>
+
+<article><h1>Ever spent over a week chasing a bug that turned out to be incredibly stupid?</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2025-06-19">Jun 19, 2025</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://www.zhihu.com/answer/1919097852895958495">你被哪个后来知道很sb的BUG困扰过一周以上吗？</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/answers/2025-06-19%20%E4%BD%A0%E8%A2%AB%E5%93%AA%E4%B8%AA%E5%90%8E%E6%9D%A5%E7%9F%A5%E9%81%93%E5%BE%88sb%E7%9A%84BUG%E5%9B%B0%E6%89%B0%E8%BF%87%E4%B8%80%E5%91%A8%E4%BB%A5%E4%B8%8A%E5%90%97%EF%BC%9F.md">Source on GitHub</a></p>
+<p>Time for some reinforcement learning jokes.</p>
+<blockquote>
+<p>Encourage an AI navigating a maze to seek out things it’s never seen before. The AI finds a TV in the maze. Now it can see new things all day without moving. <a href="https://www.youtube.com/watch?v=C3yKgCzvE_E">The Agent Just Wants to Watch TV</a></p>
+</blockquote>
+<p>Models train so slowly that it can take days for the first signs of some trivial bug to show up.</p>
+<hr />
+<p>My first reinforcement learning project was <a href="https://github.com/hzwer/NIPS2017-LearningToRunACE">NIPS2017-LearningToRunACE</a>. We trained a robot to run in a virtual environment. The goal was to get as far as possible in a given time. The model took in things like the velocity and position of each joint and the locations of obstacles. It output controls for contracting and relaxing the muscles.</p>
+<p>Back then, once you had your reinforcement learning framework up and running, most of the work was designing the reward, or learning objective.</p>
+<p>Start with an objective of going as fast as possible → Two days of training later, I checked in. The model had learned to do the long jump and fall over. It was going pretty fast at takeoff.</p>
+<p>Increase the penalty for falling → The model learned the horse stance.</p>
+<p>Change the penalty so the center of mass can’t get too low → The model learned to walk, but its knees were practically bending backward. Bending your knees lowers your center of mass.</p>
+<p>Add some symmetry constraints on the joint statistics for the left and right feet → The model learned to hop forward on both feet together.</p>
+<p>Give intermediate rewards, say for crossing the ten-meter mark → It learned to go back and forth across the line in the same spot.</p>
+<hr />
+<p>Later I worked on <a href="https://github.com/hzwer/LearningToPaint">LearningToPaint</a>. I wanted to teach an AI to doodle with a paintbrush. The input was an image. At each step the network would output the controls for a few brushstrokes: position, color, shape and so on.</p>
+<p>Since the input was an image, I used a convolutional network to process it, followed by a fully connected output layer. I’d been training the model for a month or two when I discovered that the parameters of the convolutional network had never been updated. In other words, I’d been using a network with random weights as a visual feature extractor. Training had gone pretty well, too.</p>
+<p>I’d also got the brush interface wrong. One parameter controlled both the red channel and the radius of the brush. The reds always looked a bit odd. Still usable.</p>
+<p>It’s also easy to get the learning objective wrong. For instance, maximize how much closer you get to the target at each step → It learned to paint a stroke, erase it, and repeat for points.</p>
+<p>Encourage small brushstrokes, thinking the model will pay attention to detail → It learned to milk the clock for points.</p>
+<p>Pile on too many penalties and you get stories like <a href="https://www.zhihu.com/question/318826444/answer/1823963749">the wolf that couldn’t catch the sheep and ran headfirst to its death</a>.</p>
+<p>There are plenty of implementation pitfalls too. Moving things back and forth between NumPy, PyTorch and the GPU can drive you mad. Get comfortable with <code>cProfile</code>.</p>
+<p>It never occurred to me that for a single floating-point number, <code>np.round</code> could be more than ten times slower than <code>round</code>.</p>
+<hr />
+<p>The last couple of years I’ve been using reinforcement learning to train large language models.</p>
+<p>Have another model score the responses → Nothing but flattery (there’s your human feedback!), plus some strange incantations invented to fool the reward model.</p>
+<p>Encourage the model to think for longer → It repeats characters for points.</p>
+<p>Add repetition detection → It comes up with increasingly sophisticated ways to talk in circles. Having listened to what you had to say, I feel as though I’ve listened to what you had to say.</p>
+<p>I thought I was training the model. Turns out the model was beating the hell out of me.</p>
+<p>The great strength of neural networks is how robust they are. They can keep improving with bugs and all.</p>
+<blockquote>
+<p>When you’re doing deep learning with a partner, you can slip a few bugs into the environment and preprocessing code and poison the data.<br />
+Let your partner tune the model. When the AI behaves like an idiot, they’ll have endless inspiration.<br />
+At the last minute, take out the bugs and watch performance soar. <a href="https://www.zhihu.com/question/25097993/answer/353531874">Great AI Comes from a Tough Training Environment</a></p>
+</blockquote></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://www.zhihu.com/answer/1919097852895958495">Read in Chinese</a> · <a href="about.html#views">View counts</a></footer>
+</body></html>
