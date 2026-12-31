@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<meta name="twitter:card" content="summary">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://hzwer.github.io/essential-complexity.html">
+<meta property="og:title" content="[LLMs 73] Essential Complexity and Self-Improvement">
+<meta property="og:description" content="How much of a problem’s complexity is irreducible, and how much of it people have to deal with themselves, are two different questions.">
+<title>[LLMs 73] Essential Complexity and Self-Improvement | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/essential-complexity.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#no-silver-bullet">No silver bullet</a></li>
+<li><a href="#when-is-it-worth-writing-a-custom-algorithm">When is it worth writing a custom algorithm?</a></li>
+<li><a href="#which-experiments-get-stopped-early">Which experiments get stopped early?</a></li>
+<li><a href="#the-experiments-continue-after-the-paper-comes-out">The experiments continue after the paper comes out</a></li>
+<li><a href="#is-rsi-a-silver-bullet">Is RSI a silver bullet?</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>[LLMs 73] Essential Complexity and Self-Improvement</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2026-12-29">Dec 29, 2026</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/2121378266749707753">[大模型 73] 本质复杂性和自进化</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/02ed23a4e0bb25a95324a42dd73215bb5e22868f/writings/articles/2026-12-29%20%5B%E5%A4%A7%E6%A8%A1%E5%9E%8B%2073%5D%20%E6%9C%AC%E8%B4%A8%E5%A4%8D%E6%9D%82%E6%80%A7%E5%92%8C%E8%87%AA%E8%BF%9B%E5%8C%96.md">Source on GitHub</a></p>
+<p>Previously in this series: <a href="https://zhuanlan.zhihu.com/p/2121204369081357900">LLMs 72: The hierarchical search GPT wrote in two days for the Magic Tower AI I couldn’t build ten years ago</a></p>
+<p>Two years ago, a lot of my friends were already talking about AGI. I was a long way from being a techno-optimist back then.</p>
+<p>But over the past six months, agents have multiplied my productivity several times over, and then several times over again. Every few days I get dizzy.</p>
+<p>I spent an evening talking to GPT about what these changes mean and what’s still worth doing.</p>
+<h2 id="no-silver-bullet">No silver bullet</h2>
+<p>In 1986, in <em>No Silver Bullet</em>, Brooks asked whether any technology then available could bring about a tenfold increase in software development productivity in ten years.</p>
+<p>To do that, you’d have to eliminate at least 90% of the work. High-level languages had already spared programmers the trouble of allocating registers, selecting machine instructions and so on. Of the work that remained, a substantial fraction went into just figuring out what the software should do and whether any of the requirements contradicted one another. Brooks counted that as part of the essential complexity of software.</p>
+<p>How do you recognize the same object from a different angle, or in different light?</p>
+<p>In Brooks’s classification, that difficulty is inherent in the vision problem itself. The features neural networks eventually learned from data were far more complex than the ones people designed by hand. Yet people working in computer vision rarely need to figure out what each of those features does.</p>
+<p><strong>Even essential complexity can be hidden from people.</strong></p>
+<p>In <em>The Bitter Lesson</em>, Sutton writes about how easy it is for researchers to treat the compute they have at hand as a constant. One method loses to another today. A few years later, compute gets cheaper and the two curves may cross. The nice thing about search and learning is that they can keep putting the extra compute to use as it becomes available.</p>
+<p>When we talked about scaling up in the past, we’d pick a few of the most promising methods and try them at a larger scale.</p>
+<p>If we could scale up the research process itself, we’d have a chance to go looking specifically for those places where the curves cross. Especially for methods that lost once and never got invited back for the next comparison.</p>
+<h2 id="when-is-it-worth-writing-a-custom-algorithm">When is it worth writing a custom algorithm?</h2>
+<p>DeepMind’s AlphaEvolve can improve job scheduling in data centers. It can also find better ways to tile matrix multiplications during Gemini training. The latter sped up one compute kernel by 23% and shaved about 1% off the entire training run.</p>
+<p><strong>The more general the method for inventing algorithms, the more specialized the algorithms we actually use may become.</strong></p>
+<p>Same model, same eight GPUs. During the day they mostly serve chat requests. At night they mostly run coding agents. Context lengths, opportunities to reuse prefixes and how long users are willing to wait are all very different.</p>
+<p>You could have an agent read last month’s request logs and rewrite the code that decides which requests to batch together and what to evict first when GPU memory runs low.</p>
+<p>Before figuring out how to write that scheduler, there’s a question more worth looking into: how do you compress a week’s worth of requests into a ten-minute replay?</p>
+<p>The ranking of the scheduling algorithms ought to stay more or less the same after compression. In particular, you have to preserve those moments when the average load is very low and a whole bunch of very long requests suddenly arrive together.</p>
+<p>Of all the things an inference framework company might open-source, that replay tool might be the one it would be most reluctant to part with. When a customer’s business changes, you can throw away the scheduler and write a new one. You can keep using the replay tool to develop a different scheduler for each of the next ten thousand customers.</p>
+<p>The way we benchmark this kind of software needs to change too.</p>
+<p>Give two systems the same three months of traffic. Feed them one day’s requests at a time, in chronological order. Neither gets to see tomorrow. Let them change their implementations whenever they like. At the end, compare the total GPU-hours they used to meet the same latency requirements. Count the GPU-hours spent on development too.</p>
+<p>Take the tuned code and benchmark it on the last day alone, and you might put a company that’s been losing money for three months at the top of the leaderboard.</p>
+<h2 id="which-experiments-get-stopped-early">Which experiments get stopped early?</h2>
+<p>When we used to say an idea wasn’t worth pursuing, sometimes we meant that whatever the result, it wouldn’t be of any use. Sometimes we meant that if it didn’t work out, there went two years of a student’s life.</p>
+<p>A research group can bet on ten directions at once. The student assigned to one of them only gets one second year of grad school.</p>
+<p>Now we can try a lot of the ideas we didn’t dare bet on back then.</p>
+<p>Researchers have got cheaper, though. GPUs are still pretty expensive.</p>
+<p>The nanoGPT speedrun fixes the hardware and asks who can get validation loss down to 3.28 the fastest. METR found that when trying to speed up training, AI more often made each step run faster. Human competitors more often found ways to get the same result in fewer steps.</p>
+<p>One possible reason is the big difference in how quickly the two kinds of experiments give you an answer. Change a kernel and you’ll know within a few dozen steps whether it’s faster. Change the learning rate schedule and it may be identical to the original until late in training, by design.</p>
+<p>Say a system starts a thousand experiments a day and picks ten to run to completion. Look through the logs. Every experiment that turned out well in the end was picked early on.</p>
+<p>The ones it didn’t pick have no final results.</p>
+<p>A team building a training platform could randomly sample a small fraction of the experiments that got cut and let them finish. Which methods have the most misleading early losses? How many good ideas would we miss out on if we stopped now rather than waiting another thousand steps?</p>
+<p>A lab could also set aside some compute on a long-term basis for a pool of failed experiments. Every time the scale of training grows by a factor of a few, rerun a small sample. Eventually you’d have the data to study which conclusions hold up when you switch models and which have a shelf life of one model generation.</p>
+<p>Give an agent several years of a lab’s experiment logs. Tell it the scale and budget for the next generation of models. Ask it to pick ten experiments that didn’t work out and run them again.</p>
+<p>You have ten slots. Do you get more out of trying new ideas or retrying old ones?</p>
+<p>After a few generations of models, we’d be in a position to answer the question we started with.</p>
+<h2 id="the-experiments-continue-after-the-paper-comes-out">The experiments continue after the paper comes out</h2>
+<p>Sometimes you can reproduce the speedup in a paper perfectly. Too bad it’s no use to you.</p>
+<p>Take LLM inference. At very small batch sizes, just reading the model weights from GPU memory once takes up most of the time it takes to generate a token. A method might halve the arithmetic in the matrix multiplications. You still have to read the weights, so you don’t get much of a speedup.</p>
+<p>As the batch gets bigger, many requests can share a single read of the weights, and the computational savings gradually start to show up.</p>
+<p>So when you read a paper on speeding up inference, what you’d most like to see may be the half of the curve the authors didn’t plot. The paper starts benchmarking at a batch size of 128. On a normal day you can’t even scrape together 16 requests.</p>
+<p>Today, when a paper comes out with open-source code, readers can take it home and run their own tests. Someday the paper may come with an agent that’s still doing research.</p>
+<p>Tell it how many GPUs you have, what kind they are and roughly how long your requests are. It tunes both the paper’s method and the latest baseline, then comes back to tell you how much of the gain holds up under your conditions.</p>
+<p>By the time the hundredth reader asks, the authors have a hundred new sets of experiments they never thought to run.</p>
+<p>Each reader only cares about the few GPUs they have on hand. Together they might answer a question the original paper didn’t handle very well: under exactly what conditions is this method useful?</p>
+<h2 id="is-rsi-a-silver-bullet">Is RSI a silver bullet?</h2>
+<p>However well we do all these things, we might still just be executing a research plan drawn up by humans, many times over.</p>
+<p>Someone still has to study how accurately the scheduler’s replay reflects reality, what early stopping misses, and when old experiments are worth running again.</p>
+<p>Suppose an agent doing research can look at past experiments, spot a problem with the way it makes judgments, fix it, and use the revised method to do research in the next round. That’s a form of recursive self-improvement (RSI).</p>
+<p>There’s an ablation in HyperAgents. One agent solves problems. A second agent improves the problem-solving agent and can also modify itself.</p>
+<p>The system has picked up some experience reviewing papers and designing reward functions for robots. Now it switches to a new task: grading solutions to math competition problems.</p>
+<p>Freeze each group’s method for making improvements. Give each group 50 rounds to modify the grading program and select the best version on the validation set. The median gains in grading accuracy on the test set were:</p>
+<ul>
+<li>Transfer only the problem-solving agent: 10 percentage points.</li>
+<li>Transfer only the agent responsible for improvements: 62 percentage points.</li>
+<li>Transfer both: 63 percentage points.</li>
+</ul>
+<p>The initial program couldn’t even handle the output format properly, so it started at zero. What’s worth looking at here is how close the last two groups were. Experience in improving an agent, accumulated on other tasks, still came in handy on the new one.</p>
+<p>Back to Brooks’s question.</p>
+<p>In computer vision, machine learning hid some of the essential complexity of designing features from us. We still had to design the learning methods.</p>
+<p>With RSI, machines can take over the research that goes into designing learning methods too, then use the results to improve the next round of research. Even the complexity of designing learning methods can gradually be hidden from us.</p>
+<p>How much of a problem’s complexity is irreducible, and how much of it people have to deal with themselves, are two different questions.</p>
+<p>Even if the next generation of models comes with more problems to solve, more expensive experiments and longer development cycles, the number of problems humans have to solve themselves can keep shrinking.</p>
+<p><strong>In that sense, RSI is a silver bullet for the development of intelligence.</strong></p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/2121378266749707753">Read in Chinese</a></footer>
+</body></html>
