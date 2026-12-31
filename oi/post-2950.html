@@ -5,6 +5,20 @@
 <body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
 <nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1854」[SCOI2010] 游戏</h1><div class="muted">2014-05-08 · 题解 · 并查集</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<aside id="erratum" aria-label="AI 自动勘误" style="margin:20px 0;padding:14px 18px;border-left:3px solid var(--blue);background:var(--paper);font-size:15px">
+<strong style="color:var(--blue)">AI 自动勘误</strong> <small>· 2026-12-31 · <a href="#comment-7678">当年留言</a></small>
+<p style="margin:6px 0">含环的连通块并入更大编号的根时，原程序丢掉了它已经有环的信息。另外，属性值可以大于 n+1。</p><p style="margin:6px 0"><strong>修改：</strong>在 un 中交换根编号后、执行 <code>vis[y] = 1;</code> 前插入 <code>vis[x] |= vis[y];</code>。把 fa 的初始化上界从 n+1 改为题目的属性上界 10000。</p><details><summary style="padding:4px 0">查看反例</summary>
+<pre style="white-space:pre-wrap">输入
+3
+1 2
+1 2
+1 3
+
+原程序
+2
+
+修改后
+3</pre><small>仅用反例验证，未进行完整评测。</small></details></aside>
 <div class="prose"><p>发现这题的并查集做法真是惊呆了</p><p>把一个有a,b两种属性的武器看成点a，b之间的无向边</p><p>对于一个联通块，假如不含环（就是一棵树），那么必定可以满足其中任意的p-1个点。</p><p>对于一个联通块，假如含环，那么必定全部的p个点都能满足。</p><p>那么合并并查集的时候可以利用一个vis来维护这个性质</p><p>把权值看成点，把武器看成边</p><p>如果每次加入的边是合并两个联通块</p><p>就把权值小的联通块并到权值大的联通块，然后给权值小的vis=true</p><p>如果不是</p><p>就把该联通块的顶点的vis=true</p><p>这样就可以保证，如果一个大小为N联通块</p><p>=N-1条边构成，最大点的vis=false，其他为true</p><p>≥N条边构成，所有点的vis=true</p><p>然后最后只要一次扫描vis就可以得出答案了</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 using namespace std;

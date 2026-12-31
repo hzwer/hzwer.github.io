@@ -5,6 +5,20 @@
 <body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
 <nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1878」[SDOI2009] HH的项链</h1><div class="muted">2014-05-13 · 题解 · 树状数组 · 离线处理</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<aside id="erratum" aria-label="AI 自动勘误" style="margin:20px 0;padding:14px 18px;border-left:3px solid var(--blue);background:var(--paper);font-size:15px">
+<strong style="color:var(--blue)">AI 自动勘误</strong> <small>· 2026-12-31 · <a href="#comment-7896">当年留言</a></small>
+<p style="margin:6px 0">贝壳编号允许为 0。初始化树状数组时从 1 枚举，漏掉了编号 0 的第一次出现。</p><p style="margin:6px 0"><strong>修改：</strong>改为 <code>for (int i = 0; i &lt;= mx; ++i) if (p[i]) update(p[i], 1);</code>。用较新标准编译时，把 next 数组改名为 nextPos，结构体 data 改名为 Query，避开标准库同名符号。</p><details><summary style="padding:4px 0">查看反例</summary>
+<pre style="white-space:pre-wrap">输入
+1
+0
+1
+1 1
+
+原程序
+0（GNU++98）
+
+修改后
+1</pre><small>仅用反例验证，未进行完整评测。</small></details></aside>
 <div class="prose"><p>这题首先在线是没法做的，所以我们可以考虑离线算法</p><p>首先记录下每种颜色的下一种颜色所在的位置</p><p>将所有询问按照左端点进行排序</p><p>将所有颜色的第一个点x a[x]++</p><p>然后从左往右扫</p><p>扫到一个点x将a[next[x]]++</p><p>碰到一个询问l,r输出sum[r]-sum[l-1]</p><p>其中sum是a数组的前缀和</p><p>求前缀和可以用树状数组</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;

@@ -5,6 +5,21 @@
 <body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
 <nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1188」[HNOI2007] 分裂游戏</h1><div class="muted">2014-03-12 · 题解 · 博弈论</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<aside id="erratum" aria-label="AI 自动勘误" style="margin:20px 0;padding:14px 18px;border-left:3px solid var(--blue);background:var(--paper);font-size:15px">
+<strong style="color:var(--blue)">AI 自动勘误</strong> <small>· 2026-12-31 · <a href="#comment-3424">当年留言</a></small>
+<p style="margin:6px 0">两份代码都枚举了从空瓶取豆的操作。即使异或结果为 0，这样的第一步也不合法。</p><p style="margin:6px 0"><strong>修改：</strong>只在 main 中统计第一步的三重循环里，在枚举 j 前加 <code>if (a[i] &gt; 0)</code>，让它控制整个 j 循环。两份代码都要改，SG 预处理不变。</p><details><summary style="padding:4px 0">查看反例</summary>
+<pre style="white-space:pre-wrap">输入
+1
+6
+0 0 0 1 1 5
+
+原程序
+1 2 5
+2
+
+修改后
+3 4 5
+1</pre><small>仅用反例验证，未进行完整评测。</small></details></aside>
 <div class="prose"><p>sg[i]表示在第i堆的一个石子的sg值</p><p>于是胜负可以很快得到</p><p>第一步的方案可以通过异或的逆运算得到</p><p>注意jk可以相同</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;

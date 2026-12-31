@@ -5,6 +5,43 @@
 <body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
 <nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1189」[HNOI2007] 紧急疏散evacuate</h1><div class="muted">2014-03-07 · 题解 · 二分法 · 广度搜索 · 最大流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<aside id="erratum" aria-label="AI 自动勘误" style="margin:20px 0;padding:14px 18px;border-left:3px solid var(--blue);background:var(--paper);font-size:15px">
+<strong style="color:var(--blue)">AI 自动勘误</strong> <small>· 2026-12-31 · <a href="#comment-1734">当年留言</a></small>
+<p style="margin:6px 0">给每扇门总容量 x，只限制了 x 秒内通过的总人数，不能保证每秒至多通过一人。反例中，左右两人最早都在第 2 秒抵达下门，只有一人能当秒通过。</p><p style="margin:6px 0"><strong>修改：</strong>每扇门按秒拆点，每个时间点向汇点连容量 1 的边。每人连到各门最早可达的时间点，相邻时间点向后连边表示等待。下方给出可替换的建图函数和数组大小。</p><details><summary style="padding:4px 0">查看反例与建图代码</summary>
+<pre style="white-space:pre-wrap">输入
+4 5
+XXDXX
+XX.XX
+X...X
+XXDXX
+
+原程序
+2
+
+修改后
+3</pre><p>保留原二分和 Dinic。把汇点改为 <code>#define T 30999</code>，将 head、h、q 三个数组长度均改为 31000，再替换 build：</p>
+<div class="code"><button class="copy" type="button">复制代码</button><pre style="padding-top:42px"><code>void build(int x)
+{
+    memset(head, 0, sizeof(head));
+    cnt = 1;
+    for (int row = 1; row &lt;= n; ++row)
+        for (int col = 1; col &lt;= m; ++col)
+            if (mp[row][col] == 1)
+                insert(S, (row - 1) * m + col, 1);
+    for (int gate = 2; gate &lt;= door; ++gate) {
+        int base = n * m + (gate - 2) * x;
+        for (int sec = 1; sec &lt;= x; ++sec) {
+            insert(base + sec, T, 1);
+            if (sec &lt; x) insert(base + sec, base + sec + 1, tot);
+        }
+        for (int row = 1; row &lt;= n; ++row)
+            for (int col = 1; col &lt;= m; ++col) {
+                int dist = dis[gate][row][col];
+                if (dist &lt;= x)
+                    insert((row - 1) * m + col, base + dist, 1);
+            }
+    }
+}</code></pre></div><small>仅用反例验证，未进行完整评测。</small></details></aside>
 <div class="prose"><p>对于每个门进行一次bfs，得出每个点到每个门的时间</p><p>然后二分时间，每次建图dinic</p><p>S到空地连一条容量1的边，每个空地到可到达的门连一条容量1的边，每个门到T连一条容量为时间的边</p><details class="code"><summary>展开代码 · 129 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
