@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ4205」「FJ2015集训」卡牌配对 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7428.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ4205」「FJ2015集训」卡牌配对</h1><div class="muted">2015-07-05 · 题解 · 二分图匹配 · 网络流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>算法1：很明显的匹配，暴力构图+匈牙利算法复杂度O(nm)可以得到10分，dinic可以拿到60分。</p><p>算法2：考虑到按照匹配建图边数过多，我们采用将边分类的方法优化。考虑a项属性值能被x整除且b项能力值能被y整除的所有点，只要是在两侧一定能够匹配，所以我们在匹配的网络流模型中间增加一排这样的点，满足要求的左右点分别与它相连，边权为正无穷。考虑到x和y只需是质数，这样的点共有至多3*46*46个（1～200质数共46个），而200&lt;2*3*5*7，所以两侧每个点至多连出3*3*3条边。于是我们构成了一个70000个点，2000000条边的网络流，依然是分层图，所以dinic有极佳的速度优势，通过100分数据。</p><p>匈牙利算法</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;

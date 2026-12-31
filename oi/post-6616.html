@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>[sdoi2008] Sandy的卡片 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6616.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>[sdoi2008] Sandy的卡片</h1><div class="muted">2015-04-10 · 题解 · KMP · 后缀数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>出题人：</p><p>注意到是公共最长子串,所以以第一个串为基本串,枚举答案串的开头和结尾,然后再在每个剩余的串中寻找,如果每个串中都包含,显然是个可行解.</p><p>这样做的时间复杂度过高,只能过掉30%的数据.</p><p>将这个算法优化,仅仅枚举答案串的开头,用kmp去寻找每个串最多能匹配基本串的长度,取最小值,即可行解.这样算法复杂度为O(NM^2),可以得到满分.</p><p>使用后缀数组,可以将算法复杂度进一步优化，将所有串连接，二分答案按照m对后缀分组，判断是否有一组有n个后缀其首字母属于不同的串</p><p>sa</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
 #include&lt;map&gt;

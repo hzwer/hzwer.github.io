@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3306」树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5484.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ3306」树</h1><div class="muted">2014-12-11 · 题解 · dfs序 · 树上倍增 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>摘自zyf的blog</p><p>我们先以1为根dfs并建立倍增数组，然后如果根换成了rt，然后要查询x子树内的最小值。我们分情况讨论：</p><p>1）若x==rt，则直接输出整棵树的最小值</p><p>2）若lca（x，rt）既不等于x那么直接输出x的子树内的最小值</p><p>3）若lca（x，rt）==x那么我们发现整棵树除了x向下走可以到达rt的子树之外全部成了x在rt为根下的子树，那我们把这棵子树中最接近x的节点y求出，在整个区间中踢掉y在1根下子树的范围即可。</p><details class="code"><summary>展开代码 · 112 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;

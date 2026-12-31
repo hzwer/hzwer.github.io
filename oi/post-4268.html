@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2719」[Violet 4] 银河之星 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4268.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ2719」[Violet 4] 银河之星</h1><div class="muted">2014-09-06 · 题解 · 深度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>容易发现 可以将平面的所有点分为9类</p><p>0 1 2</p><p>3 4 5</p><p>6 7 8</p><p>即同类棋子可以通过第三种移动到达相同位置</p><p>而一个棋子跨过另一个，如0跨过4到达8，则可以视为0和4可以合成8，则问题转换为能不将所有点通过一系列合成得到一个和目标格子同类的点</p><p>还要注意一下这种情况（1为棋子，0为目标，棋盘大小为3*3）</p><p>1 X X</p><p>X 0 X</p><p>X X 1</p><p>这种情况下是不能将0与8合成4的，除非将棋子移动到棋盘外</p><p>所以还需要处理出在当前的棋盘大小内，哪些棋子可以相互合成，可以枚举棋盘内所有格子得出</p><p>接着记忆化搜索即可T T</p><p>经检验，基本能秒过所有数据，测试数据的搜索范围似乎都不会超过1000 T T</p><p>我比较脑残搞了半天</p><details class="code"><summary>展开代码 · 91 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;

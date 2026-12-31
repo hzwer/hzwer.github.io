@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1112」[POI2008] 砖块Klo · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3231.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1112」[POI2008] 砖块Klo</h1><div class="muted">2014-05-27 · 题解 · treap</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>据说有很多做法，有一些基于h[i]&lt;=10^6</p><p>不过平衡树的做法还是比较容易想的</p><p>可以这样考虑</p><p>首先如果确定了一个区间，我们只需要求出区间中位数，可以枚举区间并在logn的时间内获得中位数</p><p>那么我们需要一种数据结构，支持插入删除，以及logn查询区间k大</p><p>平衡树可以实现，并且在获得中位数x时得出大/小等于x的数的个数以及和，就可以获得这个区间的最优值</p><p>也就是平衡树不仅要维护子树的大小，还要维护权值和</p><p>注意开longlong</p><details class="code"><summary>展开代码 · 99 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;

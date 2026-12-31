@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1477」青蛙的约会 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2121.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1477」青蛙的约会</h1><div class="muted">2014-03-21 · 题解 · 扩展欧几里得算法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>(x+ms)-(y+ns)=lk</p><p>变形得(n-m)s+lk=x-y</p><p>于是扩展gcd</p><p>利用扩展欧几里得算法求解不定方程a * x + b * y = n的整数解的求解全过程，步骤如下：</p><p>1、先计算Gcd(a,b)，若n不能被Gcd(a,b)整除，则方程无整数解；否则，在方程两边同时除以Gcd(a,b)，得到新的不定方程a&#x27; * x + b&#x27; * y = n&#x27;，此时Gcd(a&#x27;,b&#x27;)=1;</p><p>2、利用扩展欧几里德算法求出方程a&#x27; * x + b&#x27; * y = 1的一组整数解x0,y0，则n&#x27; * x0,n&#x27; * y0是方程a&#x27; * x + b&#x27; * y = n&#x27;的一组整数解；</p><p>3、根据数论中的相关定理，可得方程a&#x27; * x + b&#x27; * y = n&#x27;的所有整数解为：</p><p>x = n&#x27; * x0 + b&#x27; * t</p><p>y = n&#x27; * y0 - a&#x27; * t    (t=0,1,2，……)</p><p>调整得到正整数解</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;

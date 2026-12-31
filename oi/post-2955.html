@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1009」[HNOI2008] GT考试 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2955.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1009」[HNOI2008] GT考试</h1><div class="muted">2014-05-09 · 题解 · KMP · 矩阵乘法 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>矩阵乘法的题题解写起来都十分麻烦。。</p><p>而且很多东西只能意会。。</p><p>f[i , j]表示前 i 个准考证号匹配到不吉利串第 j 个的方案</p><p>然后你需要把一个答案矩阵f[i , j]转移到f[i+1 , j]</p><p>举个例子，样例，比如当前匹配到了第2位，也就是说前 i 位的结尾是11</p><p>对于第 i+1 个字符，如果是 1 的话，接着匹配到不吉利串第 3 位，不是 1 的话就匹配到第 0 位了</p><p>也就是说前 i 位匹配到了不吉利串 j 位，加入 i+1 这个字符，有不同情况，有一些会转移到j+1，一些会转移到其他的，写成一些形如f[i+1 , k] += f[i , j]的式子……</p><p>f[i+1 , 3] += f[i , 2]</p><p>f[i+1 , 0] += f[i , 2]</p><p>即枚举i+1可能出现的字符，然后看n个f[i , j]分别转移到哪去，就在转移矩阵的这个转移路径上+1</p><p>按照这个思路用kmp写出转移矩阵，事实上暴力应该就行了</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;

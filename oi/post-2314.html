@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ3093」Margaritas on the River Walk · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2314.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「POJ3093」Margaritas on the River Walk</h1><div class="muted">2014-03-28 · 题解 · 背包动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>1. 特殊情况，一个都放不进去，就是剩下物品中体积最小的那个都放不进去，这个情况就会无解，答案为0；</p><p>2. 一般情况：从小到大枚举不放入背包的体积最小的，那么此时比它小的物品都应该放入背包中，此时背包容量应为[m-s[i]+1,m]（1&lt;=i&lt;=n）</p><p>我们可以对剩下的的物品做01背包，然后将可行的方案统计出来，这样，第u件物品考虑了i-1次，总复杂度为O(n^2*m)；</p><p>优化：</p><p>n较大的话会超时，我们可以反过来做，每个物品只放入背包中一次，即枚举的时候从最大的开始，先统计此时的方案数，然后将物品放入背包，这样一直下去，总复杂度O(n*m)</p><p>好像不是很好理解，具体看代码</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;

@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1095」[ZJOI2007] Hide 捉迷藏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5247.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1095」[ZJOI2007] Hide 捉迷藏</h1><div class="muted">2015-04-20 · 题解 · STL · 最近公共祖先 · 点分治 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>2014.11.28</p><p>括号序列神题。。。</p><p>大家一起膜拜岛娘吧</p><p>。。。</p><p>2015.4.20</p><p>其实。。。我至今没有完全掌握括号序列的做法。。。</p><p>在PoPoQQQ大爷和KuribohG的指导下我学会了奇怪的分治做法</p><p>大爷称之动态树分治。。。</p><p>一开始写的可并堆感觉自己快炸了...</p><p>其实这种做法不难。。。就是代码长。。。</p><p>把每次分治的重心连成一棵树，树的深度是logn，每次修改一个结点只影响它到树根的一条链</p><p>这题具体实现的时候要维护三层堆</p><p>C.每个重心存所有子树到其距离</p><p>B.每个重心存各个子树最大值，即子结点堆C的最大值</p><p>A.全局一个堆，维护答案最大值，存每个堆B的最大值和次大值之和</p><p>树上距离用rmq来求比较优越2333</p><p>线段树</p><details class="code"><summary>展开代码 · 129 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;

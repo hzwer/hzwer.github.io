@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>并查集学习总结 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1232.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>并查集学习总结</h1><div class="muted">2014-01-07 · 教程 · 并查集</div><details class="contents"><summary>目录</summary><div><a href="#section-1">[Stupid]愚蠢的宠物</a><a href="#section-2">亲戚（家族）</a><a href="#section-3">mty的考验</a><a href="#section-4">约会计划</a></div></details>
 <div class="prose"><p class="muted">保留原笔记和四个例程，省略题面与样例。</p><p>在一些有N个元素的集合应用问题中，我们通常是在开始时让每个元素构成一个单元素的集合，然后按一定顺序将属于同一组的元素所在的集合合并，其间要反复查找一个元素在哪个集合中。这一类问题数据量极大，若用正常的数据结构来描述的话，往往在空间上过大，计算机无法承受，只能采用一种全新的抽象的特殊数据结构——并查集来描述。</p><p>初始化</p><p>把每个点所在集合初始化为其自身。father[i]=i;</p><p>通常来说，这个步骤在每次使用该数据结构时只需要执行一次，无论何种实现方式，时间复杂度均为O(N)。</p><p>查找</p><p>查找元素所在的集合，即根节点。</p><p>合并</p><p>将两个元素所在的集合合并为一个集合。</p><p>通常来说，合并之前，应先判断两个元素是否属于同一集合，这可用上面的“查找”操作实现。</p><h2 id="section-1">[Stupid]愚蠢的宠物</h2><p>代码（这题我觉得和并查集没多大关系。。）</p><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;

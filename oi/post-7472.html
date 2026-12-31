@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3535」[Usaco2014 Open] Fair Photography · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7472.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ3535」[Usaco2014 Open] Fair Photography</h1><div class="muted">2015-07-12 · 题解 · 哈希表</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>「FJ集训2015」大水题</p><p>枚举左端点暴力拿了50分QAQ</p><p>lazycal：</p><p>首先考虑区间[I,j]合法的条件。假设所有种类都出现了，对于每头牛，我们记录前面所有种类出现次数，再记录出现次数与种类1出现次数之差。那么区间[I,j]合法当且仅当各个种类出现次数之差相等。</p><p>于是一种显然的做法是枚举出现的种类，然后只考虑枚举到的种类，将次数之差的信息放进hash表，枚举右端点，通过hash表得出左端点。复杂度为O(2^8*N)，无法通过所有数据。</p><p>改进的方法是：对于确定的右端点，随着左端点的移动，所包含的种类数只会改变8次，即只有8种状态。于是我们对8种状态求hash即可。右端点每左移一次，就把这个种类之前出现位置到当前位置之间的奶牛都删掉，然后再重新插入。假设hash复杂度为O(1)，则总复杂度为O(8*N)。</p><p>N^2暴力</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;

@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOIP2013货车运输 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1344.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>NOIP2013货车运输</h1><div class="muted">2014-04-09 · 题解 · kruskal · spfa · 树上倍增</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>这是一个求瓶颈路的问题首先对于30%的数据可以使用暴力，直接一个spfa算法，不断更新到每个结点的瓶颈路这是一个经典的问题，我们发现，最优解一定是在原图的最大生成森林上</p><p>因为不在最大生成森林上的路径一定是更劣的</p><p>那么如果我们只拿出最大生成森林做spfa的话，边的大小降为n，可以通过60%的数据</p><p>其实本题是模板题，询问森林中两个点的路径上的最小边权，连通性用并查集判一下</p><p>可以用树上倍增在logn的复杂度解决一棵树内的一次询问</p><p>预处理F(i,j)表示第i个点距离为2^j的祖先，这个可以深搜整棵树再递推一下，复杂度nlogn</p><p>G(i,j)表示第i个点到其距离为2^j的祖先上的最小权值，然后用倍增的思想俩个点往上跳一跳更新答案就行辣</p><p>30分 spfa</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;

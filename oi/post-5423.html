@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOI2011阿狸的打字机 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5423.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>NOI2011阿狸的打字机</h1><div class="muted">2014-12-06 · 题解 · AC自动机 · dfs序 · 树状数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>这种题做起来真是浑身舒♂爽</p><p>不像某些题真心磨脑子</p><p>首先构建ac自动机的fail树</p><p>得出dfs序，得出每个结点进出时间l[x]，r[x]，考虑这样一种暴力</p><p>对于一个询问x，y，查询自动机上root-y的每一个结点，沿着fail指针是否会走到x的结尾点</p><p>如果可以即答案+1</p><p>而在fail树中，变为查询自动机上root-y的所有结点中，有多少个在x的子树中？</p><p>只要在自动机上再重新走一遍，走到一个结点y，则将1-l[y]都+1，解决询问x，y（把y相同的链表串起来），即查询l[x]到r[x]的和。。。当遇到一个B时1-l[y]都-1</p><p>树状数组实现加减和区间求和</p><p>代码应该还能看吧。。。</p><details class="code"><summary>展开代码 · 124 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;

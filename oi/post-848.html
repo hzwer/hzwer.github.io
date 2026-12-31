@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「CODEVS1004」四子连棋 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-848.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「CODEVS1004」四子连棋</h1><div class="muted">2016-06-12 · 题解 · 哈希表 · 广度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>这显然是一道搜索相关的题目，每次找到空白的格子，将其与四周的棋子进行交换</p><p>这类求最小步数的题目往往迭代深搜可以秒杀</p><p>如果使用广度搜索，由于总局面数达到4 * 10^7，我们需要对局面进行判重，剪除重复搜索的分枝</p><p>这就需要用到哈希表，将局面看做16位的三进制数，转换十进制后取模作为key</p><p>据说迭代深搜可以秒杀</p><p>本题代码不考虑哈希表冲突的情况，不过由于最少步数的情况较多，得到错解的可能性比较低</p><p>valid函数用于与空白格交换的格子的合法性</p><p>equal用于判断四个字符是否相等</p><p>check用于判断是否为最终局面</p><p>gethash用于计算局面的哈希值</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;

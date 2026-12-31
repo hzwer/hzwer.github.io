@@ -1,9 +1,19 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「CODEVS1553」互斥的数 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1596.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
-<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
-<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「CODEVS1553」互斥的数</h1><div class="muted">2014-02-13 · 题解 · 哈希表</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
 <div class="prose"><p>每个数都可以看成是 a*p^b 当俩个数的a相同且b正好相差1，即一个数正好是另一个数的p倍，就会发生冲突</p><p>可以考虑一个问题，如果这列数中有 a*p^1,a*p^2...等，最多可以取几个呢。。</p><p>略微思考后发现应该从小到大取，比如有1,2,4,p=2</p><p>先取1,然后发现2与1冲突,2不取，再取4，像这样</p><p>所以得出一个算法，将一个数x不断除以p直到不整除，得到t，放入hash中</p><p>如果存在t，检验x是否为该位置的实际数字num[t]的p倍，如果是则舍弃x</p><p>不是则ans++，num[t]=x</p><p>大概这样。。。</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;algorithm&gt;
