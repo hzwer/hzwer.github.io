@@ -18,7 +18,7 @@ blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#
 .byline{margin-bottom:36px}
 nav{display:flex;gap:16px;flex-wrap:wrap}
 nav a:first-child{margin-right:auto}
-.contents{font:16px/1.55 Georgia,serif;border-block:1px solid #dce1e5;padding:13px 0;margin:0 0 32px}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
 .contents summary{cursor:pointer;color:#152d45;font-weight:bold}
 .toc ul{padding-left:1.25em;margin:8px 0 0}
 .toc li{margin:5px 0}
@@ -26,13 +26,21 @@ nav a:first-child{margin-right:auto}
 .toc a:hover{text-decoration:underline}
 article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
 article :target{background:#fff4cb}
-@media(min-width:1320px){.contents{position:fixed;top:76px;left:calc(50% + 405px);width:min(270px,calc(50% - 430px));max-height:calc(100vh - 115px);overflow:auto}}
-</style></head><body>
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="no-toc">
 <nav><a href="/#writing">← hzwer’s blog</a><a href="projects.html">Projects</a><a href="about.html">About</a></nav>
+
 <article><h1>What do you make of recent top-conference papers on super-resolution, denoising and deblurring?</h1>
 <p class="byline">Zhewei Huang · Originally published <time datetime="2022-02-24">Feb 24, 2022</time> · AI-assisted English translation<span data-visit hidden></span><br>
 <a lang="zh-CN" href="https://www.zhihu.com/answer/2362601055">如何评价近几年顶会的超分，去噪，去模糊等图像复原文章？</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/answers/2022-02-24%20%E5%A6%82%E4%BD%95%E8%AF%84%E4%BB%B7%E8%BF%91%E5%87%A0%E5%B9%B4%E9%A1%B6%E4%BC%9A%E7%9A%84%E8%B6%85%E5%88%86%EF%BC%8C%E5%8E%BB%E5%99%AA%EF%BC%8C%E5%8E%BB%E6%A8%A1%E7%B3%8A%E7%AD%89%E5%9B%BE%E5%83%8F%E5%A4%8D%E5%8E%9F%E6%96%87%E7%AB%A0%EF%BC%9F.md">Source on GitHub</a></p>
-
 <p>I often see deep learning papers on low-level vision criticized for lack of novelty. Most people working in computer vision read cutting-edge papers and get the impression that low-level vision is living off other people’s ideas. That overlooks enormous differences between tasks. Anyone who’s tried distillation for super-resolution knows what I mean. Classification has a dazzling variety of distillation methods. In super-resolution you can’t just copy a few losses and expect distillation to work. Speeding up super-resolution is a different proposition altogether from speeding up classification, too.</p>
 <p>When you’re working on low-level vision, every time you think you’ve come up with something new you find somebody did it years ago in classification or detection. So you get told there’s very little novelty in your work. Put another way, I think low-level vision has lagged behind high-level vision in innovation in recent years. For now we often have to start by bringing techniques over from other areas of machine learning, and it’s hard to get that kind of transfer recognized as innovation.</p>
 <p>The metrics in low-level vision aren’t well chosen either. On some mature tasks, even gaining 0.1 dB in PSNR is very hard. To a lot of people, a 0.1 dB improvement looks like padding a publication record no matter how you look at it. And the relationship between image quality and PSNR is a bit of a mystery. You can’t overturn these metrics overnight. If I just say I want to compare LPIPS instead of PSNR, or invent a new benchmark, people may call the comparison unfair. Newcomers may also have read too many competition papers. They aim to do what’s considered solid, practical work without addressing the lack of novelty.</p>

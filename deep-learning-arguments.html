@@ -18,7 +18,7 @@ blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#
 .byline{margin-bottom:36px}
 nav{display:flex;gap:16px;flex-wrap:wrap}
 nav a:first-child{margin-right:auto}
-.contents{font:16px/1.55 Georgia,serif;border-block:1px solid #dce1e5;padding:13px 0;margin:0 0 32px}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
 .contents summary{cursor:pointer;color:#152d45;font-weight:bold}
 .toc ul{padding-left:1.25em;margin:8px 0 0}
 .toc li{margin:5px 0}
@@ -26,13 +26,19 @@ nav a:first-child{margin-right:auto}
 .toc a:hover{text-decoration:underline}
 article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
 article :target{background:#fff4cb}
-@media(min-width:1320px){.contents{position:fixed;top:76px;left:calc(50% + 405px);width:min(270px,calc(50% - 430px));max-height:calc(100vh - 115px);overflow:auto}}
-</style></head><body>
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
 <nav><a href="/#writing">← hzwer’s blog</a><a href="projects.html">Projects</a><a href="about.html">About</a></nav>
-<article><h1>How to drive your friends in deep learning mad</h1>
-<p class="byline">Zhewei Huang · Originally published <time datetime="2025-01-26">Jan 26, 2025</time> · AI-assisted English translation<span data-visit hidden></span><br>
-<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/20407904766">如何让搞深度学习的朋友发疯</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2025-01-26%20%E5%A6%82%E4%BD%95%E8%AE%A9%E6%90%9E%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%9A%84%E6%9C%8B%E5%8F%8B%E5%8F%91%E7%96%AF.md">Source on GitHub</a></p>
-<details class="contents" open><summary>Contents</summary><div role="navigation" aria-label="Table of contents"><div class="toc">
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
 <ul>
 <li><a href="#trusting-intuition-too-much">Trusting intuition too much</a></li>
 <li><a href="#believing-theres-a-perfect-algorithm-somewhere">Believing there’s a perfect algorithm somewhere</a></li>
@@ -43,7 +49,26 @@ article :target{background:#fff4cb}
 <li><a href="#attention-deficit">Attention deficit</a></li>
 </ul>
 </div>
-</div></details>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>How to drive your friends in deep learning mad</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2025-01-26">Jan 26, 2025</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/20407904766">如何让搞深度学习的朋友发疯</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2025-01-26%20%E5%A6%82%E4%BD%95%E8%AE%A9%E6%90%9E%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%9A%84%E6%9C%8B%E5%8F%8B%E5%8F%91%E7%96%AF.md">Source on GitHub</a></p>
 <p>In deep learning (maybe in computer engineering generally), you argue a lot with collaborators and with people upstream and downstream of you.</p>
 <p>I’ve grouped a few behaviors that tend to start arguments, partly so I can correct my own and partly so I can better understand other people’s points of view.</p>
 <h2 id="trusting-intuition-too-much">Trusting intuition too much</h2>

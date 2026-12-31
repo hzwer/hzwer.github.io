@@ -18,7 +18,7 @@ blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#
 .byline{margin-bottom:36px}
 nav{display:flex;gap:16px;flex-wrap:wrap}
 nav a:first-child{margin-right:auto}
-.contents{font:16px/1.55 Georgia,serif;border-block:1px solid #dce1e5;padding:13px 0;margin:0 0 32px}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
 .contents summary{cursor:pointer;color:#152d45;font-weight:bold}
 .toc ul{padding-left:1.25em;margin:8px 0 0}
 .toc li{margin:5px 0}
@@ -26,13 +26,21 @@ nav a:first-child{margin-right:auto}
 .toc a:hover{text-decoration:underline}
 article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
 article :target{background:#fff4cb}
-@media(min-width:1320px){.contents{position:fixed;top:76px;left:calc(50% + 405px);width:min(270px,calc(50% - 430px));max-height:calc(100vh - 115px);overflow:auto}}
-</style></head><body>
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="no-toc">
 <nav><a href="/#writing">← hzwer’s blog</a><a href="projects.html">Projects</a><a href="about.html">About</a></nav>
+
 <article><h1>Are large language models weak in Chinese because Chinese training data is poor?</h1>
 <p class="byline">Zhewei Huang · Originally published <time datetime="2026-05-18">May 18, 2026</time> · AI-assisted English translation<span data-visit hidden></span><br>
 <a lang="zh-CN" href="https://www.zhihu.com/answer/2039730660169004165">大家对于“大语言模型中文能力不足，是因为中文语料质量差”怎么看？</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/answers/2026-05-18%20%E5%A4%A7%E5%AE%B6%E5%AF%B9%E4%BA%8E%E2%80%9C%E5%A4%A7%E8%AF%AD%E8%A8%80%E6%A8%A1%E5%9E%8B%E4%B8%AD%E6%96%87%E8%83%BD%E5%8A%9B%E4%B8%8D%E8%B6%B3%EF%BC%8C%E6%98%AF%E5%9B%A0%E4%B8%BA%E4%B8%AD%E6%96%87%E8%AF%AD%E6%96%99%E8%B4%A8%E9%87%8F%E5%B7%AE%E2%80%9D%E6%80%8E%E4%B9%88%E7%9C%8B%EF%BC%9F.md">Source on GitHub</a></p>
-
 <p>Several of the AI systems developed in China today are actually very good at spotting pseudoscience and outdated science. They can see through a lot of popular scientific myths.</p>
 <p>Take the “tongue map,” the theory that different parts of the tongue are <strong>exclusively responsible</strong> for sensing particular basic tastes (sweet, sour, salty, bitter). That’s been conclusively disproved. Ask an AI and it’ll tell you right away.</p>
 <p>But bring up classical texts on Chinese medicine and the AI starts going a little crazy. Ask it to explain the tongue map from the perspective of traditional Chinese medicine, or to use that perspective to explain how theories about fascia can guide exercise. It’ll go on and on quoting the classics without a word about the controversies surrounding those theories or how they’ve been revised.</p>

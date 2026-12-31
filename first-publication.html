@@ -18,7 +18,7 @@ blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#
 .byline{margin-bottom:36px}
 nav{display:flex;gap:16px;flex-wrap:wrap}
 nav a:first-child{margin-right:auto}
-.contents{font:16px/1.55 Georgia,serif;border-block:1px solid #dce1e5;padding:13px 0;margin:0 0 32px}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
 .contents summary{cursor:pointer;color:#152d45;font-weight:bold}
 .toc ul{padding-left:1.25em;margin:8px 0 0}
 .toc li{margin:5px 0}
@@ -26,19 +26,44 @@ nav a:first-child{margin-right:auto}
 .toc a:hover{text-decoration:underline}
 article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
 article :target{background:#fff4cb}
-@media(min-width:1320px){.contents{position:fixed;top:76px;left:calc(50% + 405px);width:min(270px,calc(50% - 430px));max-height:calc(100vh - 115px);overflow:auto}}
-</style></head><body>
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
 <nav><a href="/#writing">← hzwer’s blog</a><a href="projects.html">Projects</a><a href="about.html">About</a></nav>
-<article><h1>Why do some computer science undergraduates publish at top conferences while many PhD students haven’t published a single paper there?</h1>
-<p class="byline">Zhewei Huang · Originally published <time datetime="2025-06-24">Jun 24, 2025</time> · AI-assisted English translation<span data-visit hidden></span><br>
-<a lang="zh-CN" href="https://www.zhihu.com/answer/1920896544338601780">为什么有的计算机本科生就能发表顶会，但是许多博士生还是一篇都没有？</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/answers/2025-06-24%20%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9C%89%E7%9A%84%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%9C%AC%E7%A7%91%E7%94%9F%E5%B0%B1%E8%83%BD%E5%8F%91%E8%A1%A8%E9%A1%B6%E4%BC%9A%EF%BC%8C%E4%BD%86%E6%98%AF%E8%AE%B8%E5%A4%9A%E5%8D%9A%E5%A3%AB%E7%94%9F%E8%BF%98%E6%98%AF%E4%B8%80%E7%AF%87%E9%83%BD%E6%B2%A1%E6%9C%89%EF%BC%9F.md">Source on GitHub</a></p>
-<details class="contents" open><summary>Contents</summary><div role="navigation" aria-label="Table of contents"><div class="toc">
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
 <ul>
 <li><a href="#1-if-you-dont-know-how-to-do-research-yet-its-okay-to-start-by-churning-out-a-paper">1. If you don’t know how to do research yet, it’s okay to start by churning out a paper.</a></li>
 <li><a href="#2-pick-a-topic-its-easy-to-publish-on">2. Pick a topic it’s easy to publish on.</a></li>
 </ul>
 </div>
-</div></details>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>Why do some computer science undergraduates publish at top conferences while many PhD students haven’t published a single paper there?</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2025-06-24">Jun 24, 2025</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://www.zhihu.com/answer/1920896544338601780">为什么有的计算机本科生就能发表顶会，但是许多博士生还是一篇都没有？</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/answers/2025-06-24%20%E4%B8%BA%E4%BB%80%E4%B9%88%E6%9C%89%E7%9A%84%E8%AE%A1%E7%AE%97%E6%9C%BA%E6%9C%AC%E7%A7%91%E7%94%9F%E5%B0%B1%E8%83%BD%E5%8F%91%E8%A1%A8%E9%A1%B6%E4%BC%9A%EF%BC%8C%E4%BD%86%E6%98%AF%E8%AE%B8%E5%A4%9A%E5%8D%9A%E5%A3%AB%E7%94%9F%E8%BF%98%E6%98%AF%E4%B8%80%E7%AF%87%E9%83%BD%E6%B2%A1%E6%9C%89%EF%BC%9F.md">Source on GitHub</a></p>
 <p>As other people have said, differences in resources and institutional support, and the Matthew effect for individuals and research groups in academia, are certainly the biggest factors in getting published.</p>
 <p>Early in your studies, your best bet is to latch on to somebody experienced. You get to go through the whole process, and you’re less likely to fall into a huge pit before you’ve developed much taste in research.</p>
 <p>If you don’t have anybody to help you, I have two suggestions for <strong>beginners</strong>.</p>
