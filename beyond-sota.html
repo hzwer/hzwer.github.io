@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>From chasing the state of the art to discovering new phenomena | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/beyond-sota.html">
+<script defer src="/views.js"></script>
+<style>
+article figure{margin:2em 0}
+article img{display:block;max-width:100%;height:auto;margin:auto}
+article figcaption{margin:10px auto 0;text-align:center;color:#526279;font:15px/1.55 Georgia,serif}
+.oi-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oi-pair.sketches{grid-template-columns:2fr 1fr}
+.oi-pair img{width:100%}
+article a>img{cursor:zoom-in;margin:1.2em auto}
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#from-acnet-to-repvgg-generalizing-an-observed-phenomenon">From ACNet to RepVGG: Generalizing an Observed Phenomenon</a></li>
+<li><a href="#tooting-my-own-horn-rife-frame-interpolation">Tooting My Own Horn — RIFE Frame Interpolation</a></li>
+<li><a href="#film-frame-interpolation-no-need-to-chase-sota">FILM Frame Interpolation: No Need to Chase SoTA</a></li>
+<li><a href="#recent-high-profile-work-from-openai">Recent High-Profile Work from OpenAI</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>From chasing the state of the art to discovering new phenomena</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2024-12-23">Dec 23, 2024</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/14170281797">深度学习工作：从追求 SoTA 到揭示新现象</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2024-12-23%20%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E5%B7%A5%E4%BD%9C%EF%BC%9A%E4%BB%8E%E8%BF%BD%E6%B1%82%20SoTA%20%E5%88%B0%E6%8F%AD%E7%A4%BA%E6%96%B0%E7%8E%B0%E8%B1%A1.md">Source on GitHub</a></p>
+<blockquote>
+<p>TL;DR: This post is mainly about the shift from chasing SoTA model performance to uncovering new phenomena. I’ll illustrate why this shift matters with a few examples, including the evolution from ACNet to RepVGG, RIFE and FILM for frame interpolation, and some recent work from OpenAI.</p>
+</blockquote>
+<p>Lately, discussions of cutting-edge research often seem to go to one of two extremes.</p>
+<p>Take DiT, for example. I saw a lot of people dismissing it as a low-effort paper, little more than a grad student’s lab report. Then Sora came along, and some people started saying, “Well, that proved the critics wrong.”</p>
+<p>Or take OpenAI o3. One answer here declared, “This is a genuine intelligence explosion, a staggering leap in performance.” The response in the comments? “Try a different sales pitch next time.”</p>
+<p>Closer to home, I’ve reviewed quite a few papers lately and noticed that reviewers are getting increasingly tough on papers claiming SoTA performance. I’ve watched the kind of paper that was common a few years ago—achieve SoTA first, come up with a story later—get rejected over and over. The authors proclaim that their performance is unbeatable. The reviewers’ verdict: borderline reject.</p>
+<p>This got me thinking, and I’ve also made a few additions to my <a href="https://github.com/hzwer/WritingAIPaper">Guide to Writing Research Papers</a>.</p>
+<h3 id="from-acnet-to-repvgg-generalizing-an-observed-phenomenon">From ACNet to RepVGG: Generalizing an Observed Phenomenon</h3>
+<p>Let me start with an example from a friend who’s a big name in the field. <a href="https://www.zhihu.com/people/1a6cc625143e5e6ef8ca81bc6fc558e4">@Xiaohan Ding</a> once said that RepVGG could just as well have been called ACNetv2.</p>
+<p>Put simply, ACNet uses three convolution kernels during training and fuses them into one at inference time.</p>
+<p><a href="images/columns/beyond-sota-3.jpg"><img alt="ACNet’s training branches and the equivalent convolution used for deployment" src="images/columns/beyond-sota-3.jpg" /></a></p>
+<p>When ACNet was submitted to ICCV ’19, it received a mix of positive and negative reviews but ultimately made it through. Its 800+ citations to date suggest it’s had quite an impact since then.</p>
+<p>Personally, I don’t think the reviewers back then lacked the expertise to recognize what was novel about ACNet. Rather, I think Dr. Ding’s subsequent work developed that innovation into something much broader.</p>
+<p>That’s because RepVGG distilled a new concept from ACNet: “structural re-parameterization.” A design choice in ACNet whose motivation was hard to articulate was now framed in more general terms: “Construct a set of structures (typically for training) and convert their parameters into an equivalent set of parameters (typically for inference), thereby transforming the original set of structures into a different but equivalent set.”</p>
+<p>At the same time, the paper reported an interesting phenomenon: just by adding parallel identity and 1×1 convolution branches, you could train a VGG-style network to perform on par with ResNet while retaining the original VGG-style architecture at inference time.</p>
+<p>Re-parameterization has since become an important tool in the manual design of CNN architectures.</p>
+<p>Squeezing a few more points out of a model is part of the work. But uncovering new phenomena in the process of achieving better performance is what research is really about.</p>
+<h3 id="tooting-my-own-horn-rife-frame-interpolation">Tooting My Own Horn — RIFE Frame Interpolation</h3>
+<p>Let me plug a paper of my own here: <a href="https://www.zhihu.com/question/516128811/answer/2557922020">RIFE, a Real-Time Video Frame Interpolation Model</a>.</p>
+<p>It’s only in the past year or two that I’ve gradually come to realize I stumbled into writing a pretty decent paper. I still don’t know how to take things to the next level, but I hope I can use it as an example to share a few lessons I learned along the way.</p>
+<p>The original motivation was that DAIN, a frame interpolation algorithm popular in industry at the time, was pretty slow. So I wanted to design a CNN with a regular architecture for real-time frame interpolation.</p>
+<p>Our first submissions mainly highlighted our SoTA performance, but few reviewers were buying it. Lightweight models in particular weren’t a terribly popular research topic at the time, and the paper was rejected several times.</p>
+<p>We may think an improvement on a particular metric shows what gives our model its competitive edge, but there are probably only a handful of people in our little niche worldwide who’d agree. And a small performance gain in itself doesn’t add any new knowledge to the field.</p>
+<p>So we rewrote the paper to include more of our new findings, giving reviewers and readers alike the chance to find something that spoke to them.</p>
+<blockquote>
+<ol>
+<li>We attributed some of the errors in previous models to their failure to account for the spatial displacement of objects when reversing optical flow. This gave us a stronger rationale for estimating intermediate-frame optical flow end to end in a lightweight network.  </li>
+<li>To motivate optical flow distillation, we first showed that a model given information from the intermediate frame as “privileged information” performed much better.  </li>
+<li>For multi-frame interpolation, we found that feeding the target time T into the network allowed us to <strong>interpolate a frame at any point in time</strong>. After training, we could even feed it a spatial gradient of time values to blend scenes or simulate the rolling shutter effect.  </li>
+<li>By jointly predicting optical flow and blending weights up front, we could use both to interpolate frames in other modalities.  </li>
+<li>As for performance, we shifted the emphasis to the improvements our overall design brought to multi-frame interpolation, among other things.</li>
+</ol>
+</blockquote>
+<p>Once we’d done that, every reviewer would say the method proposed in the paper performed very well, without us even having to point it out.</p>
+<p>We wanted readers to find the paper more rewarding to read. Looking at the citations now, I can see that they really do come from a wide range of research areas. For instance, more than 20 papers on rolling shutter effects have cited us.</p>
+<p>Why do I say I “stumbled into” it? Because a lot of the ideas only came to me after several rounds of rebuttals. Twice, for instance, reviewers criticized the model for not being able to interpolate frames at arbitrary points in time. I replied, “Well, that’s easy. Just feed in the target time T.” The reviewers shot back, “How the hell can you claim that when you haven’t even run the experiment?” So I ran it, and it worked even better than I’d expected.</p>
+<p>With my limited experience at the time, I still didn’t do a particularly good job of writing that paper. I’m writing up these reflections in the hope that I can do a more elegant job next time.</p>
+<h3 id="film-frame-interpolation-no-need-to-chase-sota">FILM Frame Interpolation: No Need to Chase SoTA</h3>
+<p>With that perspective in mind, let’s look at why some papers sail through review even in a fiercely competitive field. Take <a href="https://github.com/google-research/frame-interpolation">FILM: Frame Interpolation for Large Motion</a>, a frame interpolation paper published at ECCV ’22 by Fitsum Reda, a leading researcher in the field, and his colleagues.</p>
+<p><a href="images/columns/beyond-sota-6.png"><img alt="Frame interpolation examples from Blend, SoftSplat, ABME and FILM" src="images/columns/beyond-sota-6.png" /></a></p>
+<p>Take a look at what the paper claims as its contributions:</p>
+<blockquote>
+<p>We extend the scope of frame interpolation to a novel application: interpolating between near-duplicate photos, opening up a new space for the community to explore.<br />
+– We adapt a multiscale feature extractor with shared weights and propose a scale-agnostic bidirectional motion estimator that handles both small and large motions well using standard training frames.<br />
+– We use a Gram matrix–based loss to inpaint large occluded regions caused by substantial motion in the scene, generating sharp, visually pleasing frames.<br />
+– We propose a unified, single-stage architecture to simplify training and eliminate the need for additional optical flow or depth networks.</p>
+</blockquote>
+<p>There’s clearly some new stuff here. For starters, they opened up a new area of research by finding examples that all previous algorithms would fail on.</p>
+<p>They then built the entire paper around that problem, proposing a series of design choices covering everything from the architecture to the loss function.</p>
+<p>Comparisons with other work were secondary. It was enough to be roughly on par with SoTA on existing benchmarks and highlight performance in the scenarios they cared about.</p>
+<h3 id="recent-high-profile-work-from-openai">Recent High-Profile Work from OpenAI</h3>
+<p>If we look at OpenAI’s recent releases through the lens of uncovering new phenomena, we can see what makes them valuable.</p>
+<p>Say Sora isn’t as good as Kling now. Does that mean it’s lost much of its value?</p>
+<p>I think the widespread success of Kling and many other large video generation models out of China actually shows just how valuable Sora is. It means others can reproduce the phenomenon it demonstrated: high-quality, controllable generation of long videos using DiT. Even its failure cases are really interesting experimental phenomena in their own right.</p>
+<p>GPT-4, o1, o3—each demonstrated new phenomena we hadn’t seen in the previous generation of models. That’s what makes them so compelling to so many researchers.</p>
+<p>If I were seeing ChatGPT for the first time, I’d be baffled by how a dialogue model could possibly interact at that level. Was it periodically accessing the internet, relying on human intervention, and using some elaborate pipeline to generate its responses?</p>
+<p>Then, once we’d reproduced parts of the process on smaller models, we were amazed to find that a model with around 7B parameters really could carry on an everyday conversation.</p>
+<p>What drew me to GPT-4 most at first was how well it solved the algorithm problems I gave it. It wasn’t as good at them as plenty of middle schoolers who’d had some training, but it was far better than the other models that spouted nonsense.</p>
+<p>o1 and o3 took chain-of-thought reasoning further, exploring the possibility of trading more inference compute for greater intelligence.</p>
+<p>I won’t go into the details. In short, when the community looks at work like this, I hope we’ll spend less time debating whether X is a path to AGI (artificial general intelligence) or whether X is really just Y, and more time sharing the new phenomena we observe with these methods.</p>
+<p>New phenomena are what give rise to new possibilities.</p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/14170281797">Read in Chinese</a></footer>
+</body></html>

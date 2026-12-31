@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>Talking with Claude Opus about developing large language models | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/talking-with-opus.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#no-single-factor-explains-it">No Single Factor Explains It</a></li>
+<li><a href="#four-conditions">Four Conditions</a><ul>
+<li><a href="#condition-one-spend-compute-where-it-counts">Condition one: Spend compute where it counts</a></li>
+<li><a href="#condition-two-keep-internal-evaluations-honest">Condition two: Keep internal evaluations honest</a></li>
+<li><a href="#condition-three-keep-the-path-from-idea-to-validation-short">Condition three: Keep the path from idea to validation short</a></li>
+<li><a href="#condition-four-give-the-money-time">Condition four: Give the money time</a></li>
+</ul>
+</li>
+<li><a href="#where-the-conditions-clash">Where the Conditions Clash</a></li>
+<li><a href="#how-fast-you-admit-youre-wrong">How Fast You Admit You’re Wrong</a></li>
+<li><a href="#conclusion">Conclusion</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>Talking with Claude Opus about developing large language models</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2026-05-30">May 30, 2026</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/2044085421743854182">[大模型 63] 和 claude opus 讨论大模型研发</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2026-05-30%20%5B%E5%A4%A7%E6%A8%A1%E5%9E%8B%2063%5D%20%E5%92%8C%20claude%20opus%20%E8%AE%A8%E8%AE%BA%E5%A4%A7%E6%A8%A1%E5%9E%8B%E7%A0%94%E5%8F%91.md">Source on GitHub</a></p>
+<p>Previously in this column: <a href="evaluating-llms.html">The Science and Pitfalls of LLM Evaluation</a></p>
+<p>I actually wrote a similar piece a while back, but rereading it now, I think it comes across as downright crackpot stuff. I’ve also been learning a lot lately from listening to some of the big names in the field on podcasts, so I revisited the topic with Opus. Here’s the document that came out of that discussion:  </p>
+<p><strong>Why are some companies so good at LLM R&amp;D and others so terrible at it?</strong></p>
+<h3 id="no-single-factor-explains-it">No Single Factor Explains It</h3>
+<p>When people talk about why some companies do well at LLMs and others don’t, the three reasons you hear most often are a lack of compute, a lack of talent, and a lack of data.<br />
+But those three reasons can’t explain a few counterexamples:</p>
+<ul>
+<li><strong>Meta</strong> has no shortage of compute, talent or data, yet the Llama series has long drawn criticism for lagging behind the frontier.</li>
+<li><strong>Google DeepMind</strong> has compute, talent and patient capital in abundance, yet Gemini has often seemed late out of the gate.</li>
+<li><strong>DeepSeek</strong> appeared to have far fewer resources than those larger labs, yet it repeatedly took the industry by surprise in 2024 and 2025.</li>
+<li><strong>Anthropic</strong> started small and built Claude into a consistently strong family of models. AWS became a major compute partner.</li>
+</ul>
+<p>If any single input determined the outcome, these four counterexamples shouldn’t all exist at once.<br />
+The real difference isn’t what goes in, but <strong>how those inputs are organized and put to use</strong>.</p>
+<h3 id="four-conditions">Four Conditions</h3>
+<h4 id="condition-one-spend-compute-where-it-counts">Condition one: Spend compute where it counts</h4>
+<p>How much compute you have matters, but it’s hard for a team to change how much its company has. The question for the team is <strong>whether you can predict roughly what you’ll get before committing to each big experiment</strong>.</p>
+<p>Take GPT-4. The <a href="https://arxiv.org/html/2303.08774v6">GPT-4 technical report, §3.1</a> describes predicting the final loss from much smaller runs, some using 10,000 times less compute. The team made the prediction shortly after the big run began, without using any partial results from it. That’s engineering with scaling laws rather than gambling.</p>
+<p>The stakes get higher when you combine mixture-of-experts models with reinforcement learning. Consider a 3:1:1 split of GPUs between research, pretraining and post-training. <strong>Research gets three times as many GPUs as either training stage alone, or one and a half times as many as the two combined.</strong></p>
+<p>That sounds extravagant, but there’s a technical reason to spend heavily on experiments. In a large MoE model, the inference and training engines can route the same token to different experts. The mismatch can destabilize RL training or even cause it to collapse. The <a href="https://arxiv.org/abs/2510.11370">R3 paper</a>, first posted in October 2025, tackles this problem by recording routing decisions during rollouts and replaying them during training.</p>
+<p>The point is to look for failure modes like these before launching a trillion-parameter run. Losing a large run halfway through can be a lot more expensive than doing the ablations up front. The ratio is an illustration, not a hardware requirement.</p>
+<p>At plenty of companies, going all in on large models amounts to buying GPUs, starting a run, looking at the results, tweaking a few things and running again. That’s trying your luck. Give two teams the same ten thousand GPUs. One might end up a generation ahead. The other might turn out a model nobody remembers.</p>
+<h4 id="condition-two-keep-internal-evaluations-honest">Condition two: Keep internal evaluations honest</h4>
+<p>Model capabilities are high-dimensional. Benchmarks are low-dimensional projections. <strong>Once a benchmark becomes a KPI, people have an incentive to game it.</strong></p>
+<p>Honest evaluation means agreeing internally on what counts as a real capability and keeping marketing pressure from distorting that judgment.</p>
+<ul>
+<li>One way to test this is to hold back evaluation questions and see whether a gain survives outside the public leaderboards.</li>
+<li>What I found valuable in DeepSeek’s reports on V3 and R1 was the discussion of limitations and unsuccessful approaches.</li>
+<li>At the other extreme, some companies show cherry-picked scores at launch events that bear little resemblance to the user experience. Inside the company, getting those scores up has become the job.</li>
+</ul>
+<p>Once honest evaluation goes out the window, it undermines Condition One as well: <strong>you don’t even know which uses of compute are actually improving the model’s capabilities</strong>.</p>
+<h4 id="condition-three-keep-the-path-from-idea-to-validation-short">Condition three: Keep the path from idea to validation short</h4>
+<p>A researcher has an idea → gets compute → sees the result → decides what to do next. The length of that cycle matters enormously.</p>
+<p>Think about the difference between a team that turns an idea around in a day and one that takes a week.</p>
+<p>Suppose each researcher can complete one independent experiment per cycle. A hundred people on a one-day cycle can run 100 experiments a day. A thousand people on a seven-day cycle can run about 143 a day. Ten times the people buy you about 43% more throughput. And if the next experiment depends on the result of the last one, the second team still has to wait a week.</p>
+<p>Here’s the counterintuitive part: <strong>adding people doesn’t necessarily speed up research, because the extra people can lengthen the cycle</strong>. More coordination, more approvals, more people to persuade. That puts a practical limit on the size of a frontier research team.</p>
+<p>What struck me about Fuli Luo’s comments on hierarchy was the odd assumption that someone higher up must know better than everyone below them. The appeal of letting researchers move between pretraining and post-training and sign up for the work they want to do is that it shortens the path to an experiment. <strong>The case for a flat team is the speed of that feedback loop, not the head count in itself.</strong></p>
+<h4 id="condition-four-give-the-money-time">Condition four: Give the money time</h4>
+<p>Exploration at the frontier can take one to three years. If investors demand quarterly returns, the whole organization gets pushed toward <strong>things that show results in the short term</strong>, like optimizing inference costs and building applications, rather than betting on longer-term directions.</p>
+<ul>
+<li>OpenAI was founded in late 2015. The <a href="https://arxiv.org/abs/2005.14165">GPT-3 paper</a> appeared in May 2020.</li>
+<li><a href="https://deepmind.google/about/">DeepMind</a> was founded in 2010. <a href="https://deepmind.google/research/breakthroughs/alphago/">AlphaGo</a> beat Fan Hui in 2015 and Lee Sedol in 2016. Those six years run from the lab’s founding to the Lee Sedol match, not from Google’s acquisition.</li>
+<li>At some large companies, AI departments have annual commercialization targets. The team’s best move becomes building small models it can monetize quickly. It’s hardly surprising if it loses its say in where the frontier goes next.</li>
+</ul>
+<p>Patient capital isn’t just about money. It’s about <strong>how willing the organization is to tolerate “a few years with nothing to show for it.”</strong></p>
+<h3 id="where-the-conditions-clash">Where the Conditions Clash</h3>
+<p><strong>The real difficulty is that these four conditions are inherently at odds</strong>:</p>
+<ul>
+<li><strong>Precise compute allocation</strong> vs. <strong>short iteration cycles</strong>: Allocating compute precisely requires rigorous experiments, postmortems, and reviews. Keeping iteration cycles short requires a willingness to make mistakes and charge ahead. How do you get both to coexist in the same organization?</li>
+<li><strong>Not gaming the leaderboards</strong> vs. <strong>giving the boss confidence</strong>: The more honest your evaluations, the fewer numbers you have to show off in public. If the boss doesn’t see any impressive numbers, why keep funding you?</li>
+<li><strong>Short iteration cycles</strong> (small teams) vs. <strong>precise compute allocation</strong> (large-scale experiments): Small teams can’t get their hands on vast amounts of compute, and any organization that can is bound to be big.</li>
+<li><strong>Patient capital</strong> (a long-term outlook) vs. <strong>short iteration cycles</strong> (things change every day): How do you align long-term goals with short-term iterations?</li>
+</ul>
+<p>The best companies don’t need a perfect score on all four. What matters is <strong>finding concrete ways for these conflicting demands to coexist</strong>. Here’s how I think about the trade-offs:</p>
+<ul>
+<li><strong>How do you get both rigor and speed?</strong> Go back to the 3:1:1 example. Use the three research shares to find failure modes at small scale. The remaining two shares go to pretraining and post-training. The rigor comes from doing ablations up front. The speed comes from not having to redo the main run.</li>
+<li><strong>How do you get funding without chasing leaderboard scores?</strong> Show concrete capabilities and disclose failures. That gives backers something to judge besides a score. It’s a more useful way to think about Anthropic’s funding than trying to infer any particular investor’s motives from a leaderboard.</li>
+<li><strong>How can a small team run large experiments?</strong> The interesting question about DeepSeek is how directly a researcher can get access to compute. Shortening that decision path is one way to resolve the tension.</li>
+<li><strong>Patient capital versus short cycles:</strong> Commit to a direction for the long haul, say MoE plus RL, but let people scrap individual approaches and try again in the short term. <strong>Be patient with the direction, not with any particular experiment.</strong></li>
+</ul>
+<p>The typical pattern at companies that do poorly is this: <strong>they meet the easy conditions and get dragged down by the hard ones</strong>.</p>
+<p>Here’s my read of the companies, rather than a measurement of their internal processes:</p>
+<ul>
+<li><strong>Meta:</strong> Plenty of compute and patient capital. I’d worry about the length of the decision chain and what a KPI-driven culture does to evaluation.</li>
+<li><strong>Google DeepMind:</strong> Compute, patient capital and strong evaluation. The risk is how long it takes to get decisions across departments.</li>
+<li><strong>DeepSeek:</strong> Short feedback loops and candid evaluation. Rigorous ablations could make up for a compute disadvantage, and the relationship with High-Flyer matters for patient capital.</li>
+<li><strong>Anthropic:</strong> Above average on all four by my reckoning. What I’ll call the speed of admitting mistakes may help offset a disadvantage in scale.</li>
+</ul>
+<h3 id="how-fast-you-admit-youre-wrong">How Fast You Admit You’re Wrong</h3>
+<p>The four conditions above are all on the input side. But good companies also share a trait on the output side: <strong>how long it takes the organization to spot a bad call, own up to it, and change course</strong>.</p>
+<ul>
+<li>You picked the wrong architecture, your scaling hypothesis was wrong, your data recipe was off—how long before people inside acknowledge it?</li>
+<li>Once they do, can they actually stop putting resources into it? Or will they keep soldiering on because of “sunk costs” or because “the team lead has already gone on record backing it”?</li>
+<li>When it’s time to change course, can they reallocate resources quickly, or do they have to go through six months of budget reviews?</li>
+</ul>
+<p>The first four conditions set an organization’s ceiling. <strong>How quickly it admits it’s wrong determines whether it can keep reaching that ceiling.</strong> An organization that repeatedly fails to admit mistakes will gradually pour all its compute and talent into the wrong direction, however much of either it has.</p>
+<p>My hunch about DeepSeek and Anthropic is that part of their speed comes from recognizing dead ends and changing course quickly.</p>
+<p>At a big company, admitting a mistake can be politically expensive. Once a VP has publicly backed a direction, the team starts defending it almost unconsciously, even when the data says it isn’t working. The ability to admit a mistake without taking it personally sets a limit on what the organization can do at the frontier.</p>
+<h3 id="conclusion">Conclusion</h3>
+<p>Back to the question we started with.</p>
+<p>What would I look at first at Meta? Not compute, talent or data. I’d look at <strong>iteration cycles, honest evaluation and the speed of admitting mistakes</strong>.</p>
+<p>At DeepMind? <strong>The cost of coordinating across departments and the speed of admitting mistakes.</strong></p>
+<p>How do I think DeepSeek pulled it off? <strong>Very short decision chains and a willingness to change course can offset disadvantages in compute and capital.</strong></p>
+<p>For a lot of teams playing catch-up, the real bottleneck may be the way the organization is set up. Even talented, hardworking people with plenty of resources can struggle to produce frontier results efficiently in the wrong structure. That’s an organizational design problem.</p>
+<p>You can’t build a great model just by piling on resources or planning it into existence. <strong>It takes an organization that can make a whole set of conflicting conditions work together.</strong></p>
+<hr />
+<p><em>Editorial note: This English edition corrects the GPU ratios, experiment-throughput arithmetic and historical timelines. The resource allocation is an illustrative example, not a verified breakdown of any lab’s budget. The organizational comparisons are interpretations, not internal measurements.</em></p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/2044085421743854182">Read in Chinese</a></footer>
+</body></html>

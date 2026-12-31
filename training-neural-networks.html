@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>Notes on training neural networks for beginners | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/training-neural-networks.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#1-getting-started">1. Getting Started</a></li>
+<li><a href="#2-the-alchemy-of-training-neural-networks">2. The Alchemy of Training Neural Networks</a></li>
+<li><a href="#3-practical-tips-and-tricks">3. Practical Tips and Tricks</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>Notes on training neural networks for beginners</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2021-04-22">Apr 22, 2021</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/367004782">新手炼丹经验总结</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2021-04-22%20%E6%96%B0%E6%89%8B%E7%82%BC%E4%B8%B9%E7%BB%8F%E9%AA%8C%E6%80%BB%E7%BB%93.md">Source on GitHub</a></p>
+<p>The following was written between 2019 and 2021. For my 2025 update, see <a href="gpu-experiments.html">Deep learning when GPUs cost more than researchers</a>.</p>
+<p>It’s been over three years since I got into the alchemy of training neural nets, so I thought I’d share some of what I’ve learned. This post is meant to help beginners avoid a few detours. Veterans, go easy on me:</p>
+<p>This post grew out of an old answer of mine: <a href="https://www.zhihu.com/question/41631631/answer/859040970">What tips do you have for tuning hyperparameters in deep learning (RNNs, CNNs)?</a> You can check out my work on <a href="https://github.com/hzwer">my GitHub</a>. It’s got hyperparameter tuning written all over it, so I do have a bit of experience in that department.</p>
+<h2 id="1-getting-started">1. Getting Started</h2>
+<p>Most of the time, we should be standing on the shoulders of giants. Don’t build castles in the air or reinvent the wheel from scratch. In practice, I’d suggest thinking through two questions: a. Is the problem at hand something a neural network could learn to solve? b. Has anyone done similar work before?</p>
+<p>a. Even if you have data, neural networks aren’t universal problem solvers. A rule of thumb in computer vision is that neural networks generally outperform the average person but fall short of experts. It’s hard to get a feel for what kinds of tasks neural networks <em>can’t</em> learn, but you can usually break a problem down and reduce it to familiar ones. For example, since neural networks can classify images into a thousand categories, training a classifier to tell whether someone is wearing a face mask should be quite doable. And since getting a neural network to generate a single high-resolution image is pretty hard, getting one to generate short Douyin videos end to end is going to be very hard indeed.</p>
+<p>b. A couple of things that’ll really crush your spirits: getting halfway through writing a paper only to discover that someone else published it ages ago; spending a month or so on a project and still falling short of what someone else can produce with a <code>git clone</code> and the click of a button. A literature review and Papers with Code can help you avoid these situations. It’s very important to start from a strong position. For class projects, students often like to pick a lousy baseline and run some rather weak comparisons. In serious research, though, you generally start with a very strong baseline and work on improving it. Try not to do research on toy datasets or tasks like MNIST (with a few exceptions).</p>
+<h2 id="2-the-alchemy-of-training-neural-networks">2. The Alchemy of Training Neural Networks</h2>
+<p>Here are a few principles that have had a big influence on me over the past few years. a. Reproducibility. b. Efficient experiments. c. Sanity checks.</p>
+<p>a. Some folks keep just a handful of copies of their code throughout the entire training process. Each time, they load the weights from the previous run, tweak the code, and put the brew back on the fire. This is colloquially known as <strong>the perpetual brew</strong>. It causes all sorts of problems: you introduce a bug and don’t catch it until much later, by which point you have no idea which experiments it affected; you get a good model, but nobody knows how you got it; you forget what your baseline looked like and can’t tell whether your changes made things better or worse.</p>
+<p>We should do our best to make every model reproducible. In practice, I’d suggest fixing the random seed and leaving the training code alone once a run is underway. When training a new model, make a copy of the old code. Keep a document where you record your experimental results so you can review them later and don’t forget anything. Looking back over your experiment logs often sparks new ideas.</p>
+<p>b. Not every experiment has to produce a good model. <strong>The point of an experiment is to test a hypothesis.</strong> If every experiment takes eight GPUs running for two weeks, the cost in both staff time and computing resources is more than you can afford. Try to keep each experiment under a day on a single GPU. Ideally, you’d get an answer every half day. In theory, the old trick of adding flour when there’s too much water and water when there’s too much flour (adding more data and more compute) can keep pushing your scores up indefinitely. I’d suggest setting a target first, say, comparing methods on a fixed training budget of half a day. Save the big runs for when your experiments are fairly mature. Plenty of papers casually report thousands of GPU-hours, but the authors may well have done a run on that scale only once, right at the end. That doesn’t mean they ran experiments on that scale every time they wanted to test an idea.</p>
+<p>In my experience, it’s best to start with a small backbone and even smaller inputs until you’ve ironed out most of the bugs. Use <code>cProfile</code> to look for performance bottlenecks. In poorly engineered training pipelines, data transfer alone often eats up well over half the time. I once found that one project spent well over half its data processing time calling NumPy’s <code>round</code> function, while another spent most of its time on thread locks. Fixing these issues will save you a lot of effort down the road.</p>
+<p>c. Here are a few classic sanity checks. First, try fitting just one image or a handful of images and inspecting the results visually to see whether the model can overfit as expected. You can also feed the labels straight into the network and see whether it quickly learns the trivial solution. Plot the training and validation loss curves as you train and see whether the gap between them looks reasonable.</p>
+<h2 id="3-practical-tips-and-tricks">3. Practical Tips and Tricks</h2>
+<p>Don’t put too much faith in hyperparameter tuning. If you find that your model is extremely sensitive to all sorts of hyperparameters and you’re having a grand old time trying out different combinations every day, chances are something’s wrong. Maybe there’s a bug in your evaluation script, the task is poorly defined, the data is too dirty, and so on. For example, people used to pay a lot of attention to details like model initialization and input normalization because frameworks and algorithm implementations were still immature back then. These days, frameworks generally have pretty robust defaults for those details, so I wouldn’t pay them any special attention.</p>
+<p>My personal recipe is AdamW for the optimizer (SGD with momentum in a few cases), a cosine learning rate schedule starting at 3e-4 (for SGD, you could start at 0.1), and PReLU for the activation function. Use a batch size of 64 and multiple GPUs if you can. If you’re using PyTorch, remember to use <code>DistributedDataParallel</code>. It’s hard to go too far wrong with these choices. The only thing that’s still a bit of a black art is batch normalization. On some tasks, using it just makes things worse (super-resolution and optical flow estimation, for example), while on others, the model is just plain hard to tune without it. Don’t put too much faith in the “plug-and-play” methods touted by WeChat Official Accounts. I’d steer clear of all those heavily modded optimizers and activation functions and magical attention mechanisms (unless that’s what you’re researching). Stick to methods that plenty of researchers have put to the test.</p>
+<p>If you still suspect there are bugs in your model, I’d suggest checking the following. a. Check that you’re switching between eval and train modes correctly. b. Check that the inputs and outputs of each module in the model fall within the expected ranges. c. Visualize your training data with augmentation applied and see whether it looks the way you’d expect (a quick plug for imgaug here: this open-source data augmentation library performs really well and has few pitfalls).</p>
+<p><strong>May everyone who’s read this far see their model scores go up!</strong></p>
+<h2 id="references">References</h2>
+<p><a href="https://arxiv.org/abs/1812.01187">Bag of Tricks for Image Classification with Convolutional Neural Networks</a>, collection of tricks #1.</p>
+<p><a href="http://210.28.132.67/weixs/project/CNNTricks/CNNTricks.html">Must Know Tips/Tricks in Deep Neural Networks</a>, collection of tricks #2.</p>
+<p><a href="https://zhuanlan.zhihu.com/p/63841572">33 Secrets to Training Neural Networks</a>, collection of tricks #3.</p>
+<p><a href="https://www.jiqizhixin.com/articles/2019-08-20-15">Training on CIFAR-10 in 26 Seconds on a Single GPU</a>, engineering in practice.</p>
+<p><a href="https://arxiv.org/abs/1502.03167?context=cs">Batch Normalization</a>, a bit of black magic, but it’s kept a lot of alchemists fed.</p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/367004782">Read in Chinese</a></footer>
+</body></html>

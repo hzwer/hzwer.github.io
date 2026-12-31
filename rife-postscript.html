@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>RIFE: what I learned writing a paper on optical flow and frame interpolation | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/rife-postscript.html">
+<script defer src="/views.js"></script>
+<style>
+article figure{margin:2em 0}
+article img{display:block;max-width:100%;height:auto;margin:auto}
+article figcaption{margin:10px auto 0;text-align:center;color:#526279;font:15px/1.55 Georgia,serif}
+.oi-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oi-pair.sketches{grid-template-columns:2fr 1fr}
+.oi-pair img{width:100%}
+article a>img{cursor:zoom-in;margin:1.2em auto}
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#measuring-model-speed">Measuring Model Speed</a></li>
+<li><a href="#quantitative-metrics">Quantitative Metrics</a></li>
+<li><a href="#benchmarks-and-sota">Benchmarks and SOTA</a></li>
+<li><a href="#high-resolution-frame-interpolation">High-Resolution Frame Interpolation</a></li>
+<li><a href="#visual-quality">Visual Quality</a></li>
+<li><a href="#a-few-other-questions">A Few Other Questions</a></li>
+<li><a href="#acknowledgments">Acknowledgments</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>RIFE: what I learned writing a paper on optical flow and frame interpolation</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2022-07-14">Jul 14, 2022</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/541457462">RIFE 后记 - 光流插帧论文避坑指南</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2022-07-14%20RIFE%20%E5%90%8E%E8%AE%B0%20-%20%E5%85%89%E6%B5%81%E6%8F%92%E5%B8%A7%E8%AE%BA%E6%96%87%E9%81%BF%E5%9D%91%E6%8C%87%E5%8D%97.md">Source on GitHub</a></p>
+<p>Video frame interpolation has been getting a lot of attention over the past couple of years. I started reading up on the field in late 2019, wrote the first draft of my paper in late 2020, and didn’t get it accepted until 2022. A little plug for our work: <a href="https://github.com/megvii-research/ECCV2022-RIFE/blob/main/README.md">https://github.com/megvii-research/ECCV2022-RIFE</a>.</p>
+<p>Part of the reason it took so long was that I was pretty new to academic research and had no idea how to go about it at first. The other part was that the field had a lot of lingering issues from years past that took me quite a while to get to the bottom of. So I thought I’d write a post to help those who come after me avoid some of the pitfalls I ran into.</p>
+<p><strong>A disclaimer up front: My views may well be one-sided or inaccurate. Readers should use their own judgment.</strong></p>
+<h3 id="measuring-model-speed">Measuring Model Speed</h3>
+<p>DAIN (CVPR ’19) is still a very popular algorithm (currently at 7K stars on GitHub), but it’s well over an order of magnitude too slow to process HD (1080p) video in real time. Our original motivation was to build a fast frame interpolation app. Our paper got torn apart the first two times we submitted it because we’d taken the runtimes from DAIN’s main table, checked only the runtime for SepConv (ICCV ’17), and figured our numbers lined up pretty well. A few other papers reused this table too, including BMBC (ECCV ’20) and ABME (ICCV ’21).</p>
+<p><a href="images/columns/rife-postscript-2.jpg"><img alt="The runtime column in DAIN’s results table" src="images/columns/rife-postscript-2.jpg" /></a></p>
+<p>DAIN’s main table</p>
+<p><a href="images/columns/rife-postscript-3.jpg"><img alt="The runtime column in BMBC’s results table" src="images/columns/rife-postscript-3.jpg" /></a></p>
+<p>BMBC’s main table</p>
+<p><a href="images/columns/rife-postscript-4.jpg"><img alt="The runtime column in ABME’s results table" src="images/columns/rife-postscript-4.jpg" /></a></p>
+<p>ABME’s main table</p>
+<p>What I learned later, though, was that these runtimes had been copied straight from the <a href="https://vision.middlebury.edu/flow/eval/results/results-i1.php">Middlebury website</a>. The numbers were reported for different hardware and software setups and hadn’t been independently verified. <strong>Strictly speaking, you can’t compare them with one another.</strong> Some papers even say in the text that they timed everything on the same hardware, only to report the copied numbers. This is one pitfall you really want to watch out for. I also haven’t been able to reproduce the runtimes reported by BMBC and ABME exactly.</p>
+<p>Getting runtime measurements right is actually a pretty big deal. Take FLAVR, a paper by a big name in the field. It was accepted at CVPR ’21, but the runtime measurements later turned out to be off by two orders of magnitude, invalidating the paper’s central contribution. The paper was withdrawn and resubmitted a few times, but none of those submissions seem to have been accepted. <a href="https://github.com/tarun005/FLAVR/issues/14">https://github.com/tarun005/FLAVR/issues/14</a></p>
+<p><a href="images/columns/rife-postscript-7.jpg"><img alt="Inference speed versus Vimeo90K PSNR for RIFE and competing methods" src="images/columns/rife-postscript-7.jpg" /></a></p>
+<p>Runtime results reported in RIFE (some methods were retrained on Vimeo90K)</p>
+<p>My admittedly radical take is that reporting output quality without runtime is playing dirty. On most tasks, after all, you can always get better results by making the model bigger. Take a look at the speed–quality chart we put together. It wasn’t until we finally split RIFE’s main table into two columns that the reviewers could see that our performance was ahead of the field in some respects.</p>
+<p>If you’re going to report runtimes in the future, you can use EDSC (TPAMI ’21—I wish I’d seen it sooner) or our RIFE paper as a reference. We’ve cross-checked the numbers in several ways, so we can at least be sure there aren’t any major errors. You’re also welcome to use our benchmarking code: <a href="https://github.com/megvii-research/ECCV2022-RIFE/tree/main/benchmark">https://github.com/megvii-research/ECCV2022-RIFE/tree/main/benchmark</a></p>
+<h3 id="quantitative-metrics">Quantitative Metrics</h3>
+<p>PSNR, SSIM, and LPIPS are popular these days, and there are plenty of pitfalls here too. First, most existing work quantizes images to uint8 before computing PSNR, which knocks about 0.03–0.04 dB off the score compared with skipping quantization. We got flak for leaving this step out of the code we originally submitted, and I’ve seen similar discussions in the GitHub issues for a lot of frame interpolation projects. We also found that some older methods, such as Super SloMo and DVF, scored poorly on PSNR mainly because the training datasets available back then were small, not because the methods themselves were outdated.</p>
+<p>Second, there are several ways to compute SSIM, so be sure to watch out for that too. We eventually settled on the MATLAB implementation of SSIM across the board, whereas Simon Niklaus often uses a different one. See the discussion here: <a href="https://github.com/sniklaus/softmax-splatting/issues/24">https://github.com/sniklaus/softmax-splatting/issues/24</a>. Plenty of published papers still mix and match different ways of computing SSIM, though.</p>
+<p>Third, for LPIPS, the default should be to clone the code from the official GitHub repo and use AlexNet. Some papers do it differently. See, for example, an issue I once opened in the CDFI repo: <a href="https://github.com/tding1/CDFI/issues/6">https://github.com/tding1/CDFI/issues/6</a>.</p>
+<p>When I come across these mistakes as a reviewer, I usually just point them out, but sticklers for detail can be pretty unforgiving. (I’ve seen some papers get absolutely torn apart by other reviewers.)</p>
+<p>A couple of bonus tricks for boosting PSNR: One is to swap out the L1 loss during training for <a href="https://github.com/megvii-research/ECCV2022-RIFE/blob/19b903effb008cefbffaea2c4a0b877beaece6b1/model/laplacian.py">Laplacian L1 loss</a>, though the gain in PSNR comes at the cost of somewhat blurrier images. Another is to add <a href="https://github.com/megvii-research/ECCV2022-RIFE/blob/0e241367847a0895748e64c6e1604c94db54d395/model/loss.py#L20">census loss</a> during training (called Ternary in the link), a trick I originally picked up from papers on unsupervised optical flow.</p>
+<h3 id="benchmarks-and-sota">Benchmarks and SOTA</h3>
+<p>As far as I know, there are two popular sets of benchmarks at the moment. The first is Middlebury + UCF101 + Vimeo90K, which DAIN, CAIN, and SoftSplat all use.</p>
+<p>I’m not a big fan of Middlebury, mainly because it has so few images that it’s hard to get a good sense of model performance. Here’s another little trick: Using 90-degree rotations for data augmentation during training can improve your Middlebury scores quite a bit. Vimeo90K is the benchmark I put the most stock in. It has lots of images and does a good job of distinguishing between models. When I first started chasing higher scores, I noticed that SoftSplat (CVPR ’20) had reported 36.1 dB. It actually took the rest of the field about two years to more or less hit that mark. My guess is that they used a lot of tricks to get there, and it looks like nobody’s managed to match SoftSplat’s accuracy and speed at the same time yet. Another thing to watch out for is that the Vimeo90K results reported in FLAVR (and cited by Video Frame Interpolation Transformer, CVPR ’22) were obtained by training on a larger version of Vimeo90K. FLAVR’s table has also drawn some flak for unfair comparisons.</p>
+<p>The other set includes GOPRO, Adobe240, DAVIS, and the like for multi-frame interpolation. See QVI (NeurIPS ’19) for an example. I’m not particularly familiar with these. The community still hasn’t quite figured out how to compare methods that take multiple frames and output multiple frames with those that take two frames and output one. My take is that there’s no need to compare them, just as there’s no need to compare single-image super-resolution with video super-resolution. Or you could stick to one class of methods for the main comparison table and report results for the other in an appendix or somewhere less prominent. That works pretty well too.</p>
+<h3 id="high-resolution-frame-interpolation">High-Resolution Frame Interpolation</h3>
+<p>XVFI (ICCV ’21), a paper on frame interpolation using a 4K dataset, was selected for an oral presentation. A few recent papers have also used the Xiph dataset proposed in SoftSplat. My feeling about high-resolution frame interpolation is that for most methods, you can get a substantial performance boost simply by estimating optical flow on downsampled images and then scaling it back up. The fundamental reason earlier methods did poorly was simply that the training images were all small, so the models had never seen motion spanning hundreds of pixels. You can give the dataset proposed in XVFI a try too, though personally I think you get more out of adding data augmentation to Vimeo90K.</p>
+<p>So these days I’m a little skeptical of papers on optical flow estimation for so-called large displacements. If you really want to make a convincing case, estimating optical flow for tiny, fast-moving objects in high-resolution images might be a better bet.</p>
+<h3 id="visual-quality">Visual Quality</h3>
+<p>Most people working in low-level vision have probably heard that PSNR doesn’t correlate positively with visual quality. In super-resolution, high-PSNR results can look like oil paintings. In frame interpolation, they can look blurry. That’s why a lot of papers also report LPIPS.</p>
+<p>There’s a well-known paper called <a href="https://arxiv.org/abs/1711.06077">The Perception-Distortion Tradeoff</a> that points out the conflict between perceptual quality and PSNR. Still, a higher PSNR generally indicates a better model, and all you need to do is swap out the pixel-wise loss for something like <a href="https://github.com/megvii-research/ECCV2022-RIFE/blob/0e241367847a0895748e64c6e1604c94db54d395/model/loss.py#L98">perceptual loss</a> during training. So I think it’s still reasonable for papers to keep chasing higher PSNR scores for now and leave some of the hard cases for when it’s time to deploy the model in production.</p>
+<p>Anime frame interpolation is another pretty popular area. How best to use the available anime frame interpolation datasets and what special techniques the task calls for are still open questions.</p>
+<h3 id="a-few-other-questions">A Few Other Questions</h3>
+<ul>
+<li>Why do frame interpolation papers use so little data augmentation?</li>
+</ul>
+<p>My impression is that most models already struggle to make full use of the original dataset, so adding augmentation without extending training time to match usually hurts performance.</p>
+<ul>
+<li>Any tips for building a frame interpolation app?</li>
+</ul>
+<p>As mentioned above, start by switching to <a href="https://github.com/megvii-research/ECCV2022-RIFE/blob/0e241367847a0895748e64c6e1604c94db54d395/model/loss.py#L98">perceptual loss</a>, or a combination of <a href="https://github.com/megvii-research/ECCV2022-RIFE/blob/0e241367847a0895748e64c6e1604c94db54d395/model/loss.py#L98">perceptual loss</a> and L1 loss.</p>
+<p>Use resizing and translation for data augmentation, increase the training time severalfold, and, if you don’t mind the extra hassle, ideally switch to the seven-frame version of Vimeo90K.</p>
+<p>Adding smoothness constraints to the optical flow can help correct some of the stranger warping artifacts.</p>
+<ul>
+<li>To be continued in the comments</li>
+</ul>
+<h3 id="acknowledgments">Acknowledgments</h3>
+<p>In addition to thanking my fellow RIFE authors and contributors, I’d like to give special thanks to my friends <a href="https://scholar.google.com/citations?user=83WWEs4AAAAJ&amp;hl=en">Li Siyao</a>, <a href="https://github.com/Xianhang">Xianhang Cheng</a>, and <a href="https://scholar.google.com.hk/citations?user=liaSLT8AAAAJ&amp;hl=zh-CN">Kunming Luo</a> for their help.</p>
+<h3 id="references">References</h3>
+<p>Here are the papers mentioned in this post, with their full titles and links, in no particular order:</p>
+<p>SepConv: <a href="https://arxiv.org/pdf/1708.01692v1.pdf">Video Frame Interpolation via Adaptive Separable Convolution</a></p>
+<p>DAIN: <a href="https://arxiv.org/abs/1904.00830">Depth-Aware Video Frame Interpolation</a></p>
+<p>DVF: <a href="https://arxiv.org/abs/1702.02463">Video Frame Synthesis using Deep Voxel Flow</a></p>
+<p>CAIN: <a href="https://ojs.aaai.org/index.php/AAAI/article/view/6693">Channel Attention Is All You Need for Video Frame Interpolation</a></p>
+<p>EDSC: <a href="https://arxiv.org/abs/2006.08070">Multiple Video Frame Interpolation via Enhanced Deformable Separable Convolution</a></p>
+<p>SoftSplat: <a href="https://arxiv.org/abs/2003.05534">Softmax Splatting for Video Frame Interpolation</a></p>
+<p>QVI: <a href="https://arxiv.org/abs/1911.00627">Quadratic Video Interpolation</a></p>
+<p>BMBC: <a href="https://www.ecva.net/papers/eccv_2020/papers_ECCV/papers/123590103.pdf">BMBC: Bilateral Motion Estimation with Bilateral Cost Volume for Video Interpolation</a></p>
+<p>ABME: <a href="http://openaccess.thecvf.com/content/ICCV2021/html/Park_Asymmetric_Bilateral_Motion_Estimation_for_Video_Frame_Interpolation_ICCV_2021_paper.html">Asymmetric Bilateral Motion Estimation for Video Frame Interpolation</a></p>
+<p>XVFI: <a href="https://arxiv.org/abs/2103.16206">XVFI: eXtreme Video Frame Interpolation</a></p>
+<p>RIFE: <a href="https://arxiv.org/pdf/2011.06294.pdf">Real-Time Intermediate Flow Estimation for Video Frame Interpolation</a></p>
+<p><strong>Here’s to more progress for the community, and best of luck to all those who follow in our footsteps with their research!</strong></p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/541457462">Read in Chinese</a></footer>
+</body></html>

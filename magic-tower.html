@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>Ten years after my failed attempt at a Magic Tower AI, GPT wrote a hierarchical search in two days | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/magic-tower.html">
+<script defer src="/views.js"></script>
+<style>
+.data-table{overflow-x:auto}table{border-collapse:collapse;font:15px/1.5 Arial,sans-serif;min-width:620px}td,th{padding:9px;border-bottom:1px solid #dce1e5}th{background:#f2f5f8;text-align:left}
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#childhood-memories">Childhood Memories</a></li>
+<li><a href="#wishing-for-a-magic-tower-ai">Wishing for a Magic Tower AI</a></li>
+<li><a href="#how-gpts-thinking-evolved">How GPT’s Thinking Evolved</a></li>
+<li><a href="#a-change-of-heart">A Change of Heart</a></li>
+<li><a href="#closing-thoughts">Closing Thoughts</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>Ten years after my failed attempt at a Magic Tower AI, GPT wrote a hierarchical search in two days</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2026-12-29">Dec 29, 2026</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/2121204369081357900">[大模型 72] GPT 两天写的分层搜索，我十年前没写出来的魔塔 AI</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2026-12-29%20%5B%E5%A4%A7%E6%A8%A1%E5%9E%8B%2072%5D%20GPT%20%E4%B8%A4%E5%A4%A9%E5%86%99%E7%9A%84%E5%88%86%E5%B1%82%E6%90%9C%E7%B4%A2%EF%BC%8C%E6%88%91%E5%8D%81%E5%B9%B4%E5%89%8D%E6%B2%A1%E5%86%99%E5%87%BA%E6%9D%A5%E7%9A%84%E9%AD%94%E5%A1%94%20AI.md">Source on GitHub</a></p>
+<p>Previously in this column: <a href="research-skills.html">GPT Read All My Articles and Projects and Put Together a Set of Research Skills for Me</a></p>
+<p>Resources for this post: <a href="https://github.com/hzwer/MotaPlan">https://github.com/hzwer/MotaPlan</a></p>
+<p>TL;DR:</p>
+<blockquote>
+<p>Ten years ago, I wanted to write a Magic Tower AI. Back then, the one I cobbled together by hand couldn’t even make it to the 10th floor. Recently, I made a wish to GPT-6.3 Astra, and two days and 400-plus iterations later, it had put together a Magic Tower AI that could optimize for eight different objectives and make the community leaderboards in several categories.<br />
+Along the way, GPT kept coming up with hypotheses, designing experiments, and overturning its own conclusions. Sometimes it would backtrack hundreds of steps just to squeeze out an extra 6 HP. Other times, to earn more gold, it would first accept a route that left it with less gold. Basically, it was doing research inside Magic Tower.</p>
+</blockquote>
+<h3 id="childhood-memories">Childhood Memories</h3>
+<p>I have fond childhood memories of Magic Tower. It might have been the first classic RPG I ever played.</p>
+<p>The beauty of this game is that a greedy player like me will start out putting points into defense to save HP, only to run into a monster somewhere down the line whose defense is too high to deal any damage to it. Then I have to go back and rethink how I spent my stat points two hours earlier.</p>
+<p>You make all these little decisions about what to optimize and how to allocate resources, refining your route bit by bit. Then, at certain critical moments, you have to scrap your earlier plans and start over. It’s agonizing but addictive.</p>
+<p>Ten years ago, I was already wondering: How would you build a Magic Tower AI?</p>
+<p>Back in the days of coding everything by hand, it was clearly too hard. Beating Magic Tower takes thousands of reasonably good decisions.</p>
+<p>Whether I used tree search or state-compressed dynamic programming, I could only look a few steps ahead.</p>
+<p>I gave it a shot once. Didn’t make it to the 10th floor.</p>
+<p>As for handcrafting an evaluation function, the rules were just too complicated. It’s not like Tetris, where you can write a few simple algorithms to compute the features.</p>
+<p>What if we tried reinforcement learning? There’d still be an enormous amount of design work. We might need a separate model for every few floors, not to mention having to manually feed in a bunch of weird features and put a lot of work into designing reward functions.</p>
+<p>And even if it learned to play, then what? Chances are it would just overfit to a single sequence of more than 10,000 steps, memorizing it in a way that would be impossible to interpret.</p>
+<p>So the idea stayed on the back burner.</p>
+<h3 id="wishing-for-a-magic-tower-ai">Wishing for a Magic Tower AI</h3>
+<p>Recently, I started following how frontier AI models were doing at playing games and decided to give this problem another shot.</p>
+<p>If I made a wish to gpt63astra, what kind of Magic Tower AI could it put together for me? (I went with the classic 50-floor version.)</p>
+<p>I asked it to design a system that could beat the game while optimizing for any of eight different objectives, without memorizing a walkthrough and with as little hardcoding as possible.</p>
+<p>The objectives included the popular ones in the community: maximizing HP, attack, defense, yellow keys, and gold, and minimizing the number of monsters killed.</p>
+<p>I also threw in two I came up with off the top of my head: taking the fewest steps and leaving the most slimes alive at the end of the game.</p>
+<p>The AI would write an algorithm, watch how the game played out, draw lessons from what it saw, and then write a new algorithm. That was the whole process.</p>
+<p>GPT’s initial idea was also to design some heuristic functions and search ahead. After nearly two hours of tinkering, it finally made it to the 11th floor. With 2 HP left.</p>
+<p>After watching it go round and round for ages, I saw it find its first winning route in version 182, with 8,095 HP left. It kept iterating until around version 400 and got that up to over 20,000 HP. Here’s the algorithm it ended up implementing: <a href="https://github.com/hzwer/MotaPlan#%E6%A0%B8%E5%BF%83%E7%AE%97%E6%B3%95">https://github.com/hzwer/MotaPlan#核心算法</a></p>
+<p>Here’s roughly how it did on the true ending of the vanilla game. It’s still some way behind the community’s top players on several of the popular objectives, but it does pretty well against humans on more niche metrics like monsters left alive.</p>
+<div class="data-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Objective</th>
+<th>GPT’s Result</th>
+<th>Community Record</th>
+<th>Community Rank</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HP remaining ↑</td>
+<td>23,883</td>
+<td>41,656</td>
+<td>Outside the top 5</td>
+</tr>
+<tr>
+<td>Attack ↑</td>
+<td>437</td>
+<td>523</td>
+<td>Outside the top 5</td>
+</tr>
+<tr>
+<td>Defense ↑</td>
+<td>587</td>
+<td>655</td>
+<td>Tied for 5th</td>
+</tr>
+<tr>
+<td>Yellow keys remaining ↑</td>
+<td>17</td>
+<td>57</td>
+<td>Tied for 3rd</td>
+</tr>
+<tr>
+<td>Gold remaining ↑</td>
+<td>8,209</td>
+<td>16,988</td>
+<td>3rd</td>
+</tr>
+<tr>
+<td>Monsters left alive in the entire tower ↑</td>
+<td>113</td>
+<td>214</td>
+<td>2nd</td>
+</tr>
+<tr>
+<td>Slimes left alive ↑</td>
+<td>28</td>
+<td>No leaderboard yet</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Steps taken ↓</td>
+<td>8,071</td>
+<td>No leaderboard yet</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>MotaPlan combines <strong>graph search, policy extraction, and local optimization</strong>. It uses breadth-first search to compute the safely reachable area and abstracts tile-by-tile movement into high-level actions such as fighting, opening doors, trading, and using items. It takes a greedy approach to collecting resources when there’s no risk involved, filtering the remaining actions through heuristic ranking and a shared decision tree. The tree encodes local decision rules extracted from winning plans generated and optimized by the solver. It selects actions based on character stats, resource reserves, combat costs, map structure, and the optimization objective.<br />
+At runtime, the agent starts a new game and recomputes the reachable area and candidate actions after each interaction. All eight objectives share the same decision logic, with features representing the current objective steering the agent’s preferences. To improve movement efficiency, it also performs local route optimization subject to the constraint that game states remain equivalent. Finally, it verifies the results by replaying the run in the original game.</p>
+</blockquote>
+<p>Here’s the basic design:</p>
+<div class="data-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Approach</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Map reachability</td>
+<td>BFS</td>
+</tr>
+<tr>
+<td>Action space compression</td>
+<td>Interaction frontier generation</td>
+</tr>
+<tr>
+<td>Combat prediction</td>
+<td>Exact simulation of game rules</td>
+</tr>
+<tr>
+<td>Action selection</td>
+<td>CART decision tree</td>
+</tr>
+<tr>
+<td>Multi-objective control</td>
+<td>Goal-conditioned policy</td>
+</tr>
+<tr>
+<td>Item use</td>
+<td>Trial runs on a copy of the simulator</td>
+</tr>
+<tr>
+<td>Route optimization</td>
+<td>Local optimization subject to state equivalence</td>
+</tr>
+<tr>
+<td>Result verification</td>
+<td>Replay in the original game using Playwright</td>
+</tr>
+</tbody>
+</table></div>
+<p>gpt63astra’s self-assessment:</p>
+<blockquote>
+<p>If you look at MotaPlan as a Magic Tower player, it’s already good enough to make the leaderboards in multiple categories. It’s well beyond the point of merely being able to beat the game.<br />
+If you look at it as an AI research project, it’s done an excellent job of solving the problems of action abstraction, learning from demonstrations, and reliable execution in a long-horizon game. But it has yet to demonstrate a solution to the hardest part: <strong>independently discovering global resource allocation plans better than those of the very best human players</strong>.</p>
+</blockquote>
+<h3 id="how-gpts-thinking-evolved">How GPT’s Thinking Evolved</h3>
+<p>So is it still memorizing a walkthrough? In a sense, yes.</p>
+<p>Humans have to scout ahead and remember a few things too. If you don’t look at the maps ahead, there’s always a chance you’ll run into a monster that invalidates every decision you’ve made so far.</p>
+<p>GPT’s decision tree doesn’t read the current step number, nor does it directly read which floor, row, or column it’s on. Instead, it decides what to do next based on the local map, character stats, and available resources.</p>
+<p>It mainly adjusted its algorithms in response to things it discovered while playing. We can put together a record of those discoveries:</p>
+<div class="data-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Gameplay Tip GPT Figured Out</th>
+<th>How It Changed Its Algorithm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Around v22</td>
+<td>Don’t drink every potion you see. Just drink enough to stay alive.</td>
+<td>Treated the choice of which potions to drink as a knapsack problem, using dynamic programming before each fight to find a combination that would just barely keep it alive.</td>
+</tr>
+<tr>
+<td>v43</td>
+<td>Having money and keys doesn’t mean you’re making good progress.</td>
+<td>Discovered that the value model rated having two blue keys but no sword higher than having already picked up the sword. Removed temporary resource features and switched to evaluating progress based on permanent stat gains and abilities unlocked through the story.</td>
+</tr>
+<tr>
+<td>v107</td>
+<td>Two identical monsters, but which one you fight can make a world of difference.</td>
+<td>Found two fights with identical model scores. Added a four-step local lookahead and discovered that one route opened up access to four yellow keys.</td>
+</tr>
+<tr>
+<td>v108</td>
+<td>Whether you can beat a monster now may have been decided a dozen stat upgrades ago.</td>
+<td>Held the timing and location of shop visits fixed, revisited the last 11 purchases, and considered all 177,147 possible allocations across attack, defense, and HP.</td>
+</tr>
+<tr>
+<td>v115–116</td>
+<td>Just because you can get to a piece of equipment doesn’t mean you can get back out with it.</td>
+<td>Discovered that picking up a shield cut off its escape route. Added a check to make sure a safe route remained open after an event was triggered.</td>
+</tr>
+<tr>
+<td>v167</td>
+<td>Which floor gives you the most bang for your earthquake scroll?</td>
+<td>Stopped specifying where to use it in advance and directly compared the effects of using it on 47 reachable floors.</td>
+</tr>
+<tr>
+<td>v177–179</td>
+<td>Getting greedy over a potion dozens of floors ago might leave you stranded at the end.</td>
+<td>After getting the item that lets you descend a floor, discovered it was short a yellow key for the trip back. Backtracked and revised the route to avoid opening doors earlier in the run just to get potions. That left it 59 gold short, so it had to rework its supply route too.</td>
+</tr>
+<tr>
+<td>v192</td>
+<td>Sometimes a yellow key is worth 3,000 HP.</td>
+<td>Saved a yellow key to open a door to some supplies, defeated a Dark Knight without taking damage, and picked up three blue potions, raising its final HP from 9,595 to 12,595.</td>
+</tr>
+<tr>
+<td>v207</td>
+<td>Instead of selling keys, use them to make money.</td>
+<td>Compared keeping the keys, selling them, and opening doors to collect resources. Two yellow keys would fetch 200 gold if sold outright, but opening doors with them could earn 240.</td>
+</tr>
+<tr>
+<td>v380</td>
+<td>Sometimes all that stands between you and a god-tier route is 14 gold.</td>
+<td>After taking a detour to pick up a shield, discovered it was 14 gold short for a later transaction. Moved a fight with a Slime King up in the sequence and ended the run with an extra 5,276 HP.</td>
+</tr>
+<tr>
+<td>v383–384</td>
+<td>Want more gold? First accept a route that leaves you with less.</td>
+<td>A detour cost it 80 gold but gained it 6,898 HP. Kept that branch and reallocated stat points, discovering it could skip one attack upgrade and ultimately come out 1,260 gold ahead.</td>
+</tr>
+<tr>
+<td>v386</td>
+<td>Even a 6 HP shortfall is worth backtracking hundreds of steps for.</td>
+<td>Tried switching one defense upgrade to attack, only to die partway through the run because it was 6 HP short. Eventually moved a percentage-based blessing 222 actions earlier, survived, and finished with higher attack.</td>
+</tr>
+<tr>
+<td>v388</td>
+<td>The best route right now isn’t necessarily the one with the most room for improvement.</td>
+<td>Nothing it tried on the route that left 15 yellow keys worked. Went back to an earlier route with only 14, reworked how it got the shield, adjusted its purchases, and ended up with 17.</td>
+</tr>
+<tr>
+<td>v392</td>
+<td>Pick up a potion later and you might end up with more HP.</td>
+<td>Tried 2,141 route modifications and accepted just one: delaying pickup of a red potion by 110 actions, for an extra 150 HP at the end.</td>
+</tr>
+<tr>
+<td>v400</td>
+<td>Of course you should take a percentage-based blessing as late as possible, assuming you can stay alive that long.</td>
+<td>Got the holy water earlier to stay alive without taking the blessing early. Delayed the blessing until after the last shop visit, raising attack from 430 to 437.</td>
+</tr>
+<tr>
+<td>v404</td>
+<td>To spare a single skeleton, you can sell a key first and then go pick up another one somewhere else.</td>
+<td>Analyzed the failure logs and found that 53 attempts to salvage the run had all gotten stuck at the same yellow door. Added a mechanism for picking up replacement keys after selling them, left more than 100 monsters alive for the first time, and finished the round with 113.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="a-change-of-heart">A Change of Heart</h3>
+<p>Notice the reversal between v386 and v400.</p>
+<p>In the first stage, GPT discovered that it should take the blessing (a percentage boost) earlier.</p>
+<p>The payoff from a percentage-based blessing depends on your current stats, so in theory, of course, the later you take it, the better.</p>
+<p>But when it tried switching one shop upgrade from defense to attack, it ran into a fight it couldn’t survive. It was just 6 HP short.</p>
+<p>So it tried taking the blessing earlier.</p>
+<p>Out of 1,343 tests, only one plan was accepted: moving the blessing 222 actions earlier. It beat the game with 430 attack.</p>
+<p>In the second stage, GPT discovered that it should take the blessing later after all.</p>
+<p>As it kept digging, it found another way to solve the mid-run HP shortage: drink the holy water earlier.</p>
+<p>That meant it no longer had to take the blessing early.</p>
+<p>So it pushed the blessing all the way back to after the last shop visit and ended up with 437 attack.</p>
+<p>Now that’s doing research inside Magic Tower.</p>
+<h3 id="closing-thoughts">Closing Thoughts</h3>
+<p>All in all, for now this is just an experiment in an agent’s engineering chops, along the lines of a recent piece by <a href="https://www.zhihu.com/people/0a3cffd4427c90a63911fcff9c9c99b6">@Trinkle</a> that sparked a lot of discussion:</p>
+<p><a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a></p>
+<p>I think this setup makes for a great playground. For instance, we could easily study what happens if we hardcode a strategy from one of the community’s top players. We could compare “buy two attack upgrades in each of Zones 2 and 4” with “buy two attack upgrades in Zone 2 and go all in on defense in Zone 4” and see how that affects the results on each leaderboard.</p>
+<p>Development timeline</p>
+<div class="data-table" tabindex="0"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>What GPT Was Up To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v2</td>
+<td>Tried handcrafting an evaluation function and running a search</td>
+</tr>
+<tr>
+<td>v8</td>
+<td>Trained a decision tree with 90% top-3 accuracy that couldn’t actually beat the game</td>
+</tr>
+<tr>
+<td>v22</td>
+<td>Reached the 11th floor with 2 HP left</td>
+</tr>
+<tr>
+<td>v43</td>
+<td>Discovered that the value function it had trained thought not having a sword was better than having one</td>
+</tr>
+<tr>
+<td>v106</td>
+<td>Reached the 36th floor and ran out of all three colors of keys</td>
+</tr>
+<tr>
+<td>v108</td>
+<td>Started revisiting the last 11 purchases, considering 177,147 ways to allocate stat points</td>
+</tr>
+<tr>
+<td>v177</td>
+<td>Almost beat the game, only to discover it was one yellow key short</td>
+</tr>
+<tr>
+<td>v182</td>
+<td>Beat the game for the first time, with 8,095 HP</td>
+</tr>
+<tr>
+<td>v331</td>
+<td>Froze the entire algorithm for the first time and had it beat the game on its own from a fresh start</td>
+</tr>
+<tr>
+<td>v392</td>
+<td>Got HP up to 23,883</td>
+</tr>
+<tr>
+<td>v405</td>
+<td>Left 113 monsters alive, including 28 slimes</td>
+</tr>
+<tr>
+<td>v437</td>
+<td>Distilled a single decision tree to handle all eight objectives</td>
+</tr>
+</tbody>
+</table></div>
+<p>If we wanted to go after the leaderboards, we could also take existing routes from top human players and use brute-force search to optimize them. I haven’t tried that yet.</p>
+<p>What I find interesting is that I actually ended up with a working AI built from a bunch of simple algorithms and very little hardcoding. GPT doesn’t know any more about basic algorithms than I do, but it can squeeze what might have been several months of coding for me into two days.</p>
+<p>That said, we can also see pretty clearly where heuristics hit their ceiling. Heuristics are good at exploiting patterns we already know about. Neural networks are good at discovering patterns in data that we don’t know how to describe. I still think neural networks are more fundamental.</p>
+<p>And a sufficiently powerful neural network can itself serve as a system for automatically designing specialized heuristics.</p>
+<p>For now, it seems there are still relatively few real-world problems that heuristics can solve. You’ll find more of them in games.</p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/2121204369081357900">Read in Chinese</a></footer>
+</body></html>

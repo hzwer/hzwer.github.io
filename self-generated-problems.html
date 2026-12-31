@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>When AI can improve by setting its own problems, what’s worth working on? | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/self-generated-problems.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#hard-problems-start-to-matter">Hard Problems Start to Matter</a></li>
+<li><a href="#starting-from-existing-human-work">Starting from Existing Human Work</a></li>
+<li><a href="#surface-level-pitfalls-in-the-task-generation-pipeline">Surface-Level Pitfalls in the Task Generation Pipeline</a></li>
+<li><a href="#getting-the-task-right-isnt-enough">Getting the Task Right Isn’t Enough</a></li>
+<li><a href="#on-taste">On Taste</a><ul>
+<li><a href="#the-harder-part-is-judging-whats-worth-doing">The Harder Part Is Judging What’s Worth Doing</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>When AI can improve by setting its own problems, what’s worth working on?</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2026-09-30">Sep 30, 2026</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/2088591812042794062">[大模型 65] 当AI 可以造题自进化，什么值得做？</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2026-09-30%20%5B%E5%A4%A7%E6%A8%A1%E5%9E%8B%2065%5D%20%E5%BD%93AI%20%E5%8F%AF%E4%BB%A5%E9%80%A0%E9%A2%98%E8%87%AA%E8%BF%9B%E5%8C%96%EF%BC%8C%E4%BB%80%E4%B9%88%E5%80%BC%E5%BE%97%E5%81%9A%EF%BC%9F.md">Source on GitHub</a></p>
+<p>I work on LLM agent capabilities at 阶跃星辰, and lately I’ve been sorting out my thoughts on using AI to generate tasks. Previously in this column: <a href="talking-with-opus.html">Discussing LLM R&amp;D with Claude Opus</a></p>
+<blockquote>
+<p>Getting AI to come up with a task is no longer hard. Getting AI to come up with a good task is still very hard.<br />
+A good task for training frontier agents has to meet three criteria: it’s worth doing, it’s genuinely hard, and we can tell whether the agent did a good job. In this post, I’ll start with how to draw on existing human work to generate tasks, then look at how to get tasks to grow harder on their own, and finally discuss AI’s sense of taste.</p>
+</blockquote>
+<p>I was already using AI to generate coding problems back in 2023. Even then, GPT-4 could churn out problems that asked a model to implement a function. My hard drive quickly filled up with them.</p>
+<p>LLMs were still relatively weak back then, and people were more concerned with how to give them enough correct training data. As long as the problems were sound and the answers were correct, we figured there had to be some value in generating more of them, even if they were easy.</p>
+<p>But when we took a closer look, we found that while we could seemingly generate over ten thousand problems a day, only a few hundred were fundamentally different. Five hundred of them were about generating the Fibonacci sequence alone.</p>
+<p>Asking the model to keep rewriting them just got us the same problems in different packaging.</p>
+<p>Later, models like o1 and R1 came along, bringing marked improvements in following complex instructions and reasoning over long horizons. We could now plug AI task generation into more complex production pipelines.</p>
+<p>Meanwhile, the results of reinforcement learning on reasoning tasks in 2025 showed us that models don’t necessarily need an endless supply of easy problems. What matters more is a small number of sufficiently hard ones.</p>
+<h2 id="hard-problems-start-to-matter">Hard Problems Start to Matter</h2>
+<p>Even today’s frontier AI models, including Fable and GPT-6, can only take over part of the work experts do in certain fields. But people have come to realize that AI could surpass us much more broadly.</p>
+<p>When it comes to improving model capabilities, pretty much any small open-source model can breeze through the easy problems. People intuitively feel there’s little point in generating huge quantities of them.</p>
+<p>A hard problem, perhaps even an open problem for which no optimal solution is yet known, might elicit a wide variety of chains of thought and problem-solving strategies that play out over very long horizons: exploring, making mistakes, correcting them, and replanning.</p>
+<p>That gives us a better chance of picking out the parts worth keeping.</p>
+<p>A good task for training frontier agents has to meet three criteria:</p>
+<p>It’s worth doing, it’s genuinely hard, and we can tell whether the agent did a good job.</p>
+<h2 id="starting-from-existing-human-work">Starting from Existing Human Work</h2>
+<p>AI still has a hard time coming up with a high-value problem out of thin air, so the most practical approach is still to start from the “problem spaces” humans have built up over the years.</p>
+<p>At least these are problem spaces humans have actually explored, so they’re more grounded in reality than problems a model dreams up from scratch.</p>
+<p>Humans have already put together plenty of problem sets, from introductory materials across all sorts of disciplines to competition problems.</p>
+<p>Although frontier models already breeze through a large share of them, there’s still something we can get out of them, for instance by extending the original problems.</p>
+<p>See <a href="https://www.zhihu.com/question/2083930184395372278/answer/2083981293298120337">What do you make of a Zhihu contributor using GPT-6-Astra to set a new algorithmic complexity record for an informatics contest problem?</a> We can set the model more ambitious goals, like improving on the best-known algorithmic complexity for a competitive programming problem.</p>
+<p>A paper or an open-source project contains lots of problems people have solved.</p>
+<p>We could, for instance, ask the model to reproduce the steps in a paper, resolve outstanding issues in a project, develop new features, or even implement the entire project from scratch.</p>
+<p>The companies developing these models have probably all crawled GitHub from end to end by now. GitHub hosts a vast body of real software engineering work, which gives the field a huge, ready-made repository of human work that AI can learn from and reproduce. That makes it easy for AI to advance by leaps and bounds in software engineering.</p>
+<p>If we start from the desired end result, we could ask the model to recreate a slide deck, a web page, or a game. And if we have high-quality human work to compare its output against, we can devise all sorts of ways to evaluate it and guide the model’s improvement.</p>
+<p>Simply asking a model to come up with a really hard problem usually doesn’t work all that well.</p>
+<p>What often works better is to start with the germ of a problem, then have a human guide the AI on how to make it harder.</p>
+<h2 id="surface-level-pitfalls-in-the-task-generation-pipeline">Surface-Level Pitfalls in the Task Generation Pipeline</h2>
+<p>How do we design a coherent task at the right level of difficulty for a model, while still being able to check whether the agent has completed it, or at least made progress on it?</p>
+<p>When an agent fails to solve a problem, how do we know it’s really because the agent can’t solve it, rather than because there’s something wrong with the problem we set?</p>
+<p><strong>Quality of the task description</strong></p>
+<p>The description of the background, goals, constraints, or deliverables may be unclear, leaving the agent to guess blindly as it works through the task.</p>
+<p>Sometimes that lack of clarity is hard to spot. Say the task expects the agent to call a function in a particular package, but the package recently renamed the function.</p>
+<p>To the model that generated the task, it makes perfect sense. The agent, on the other hand, has no idea how to tackle it.</p>
+<p><strong>Internal consistency</strong></p>
+<p>If a task has three basic components—the task description, the verification method, and the solution—there can be inconsistencies among the three.</p>
+<p>Say a task asks the agent to install a software package. We expect the agent to download it using a package manager, and we verify the installation by checking the version number in a particular file. But sometimes the agent goes and builds the project from source instead. The file layout is different, so the installation might fail our correctness check.</p>
+<p>In a case like this, we might mistakenly think we’ve come up with a good task right at the edge of the agent’s capabilities, one it sometimes gets right and sometimes gets wrong.</p>
+<p><strong>Preventing cheating</strong></p>
+<p>Automated task generation can leave the solution or related information lying around in the environment. Agents also have all sorts of other ways to cheat. They might access the internet, fake deliverables, or tamper with the test environment.</p>
+<p>Train on enough tasks like these and your benchmark scores will go through the roof, but your agent will be finding ways around the rules left and right.</p>
+<h2 id="getting-the-task-right-isnt-enough"><strong>Getting the Task Right Isn’t Enough</strong></h2>
+<p>Even when the task itself is unambiguous, it’s hard for a verification function to cover everything we actually want to check.</p>
+<p>In software development, for instance, we have all sorts of implicit requirements around compatibility, readability, extensibility, and portability. It’s hard to capture all of that in tests.</p>
+<p>A score can’t capture the diversity of a task’s solution space, either. Truly valuable tasks often leave a lot of room for exploration.</p>
+<p>Given the same goal, an agent can try different hypotheses, tools, and plans of action. It can also fail in different ways, make corrections, and try again.</p>
+<p>That way, what we get isn’t just a final answer. We also get to see lots of different ways of working through the problem, which we can sift through for new solutions, new combinations, and possibilities that had gone unnoticed.</p>
+<h2 id="on-taste">On Taste</h2>
+<p>AI can do a lot of things now, but its taste is often off.</p>
+<p>I originally gave AI the outline of this post and had it write the whole thing. Only a handful of sentences were usable, and I don’t know how to teach it to pick out the good paragraphs.</p>
+<p>I discussed this in <a href="https://www.zhihu.com/question/1962444467077358693/answer/2044182974472639610">Do you think AI coding will really replace programmers someday?</a>:</p>
+<p>When I have AI write code for me, it really can turn out thousands of lines in an hour. But unless I make suggestions, it’s completely incapable of coming up with a sensible high-level design. Ask it about the principles of good project design and it sounds like it knows a lot more than I do. Then I have to go back and forth with it over the concrete changes, one by one.</p>
+<p>But on a real project, there might be dozens of designs that work and dozens of principles you could invoke.</p>
+<p>The really hard part is figuring out exactly where to start, what’s worth changing, and what, while imperfect, simply isn’t worth the trouble.</p>
+<p>It’s really hard to instill engineering taste in a model. Improving its research taste is harder still.</p>
+<p>Those of us who work in deep learning know that some papers are actually bogus and some methods don’t work nearly as well as the papers make them out to. It’s hard for AI to pick up that kind of background knowledge.</p>
+<h3 id="the-harder-part-is-judging-whats-worth-doing">The Harder Part Is Judging What’s Worth Doing</h3>
+<p>In research, it’s often much harder to infer from published results how researchers decided what was worth studying than how they actually did the work.</p>
+<p>In software engineering:</p>
+<p>Why is this abstraction better than that one?</p>
+<p>Why will this design, even though it works, make life painful down the road?</p>
+<p>Research takes it a step further:</p>
+<p>Why study this problem now?</p>
+<p>Which little anomaly is worth following up on?</p>
+<p>These judgments draw on experience built up over a long time in a field.</p>
+<p>Lately I’ve been looking into generating scientific research tasks. I’ve been using GPT-6-Astra because I’d heard that it’s been exceptionally good at tackling technical problems in research lately.</p>
+<p>And I’ve found that it’s still pretty terrible at research.</p>
+<p>What really disappointed me was how hard it was for the model to judge what kind of research was worth doing.</p>
+<p>Real research isn’t a game where all that counts is how hard a problem is in formal terms. Research problems are embedded in existing structures of knowledge, shaped by the technology available to us and the needs of society.</p>
+<p>Without that background knowledge, a model is liable to come up with brainteasers that are a far cry from reality.</p>
+<p>Here’s an example that’ll make sense to deep learning researchers. I told GPT-6 I wanted to study the VGGNet paper (<a href="https://arxiv.org/abs/1409.1556">Very Deep Convolutional Networks for Large-Scale Image Recognition</a>). It suggested I start by replacing the 3×3 convolutions with 5×5 ones and retraining the network from scratch to see how it did on efficiency and accuracy.</p>
+<p>There’s no research motivation here strong enough to justify the cost of the experiment. Given what VGG contributed at the time, how architectures have evolved since, the computational cost, and all the experimental results we’ve accumulated, “What happens if we swap 3×3 for 5×5?” is hardly a meaningful new question in its own right. To a working researcher, there’s a long way to go from that tweak to a problem worth studying today.</p>
+<p>It can run the experiment. It just doesn’t know why it should.</p>
+<p>When I asked GPT-6 to read my paper, I did have my hopes up a bit.</p>
+<p>I was pretty disappointed.</p>
+<p>It couldn’t see the highlights I was proud of or the shortcomings I wished I’d addressed. It couldn’t see past the paper itself to grasp the essence of the research behind it. Maybe a finished product like a paper can’t fully encode the tacit information researchers draw on when making judgments.</p>
+<p>Given AI’s lack of domain knowledge, the problem of taste gets even worse when you get into the natural sciences.</p>
+<p>GPT-6 has trouble telling what’s common knowledge in the field, what’s a concession to practical realities, and what’s outside the scope of the paper.</p>
+<p>An engineer only has so many hours in a day, and a researcher only has so many years in a lifetime.</p>
+<p>AI can help us turn ideas into reality and explore problem spaces at ever greater speeds. It can even pursue far more directions at once than humans can.</p>
+<p>As that happens, whether we <em>can</em> do something may matter less and less. Sometimes, a big part of what made an idea worth pursuing in the past was simply that it was hard enough, or that only a handful of people could pull it off.</p>
+<p>So the question we’re left with might be: If an agent is more capable than we are, what problems are worth its time to solve?</p>
+<p>That’s actually a very hard question to think through.</p>
+<p>I once took an art history class where Professor Zhu Qingsheng told us that modern art tries to discover what makes a form of artistic expression uniquely one’s own by rejecting what everyone agrees is art.</p>
+<p>Now we’re going to be forced to ask ourselves: If what draws us to something isn’t the technical challenge or the fact that we can do it better than other people, what is it we actually want to do?</p>
+<blockquote>
+<p>Happiness lies in being privileged to work hard for long hours in doing whatever you think is worth doing.</p>
+</blockquote></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/2088591812042794062">Read in Chinese</a></footer>
+</body></html>

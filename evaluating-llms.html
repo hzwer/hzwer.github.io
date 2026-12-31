@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>The science and pitfalls of evaluating large language models | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/evaluating-llms.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#pretraining">Pretraining</a><ul>
+<li><a href="#1-compression-metrics">1. Compression Metrics</a></li>
+<li><a href="#2-how-to-evaluate-pretrained-models">2. How to Evaluate Pretrained Models</a></li>
+<li><a href="#3-choosing-metrics-to-monitor-during-pretraining">3. Choosing Metrics to Monitor During Pretraining</a></li>
+</ul>
+</li>
+<li><a href="#mid-training">Mid-Training</a></li>
+<li><a href="#post-training">Post-Training</a><ul>
+<li><a href="#evaluation-pitfalls">Evaluation Pitfalls</a></li>
+<li><a href="#a-closer-look-at-agentic-evaluations">A Closer Look at Agentic Evaluations</a></li>
+</ul>
+</li>
+<li><a href="#evaluation-details-that-apply-across-the-training-pipeline-from-micro-to-macro">Evaluation Details That Apply Across the Training Pipeline: From Micro to Macro</a></li>
+<li><a href="#appendix-list-of-multimodal-evaluation-metrics">Appendix: List of Multimodal Evaluation Metrics</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>The science and pitfalls of evaluating large language models</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2026-05-18">May 18, 2026</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/2039737306895087076">[大模型 62] 大模型评测的科学与踩坑</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2026-05-18%20%5B%E5%A4%A7%E6%A8%A1%E5%9E%8B%2062%5D%20%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AF%84%E6%B5%8B%E7%9A%84%E7%A7%91%E5%AD%A6%E4%B8%8E%E8%B8%A9%E5%9D%91.md">Source on GitHub</a></p>
+<p>Previously in this column: <a href="https://zhuanlan.zhihu.com/p/1982045414728427021">PaCoRe: Give My Little 8B Model 2 Million Reasoning Tokens</a></p>
+<p>This article started out as a talk <a href="https://www.zhihu.com/people/0fbe614a3556d49de6ffa650d2e83867">@P2oileen</a> and <a href="https://www.zhihu.com/people/f643dd67f1c3a09b48f4d5e409a47f8a">@AlanSP</a> gave to our team at 阶跃星辰, mostly on the basics of evaluation and some pitfalls they’d run into. I edited and organized the material into this post.</p>
+<p>Evaluation is essentially about using performance on a range of benchmarks to get an approximate quantitative picture of a model’s aptitude or capabilities. Each stage of model training—pretraining, mid-training, and post-training—has its own set of metrics to monitor.</p>
+<p>How LLMs think is something of a black box to us humans, and the boundaries of their capabilities shift in complex ways. Every LLM research team needs comprehensive, accurate evaluations to guide iteration.</p>
+<p>Model evaluation is full of pitfalls. Worse still, you often don’t even know they’re there.</p>
+<h2 id="pretraining">Pretraining</h2>
+<h3 id="1-compression-metrics">1. Compression Metrics</h3>
+<p>Perplexity:<br />
+Perplexity is the exponential of the average negative log-likelihood per token, using natural logarithms: <code>PPL = exp(mean token NLL)</code>. Since different models use different tokenizers, we generally don’t use it to compare models. We only use it to track the training progress of a single model.<br />
+Compression rate:<br />
+Average negative log-likelihood per character. This removes the effect of the tokenizer, allowing us to compare against base models from other labs.<br />
+In practice, we evaluate compression rate using a sliding window, computing logprobs only for the newly added tokens at each step. There are two reasons for this: first, it handles issues such as exceptionally long texts; second, it keeps the context relevant.<br />
+The compression-rate evaluation set covers multiple domains (books, web content, code, etc.) and must contain more than 1 million tokens for us to have confidence in the results. When sanity-checking the numbers, we test models of various sizes and see whether compression rate is negatively correlated with total parameter count (compression is intelligence).</p>
+<h3 id="2-how-to-evaluate-pretrained-models">2. How to Evaluate Pretrained Models</h3>
+<p>Loss and compression rate tell us how well a model fits a corpus. A lower compression rate, however, doesn’t directly translate into greater aptitude for a given task. So we need to introduce benchmarks during pretraining to try to quantify capabilities through specific tasks and get a read on how the model performs.</p>
+<ul>
+<li>We usually include few-shot examples in the input to make sure the model follows the target format demonstrated in those examples. We can also include chain-of-thought (CoT) reasoning in the examples to test a pretrained model’s reasoning ability.</li>
+<li>Few-shot prompting has some obvious limitations, though. The distribution of content across the examples may influence the model, for instance, or the examples may not provide enough guidance. Another approach is to evaluate based on perplexity, but this only works for objective questions with short, fixed answers.</li>
+<li>For tasks like code generation, we use Fill-in-the-Middle (FIM) for pretraining evaluations, prompting the model to fill in blanks in a program and then scoring it against test cases.</li>
+</ul>
+<h3 id="3-choosing-metrics-to-monitor-during-pretraining">3. Choosing Metrics to Monitor During Pretraining</h3>
+<p>Which metrics should we monitor during pretraining to get a read on how the model will perform down the line? Our judgments about these correlations are largely intuitive. Here are a few possible approaches (just throwing some ideas out there to get a discussion going; take them for what they’re worth):<br />
+Monitor a consistent set of benchmarks throughout:<br />
+Many capability metrics are hard to monitor effectively during pretraining. The main bottlenecks are that the model can’t yet follow instructions and its context window is relatively short, among other things. Some benchmarks also provide little guidance in their instructions, so even with few-shot prompting, it’s hard to get a base model to follow them properly. We should therefore select a set of metrics suitable for monitoring.<br />
+What we can monitor effectively during pretraining:<br />
+Single-answer multiple-choice benchmarks (MMLU / C-Eval / FinEval / AGIEval, etc.) give us a stable signal with just few-shot prompting and truncation of the generated continuation. We can also use few-shot examples to elicit formatted output on BBH-style reasoning questions.<br />
+What’s hard to monitor effectively during pretraining:<br />
+Alignment evaluations that require instruction following (AlignBench), evaluations that require multi-turn interaction (MT-Bench), open-ended evaluations that require an LLM judge, coding evaluations that require long contexts and complex output parsing (LiveCodeBench), and evaluations of agent capabilities. These capability metrics depend on the instruction-following ability acquired during post-training.<br />
+Monitor only a handful of general-purpose metrics during pretraining:<br />
+To guard against training collapse, rely mainly on loss and compression rate to assess the model’s baseline performance, without trying too hard to steer the development of individual capabilities.<br />
+Increase the correlation between the benchmarks we track upstream and downstream:<br />
+Three ways to do this:</p>
+<ol>
+<li><strong>Build proxy-task benchmarks for pretraining</strong>: Break down the core logic of downstream tasks and build benchmarks for the individual component skills involved. This gets around the problem of being unable to evaluate downstream capabilities directly during pretraining. (HELMET, for instance, breaks tasks down into longqa, rerank, cite, icl, summarize, etc.)</li>
+<li><strong>Build a highly correlated set of proxy metrics</strong>: Find or construct a set of pretraining metrics A that’s highly correlated with the final set B, and optimize for A.</li>
+<li><strong>Use small models to improve the correlation</strong>: Test training strategies on small models to predict downstream metrics. Unveiling Downstream Performance Scaling of LLMs: A Clustering-Based Perspective</li>
+</ol>
+<h2 id="mid-training">Mid-Training</h2>
+<p>The current approach to evaluation is to hold the post-training recipe fixed, run ablation experiments on mid-training variables (e.g., different data mixes), and use the final model’s performance as the yardstick for the value of mid-training.<br />
+At its core, this experimental setup poses a causal inference problem: we want to know the causal effect of a given mid-training variable (data mix, data quality, number of training steps) on the final model’s capabilities. Holding post-training fixed is how we control for other variables so we can attribute differences in the final results to mid-training. So we need leading indicators that we can observe in real time during mid-training and that correlate strongly with the final results.<br />
+Since this stage bridges pretraining and post-training, the straightforward way to evaluate it is to monitor metrics from both stages directly.<br />
+We can also work backward from the goals of mid-training to arrive at what might be a more sensible way to evaluate it. Generally speaking, this stage may serve several purposes:</p>
+<ul>
+<li><strong>Introduce information-dense, domain-specific data and agent data</strong>: Compared with pretraining, this stage introduces large amounts of information-dense, high-quality domain-specific data and agent data. The total volume of data is a hundred times that used in post-training.</li>
+</ul>
+<p>So we can monitor some downstream metrics. It makes more sense to monitor pass@k during mid-training than during pretraining, as it gives us an indication of whether the boundaries of the model’s capabilities are expanding.</p>
+<ul>
+<li><strong>Add long-context data</strong>: To keep compute costs down, context windows are relatively short during pretraining. Most long-context data comes in during mid-training.</li>
+</ul>
+<p>Run dedicated long-context evaluations. Examples include synthetic retrieval tasks (RULER), long-document comprehension (the LongBench series), long-range reasoning (LONGDEP_QA), and tasks involving information aggregation, citation, and so on (the HELMET series).</p>
+<ul>
+<li><strong>Check whether the model is forgetting what it learned during pretraining:</strong> We can monitor probe benchmarks during both pretraining and mid-training to test the limits of the model’s knowledge. One example is FF7, a benchmark we built in-house that tests very fine-grained knowledge of the game Final Fantasy. Compare these metrics against their pretraining levels. A drop in performance can indicate forgetting.</li>
+</ul>
+<h2 id="post-training">Post-Training</h2>
+<blockquote>
+<p>Some of our current high-priority metrics:<br />
+1. Math<br />
+MATH500 / MATH — Standard math reasoning benchmarks covering everything from algebra to number theory; baseline metrics for math ability<br />
+AIME series (2024/2025/2026) — Actual American Invitational Mathematics Examination problems; competition-level difficulty, good for distinguishing among top reasoning models<br />
+HMMT25Nov / HMMT26Feb — Actual Harvard–MIT Mathematics Tournament problems, somewhere between AIME and IMO in difficulty<br />
+GPQA_DIAMOND — Graduate-level science QA testing in-depth domain-specific reasoning; even the annotators disagree quite a bit<br />
+2. Code<br />
+HumanEval / HumanEval_PLUS — Function-level code generation; the classic coding ability metrics<br />
+LiveCodeBench series — Continuously updated competitive programming problems to guard against data leakage; currently the gold standard for coding ability<br />
+MBPP / MBPP_PLUS — Basic programming problems, with broader coverage than HumanEval<br />
+BigCodeBench — Code generation involving real-world API calls; tests software engineering skills<br />
+Codeforces DIV2 — Actual Codeforces contest problems; differentiates models on algorithmic and implementation skills<br />
+3. Long Context<br />
+RULER series (8k/16k/32k/64k/128k) — Synthetic retrieval tasks with precise control over length via bucketing; the best tool for plotting performance-vs-length curves<br />
+LongBench V2 (TRUNCATED_120K) — Upgraded comprehensive long-context evaluation covering a range of tasks including QA, summarization, and coding<br />
+HELMET series (CITE/LONGQA/RAG/RERANK/ICL/SUMMARIZATION) — A framework that breaks long-context ability down into six component skills and evaluates each independently<br />
+4. Instruction Following / Chat<br />
+IFEval — Adherence to verifiable instruction constraints (format, length, keywords, etc.); noise-free rule-based grading<br />
+IFBench — Instruction-following benchmark testing adherence to format and content constraints in complex instruction scenarios<br />
+Arena-Hard v2 — Style-controlled pairwise comparisons of chat quality, testing the “last mile” of post-training</p>
+</blockquote>
+<h3 id="evaluation-pitfalls">Evaluation Pitfalls</h3>
+<ul>
+<li>Before kicking off a training run, it’s worth rerunning the metrics you plan to track on some internal and external models (especially new ones) to sanity-check the numbers. A painful example: we once discovered that on coding tasks, gpt-oss-120b would use an uncommon function for reading input that we’d almost never seen previous models use. Our evaluation pipeline didn’t parse and run it correctly, so correct answers got marked wrong. Both gpt-oss itself and models trained on data from gpt-oss took a big hit on LCB. We’d been trying to address the drop for a while before it occurred to us that the metric might be the problem. We only figured it out after digging through the raw output. We could’ve largely avoided this by checking our numbers against gpt-oss beforehand.</li>
+<li>When validating a metric, choose inference parameters that suit the model. For example, testing MiMo at 256k gives better results than the 128k numbers in its own technical report. Bear in mind that as the model’s behavior changes during training (e.g., its responses get longer and longer), testing with a relatively short context window may make it look like performance is getting worse and worse (due to truncation).</li>
+<li>Matching evaluation setups: Grounding and video evaluations are particularly prone to configuration mismatches. Grounding metrics have very strict requirements for prompt alignment, so make sure the evaluation setup is consistent with the data. For video metrics, reports usually specify the sampling FPS, maximum frame count, whether subtitles were interleaved, etc. Make sure the parameters you’re actually testing with match the intended settings, too.</li>
+<li>Rule-based evaluation can get things wrong when outputs are equivalent but expressed differently. For instance, some math verifiers may not recognize “y=2x” and “f(x)=2x” as equivalent. A strong LLM judge can help with debugging or serve as a fallback (e.g., have an LLM judge take a second look at all the answers marked wrong to improve recall).</li>
+<li>Long-context evaluation data is usually constructed to come close to the maximum context length. For a model with a 64k context window, for instance, some examples will be around 60k. This can easily lead to truncated outputs during evaluation, and simply assigning a zero may obscure the impact of truncation. Check the logs for failed requests and dropped samples.</li>
+</ul>
+<h3 id="a-closer-look-at-agentic-evaluations">A Closer Look at Agentic Evaluations</h3>
+<ol>
+<li>Keep an eye on the industry leaders when evaluating. Have a little faith that Claude Opus isn’t <em>that</em> bad. On a leaderboard like Terminal-Bench 2.0 (TBV2), for instance, if a model like Claude Opus gets pass@16=0 on certain tasks, there’s a good chance something’s wrong with the tasks or the infrastructure. Fix the tasks first.</li>
+<li>Besides the task success rate, monitor tool-call accuracy. For any model that performs unusually well or unusually poorly, you need to do a case study. Examine its execution trajectory to work out whether it failed to follow instructions or its reasoning broke down.</li>
+<li>Control inference variables: A lot of the time, a model fails to complete a task because of the configuration, not because it lacks the ability. Whether max_token is high enough, how long the timeout is, even how much memory the sandbox has—all of these directly affect the results. When releasing a new version of a metric, make sure these settings are comparable, too.</li>
+<li>Keep the environment stable (important): Agent evaluation is a systems engineering problem. A pip install hangs, Git can’t connect, vLLM scheduling slows down under high concurrency, the remote Docker host is under heavy load—any of these infrastructure hiccups can make model performance fluctuate. You get things like inference timing out and cutting off the output, inexplicable timeout errors, etc.</li>
+<li>A counterintuitive observation about evaluation variance: On heavyweight tasks like TBV2, don’t blindly chase high sample counts. It’s easy to bring the infrastructure to its knees, especially when multiple teams are running release evaluations at the same time. Apparently the Claude team runs the evaluation once a day for a week and takes the average.</li>
+</ol>
+<h2 id="evaluation-details-that-apply-across-the-training-pipeline-from-micro-to-macro">Evaluation Details That Apply Across the Training Pipeline: From Micro to Macro</h2>
+<ol>
+<li>
+<p>What do we do about wild swings in benchmark results?<br />
+Once we’ve ruled out quality issues with the benchmark itself, we need to look at two sources of variation:</p>
+</li>
+<li>
+<p><strong>Model-side variation</strong>: For one thing, the underlying capabilities of successive checkpoints fluctuate over the course of training. For another, if the model under evaluation runs at a nonzero temperature, randomness will introduce variation even at a single checkpoint.</p>
+</li>
+<li><strong>Evaluation-side variation</strong>: This can come from factors unrelated to the model under evaluation, such as an unstable test environment (dynamic environments like Terminal-Bench) or drift in the judge model’s grading criteria. With LLM-as-a-judge, using the raw accuracy from the judge’s output directly gives us a biased estimate of correctness. There are statistical methods for correcting this: How to Correctly Report LLM-as-a-Judge Evaluations.</li>
+</ol>
+<p><strong>What to do about it:</strong></p>
+<ol>
+<li><strong>Parameter control</strong>: Run the experiment multiple times (Repeat) and average the results to smooth out randomness. Tip: If you’re testing with repeat=4 and want to show that model A is better than model B, the difference in accuracy needs to exceed 60% of the standard deviation (to get 80% confidence).</li>
+<li><strong>Moving average</strong>: Evaluate multiple checkpoints and take a moving average of the benchmark scores.</li>
+<li>
+<p><strong>Dynamic incremental evaluation</strong>: When running evaluations frequently, you can drop questions the model is known to “always get right” to improve efficiency. I’d also recommend monitoring with frequent sampling and a moving average so that large fluctuations don’t mask regressions in capabilities the model had already mastered.</p>
+</li>
+<li>
+<p>Should we look at Avg or pass@n?<br />
+A model’s mean benchmark score is the most direct measure of its average performance, but a higher mean doesn’t necessarily mean the model is better. When we want to probe the boundaries of a model’s capabilities (e.g., when selecting a teacher model for RL self-distillation), I’d encourage looking at pass@n as well, rather than focusing exclusively on the mean. In practice, we generally use an unbiased estimator of pass@n.  </p>
+</li>
+<li>
+<p>How do we pick a good set of benchmarks to iterate against?<br />
+The fundamental idea here is that a benchmark is a sample of the real world. What we’re evaluating, in essence, is whether one probability distribution is better than another. A good set of benchmarks should have the following characteristics:</p>
+</li>
+<li>
+<p><strong>A reasonable sample size, large enough for significance</strong>: We don’t need an infinite supply of questions, but we do need enough to support statistically significant results. Too few questions make it hard to achieve significance, in which case we need to compensate by increasing the number of repeats (the AIME series, for instance, is usually run with 64 repeats).</p>
+</li>
+<li>
+<p><strong>Tight controls on the risk of test leakage</strong>:</p>
+</li>
+<li>
+<p>Clean the dataset. Watch out for data from internal use of Codex/OpenClaw finding its way back into the training data.</p>
+</li>
+<li>Monitor perplexity: An abnormally low value is grounds for suspecting the model has memorized the questions.</li>
+<li>
+<p>Give preference to live benchmarks, i.e., dynamic evaluations with continuously updated question banks (particularly common in coding).</p>
+</li>
+<li>
+<p><strong>Statistical properties</strong>: Low variance and high discriminative power. If every model scores 99, the metric has lost its value as an evaluation tool.</p>
+</li>
+<li>
+<p><strong>Low redundancy and high diversity</strong>: Human cognitive bandwidth is limited, so don’t monitor too many metrics at once (unless you’re responsible for model integration). Try to keep correlations between metrics low to reduce redundancy. A diverse set of benchmarks also gives us a good measure of the model’s ability to generalize.</p>
+</li>
+<li>
+<p>Making an overall decision when monitoring multiple metrics<br />
+When two checkpoints each come out ahead on some of the 10 metrics you’re tracking, how do you decide?</p>
+</li>
+<li>
+<p><strong>For model integration</strong>: Assign priorities to the metrics: P0–Pn.</p>
+</li>
+<li><strong>For iteration on a specific capability</strong>: This generally doesn’t come up. Look at your own leaderboard first (there may be a few guardrail metrics to check, too).</li>
+</ol>
+<h2 id="appendix-list-of-multimodal-evaluation-metrics">Appendix: List of Multimodal Evaluation Metrics</h2>
+<blockquote>
+<ol>
+<li>Multimodal — General Understanding<br />
+MMMU_BETA — University-level multimodal reasoning; a top-end metric for joint image and text comprehension<br />
+MMMUPRO_BETA — A more challenging version of MMMU with harder questions and more answer choices to reduce the payoff from guessing  </li>
+<li>Multimodal — Visual Recognition<br />
+MMBENCH_EN_BETA — A standard baseline for general multimodal recognition, covering 20+ fine-grained skill dimensions<br />
+SIMPLE_VQA — Simple visual question answering; a baseline check of visual recognition ability<br />
+ReMI — Visual recognition evaluation focusing on fine-grained visual understanding<br />
+MMStar_BETA — Filters out questions you can answer correctly without looking at the image, ensuring the evaluation really tests skills that depend on vision  </li>
+<li>Multimodal — Math &amp; Logic<br />
+MATHVISION_BETA — Visual math reasoning; solving the problems requires looking at the images and understanding geometry or charts<br />
+MATHVISTA_MINI — A standard benchmark for multimodal math understanding, covering charts, geometry, statistics, etc.<br />
+WEMATH — Visual mathematical reasoning  </li>
+<li>Multimodal — Charts, OCR &amp; Document Understanding<br />
+CHARXIV — Understanding charts in academic papers; tests the ability to interpret and reason about scientific charts<br />
+OMNIDOCBENCH — Comprehensive document understanding across a variety of document types and layouts<br />
+OCRBench / OCRBenchV2 — Standard OCR tests; V2 offers more comprehensive coverage across scenarios  </li>
+<li>Multimodal — Spatial Understanding<br />
+OMNISPATIAL — General spatial understanding<br />
+EMBSPATIAL — Understanding embedded spatial relationships<br />
+MINDCUBE_MINI — 3D spatial reasoning requiring spatial cognitive skills such as mental rotation<br />
+VSIBENCH — Spatial understanding in video<br />
+CVBENCH — Basic spatial skills in computer vision<br />
+MMSI_BENCH — Multimodal spatial intelligence<br />
+RealWorldQA_BETA — Spatial and commonsense understanding of real-world scenes  </li>
+<li>Multimodal — High-Resolution Image Understanding<br />
+VSTAR — Recognizing and reasoning about details in high-resolution images<br />
+HRBENCH — High-resolution benchmark testing the model’s ability to pick up details in large images<br />
+VISUALPROBE — A visual probe testing the model’s sensitivity to image details<br />
+MMEREALWORLD_LITE — Understanding high-resolution real-world scenes  </li>
+<li>Multimodal — Video Understanding<br />
+MMbench-Video — Comprehensive video-level multimodal evaluation<br />
+VIDEO-MMMU — The video version of MMMU; jointly tests video understanding and reasoning<br />
+Video_MME — A standard evaluation for video understanding  </li>
+<li>Multimodal — Robotics &amp; Embodied AI<br />
+ERQA — Question answering and comprehension in embodied environments<br />
+ROBOREFLT_MINI — Reflexive understanding and reasoning about relationships between objects in robotics scenarios<br />
+ROBOSPATIAL — Spatial understanding from a robot’s perspective<br />
+RoboVQA — Visual question answering in robotic manipulation scenarios  </li>
+<li>Multimodal — Subjective Evaluation<br />
+IN_HOUSE_ARENA_VISION — Our in-house multimodal Arena; pairwise comparisons to guard against gaming the leaderboard<br />
+MIA_BENCH — Multimodal instruction-following evaluation</li>
+</ol>
+</blockquote></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/2039737306895087076">Read in Chinese</a></footer>
+</body></html>

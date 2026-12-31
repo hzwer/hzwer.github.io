@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>One-sentence answers to interview questions on fine-tuning and alignment | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/fine-tuning-interviews.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#what-hyperparameters-should-you-pay-attention-to-when-fine-tuning-an-llm-and-how-do-you-choose-and-optimize-them">What hyperparameters should you pay attention to when fine-tuning an LLM, and how do you choose and optimize them?</a></li>
+<li><a href="#what-do-you-do-if-the-training-loss-blows-up-during-pretrainingfine-tuning">What do you do if the training loss blows up during pretraining/fine-tuning?</a></li>
+<li><a href="#what-evaluation-metrics-should-you-look-at-during-and-after-fine-tuning">What evaluation metrics should you look at during and after fine-tuning?</a></li>
+<li><a href="#what-format-should-the-fine-tuning-dataset-be-in">What format should the fine-tuning dataset be in?</a></li>
+<li><a href="#how-do-you-decide-the-proportions-in-a-mix-of-fine-tuning-datasets">How do you decide the proportions in a mix of fine-tuning datasets?</a></li>
+<li><a href="#any-experience-with-lightweight-fine-tuning-methods-eg-lora">Any experience with lightweight fine-tuning methods (e.g., LoRA)?</a></li>
+<li><a href="#how-do-you-prevent-or-mitigate-overfitting-during-fine-tuning">How do you prevent or mitigate overfitting during fine-tuning?</a></li>
+<li><a href="#how-do-you-quickly-assess-and-improve-the-quality-of-datasets-for-llms">How do you quickly assess and improve the quality of datasets for LLMs?</a></li>
+<li><a href="#if-the-model-performs-worse-after-fine-tuning-than-it-did-straight-out-of-pretraining-what-might-have-happened">If the model performs worse after fine-tuning than it did straight out of pretraining, what might have happened?</a></li>
+<li><a href="#when-evaluating-intermediate-checkpoints-during-fine-tuning-why-might-some-scores-be-unexpectedly-low">When evaluating intermediate checkpoints during fine-tuning, why might some scores be unexpectedly low?</a></li>
+<li><a href="#suppose-youre-working-in-finance-just-as-an-example-how-do-you-cover-as-many-financial-formulas-as-possible">Suppose you’re working in finance (just as an example). How do you cover as many financial formulas as possible?</a></li>
+<li><a href="#in-what-areas-do-small-models-fare-much-worse-than-large-ones-after-fine-tuning">In what areas do small models fare much worse than large ones after fine-tuning?</a></li>
+<li><a href="#why-do-so-many-chinese-models-claim-gpt-4-level-capabilities">Why do so many Chinese models claim GPT-4-level capabilities?</a></li>
+<li><a href="#how-do-you-address-repetition-and-hallucinations-in-model-outputs-through-fine-tuning">How do you address repetition and hallucinations in model outputs through fine-tuning?</a></li>
+<li><a href="#what-about-using-reverse-fine-tuning-to-fix-bad-cases">What about using reverse fine-tuning to fix bad cases?</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>One-sentence answers to interview questions on fine-tuning and alignment</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2024-04-06">Apr 06, 2024</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/690824731">[大模型 04] 一句话应付面试，大模型微调对齐面试题整理</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2024-04-06%20%5B%E5%A4%A7%E6%A8%A1%E5%9E%8B%2004%5D%20%E4%B8%80%E5%8F%A5%E8%AF%9D%E5%BA%94%E4%BB%98%E9%9D%A2%E8%AF%95%EF%BC%8C%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%BE%AE%E8%B0%83%E5%AF%B9%E9%BD%90%E9%9D%A2%E8%AF%95%E9%A2%98%E6%95%B4%E7%90%86.md">Source on GitHub</a></p>
+<p>Previous post: <a href="https://zhuanlan.zhihu.com/p/690667537">hzwer: Do Chinese AI Models Need the Ruozhiba Forum for Instruction Tuning? Ruozhiba Is All You Need?</a> Next post: <a href="https://zhuanlan.zhihu.com/p/695037139">A Year of Drilling a Little 7B Model on Grade School Math</a></p>
+<p>I’ve interviewed a lot of candidates for deep learning algorithm engineering roles. Over the past year, I’ve moved to 阶跃星辰 to work on LLM alignment. A quick plug: <a href="https://stepchat.cn/">Yuewen</a></p>
+<p>We’ve been hiring a lot lately, so I urgently need to put myself through a round of interview prep first.</p>
+<p>I’ve picked a few questions from Zhihu’s top answers and put together my own decidedly amateurish sample answers.</p>
+<p>Reference material: <a href="https://zhuanlan.zhihu.com/p/643560888">花甘者浅狐: The LLM Interview Cram Sheet</a>, <a href="https://zhuanlan.zhihu.com/p/659551066">一蓑烟雨: My Experience Interviewing for LLM Reinforcement Learning Roles</a></p>
+<p>Questions on LLM fine-tuning:</p>
+<ol>
+<li>What hyperparameters should you pay attention to when fine-tuning an LLM, and how do you choose and optimize them?</li>
+<li>What do you do if the training loss blows up during pretraining/fine-tuning?</li>
+<li>What evaluation metrics should you look at during and after fine-tuning?</li>
+<li>What format should the fine-tuning dataset be in?</li>
+<li>How do you decide the proportions in a mix of fine-tuning datasets?</li>
+<li>Any experience with lightweight fine-tuning methods (e.g., LoRA)?</li>
+<li>How do you prevent or mitigate overfitting during fine-tuning?</li>
+<li>How do you quickly assess and improve the quality of datasets for LLMs?</li>
+<li>If the model performs worse after fine-tuning than it did straight out of pretraining, what might have happened?</li>
+<li>When evaluating intermediate checkpoints during fine-tuning, why might some scores be unexpectedly low?</li>
+<li>Suppose you’re working in finance (just as an example). How do you cover as many financial formulas as possible?</li>
+<li>In what areas do small models fare much worse than large ones after fine-tuning?</li>
+<li>Why do so many Chinese models claim GPT-4-level capabilities?</li>
+<li>How do you address repetition and hallucinations in model outputs through fine-tuning?</li>
+<li>What about using reverse fine-tuning to fix bad cases?</li>
+</ol>
+<p>My answers follow, in a fairly stream-of-consciousness style.</p>
+<p>My basic take: 1. Training models is alchemy, after all. Most people can’t afford to run many experiments on LLMs, so there are even fewer scientific conclusions to go around. Mostly we just repeat what everybody else says. 2. Since you’re looking for a job, you’d better be prepared to brute-force your way to results. 3. I’ll do my best to share what I’ve learned from training models with 100B+ parameters.</p>
+<hr />
+<h2 id="what-hyperparameters-should-you-pay-attention-to-when-fine-tuning-an-llm-and-how-do-you-choose-and-optimize-them">What hyperparameters should you pay attention to when fine-tuning an LLM, and how do you choose and optimize them?</h2>
+<p><strong>In a nutshell: Pretty much nobody tunes hyperparameters at the fine-tuning stage.</strong></p>
+<p>There are plenty of papers you can go by. Fine-tuning is a simplified version of pretraining, so you could take your cues from a pretraining paper like <a href="https://arxiv.org/abs/2205.01068">OPT</a>, for instance, or go straight to a paper that covers fine-tuning like the <a href="https://arxiv.org/abs/2401.02954">DeepSeek Report</a>. Most frameworks have already made the choices for you.</p>
+<p>If I really had to answer: Set the batch size as high as your GPU memory allows. Context length depends on your needs, generally 2,048 tokens and up, I guess. Just go with cosine learning rate decay—it’s the easiest to tune. Copy a learning rate from a paper (scale it a bit based on batch size). Set gradient clipping to something fairly safe, say 0.3. Some people use 0.1 for weight decay, others use 0. There’s really not much else worth tuning.</p>
+<h2 id="what-do-you-do-if-the-training-loss-blows-up-during-pretrainingfine-tuning">What do you do if the training loss blows up during pretraining/fine-tuning?</h2>
+<p><strong>In a nutshell: For pretraining, hack away at the setup and restart. If you can get the loss to blow up with as little data as you use for fine-tuning, that’s a bit ridiculous, isn’t it?</strong></p>
+<p>It’s extremely hard to pin down why a pretraining run blew up. Basically, one or two of a whole bunch of stats go through the roof. You can load the previous checkpoint and try tweaking the learning rate or adding a constraint term to get through the ordeal.</p>
+<p>Please, I’m begging you, just go <code>git clone</code> a decent framework. Turn the learning rate down a bit and clip the gradients, and I don’t even know how you’d get the loss to blow up.</p>
+<p>The reason people run into blowups in pretraining is that they’re running on thousands of GPUs and have to make all sorts of engineering compromises that introduce some training instability. Even then, they only get a loss spike once every few days.</p>
+<h2 id="what-evaluation-metrics-should-you-look-at-during-and-after-fine-tuning">What evaluation metrics should you look at during and after fine-tuning?</h2>
+<p><strong>In a nutshell: Whatever your KPIs are, look at those. For subjective stuff that’s hard to evaluate, hire annotators.</strong></p>
+<p>For objective evaluation, I recommend GSM8K, MMLU, and BBH. If you care about coding, look at HumanEval. Of course, it’s even better if you can build your own private benchmark and make sure none of the questions have leaked.</p>
+<p>For subjective quality, if you don’t have annotators, put together a few dozen examples yourself and skim the outputs each time.</p>
+<h2 id="what-format-should-the-fine-tuning-dataset-be-in">What format should the fine-tuning dataset be in?</h2>
+<p><strong>In a nutshell: Doesn’t really matter. Depends on how you use the model in production.</strong></p>
+<p>Two common formats are "System: Human: Assistant:" and "Instruct: Input: Output:". The former is getting more and more popular.</p>
+<p>For multi-turn conversations, just use "System: Human: Assistant: Human: Assistant: ...". What, the model you’re using doesn’t support that format? Then you’ll want to read <a href="https://zhuanlan.zhihu.com/p/641562439">包包大人: Tricks for Constructing LLM Fine-Tuning Examples</a>.</p>
+<h2 id="how-do-you-decide-the-proportions-in-a-mix-of-fine-tuning-datasets">How do you decide the proportions in a mix of fine-tuning datasets?</h2>
+<p><strong>In a nutshell: The fewer errors a dataset contains, the bigger its share of the mix can be.</strong></p>
+<p>For instance, with expert-written data, it’s pretty much the more the merrier. Training on coding and math data tends to have relatively few side effects, too. Question banks scraped off the web and data generated by ChatGPT are more prone to problems.</p>
+<p>In practice, I’d recommend using a dataset like Orca as a base. It’s got a good amount of variety, helps preserve instruction-following ability, and the answers are written in that LLM style to boot.</p>
+<p>Watch out for datasets with odd stylistic quirks. Say the system prompt never mentions using code, but every answer solves the problem by writing code (PoT). Training on that kind of data might change the model’s default behavior.</p>
+<h2 id="any-experience-with-lightweight-fine-tuning-methods-eg-lora">Any experience with lightweight fine-tuning methods (e.g., LoRA)?</h2>
+<p><strong>In a nutshell: Skip lightweight fine-tuning. Rent some GPUs and fine-tune all the parameters.</strong></p>
+<p>I know LoRA seems to do all right in specialized domains, but come on, you’re in industry now. Can’t you spend a little money renting GPUs? If all you’re interested in is experiments on a few thousand examples, couldn’t you just outsource the work and skip hiring altogether?</p>
+<p>Personally, I’d rather burn through GPU time than bring in a technique that could easily put a ceiling on performance and introduce new problems. I figure there’s no harm in having more trainable parameters.</p>
+<p>LLM experiments are an all-in affair to begin with. So you save some GPU time, and then what? Researchers cost more than GPUs.</p>
+<p>For the actual technical stuff: <a href="https://zhuanlan.zhihu.com/p/618894919">CW不要無聊的風格: Is LoRA, the Hottest Thing Going, Really the Right Way to Fine-Tune LLMs Today?</a></p>
+<h2 id="how-do-you-prevent-or-mitigate-overfitting-during-fine-tuning">How do you prevent or mitigate overfitting during fine-tuning?</h2>
+<p><strong>In a nutshell: Deduplicate the data, pick a big model, and train for just one epoch.</strong></p>
+<p>Don’t underestimate big models. Only models as puny as 7B or 13B need multiple epochs and have to worry about overfitting! With a 70B model, you generally only go to 2 epochs on data like coding/math, and even then the gains are limited. If you really have that many GPUs, pick a bigger model!</p>
+<p>Overfitting in a single epoch? Then stop piling on data that’s all in the exact same format and make some high-quality stuff. I’ll say it again: throw in Orca as a base. LIMA or no_robot would be fine too.</p>
+<p>If you absolutely have to go with a small model, can’t you spend a bit of money getting more data?</p>
+<p>Training an MoE model? Then I stand corrected. I hear training for multiple epochs with dropout still works pretty well for MoEs.</p>
+<h2 id="how-do-you-quickly-assess-and-improve-the-quality-of-datasets-for-llms">How do you quickly assess and improve the quality of datasets for LLMs?</h2>
+<p><strong>In a nutshell: Eyeball a sample and compare the answers with GPT-4’s to get a feel for which ones are better. If yours aren’t as good as GPT-4’s, call the API to generate data.</strong></p>
+<p>If you run into problems after training, work backward to find the cause. For instance, if the model has picked up some mechanical answer format, clean up that category of data or do some data augmentation. If the model generates weird stuff, track down the contamination responsible.</p>
+<h2 id="if-the-model-performs-worse-after-fine-tuning-than-it-did-straight-out-of-pretraining-what-might-have-happened">If the model performs worse after fine-tuning than it did straight out of pretraining, what might have happened?</h2>
+<p><strong>In a nutshell: Copy a tried-and-tested recipe, run incremental experiments, and if all else fails, start from a model somebody else has already fine-tuned and fine-tune it some more.</strong></p>
+<p>Try to bring the learning rate down toward the end of training. As I said earlier, you can’t go wrong with cosine decay.</p>
+<p>Monitor intermediate results during fine-tuning so you can catch problems early.</p>
+<p>On a handful of tasks, like creative writing, the model might genuinely lack creativity after fine-tuning. It feels like you’ve stifled the model’s true nature.</p>
+<p>Other than that, it can only be a bug or data poisoning.</p>
+<h2 id="when-evaluating-intermediate-checkpoints-during-fine-tuning-why-might-some-scores-be-unexpectedly-low">When evaluating intermediate checkpoints during fine-tuning, why might some scores be unexpectedly low?</h2>
+<p><strong>In a nutshell: If things go back to normal a little later, it means the answer format went off the rails on some eval sets. If the loss blew up, skip to item 3.</strong></p>
+<p>For instance, GSM8K might require answers to start with “The answer is: ”. Sometimes the model doesn’t follow instructions to the letter. In that case, it’s best to mix in a little relevant training data during fine-tuning.</p>
+<h2 id="suppose-youre-working-in-finance-just-as-an-example-how-do-you-cover-as-many-financial-formulas-as-possible">Suppose you’re working in finance (just as an example). How do you cover as many financial formulas as possible?</h2>
+<p><strong>In a nutshell: Leave knowledge acquisition to continued pretraining. Fine-tuning is just about bringing out what’s already there.</strong></p>
+<p>You can’t rely on fine-tuning to stuff the model full of knowledge. Too much of any one type of data and your general-purpose model turns into a specialist. Fine-tuning makes relatively minor changes to a model compared with what pretraining does in the first place.</p>
+<h2 id="in-what-areas-do-small-models-fare-much-worse-than-large-ones-after-fine-tuning">In what areas do small models fare much worse than large ones after fine-tuning?</h2>
+<p><strong>In a nutshell: The really tough tasks are where big models shine. They’re better at chain-of-thought (CoT) reasoning, too.</strong></p>
+<p>Math and coding are where the gap between the average model and GPT-4 is widest. I’ve also noticed that the bigger the model, the more naturally aligned it seems to be with human values.</p>
+<p>You can still close most of the gap in math by generating fine-tuning data, but the coding gap looks hard to close for now.</p>
+<h2 id="why-do-so-many-chinese-models-claim-gpt-4-level-capabilities">Why do so many Chinese models claim GPT-4-level capabilities?</h2>
+<p><strong>In a nutshell: Preventing test leakage and cheating is extremely important. Evaluate general-purpose and domain-specific capabilities separately.</strong></p>
+<p>These days, models with anywhere from a few billion to tens of billions of parameters have ridiculously good memories and are great at local generalization. So some small models can rack up sky-high scores on particular benchmarks. There are also plenty of benchmarks where GPT-4 doesn’t score all that high but Chinese models do spectacularly well.</p>
+<p>Maybe something awfully similar to the test set made its way into the training set.</p>
+<p>For example, MMLU (English) and C-Eval (Chinese) are pretty similar. Both consist of multiple-choice questions across academic subjects. But if a model scores very high on the latter and does poorly on the former, that tells you it’s been fed a ton of Chinese exam questions. Or say a model does incredibly well on math benchmarks like MATH and GSM8K but then does terribly on the multiple-choice math questions in MMLU and C-Eval. That’s pretty much a case of test leakage, intentional or otherwise.</p>
+<p>You train a 70B model and somebody else’s 3B or 7B model wipes the floor with it on some metric? Steer clear of that metric.</p>
+<p>If you’re specializing in a narrow field, data is king. There are still plenty of fields where GPT-4 falls short.</p>
+<h2 id="how-do-you-address-repetition-and-hallucinations-in-model-outputs-through-fine-tuning">How do you address repetition and hallucinations in model outputs through fine-tuning?</h2>
+<p><strong>In a nutshell: For fixing bad cases, reinforcement learning is still the way to go.</strong></p>
+<p>Too much synthetic data in the fine-tuning mix might also increase repetition, but it’s hard to bring it back down by tweaking the data. What’s not to love about reinforcement learning?</p>
+<p>You can also generate negative examples to fix hallucinations.</p>
+<h2 id="what-about-using-reverse-fine-tuning-to-fix-bad-cases">What about using reverse fine-tuning to fix bad cases?</h2>
+<p><strong>In a nutshell: More trouble than it’s worth. Stick with reinforcement learning.</strong></p>
+<p>Handling negative examples this way does work, but it’s all too easy to wreck the model’s capabilities in the process.</p>
+<hr />
+<p>I’m aiming to keep this post to around 3,000 Chinese characters, so I’ll leave the reinforcement learning questions for another time.</p>
+<p>Hope you’ll give this a like so I’ll have the motivation to write the next installment.</p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/690824731">Read in Chinese</a></footer>
+</body></html>

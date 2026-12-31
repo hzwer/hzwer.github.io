@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>How AI research organizations decay | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/research-organizations.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#information-distortion">Information Distortion</a></li>
+<li><a href="#a-mismatch-between-decision-making-authority-and-how-much-information-people-have">A Mismatch Between Decision-Making Authority and How Much Information People Have</a></li>
+<li><a href="#confusion-over-goals-and-reward-systems">Confusion Over Goals and Reward Systems</a></li>
+<li><a href="#confusing-organizational-problems-with-individual-problems">Confusing Organizational Problems with Individual Problems</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>How AI research organizations decay</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2026-10-03">Oct 03, 2026</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/2089733945625666587">[大模型 67] AI研发组织体系如何腐化</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2026-10-03%20%5B%E5%A4%A7%E6%A8%A1%E5%9E%8B%2067%5D%20AI%E7%A0%94%E5%8F%91%E7%BB%84%E7%BB%87%E4%BD%93%E7%B3%BB%E5%A6%82%E4%BD%95%E8%85%90%E5%8C%96.md">Source on GitHub</a></p>
+<p>I wrote a similar piece a while back, <a href="talking-with-opus.html">Talking to Claude Opus About LLM R&amp;D</a>, about the conditions under which R&amp;D can flourish.</p>
+<p>Lately I’ve been talking to quite a few more friends who work in LLM R&amp;D. Some teams seem to have everything going for them, but their results are terrible. Sometimes we can put our finger on a few key problems but have no idea what to do about them. And some of the complaints I hear from friends sound like pure venting from people with little understanding of how organizations are managed.</p>
+<p>As technical people, we tend to know very little about organizational management, yet how to organize R&amp;D is the most important question we face. So I thought I’d look into this: “How do R&amp;D organizations decay?”</p>
+<h3 id="information-distortion">Information Distortion</h3>
+<p>R&amp;D inevitably involves going down a lot of blind alleys, but we can always give the facts a little polish before reporting them.</p>
+<p>For instance, we might first ask ourselves, “Is now a good time to bring this up?” “The boss has already set the direction. I wouldn’t want to make the boss look bad, would I?” “I wonder if bringing this up now would make me look like a total amateur.”</p>
+<p>Then we can explain away every failure as room for improvement and frame every improvement as a step in the direction the boss favors, demonstrating the wisdom of the boss’s decisions.</p>
+<p>So the reports paint a picture of things going splendidly, even though everyone knows full well that nothing’s getting any better. And the organization rewards only the people who look like they have no problems.</p>
+<p>When things do go wrong, the organization remains convinced that the direction is right and doubles down on execution.</p>
+<p>Eventually, something very strange can happen in an organization: everyone seems to be working hard, and everyone’s telling the truth, yet what comes out of the organization as a whole is false.</p>
+<p>In a good reporting system, meetings shouldn’t be a showcase for each team’s accomplishments. All you really need is for the key people to be able to discuss the details thoroughly enough to spot the bottlenecks and figure out what to do next.</p>
+<p>People need to see that reporting bad news actually helps move things forward.</p>
+<p>Left uncorrected, a misguided effort will go charging ahead, gradually tying up all sorts of resources and putting teams’ reputations on the line, until it becomes an entrenched legacy problem—like imperial China’s grain transport system, on which “a million boatmen depended for their livelihood.” In the end, the more obvious the mistake, the harder it is to correct.</p>
+<h3 id="a-mismatch-between-decision-making-authority-and-how-much-information-people-have">A Mismatch Between Decision-Making Authority and How Much Information People Have</h3>
+<p>Shielding R&amp;D staff from information is a common way of protecting them. A lot of people in R&amp;D actually enjoy being able to focus on just one or two tasks and do them well.</p>
+<p>But R&amp;D is highly uncertain, so it generates an enormous amount of information that needs to be processed.</p>
+<p>Decision-makers need that information to make decisions. So what often happens is that the people doing the R&amp;D have a precise grasp of part of the picture but no authority to make decisions, while senior management has a pile of fuzzy information from all over the place and makes decisions haphazardly.</p>
+<p>Take the question of when to launch the next generation of a product. Management says a month from now, the R&amp;D team can’t possibly fit the work into the schedule, and the launch ends up getting pushed back several times. Or the technical team spends two months meticulously designing the product, only to have a competitor outmaneuver them with a perfectly timed move because they didn’t know what the competition was planning.</p>
+<p>Decision-making authority needs to be close to the action, but not too close. You have to find the right level to put in charge.</p>
+<p>One situation I’m increasingly coming to understand is this: the higher-ups set a broad goal, a lot of people below them privately disagree with it and come up with all sorts of seemingly more reasonable and realistic alternatives, and execution gradually veers off course.</p>
+<p>If we take a flat organization to mean that I should get to make all the decisions while the bosses are kept in the dark, we’ve gone to the other extreme.</p>
+<p>This is also the predicament behind a line you hear a lot in real life: “The higher-ups meant well, but the people below them botched the execution.” The people who make the decisions don’t bear the consequences, and the people who bear the consequences can’t change the decisions. All that’s left is endless finger-pointing.</p>
+<h3 id="confusion-over-goals-and-reward-systems">Confusion Over Goals and Reward Systems</h3>
+<p>Information gets distorted on the way up as people report to their superiors. Goals get distorted on the way down as they’re broken into subgoals.</p>
+<p>Almost all top-level goals necessarily take a one-size-fits-all approach. The question is how well that approach works.</p>
+<p>There are two very easy ways to render goals useless. One is to keep setting impossible goals, as if the higher the better, and then explain away the setbacks people encounter as a necessary part of the process. Eventually, just hearing the word “goal” triggers learned helplessness in the people below you: We were never going to hit that target anyway. The other is to set only a direction, let a hundred flowers bloom, and leave everyone free to interpret it however they like. You may get a tremendous flurry of activity, but nobody knows where to direct their efforts, and you’re left with a pile of half-finished projects.</p>
+<p>Once you’ve set your goals, you can lead R&amp;D astray by designing a really perverse reward system.</p>
+<p>Say we’re doing LLM R&amp;D, and our KPI is always how much we’re supposed to move up such-and-such a leaderboard in two weeks. Management checks the report every day, following LLM performance the way you’d follow stock prices.</p>
+<p>Naturally, R&amp;D staff have countless ways to make the numbers look better. They can game their way to first place in the world on any leaderboard, and whatever private benchmark you have, they can fish it out of the user requests fed back into the development process and overfit to it.</p>
+<p>People do the work that makes it easy to prove they’re useful. They focus on what they can put in their quarterly reports. In the end, R&amp;D staff do less and less of the work that really matters.</p>
+<p>The other extreme is to reward people who claim to be heading in the right direction but keep pushing the expected payoff indefinitely into the future.</p>
+<p>Everyone else is impatient; I’m keeping my cool. Everyone else is chasing short-term gains; I’m pursuing AGI. This is pretty scary too. If an individual’s goals don’t align with the company’s, they may well treat the company as nothing more than their personal playground or a stepping stone.</p>
+<p>An organization’s culture can become shallow very quickly. With the wrong incentives, employees can keep up the appearance of being outstanding performers forever.</p>
+<h3 id="confusing-organizational-problems-with-individual-problems">Confusing Organizational Problems with Individual Problems</h3>
+<p>I went through a period like this myself. Every night I’d get depressed thinking about what I had to do at work the next day. Every time I got an assignment, I’d picture the project going bust a month down the line. Everyone around me was about to quit, and I thought there was something wrong with just about everyone I laid eyes on.</p>
+<p>Modern organizations can be very good at “dealing with people”: they explain away an organizational problem by saying there’s something wrong with a particular person, replace them, and root out the troublemakers.</p>
+<p>Replacing people can give the organization the impression that it’s solved the problem.</p>
+<p>It’s very dangerous to turn a structural problem into a judgment about an individual. If the same failure keeps recurring with different people, the first thing to question is the system, rather than going on a never-ending hunt for bad apples.</p>
+<p>Plenty of teams set the hiring bar far higher than the jobs themselves warrant and still can’t get much out of the people they hire. All it takes is to put everyone in the wrong role and throw in a few rules that keep them from exercising any initiative.</p>
+<p>One common example: combine unclear lines of authority and responsibility with departmental silos, and you can turn collaboration into a contest for advantage. Assign the same project to people in several departments, have each work on their own version, and pay lip service to having them work together. Resources quickly become turf, and everyone ends up feeling hard done by.</p>
+<p>Or give someone in another department control over the very bottleneck a person is most concerned about, leaving that person powerless to move things forward.</p>
+<p>These self-reinforcing mechanisms form a closed loop.</p>
+<p>Resist the rot. Don’t excuse it by pointing to others who are even worse.</p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/2089733945625666587">Read in Chinese</a></footer>
+</body></html>
