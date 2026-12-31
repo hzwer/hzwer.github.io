@@ -21,7 +21,10 @@
       const result = await response.json()
       const views = result.data?.page_pv
       if (result.status !== 'success' || !Number.isSafeInteger(views) || views < 0) return
-      element.textContent = `${record ? ' · ' : ''}${views.toLocaleString('en-US')} ${views === 1 ? 'view' : 'views'}`
+      const label = document.documentElement.lang.startsWith('zh')
+        ? `${views.toLocaleString('zh-CN')} 次阅读`
+        : `${views.toLocaleString('en-US')} ${views === 1 ? 'view' : 'views'}`
+      element.textContent = `${record ? ' · ' : ''}${label}`
       element.hidden = false
     } catch {
       return

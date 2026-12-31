@@ -5,6 +5,29 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hzwer’s blog · Zhewei Huang</title>
 <link rel="canonical" href="https://hzwer.github.io/">
+<link rel="alternate" hreflang="zh-CN" href="https://hzwer.github.io/zh/">
+<link rel="alternate" hreflang="en" href="https://hzwer.github.io/en/">
+<link rel="alternate" hreflang="x-default" href="https://hzwer.github.io/">
+<script>
+(() => {
+  const key = 'hzwer.language'
+  if (location.pathname === '/' || location.pathname === '/index.html') {
+    let preferred
+    try { preferred = localStorage.getItem(key) } catch {}
+    const languages = navigator.languages?.length ? navigator.languages : [navigator.language]
+    const language = languages.find(value => /^(zh|en)(-|$)/i.test(value))
+    if (preferred === 'zh' || (preferred !== 'en' && /^zh/i.test(language || ''))) {
+      location.replace('/zh/' + location.search + location.hash)
+    }
+  }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-language]')
+    if (link) {
+      try { localStorage.setItem(key, link.dataset.language) } catch {}
+    }
+  })
+})()
+</script>
 <meta name="description" content="Selected writing by Zhewei Huang (hzwer) on AI research, computer vision and competitive programming. English translations with links to the Chinese originals.">
 <script defer src="/views.js"></script>
 <style>
@@ -118,7 +141,7 @@ footer{font-size:12px}
 <a href="#writing" aria-current="page">Writing</a>
 <a href="guestbook.html" lang="zh-CN">留言板</a>
 <a href="about.html">About</a>
-<a href="https://github.com/hzwer/hzwer.github.io/tree/main/writings" lang="zh-CN">中文 ↗</a>
+<a href="/zh/" lang="zh-CN" hreflang="zh-CN" data-language="zh">中文</a>
 <button aria-label="Search articles" aria-controls="searchbar" aria-expanded="false" id="find" title="Search (/)">
 <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button>
 </nav>
@@ -655,7 +678,7 @@ footer{font-size:12px}
     <div class="meta">
     <button type="button" class="topic">Competitive programming</button>
     <span data-count="goodbye-oi.html" hidden></span>
-    <a href="https://hzwer.com/7492.html" lang="zh-CN" title="再见，OI">中文原文 ↗</a></div></article>
+    <a href="/7492.html" lang="zh-CN" title="再见，OI">中文原文 ↗</a></div></article>
 <div id="empty" hidden>No matching essays. <button id="reset">Clear filters</button></div>
 </section>
 </main>

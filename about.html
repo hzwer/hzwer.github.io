@@ -4,6 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About Zhewei Huang (hzwer)</title>
+<link rel="canonical" href="https://hzwer.github.io/about.html">
+<link rel="alternate" hreflang="en" href="https://hzwer.github.io/about.html">
+<link rel="alternate" hreflang="zh-CN" href="https://hzwer.github.io/zh/about.html">
+<script>
+(() => {
+  const key = 'hzwer.language'
+  if (location.pathname === '/' || location.pathname === '/index.html') {
+    let preferred
+    try { preferred = localStorage.getItem(key) } catch {}
+    const languages = navigator.languages?.length ? navigator.languages : [navigator.language]
+    const language = languages.find(value => /^(zh|en)(-|$)/i.test(value))
+    if (preferred === 'zh' || (preferred !== 'en' && /^zh/i.test(language || ''))) {
+      location.replace('/zh/' + location.search + location.hash)
+    }
+  }
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-language]')
+    if (link) {
+      try { localStorage.setItem(key, link.dataset.language) } catch {}
+    }
+  })
+})()
+</script>
 <meta name="description" content="Zhewei Huang’s academic homepage. Foundation models, computer vision, open-source projects, and selected writing.">
 <style>
 *{box-sizing:border-box}
@@ -66,6 +89,7 @@ article img{width:100%;height:auto;max-height:240px;margin-bottom:12px}
 <a href="#news">News</a>
 <a href="#projects">Projects</a>
 <a href="#service">Service</a>
+<a href="/zh/about.html" lang="zh-CN" data-language="zh">中文</a>
 </nav>
 <header>
 <div>
