@@ -30,6 +30,9 @@ nav button{display:grid;place-items:center;width:32px;height:34px}
 h1,h2,p{margin:0}
 h1{font:normal clamp(38px,4.55vw,56px)/1.12 var(--serif);letter-spacing:-.052em}
 h1 em{color:var(--accent);font-weight:normal}
+.intro{display:flex;align-items:center;gap:18px}
+.intro img{display:block;image-rendering:pixelated;border-radius:10px}
+.intro h1{font-size:clamp(34px,4vw,48px)}
 .welcome p{max-width:475px;margin-top:18px;color:var(--soft);font:normal 19px/1.65 var(--serif)}
 .welcome a{color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b6c4ec}
 .picks{border-left:1px solid var(--rule);padding-left:8%}
@@ -73,6 +76,8 @@ footer a:first-child{margin-right:auto}
 header,main,footer{width:calc(100% - 56px)}
 .welcome{gap:5%;grid-template-columns:1fr 1fr}
 .welcome p{font-size:17px}
+.intro{gap:12px}
+.intro img{width:64px;height:64px}
 article{grid-template-columns:113px minmax(0,1fr);column-gap:14px}
 .post h2{font-size:24px}
 }
@@ -101,7 +106,8 @@ time{display:block;padding:0 0 6px;font-size:13px}
 .compact h2{font-size:19px}
 footer{font-size:12px}
 }
-@media(max-width:370px){.filter>svg:first-child,footer a:last-child{display:none}h1{font-size:33px}}
+@media(max-width:450px){.intro h1{font-size:clamp(25px,7.5vw,33px)}.intro img{width:56px;height:56px}}
+@media(max-width:370px){.filter>svg:first-child,footer a:last-child{display:none}}
 </style>
 </head>
 <body id="top">
@@ -118,8 +124,12 @@ footer{font-size:12px}
 <main>
 <section class="welcome">
 <div>
+<div class="intro">
+<a href="about.html" aria-label="About Zhewei Huang"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASAAAAEgBAMAAADmrbOzAAAAGFBMVEUZGRtBQEJ3dHappaDe2cP/9+nntrjJi42VLGeYAAAEnElEQVR4nO3dzZXjIBAEYFJQCqRACp0CKTj/EFZPNV3bAiRr7DlB9WGfR2vB5wP/CCV7FrXWnDM+IF6vV0oJVx4m8iSSQAItCdqzLEeQgis7aFcKJJBA34N2ATKGicRt2wQSSKDvQWhWUeB3hHlrun/er+8m+9P2VSCBVgNFxF747agCGhDrAoEEEugD0B4s81GJ6wyBBBLoM1As8/jwOgI+avaSL5BAAn0M2vNDm1q7QOPKYv9XJoEEWhDEzHYZpmAwC4N/ceUPe7ECCbQaCA4i9kgp8XPx4KTM9yyBBFoHVMMSHYNX4EDhTx7oy35pEkigRUBIlDkRhPIPSgoRL3JWVCCBBLoCITm2oP34kF1YIlALEMdEBBJIoB6EXFHU2VhembIPF/mZMibVh0ACCZR9NMhEYz81ipuc8tG1zefBJAPWBiqQQKuBaui5Mr/c9Var77BsInZtiYuVQhMlbCATSKB1QDnMsCCb1AWSGIJQ2tN5yqYxxT/xtWgSSKBZQSiB+FC9qGNiZQi6KfaoOLKv7eVQ/vvGtfoaoUACTQ+y8LxN89U8alxz138lqITlhy1MzeA7oZL5Wb24rIcEEmguEApkPjZ4MQPzvcs0QfN2E1jyaVD8yVvijzdvy+0cAgk0K8h8Rxc+M4++LqgXZT6C8nkdvXqp5u9kOtaFQAJNCcLN5oW/hmcDeGcOPdGhpvpAMXZb2eVtcq0+Q9r/l0ACTQlixHJYRoO6YfRt7ebr6Ihme0r1CqLXCCTQ3CB+7y0o+Xyo+fRNM4yECbUJQEiTsiuNQALNDUKw7SxhWrNpUAnF9XQO3Fj8EZ2mC3uvEUig6UGNI4KYHC+yXkhd4AtsYnkXh51XGoEEWgQ0HApiiMi2M9IbDb+TPZjscGQokEALglhu+4iVgnULD7HMA0oH64h7jUACrQDKvvl4CLLQx62ha/s6jhdvKgVc4cW3FIEEmh6E25jusImtYQqmMTWx+Q7LX2kEEmh6UPFHQ2tXwocymuIWlnJ+7vRXGoEEmh60HY8HxKRvTLFjip+Rz48BxOnOt8HlB4EEmhWEPPohovnaeX+9hP1h5o/JNZonIBztyj8FEmhi0M1EDPJoWHZeSrfj7BLGjeblLwAY/q9AAk0MiuO6Puwo/2hQm+s9vdc0ZfsmBBJoYtDmb0e7CfN3zxSP7DuVsQTOkeHD7AUSaBEQMuNEzPNgKiztHzsEEmh6kPm5Br8CMdDB7TU9XSCBFgc13dNfgTg702iYrEACLQvibV+C+ixr2JIikECLg4qvjn8MGmZZfUVQIIEESn46zxBkYY9Xv8CAYPc3aqrXJgIJtDjI7PSymT6zElbphuhy7PFK4cARXN/8ONcnoP+/TSCBpgOxwOeL92FEpZ33LkdlOr8SY/NDf9KDgWINI1WBBJoPlP0EcIR1bedbUPYH3swHh7xS/IiEGxB/FRgCCTQfiE1jOr945jmo+Il1SCH506RReaMxL/A/1YdAAk0HsmNDZPHjtIal+i2IlBxeIJqeLSpUP4Er8RcIJNBcoBpOEqmj437uQUiU5TyHp3HsosBfraYLJNCkoH9s2bhseCD+cAAAAABJRU5ErkJggg==" width="80" height="80" alt="Pixel portrait of hzwer’s GitHub cat"></a>
 <h1>Welcome to my <em>blog.</em></h1>
-<p>I’m <a href="about.html">Zhewei Huang</a> (hzwer). I’ve been writing <a href="https://github.com/hzwer/hzwer.github.io/tree/main/writings">in Chinese since 2013</a>, from my first programming contests to my work on computer vision and language models. These are selected essays in English.</p>
+</div>
+<p>I’m <a href="about.html">Zhewei Huang</a> (hzwer), an AI researcher at StepFun working on large language models. I previously worked on <a href="rife-postscript.html">RIFE</a> for video frame interpolation.</p>
+<p>Here you’ll find English translations of selected <a href="https://github.com/hzwer/hzwer.github.io/tree/main/writings">essays I’ve written in Chinese since 2013</a>.</p>
 </div>
 <aside class="picks" aria-label="Selected essays">
 <h2>Start here</h2>
