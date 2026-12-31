@@ -14,7 +14,7 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>树状数组入门</h1><div class="muted">2013-12-28 · 教程 · 树状数组</div>
+<h1>树状数组入门</h1><div class="muted">2013-12-28 · 教程 · <a href="/oi/tags/fenwick.html">树状数组</a></div>
 <div class="prose"><p>如果给定一个数组，要你求里面所有数的和，一般都会想到累加。但是当那个数组很大的时候，累加就显得太耗时了，时间复杂度为O(n)，并且采用累加的方法还有一个局限，那就是，当修改掉数组中的元素后，仍然要你求数组中某段元素的和，就显得麻烦了。所以我们就要用到树状数组，他的时间复杂度为O（lgn），相比之下就快得多。下面就讲一下什么是树状数组：</p><p>一般讲到树状数组都会少不了下面这个图：</p><figure><img alt="树状数组中各节点对应的区间" src="/oi/images/fenwick.jpg"/><figcaption><a href="https://images.cnblogs.com/cnblogs_com/yykkciwei/TArry.jpg">原图出处 ↗</a></figcaption></figure><p>下面来分析一下上面那个图看能得出什么规律：</p><p>据图可知：c1=a1，c2=a1+a2，c3=a3，c4=a1+a2+a3+a4，c5=a5，c6=a5+a6，c7=a7，c8=a1+a2+a3+a4+a5+a6+a7+a8，c9=a9，c10=a9+a10，c11=a11........c16=a1+a2+a3+a4+a5+.......+a16。</p><p>分析上面的几组式子可知，当 i 为奇数时，ci=ai ；当 i 为偶数时，就要看 i 的因子中最多有二的多少次幂，例如，6 的因子中有 2 的一次幂，等于 2 ，所以 c6=a5+a6（由六向前数两个数的和），4 的因子中有 2 的两次幂，等于 4 ，所以 c4=a1+a2+a3+a4（由四向前数四个数的和）。</p><p>（一）有公式：cn=a(n-a^k+1)+.........+an（其中 k 为 n 的二进制表示中从右往左数的 0 的个数）。</p><p>那么，如何求 a^k 呢？求法如下：</p><details class="code"><summary>展开代码 · 4 行</summary><button class="copy" type="button">复制代码</button><pre><code>int lowbit(int x)
 {
      return x&amp;(-x);    
