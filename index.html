@@ -5,442 +5,631 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>hzwer’s blog · Zhewei Huang</title>
 <link rel="canonical" href="https://hzwer.github.io/">
+<meta name="description" content="Selected writing by Zhewei Huang (hzwer) on AI research, computer vision and competitive programming. English translations with links to the Chinese originals.">
 <script defer src="/views.js"></script>
-<meta name="description" content="Selected writing by Zhewei Huang (hzwer) on machine learning, computer vision and research. English translations with links to the Chinese originals.">
 <style>
+:root{--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,-apple-system,"Segoe UI",sans-serif;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box}
-body{margin:auto;max-width:810px;padding:0 30px;color:#212831;font:18px/1.58 Georgia,"Times New Roman",serif}
-a,button{color:#225684;text-decoration:none}
-a:hover,button:hover,.post:hover h2{text-decoration:underline;text-underline-offset:4px}
-header,nav,.meta,footer{display:flex;align-items:center;gap:20px;color:#606972;font:15px/1.6 Arial,sans-serif}
-header,footer{justify-content:space-between;padding:32px 0 20px}
-h1{margin:0;font:bold 27px Georgia,serif;letter-spacing:-.9px}
-h1 a,.post{color:inherit}
-h1 a{color:#19293d}
-button{border:0;background:transparent;cursor:pointer;font:inherit;padding:0}
-nav button{display:flex}
-article{border-top:1px solid #dce1e5;padding:30px 0}
-.welcome{padding:16px 0 28px}
-.welcome h2{font-weight:normal}
-.welcome p{margin:8px 0 0}
-nav button[hidden]{display:none}
-h2{font-size:clamp(24px,3vw,29px);letter-spacing:-.5px;line-height:1.23;color:#132f4d;margin:0}
-p{margin:10px 0 14px}
-.post:hover{text-decoration:none}
-.meta,footer{font-size:14px}
-.meta{gap:16px;flex-wrap:wrap}
-footer{border-top:1px solid #dce1e5;padding:18px 0 46px}
-input{font:16px Arial,sans-serif;width:100%;padding:10px 12px;border:1px solid #96a7b6;border-radius:4px;margin:0 0 18px}
-@media(max-width:550px){body{padding:0 20px;font-size:17px}header{padding-top:24px;gap:10px;flex-wrap:wrap}nav{gap:13px;font-size:14px;flex-wrap:wrap}h1{font-size:23px}article{padding:24px 0}.meta{gap:10px;font-size:13px}}
+[hidden]{display:none!important}
+body{background:#fff;color:var(--ink);margin:0;font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+header,main,footer{width:min(100% - 88px,1000px);margin:auto}
+a{color:inherit;text-decoration:none}
+a:hover,button:hover,a:focus-visible,button:focus-visible{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+button,input,select{color:inherit;background:none;font:inherit;border:0;padding:0}
+button,select,summary{cursor:pointer}
+svg{flex:none;display:block}
+header,nav,.wordmark,.tools,.controls,.view,.meta,footer,.search,.filter,.section-title{display:flex;align-items:center}
+header,footer,.tools{justify-content:space-between}
+header{height:88px;border-bottom:1px solid var(--rule)}
+.wordmark{font:700 26px var(--serif);letter-spacing:-1px}
+nav{gap:30px;font-size:14px;font-weight:500}
+nav a:first-child{color:var(--accent)}
+nav button{display:grid;place-items:center;width:32px;height:34px}
+.welcome{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:6%;padding:44px 0 48px}
+h1,h2,p{margin:0}
+h1{font:normal clamp(38px,4.55vw,56px)/1.12 var(--serif);letter-spacing:-.052em}
+h1 em{color:var(--accent);font-weight:normal}
+.welcome p{max-width:475px;margin-top:18px;color:var(--soft);font:normal 19px/1.65 var(--serif)}
+.welcome a{color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b6c4ec}
+.picks{border-left:1px solid var(--rule);padding-left:8%}
+.picks h2{font:600 13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:10px}
+.picks a{display:grid;grid-template-columns:45px 1fr;gap:10px;color:var(--ink);text-decoration:none;font:18px/1.35 var(--serif);padding:7px 0}
+.picks a:hover{text-decoration:underline;color:var(--accent)}
+.picks span{font:13px/24px var(--sans);font-variant-numeric:tabular-nums;color:var(--soft)}
+.tools{border-bottom:1.5px solid #8d9aaf;padding-bottom:14px;gap:12px}
+.section-title{gap:11px;font:600 23px/1.3 var(--serif);letter-spacing:-.6px}
+output{color:var(--soft);font:13px var(--sans);font-variant-numeric:tabular-nums;letter-spacing:0}
+.controls{gap:18px;font:500 14px var(--sans);color:#3d4c63}
+.filter{position:relative;gap:8px;padding:6px 0}
+.filter select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.filter:hover,.filter:focus-within{color:var(--accent)}
+.filter:focus-within{outline:2px solid;outline-offset:3px}
+.view{gap:3px;padding-left:16px;border-left:1px solid var(--rule)}
+.view button{padding:7px;border-radius:5px;color:#627086}
+.view button:hover,.view button[aria-pressed=true]{color:var(--accent);background:#edf2ff}
+.search{gap:12px;margin:18px 0;padding:12px 15px;border:1px solid #a6b5cf;border-radius:7px}
+.search input{flex:1;min-width:0;outline:0}
+.search:focus-within{border-color:var(--accent)}
+.search button,#reset{font-size:14px;color:var(--accent)}
+article{display:grid;grid-template-columns:136px minmax(0,1fr);grid-template-rows:auto auto;gap:0 24px;border-bottom:1px solid var(--rule);padding:27px 0}
+time{grid-row:1/3;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;line-height:22px;padding-top:5px}
+.post{display:block;grid-column:2;max-width:785px}
+.post h2{font:normal 27px/1.24 var(--serif);letter-spacing:-.65px;text-wrap:pretty}
+.post p{font:17px/1.57 var(--serif);color:#4a5669;margin-top:8px;text-wrap:pretty}
+.meta{grid-column:2;gap:15px;margin-top:12px;color:var(--soft);font-size:13px;flex-wrap:wrap}
+.topic{display:inline-flex;align-items:center;gap:7px;color:var(--accent);font-weight:500}
+.topic:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.meta a:before,[data-count]:before{content:"";display:inline-block;width:1px;height:11px;background:var(--rule);margin-right:15px;vertical-align:middle}
+.meta a{font-size:12px;letter-spacing:.04em}
+.compact article{padding:15px 0;align-items:baseline}
+.compact h2{font-size:21px;letter-spacing:-.3px}
+.compact time{padding:0}
+.compact .post p,.compact .meta{display:none}
+#empty{padding:48px 0;border-bottom:1px solid var(--rule)}
+footer{padding:30px 0 48px;font-size:14px;color:var(--soft);gap:18px}
+footer a:first-child{margin-right:auto}
+@media(max-width:860px){
+header,main,footer{width:calc(100% - 56px)}
+.welcome{gap:5%;grid-template-columns:1fr 1fr}
+.welcome p{font-size:17px}
+article{grid-template-columns:113px minmax(0,1fr);column-gap:14px}
+.post h2{font-size:24px}
+}
+@media(max-width:660px){
+header,main,footer{width:calc(100% - 40px)}
+header{height:68px}
+.wordmark{font-size:22px}
+nav{gap:17px;font-size:13px}
+nav a:first-child{display:none}
+nav button{width:22px}
+.welcome{display:block;padding:34px 0 26px;position:relative}
+.welcome p{margin-top:14px}
+.picks{border:0;padding:0;margin-top:24px}
+.picks a{font-size:17px;padding:5px 0}
+.tools{flex-wrap:wrap;padding-bottom:11px}
+.section-title{font-size:21px;gap:7px}
+.controls{font-size:13px;gap:11px}
+.view{padding-left:10px}
+.filter span{max-width:112px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+article,.compact article{display:block;padding:22px 0}
+time{display:block;padding:0 0 6px;font-size:13px}
+.post h2{font-size:23px}
+.meta{gap:11px}
+.meta a:before,[data-count]:before{margin-right:11px}
+.compact article{padding:12px 0}
+.compact h2{font-size:19px}
+footer{font-size:12px}
+}
+@media(max-width:370px){.filter>svg:first-child,footer a:last-child{display:none}h1{font-size:33px}}
 </style>
 </head>
-<body id="writing">
+<body id="top">
 <header>
-<h1><a href="/">hzwer’s blog</a></h1>
-<nav><a href="about.html">About</a><a href="https://github.com/hzwer/hzwer.github.io/tree/main/writings" lang="zh-CN">中文</a>
-<button aria-label="Search posts" title="Search (/)" aria-controls="search" aria-expanded="false" id="find" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button>
-</nav></header>
+<a class="wordmark" href="/">hzwer’s blog</a>
+<nav aria-label="Main">
+<a href="#writing" aria-current="page">Writing</a>
+<a href="about.html">About</a>
+<a href="https://github.com/hzwer/hzwer.github.io/tree/main/writings" lang="zh-CN">中文 ↗</a>
+<button aria-label="Search articles" aria-controls="searchbar" aria-expanded="false" id="find" title="Search (/)">
+<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg></button>
+</nav>
+</header>
 <main>
-<div class="welcome">
-<h2>Welcome to my blog!</h2>
-<p>I’m Zhewei Huang (hzwer), and here you’ll find English translations of selected <a href="https://github.com/hzwer/hzwer.github.io/tree/main/writings">essays I’ve written in Chinese since 2013</a>.</p>
+<section class="welcome">
+<div>
+<h1>Welcome to my <em>blog.</em></h1>
+<p>I’m <a href="about.html">Zhewei Huang</a> (hzwer). I’ve been writing <a href="https://github.com/hzwer/hzwer.github.io/tree/main/writings">in Chinese since 2013</a>, from my first programming contests to my work on computer vision and language models. These are selected essays in English.</p>
 </div>
-<input id="search" type="search" aria-label="Search articles" placeholder="Search titles, topics, or dates…" hidden>
+<aside class="picks" aria-label="Selected essays">
+<h2>Start here</h2>
+<a href="goodbye-oi.html"><span>2017</span>Goodbye, OI</a>
+<a href="rife-postscript.html"><span>2022</span>RIFE: what I learned writing a paper on optical flow and frame interpolation</a>
+<a href="research-ability.html"><span>2026</span>Developing Research Skills in Large Language Models</a>
+</aside>
+</section>
+<section id="writing" aria-label="Writing">
+<div class="tools">
+<div class="section-title">Writing <output id="total" aria-live="polite"></output></div>
+<div class="controls" hidden>
+<label class="filter">
+<svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 5h16M5 10h10M8 15h4"/></svg>
+<span id="category">All topics</span>
+<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 6 5 5 5-5"/></svg>
+<select id="topics" aria-label="Filter by topic"><option value="">All topics</option></select>
+</label>
+<div class="view" role="group" aria-label="List layout">
+<button title="Show summaries" aria-label="Show summaries" aria-pressed="true" id="full"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 3h16M2 7h10M2 13h16M2 17h10"/></svg></button>
+<button title="Titles only" aria-label="Titles only" aria-pressed="false" id="compact"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M2 4h16M2 10h16M2 16h16"/></svg></button>
+</div>
+</div>
+</div>
+<div class="search" id="searchbar" hidden>
+<input id="search" type="search" aria-label="Search articles" placeholder="Search titles, topics, or dates…">
+<button id="close">Close</button>
+</div>
 <article data-title="[大模型 74] 大模型科研能力塑造">
+    <time datetime="2026-12-31">Dec 31, 2026</time>
     <a class="post" href="research-ability.html"><h2>Developing Research Skills in Large Language Models</h2>
     <p>How do we train it to be a scientist in 300,000 fields?</p></a>
-    <div class="meta"><time datetime="2026-12-31">Dec 31, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">AI research</button>
     <span data-count="research-ability.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2121586458918242144" lang="zh-CN" title="[大模型 74] 大模型科研能力塑造">中文原文 ↗</a></div></article>
 <article data-title="[大模型 73] 本质复杂性和自进化">
+    <time datetime="2026-12-29">Dec 29, 2026</time>
     <a class="post" href="essential-complexity.html"><h2>Essential Complexity and Self-Improvement</h2>
     <p>How much of a problem’s complexity is irreducible, and how much of it people have to deal with themselves, are two different questions.</p></a>
-    <div class="meta"><time datetime="2026-12-29">Dec 29, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">AI research</button>
     <span data-count="essential-complexity.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2121378266749707753" lang="zh-CN" title="[大模型 73] 本质复杂性和自进化">中文原文 ↗</a></div></article>
 <article data-title="[大模型 72] GPT 两天写的分层搜索，我十年前没写出来的魔塔 AI">
+    <time datetime="2026-12-29">Dec 29, 2026</time>
     <a class="post" href="magic-tower.html"><h2>Ten years after my failed attempt at a Magic Tower AI, GPT wrote a hierarchical search in two days</h2>
     <p>Ten years ago, I was already wondering: How would you build a Magic Tower AI?</p></a>
-    <div class="meta"><time datetime="2026-12-29">Dec 29, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">Algorithms</button>
     <span data-count="magic-tower.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2121204369081357900" lang="zh-CN" title="[大模型 72] GPT 两天写的分层搜索，我十年前没写出来的魔塔 AI">中文原文 ↗</a></div></article>
 <article data-title="[大模型 71] GPT 读了我的所有文章和项目，给我搓了一套科研 skills">
+    <time datetime="2026-12-28">Dec 28, 2026</time>
     <a class="post" href="research-skills.html"><h2>GPT read all my writing and projects and built me a set of research skills</h2>
     <p>I was pretty disappointed. It missed the things I was proudest of. It also missed the things I’d always regretted.</p></a>
-    <div class="meta"><time datetime="2026-12-28">Dec 28, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">AI research</button>
     <span data-count="research-skills.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2120928230693671765" lang="zh-CN" title="[大模型 71] GPT 读了我的所有文章和项目，给我搓了一套科研 skills">中文原文 ↗</a></div></article>
 <article data-title="[大模型 70] AI 研发组织，当变化快过共识">
+    <time datetime="2026-11-30">Nov 30, 2026</time>
     <a class="post" href="faster-than-consensus.html"><h2>When change outpaces consensus in AI research teams</h2>
     <p>When people can’t find the information they need, it’s easy to assume that the answer already exists and just hasn’t reached them.</p></a>
-    <div class="meta"><time datetime="2026-11-30">Nov 30, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">AI research</button>
     <span data-count="faster-than-consensus.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2110745465864058529" lang="zh-CN" title="[大模型 70] AI 研发组织，当变化快过共识">中文原文 ↗</a></div></article>
 <article data-title="[大模型 69] 期待国内 AI 市场的下一轮繁荣">
+    <time datetime="2026-11-27">Nov 27, 2026</time>
     <a class="post" href="china-ai-market.html"><h2>Looking forward to the next boom in China’s AI market</h2>
     <p>Between the beginning and the end of 2026, finding a job in China’s large language model industry got a lot harder.</p></a>
-    <div class="meta"><time datetime="2026-11-27">Nov 27, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">AI research</button>
     <span data-count="china-ai-market.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2109704176682931872" lang="zh-CN" title="[大模型 69] 期待国内 AI 市场的下一轮繁荣">中文原文 ↗</a></div></article>
 <article data-title="[大模型 68] ChatGPT 后，在阶跃寻找主线的四年">
+    <time datetime="2026-11-22">Nov 22, 2026</time>
     <a class="post" href="four-years-after-chatgpt.html"><h2>Four years at StepFun after ChatGPT: searching for a common thread</h2>
     <p>I remember my boss telling me to make sure I was working on the central problems in the field.</p></a>
-    <div class="meta"><time datetime="2026-11-22">Nov 22, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">AI research</button>
     <span data-count="four-years-after-chatgpt.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2107897231646971013" lang="zh-CN" title="[大模型 68] ChatGPT 后，在阶跃寻找主线的四年">中文原文 ↗</a></div></article>
 <article data-title="登月 阿波罗计划怎么组织研究">
+    <time datetime="2026-10-06">Oct 06, 2026</time>
     <a class="post" href="apollo.html"><h2>How the Apollo program organized research for the Moon landing</h2>
     <p>In 1961, NASA compared three approaches to landing on the Moon: direct ascent, Earth orbit rendezvous, and lunar orbit rendezvous.</p></a>
-    <div class="meta"><time datetime="2026-10-06">Oct 06, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">Research</button>
     <span data-count="apollo.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2090605058958402902" lang="zh-CN" title="登月 阿波罗计划怎么组织研究">中文原文 ↗</a></div></article>
 <article data-title="[大模型 67] AI研发组织体系如何腐化">
+    <time datetime="2026-10-03">Oct 03, 2026</time>
     <a class="post" href="research-organizations.html"><h2>How AI research organizations decay</h2>
     <p>People need to see that reporting bad news actually helps move things forward.</p></a>
-    <div class="meta"><time datetime="2026-10-03">Oct 03, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">AI research</button>
     <span data-count="research-organizations.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2089733945625666587" lang="zh-CN" title="[大模型 67] AI研发组织体系如何腐化">中文原文 ↗</a></div></article>
 <article data-title="[大模型 66] AI 写文章的味太冲，怎么降 AI 味">
+    <time datetime="2026-10-02">Oct 02, 2026</time>
     <a class="post" href="ai-writing.html"><h2>How to make AI-assisted writing sound less like AI</h2>
     <p>Be careful about letting it do the editing, though. If you keep asking it to make the writing sound less like AI, I suspect the process never converges.</p></a>
-    <div class="meta"><time datetime="2026-10-02">Oct 02, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">Writing</button>
     <span data-count="ai-writing.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2089306184046195844" lang="zh-CN" title="[大模型 66] AI 写文章的味太冲，怎么降 AI 味">中文原文 ↗</a></div></article>
 <article data-title="[大模型 65] 当AI 可以造题自进化，什么值得做？">
+    <time datetime="2026-09-30">Sep 30, 2026</time>
     <a class="post" href="self-generated-problems.html"><h2>When AI can improve by setting its own problems, what’s worth working on?</h2>
     <p>I was already using AI to generate coding problems back in 2023. Even then, GPT-4 could churn out problems that asked a model to implement a function. My hard drive quickly filled up with them.</p></a>
-    <div class="meta"><time datetime="2026-09-30">Sep 30, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">AI research</button>
     <span data-count="self-generated-problems.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2088591812042794062" lang="zh-CN" title="[大模型 65] 当AI 可以造题自进化，什么值得做？">中文原文 ↗</a></div></article>
 <article data-title="你认为AI编程未来真的会取代程序员吗？">
+    <time datetime="2026-05-30">May 30, 2026</time>
     <a class="post" href="ai-and-programmers.html"><h2>Do you think AI will really replace programmers?</h2>
     <p>I thought I’d chat with Claude Opus about this question and have it write a nice answer for me. What it wrote was so bad I got angry reading it.</p></a>
-    <div class="meta"><time datetime="2026-05-30">May 30, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">Programming</button>
     <span data-count="ai-and-programmers.html" hidden></span>
     <a href="https://www.zhihu.com/answer/2044182974472639610" lang="zh-CN" title="你认为AI编程未来真的会取代程序员吗？">中文原文 ↗</a></div></article>
 <article data-title="[大模型 63] 和 claude opus 讨论大模型研发">
+    <time datetime="2026-05-30">May 30, 2026</time>
     <a class="post" href="talking-with-opus.html"><h2>Talking with Claude Opus about developing large language models</h2>
     <p>The four conditions above are all on the input side. But good companies also share a trait on the output side: <strong>how long it takes the organization to spot a bad call, own up to it, and change course</strong>.</p></a>
-    <div class="meta"><time datetime="2026-05-30">May 30, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">Language models</button>
     <span data-count="talking-with-opus.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2044085421743854182" lang="zh-CN" title="[大模型 63] 和 claude opus 讨论大模型研发">中文原文 ↗</a></div></article>
 <article data-title="[大模型 62] 大模型评测的科学与踩坑">
+    <time datetime="2026-05-18">May 18, 2026</time>
     <a class="post" href="evaluating-llms.html"><h2>The science and pitfalls of evaluating large language models</h2>
     <p>Model evaluation is full of pitfalls. Worse still, you often don’t even know they’re there.</p></a>
-    <div class="meta"><time datetime="2026-05-18">May 18, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">Language models</button>
     <span data-count="evaluating-llms.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/2039737306895087076" lang="zh-CN" title="[大模型 62] 大模型评测的科学与踩坑">中文原文 ↗</a></div></article>
 <article data-title="大家对于“大语言模型中文能力不足，是因为中文语料质量差”怎么看？">
+    <time datetime="2026-05-18">May 18, 2026</time>
     <a class="post" href="chinese-corpora.html"><h2>Are large language models weak in Chinese because Chinese training data is poor?</h2>
     <p>Several of the AI systems developed in China today are actually very good at spotting pseudoscience and outdated science. They can see through a lot of popular scientific myths.</p></a>
-    <div class="meta"><time datetime="2026-05-18">May 18, 2026</time>
+    <div class="meta">
     <button type="button" class="topic">Language models</button>
     <span data-count="chinese-corpora.html" hidden></span>
     <a href="https://www.zhihu.com/answer/2039730660169004165" lang="zh-CN" title="大家对于“大语言模型中文能力不足，是因为中文语料质量差”怎么看？">中文原文 ↗</a></div></article>
 <article data-title="来点大模型后训练苏式笑话">
+    <time datetime="2025-07-07">Jul 07, 2025</time>
     <a class="post" href="post-training-jokes.html"><h2>Soviet jokes about LLM post-training</h2>
     <p>Two SFT engineers were whispering in a corner.</p></a>
-    <div class="meta"><time datetime="2025-07-07">Jul 07, 2025</time>
+    <div class="meta">
     <button type="button" class="topic">Language models</button>
     <span data-count="post-training-jokes.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/1925601150255735808" lang="zh-CN" title="来点大模型后训练苏式笑话">中文原文 ↗</a></div></article>
 <article data-title="为什么有的计算机本科生就能发表顶会，但是许多博士生还是一篇都没有？">
+    <time datetime="2025-06-24">Jun 24, 2025</time>
     <a class="post" href="first-publication.html"><h2>Why do some computer science undergraduates publish at top conferences while many PhD students haven’t published a single paper there?</h2>
     <p>In the year after I finished my undergraduate degree, several of my papers racked up nine rejections in a row. If I hadn’t already had publications to my name, I’d probably have abandoned the lot and run for it.</p></a>
-    <div class="meta"><time datetime="2025-06-24">Jun 24, 2025</time>
+    <div class="meta">
     <button type="button" class="topic">Research</button>
     <span data-count="first-publication.html" hidden></span>
     <a href="https://www.zhihu.com/answer/1920896544338601780" lang="zh-CN" title="为什么有的计算机本科生就能发表顶会，但是许多博士生还是一篇都没有？">中文原文 ↗</a></div></article>
 <article data-title="你被哪个后来知道很sb的BUG困扰过一周以上吗？">
+    <time datetime="2025-06-19">Jun 19, 2025</time>
     <a class="post" href="bugs-that-took-weeks.html"><h2>Ever spent over a week chasing a bug that turned out to be incredibly stupid?</h2>
     <p>I thought I was training the model. Turns out the model was beating the hell out of me.</p></a>
-    <div class="meta"><time datetime="2025-06-19">Jun 19, 2025</time>
+    <div class="meta">
     <button type="button" class="topic">Machine learning</button>
     <span data-count="bugs-that-took-weeks.html" hidden></span>
     <a href="https://www.zhihu.com/answer/1919097852895958495" lang="zh-CN" title="你被哪个后来知道很sb的BUG困扰过一周以上吗？">中文原文 ↗</a></div></article>
 <article data-title="如何评价杨立昆认为大模型只是对海量文本的模式进行复杂拟合，根本不懂意义？">
+    <time datetime="2025-06-15">Jun 15, 2025</time>
     <a class="post" href="lecun-and-meaning.html"><h2>What do you make of Yann LeCun’s view that language models fit patterns in vast amounts of text without understanding meaning?</h2>
     <p>Suppose we gave researchers a double-blind test today. They could send pictures and text to an interface, and behind the scenes a human being would answer.</p></a>
-    <div class="meta"><time datetime="2025-06-15">Jun 15, 2025</time>
+    <div class="meta">
     <button type="button" class="topic">AI</button>
     <span data-count="lecun-and-meaning.html" hidden></span>
     <a href="https://www.zhihu.com/answer/1917567048575345864" lang="zh-CN" title="如何评价杨立昆认为大模型只是对海量文本的模式进行复杂拟合，根本不懂意义？">中文原文 ↗</a></div></article>
 <article data-title="Shit It Until You Make It —— 先做shit，再做好">
+    <time datetime="2025-06-12">Jun 12, 2025</time>
     <a class="post" href="shit-it-until-you-make-it.html"><h2>Shit It Until You Make It — Make It Shitty First, Then Make It Good</h2>
     <p>First, a fun bit of news. GitHub just got its billionth repository.</p></a>
-    <div class="meta"><time datetime="2025-06-12">Jun 12, 2025</time>
+    <div class="meta">
     <button type="button" class="topic">Writing</button>
     <span data-count="shit-it-until-you-make-it.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/1916499660408873801" lang="zh-CN" title="Shit It Until You Make It —— 先做shit，再做好">中文原文 ↗</a></div></article>
 <article data-title="一流创作者吵架注定一流">
+    <time datetime="2025-06-10">Jun 10, 2025</time>
     <a class="post" href="creative-arguments.html"><h2>First-rate creators have first-rate arguments</h2>
     <p>Take model architectures. If you beat the dominant architecture, does that mean you can dethrone it? That’s a tall order.</p></a>
-    <div class="meta"><time datetime="2025-06-10">Jun 10, 2025</time>
+    <div class="meta">
     <button type="button" class="topic">Writing</button>
     <span data-count="creative-arguments.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/1915750232551031037" lang="zh-CN" title="一流创作者吵架注定一流">中文原文 ↗</a></div></article>
 <article data-title="[大模型实践] 卡比人贵时代的深度学习经验">
+    <time datetime="2025-02-08">Feb 08, 2025</time>
     <a class="post" href="gpu-experiments.html"><h2>Deep learning when GPUs cost more than researchers</h2>
     <p>I’d rather leave GPUs idle than mindlessly fill them up with junk experiments.</p></a>
-    <div class="meta"><time datetime="2025-02-08">Feb 08, 2025</time>
+    <div class="meta">
     <button type="button" class="topic">Research</button>
     <span data-count="gpu-experiments.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/22287171257" lang="zh-CN" title="[大模型实践] 卡比人贵时代的深度学习经验">中文原文 ↗</a></div></article>
 <article data-title="如何让搞深度学习的朋友发疯">
+    <time datetime="2025-01-26">Jan 26, 2025</time>
     <a class="post" href="deep-learning-arguments.html"><h2>How to drive your friends in deep learning mad</h2>
     <p>In deep learning (maybe in computer engineering generally), you argue a lot with collaborators and with people upstream and downstream of you.</p></a>
-    <div class="meta"><time datetime="2025-01-26">Jan 26, 2025</time>
+    <div class="meta">
     <button type="button" class="topic">Machine learning</button>
     <span data-count="deep-learning-arguments.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/20407904766" lang="zh-CN" title="如何让搞深度学习的朋友发疯">中文原文 ↗</a></div></article>
 <article data-title="研究生新生要怎么看论文？">
+    <time datetime="2024-12-30">Dec 30, 2024</time>
     <a class="post" href="reading-papers.html"><h2>How should a new graduate student read papers?</h2>
     <p>If you read papers carefully, right down to the experimental design and the various metrics, two a day is impressive.</p></a>
-    <div class="meta"><time datetime="2024-12-30">Dec 30, 2024</time>
+    <div class="meta">
     <button type="button" class="topic">Research</button>
     <span data-count="reading-papers.html" hidden></span>
     <a href="https://www.zhihu.com/answer/67719187264" lang="zh-CN" title="研究生新生要怎么看论文？">中文原文 ↗</a></div></article>
 <article data-title="深度学习工作：从追求 SoTA 到揭示新现象">
+    <time datetime="2024-12-23">Dec 23, 2024</time>
     <a class="post" href="beyond-sota.html"><h2>From chasing the state of the art to discovering new phenomena</h2>
     <p>Lately, discussions of cutting-edge research often seem to go to one of two extremes.</p></a>
-    <div class="meta"><time datetime="2024-12-23">Dec 23, 2024</time>
+    <div class="meta">
     <button type="button" class="topic">Research</button>
     <span data-count="beyond-sota.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/14170281797" lang="zh-CN" title="深度学习工作：从追求 SoTA 到揭示新现象">中文原文 ↗</a></div></article>
 <article data-title="为何感觉“知识蒸馏”这几年没有什么成果？">
+    <time datetime="2024-11-22">Nov 22, 2024</time>
     <a class="post" href="distillation.html"><h2>Why does it feel like knowledge distillation has gone nowhere in recent years?</h2>
     <p>The killer question: when you see no improvement, is your pipeline too simple or too complicated? I haven’t even mentioned the hyperparameters yet.</p></a>
-    <div class="meta"><time datetime="2024-11-22">Nov 22, 2024</time>
+    <div class="meta">
     <button type="button" class="topic">Machine learning</button>
     <span data-count="distillation.html" hidden></span>
     <a href="https://www.zhihu.com/answer/37548839509" lang="zh-CN" title="为何感觉“知识蒸馏”这几年没有什么成果？">中文原文 ↗</a></div></article>
 <article data-title="搞科研的人，需要注意保护自己的 IDEA 吗？">
+    <time datetime="2024-11-19">Nov 19, 2024</time>
     <a class="post" href="protecting-ideas.html"><h2>Should researchers be careful to protect their ideas?</h2>
     <p>If you’ve got a finished paper that establishes <em>a</em>, <em>b</em>, <em>c</em> and <em>d</em>, it’s probably best to keep it to yourself.</p></a>
-    <div class="meta"><time datetime="2024-11-19">Nov 19, 2024</time>
+    <div class="meta">
     <button type="button" class="topic">Research</button>
     <span data-count="protecting-ideas.html" hidden></span>
     <a href="https://www.zhihu.com/answer/35605664409" lang="zh-CN" title="搞科研的人，需要注意保护自己的 IDEA 吗？">中文原文 ↗</a></div></article>
 <article data-title="如何看待 ICLR2025 审稿意见？">
+    <time datetime="2024-11-15">Nov 15, 2024</time>
     <a class="post" href="iclr-reviews.html"><h2>What do you think of the ICLR 2025 reviews?</h2>
     <p>Some people like to give low scores to others in their own little subfield in the hope of raising their own chances of acceptance. Then they disappear during discussion.</p></a>
-    <div class="meta"><time datetime="2024-11-15">Nov 15, 2024</time>
+    <div class="meta">
     <button type="button" class="topic">Peer review</button>
     <span data-count="iclr-reviews.html" hidden></span>
     <a href="https://www.zhihu.com/answer/32056616336" lang="zh-CN" title="如何看待 ICLR2025 审稿意见？">中文原文 ↗</a></div></article>
 <article data-title="程序员最大的悲哀是什么？">
+    <time datetime="2024-11-12">Nov 12, 2024</time>
     <a class="post" href="programmers-sorrow.html"><h2>What’s the saddest thing about being a programmer?</h2>
     <p>There was such beauty in learning algorithms for the first time</p></a>
-    <div class="meta"><time datetime="2024-11-12">Nov 12, 2024</time>
+    <div class="meta">
     <button type="button" class="topic">Programming</button>
     <span data-count="programmers-sorrow.html" hidden></span>
     <a href="https://www.zhihu.com/answer/29585501391" lang="zh-CN" title="程序员最大的悲哀是什么？">中文原文 ↗</a></div></article>
 <article data-title="在科研路上，大家有什么经验教训？">
+    <time datetime="2024-11-10">Nov 10, 2024</time>
     <a class="post" href="research-topics.html"><h2>What lessons have you learned along the way in research?</h2>
     <p>A lot of my research has come to nothing. Looking back, I hadn’t thought things through at the start, and I didn’t cut my losses in time either.</p></a>
-    <div class="meta"><time datetime="2024-11-10">Nov 10, 2024</time>
+    <div class="meta">
     <button type="button" class="topic">Research</button>
     <span data-count="research-topics.html" hidden></span>
     <a href="https://www.zhihu.com/answer/27346407847" lang="zh-CN" title="在科研路上，大家有什么经验教训？">中文原文 ↗</a></div></article>
 <article data-title="Github 5K star经验｜深度学习视频插帧模型迭代中的坑">
+    <time datetime="2024-09-22">Sep 22, 2024</time>
     <a class="post" href="rife.html"><h2>Lessons from 5K GitHub stars: pitfalls in improving neural video frame interpolation models</h2>
     <p>One day the product manager told us the latest model looked much better than expected. We checked and found that we’d accidentally shipped the model from a year ago.</p></a>
-    <div class="meta"><time datetime="2024-09-22">Sep 22, 2024</time>
+    <div class="meta">
     <button type="button" class="topic">Computer vision</button>
     <span data-count="rife.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/721430631" lang="zh-CN" title="Github 5K star经验｜深度学习视频插帧模型迭代中的坑">中文原文 ↗</a></div></article>
 <article data-title="[大模型 04] 一句话应付面试，大模型微调对齐面试题整理">
+    <time datetime="2024-04-06">Apr 06, 2024</time>
     <a class="post" href="fine-tuning-interviews.html"><h2>One-sentence answers to interview questions on fine-tuning and alignment</h2>
     <p>We’ve been hiring a lot lately, so I urgently need to put myself through a round of interview prep first.</p></a>
-    <div class="meta"><time datetime="2024-04-06">Apr 06, 2024</time>
+    <div class="meta">
     <button type="button" class="topic">Language models</button>
     <span data-count="fine-tuning-interviews.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/690824731" lang="zh-CN" title="[大模型 04] 一句话应付面试，大模型微调对齐面试题整理">中文原文 ↗</a></div></article>
 <article data-title="什么样的人适合搞科研?">
+    <time datetime="2024-04-05">Apr 05, 2024</time>
     <a class="post" href="research-material.html"><h2>What kind of person is cut out for research?</h2>
     <p>The code is full of magic hyperparameters. The equations in the paper are clean and beautiful.</p></a>
-    <div class="meta"><time datetime="2024-04-05">Apr 05, 2024</time>
+    <div class="meta">
     <button type="button" class="topic">Research</button>
     <span data-count="research-material.html" hidden></span>
     <a href="https://www.zhihu.com/answer/3454798295" lang="zh-CN" title="什么样的人适合搞科研?">中文原文 ↗</a></div></article>
 <article data-title="「走出新手村」十次 CV 论文会议投稿的经验总结">
+    <time datetime="2023-05-05">May 05, 2023</time>
     <a class="post" href="ten-submissions.html"><h2>Lessons from my first ten computer vision conference submissions</h2>
     <p>There are plenty of common mistakes people make when judging novelty.</p></a>
-    <div class="meta"><time datetime="2023-05-05">May 05, 2023</time>
+    <div class="meta">
     <button type="button" class="topic">Research</button>
     <span data-count="ten-submissions.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/627032371" lang="zh-CN" title="「走出新手村」十次 CV 论文会议投稿的经验总结">中文原文 ↗</a></div></article>
 <article data-title="计算机专业大学生应该在大学四年踏实学哪些东西?">
+    <time datetime="2022-08-15">Aug 15, 2022</time>
     <a class="post" href="four-years-of-cs.html"><h2>What should computer science students spend their four years at university learning?</h2>
     <p>If you really don’t know what you ought to be doing, think hard about what you’d be happy to have accomplished. You’ll find this idea in a lot of self-help guides. Try writing next year’s year-end review in advance. You might figure out what to do now.</p></a>
-    <div class="meta"><time datetime="2022-08-15">Aug 15, 2022</time>
+    <div class="meta">
     <button type="button" class="topic">Learning</button>
     <span data-count="four-years-of-cs.html" hidden></span>
     <a href="https://www.zhihu.com/answer/2626807890" lang="zh-CN" title="计算机专业大学生应该在大学四年踏实学哪些东西?">中文原文 ↗</a></div></article>
 <article data-title="RIFE 后记 - 光流插帧论文避坑指南">
+    <time datetime="2022-07-14">Jul 14, 2022</time>
     <a class="post" href="rife-postscript.html"><h2>RIFE: what I learned writing a paper on optical flow and frame interpolation</h2>
     <p>Part of the reason it took so long was that I was pretty new to academic research and had no idea how to go about it at first.</p></a>
-    <div class="meta"><time datetime="2022-07-14">Jul 14, 2022</time>
+    <div class="meta">
     <button type="button" class="topic">Computer vision</button>
     <span data-count="rife-postscript.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/541457462" lang="zh-CN" title="RIFE 后记 - 光流插帧论文避坑指南">中文原文 ↗</a></div></article>
 <article data-title="作为审稿人，你什么情况下会选择拒稿？">
+    <time datetime="2022-04-30">Apr 30, 2022</time>
     <a class="post" href="rejecting-papers.html"><h2>As a reviewer, when would you reject a paper?</h2>
     <p>First, credit to the person who asked this question for taking reviewing so seriously. :)</p></a>
-    <div class="meta"><time datetime="2022-04-30">Apr 30, 2022</time>
+    <div class="meta">
     <button type="button" class="topic">Peer review</button>
     <span data-count="rejecting-papers.html" hidden></span>
     <a href="https://www.zhihu.com/answer/2464506548" lang="zh-CN" title="作为审稿人，你什么情况下会选择拒稿？">中文原文 ↗</a></div></article>
 <article data-title="如何评价近几年顶会的超分，去噪，去模糊等图像复原文章？">
+    <time datetime="2022-02-24">Feb 24, 2022</time>
     <a class="post" href="image-restoration.html"><h2>What do you make of recent top-conference papers on super-resolution, denoising and deblurring?</h2>
     <p>I often see deep learning papers on low-level vision criticized for lack of novelty.</p></a>
-    <div class="meta"><time datetime="2022-02-24">Feb 24, 2022</time>
+    <div class="meta">
     <button type="button" class="topic">Computer vision</button>
     <span data-count="image-restoration.html" hidden></span>
     <a href="https://www.zhihu.com/answer/2362601055" lang="zh-CN" title="如何评价近几年顶会的超分，去噪，去模糊等图像复原文章？">中文原文 ↗</a></div></article>
 <article data-title="从入门深度学习到能发顶会，你用了多久?">
+    <time datetime="2022-02-17">Feb 17, 2022</time>
     <a class="post" href="first-top-conference.html"><h2>How long did it take you to go from starting deep learning to publishing at a top conference?</h2>
     <p>For ECCV we’ve also been working on some completely different, fairly wild new tasks. I feel like I’m slowly getting the hang of research.</p></a>
-    <div class="meta"><time datetime="2022-02-17">Feb 17, 2022</time>
+    <div class="meta">
     <button type="button" class="topic">Research</button>
     <span data-count="first-top-conference.html" hidden></span>
     <a href="https://www.zhihu.com/answer/2352262684" lang="zh-CN" title="从入门深度学习到能发顶会，你用了多久?">中文原文 ↗</a></div></article>
 <article data-title="深度学习的多个loss如何平衡？">
+    <time datetime="2021-12-30">Dec 30, 2021</time>
     <a class="post" href="balancing-losses.html"><h2>How do you balance multiple losses in deep learning?</h2>
     <p>Xiangyu once told me a loss is like a Fresnel lens. Even if you can design what it means, it’s very hard to design its gradient. So I just do one round of brute force and call it a day.</p></a>
-    <div class="meta"><time datetime="2021-12-30">Dec 30, 2021</time>
+    <div class="meta">
     <button type="button" class="topic">Machine learning</button>
     <span data-count="balancing-losses.html" hidden></span>
     <a href="https://www.zhihu.com/answer/2292320194" lang="zh-CN" title="深度学习的多个loss如何平衡？">中文原文 ↗</a></div></article>
 <article data-title="新手炼丹经验总结">
+    <time datetime="2021-04-22">Apr 22, 2021</time>
     <a class="post" href="training-neural-networks.html"><h2>Notes on training neural networks for beginners</h2>
     <p>It’s been over three years since I got into the alchemy of training neural nets, so I thought I’d share some of what I’ve learned. This post is meant to help beginners avoid a few detours. Veterans, go easy on me:</p></a>
-    <div class="meta"><time datetime="2021-04-22">Apr 22, 2021</time>
+    <div class="meta">
     <button type="button" class="topic">Machine learning</button>
     <span data-count="training-neural-networks.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/367004782" lang="zh-CN" title="新手炼丹经验总结">中文原文 ↗</a></div></article>
 <article data-title="如果有来生，你还会选择 OI 吗？">
+    <time datetime="2020-02-13">Feb 13, 2020</time>
     <a class="post" href="choosing-oi.html"><h2>If you had another life, would you choose the Olympiad in Informatics again?</h2>
     <p>Of course I would. I’m glad I had a way to get a little better at something, even if it lasted less than two years.</p></a>
-    <div class="meta"><time datetime="2020-02-13">Feb 13, 2020</time>
+    <div class="meta">
     <button type="button" class="topic">Competitive programming</button>
     <span data-count="choosing-oi.html" hidden></span>
     <a href="https://www.zhihu.com/answer/1014401561" lang="zh-CN" title="如果有来生，你还会选择 OI 吗？">中文原文 ↗</a></div></article>
 <article data-title="算法竞赛编程变量命名指南">
+    <time datetime="2020-02-03">Feb 03, 2020</time>
     <a class="post" href="naming-variables.html"><h2>A guide to naming variables in competitive programming</h2>
     <p>Competitive programmers fall into a whole host of schools of thought based on how they like to name their variables and functions.</p></a>
-    <div class="meta"><time datetime="2020-02-03">Feb 03, 2020</time>
+    <div class="meta">
     <button type="button" class="topic">Competitive programming</button>
     <span data-count="naming-variables.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/104963169" lang="zh-CN" title="算法竞赛编程变量命名指南">中文原文 ↗</a></div></article>
 <article data-title="深度强化学习有哪些调参技巧?">
+    <time datetime="2020-02-02">Feb 02, 2020</time>
     <a class="post" href="tuning-deep-rl.html"><h2>How do you tune a deep reinforcement learning system?</h2>
     <p>After you’ve fixed a pile of bugs, fed the model the wrong data, forgotten to update the model, written the evaluation script incorrectly and so on, you’re probably ready to start iterating.</p></a>
-    <div class="meta"><time datetime="2020-02-02">Feb 02, 2020</time>
+    <div class="meta">
     <button type="button" class="topic">Machine learning</button>
     <span data-count="tuning-deep-rl.html" hidden></span>
     <a href="https://www.zhihu.com/answer/995032858" lang="zh-CN" title="深度强化学习有哪些调参技巧?">中文原文 ↗</a></div></article>
 <article data-title="codeforces紫名应该如何往橙名过渡？">
+    <time datetime="2020-01-08">Jan 08, 2020</time>
     <a class="post" href="codeforces-orange.html"><h2>How do you get from purple to orange on Codeforces?</h2>
     <p>I consider myself exceptionally well qualified to answer this. I’ve crossed 2100 seven times. (Flips table.)</p></a>
-    <div class="meta"><time datetime="2020-01-08">Jan 08, 2020</time>
+    <div class="meta">
     <button type="button" class="topic">Competitive programming</button>
     <span data-count="codeforces-orange.html" hidden></span>
     <a href="https://www.zhihu.com/answer/967195047" lang="zh-CN" title="codeforces紫名应该如何往橙名过渡？">中文原文 ↗</a></div></article>
 <article data-title="在玩 acm 的大佬眼中 Codeforces 这个平台怎么样？">
+    <time datetime="2019-09-28">Sep 28, 2019</time>
     <a class="post" href="codeforces-ratings.html"><h2>How do experienced ACM competitors see Codeforces?</h2>
     <p>I regret pretty much every day that I didn’t make better use of Codeforces back then. I hope I make red in my lifetime.</p></a>
-    <div class="meta"><time datetime="2019-09-28">Sep 28, 2019</time>
+    <div class="meta">
     <button type="button" class="topic">Competitive programming</button>
     <span data-count="codeforces-ratings.html" hidden></span>
     <a href="https://www.zhihu.com/answer/838478592" lang="zh-CN" title="在玩 acm 的大佬眼中 Codeforces 这个平台怎么样？">中文原文 ↗</a></div></article>
 <article data-title="LearningToPaint - Github 项目推广实践">
+    <time datetime="2019-04-24">Apr 24, 2019</time>
     <a class="post" href="promoting-learning-to-paint.html"><h2>How I promoted LearningToPaint on GitHub</h2>
     <p>The whole process was a lot like running an experiment. It really came down to two things: how to make the project good and how to get the word out. The results were pretty good in the end. Of the roughly 1,000 people who came to take a look, a quarter gave it a star.</p></a>
-    <div class="meta"><time datetime="2019-04-24">Apr 24, 2019</time>
+    <div class="meta">
     <button type="button" class="topic">Open source</button>
     <span data-count="promoting-learning-to-paint.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/63582563" lang="zh-CN" title="LearningToPaint - Github 项目推广实践">中文原文 ↗</a></div></article>
 <article data-title="你在生活中用过最高级的算法知识是什么？">
+    <time datetime="2018-03-11">Mar 11, 2018</time>
     <a class="post" href="everyday-algorithms.html"><h2>What’s the most advanced algorithm you’ve used in everyday life?</h2>
     <p>I enumerated the possibilities for the last card, calculated an expected score using a scoring system I’d made up, and used that to decide whether to bid.</p></a>
-    <div class="meta"><time datetime="2018-03-11">Mar 11, 2018</time>
+    <div class="meta">
     <button type="button" class="topic">Algorithms</button>
     <span data-count="everyday-algorithms.html" hidden></span>
     <a href="https://www.zhihu.com/answer/338997577" lang="zh-CN" title="你在生活中用过最高级的算法知识是什么？">中文原文 ↗</a></div></article>
 <article data-title="怎样用通俗易懂的语言让小学 OIer 理解并能初步运用线段树？">
+    <time datetime="2018-01-27">Jan 27, 2018</time>
     <a class="post" href="segment-trees.html"><h2>How would you teach segment trees to an elementary school student?</h2>
     <p>One way to understand segment trees is to start with blocks.</p></a>
-    <div class="meta"><time datetime="2018-01-27">Jan 27, 2018</time>
+    <div class="meta">
     <button type="button" class="topic">Algorithms</button>
     <span data-count="segment-trees.html" hidden></span>
     <a href="https://www.zhihu.com/answer/304936936" lang="zh-CN" title="怎样用通俗易懂的语言让小学 OIer 理解并能初步运用线段树？">中文原文 ↗</a></div></article>
 <article data-title="这一年来 2017">
+    <time datetime="2018-01-15">Jan 15, 2018</time>
     <a class="post" href="looking-back-2017.html"><h2>Looking back on 2017</h2>
     <p>At first I used my blog as a code repository. Later I figured I ought to write a bit about my thinking, purely as a record of what I'd been up to. And now some other reasons for keeping a blog seem to be taking on more and more importance.</p></a>
-    <div class="meta"><time datetime="2018-01-15">Jan 15, 2018</time>
+    <div class="meta">
     <button type="button" class="topic">Personal</button>
     <span data-count="looking-back-2017.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/32960140" lang="zh-CN" title="这一年来 2017">中文原文 ↗</a></div></article>
 <article data-title="关于OI 的一次问答记录">
+    <time datetime="2017-04-04">Apr 04, 2017</time>
     <a class="post" href="oi-questions.html"><h2>A conversation about the Olympiad in Informatics</h2>
     <p>When I’d just started high school, the school gave us this pitch: “As students in the advanced class, you all have to pick an Olympiad to train for.” So I went and signed up for informatics.</p></a>
-    <div class="meta"><time datetime="2017-04-04">Apr 04, 2017</time>
+    <div class="meta">
     <button type="button" class="topic">Competitive programming</button>
     <span data-count="oi-questions.html" hidden></span>
     <a href="https://zhuanlan.zhihu.com/p/26171573" lang="zh-CN" title="关于OI 的一次问答记录">中文原文 ↗</a></div></article>
 <article data-title="再见，OI">
+    <time datetime="2017-03-24">Mar 24, 2017</time>
     <a class="post" href="goodbye-oi.html"><h2>Goodbye, OI</h2>
     <p>The memories came in fits and starts. However I wrote it, it read like a logbook. Here I was, trying to write an essay when I could barely remember how to hold a pen. But sometimes you just get sentimental.</p></a>
-    <div class="meta"><time datetime="2017-03-24">Mar 24, 2017</time>
+    <div class="meta">
     <button type="button" class="topic">Competitive programming</button>
     <span data-count="goodbye-oi.html" hidden></span>
     <a href="https://hzwer.com/7492.html" lang="zh-CN" title="再见，OI">中文原文 ↗</a></div></article>
-<p id="empty" role="status" hidden>No matching articles.</p>
+<div id="empty" hidden>No matching essays. <button id="reset">Clear filters</button></div>
+</section>
 </main>
-<footer><a href="about.html">© Zhewei Huang</a><a href="https://github.com/hzwer">GitHub ↗</a></footer>
+<footer><a href="about.html">© Zhewei Huang</a><a href="https://github.com/hzwer">GitHub ↗</a><a href="#top">Back to top ↑</a></footer>
 <script>
-const search=document.querySelector('#search')
-const find=document.querySelector('#find')
+const byId = id => document.getElementById(id)
+const search = byId('search')
+const topics = byId('topics')
+const posts = Array.from(document.querySelectorAll('article'), element => ({
+  element,
+  topic: element.querySelector('.topic').textContent,
+  text: [element.dataset.title, element.querySelector('time').dateTime, element.textContent].join(' ').toLowerCase()
+}))
+for (const name of [...new Set(posts.map(post => post.topic))].sort()) {
+  topics.add(new Option(name, name))
+}
 function filter(){
-  const terms=search.value.toLowerCase().trim().split(/\s+/)
-  for(const post of document.querySelectorAll('article')){
-    const text=(post.dataset.title+' '+post.querySelector('time').dateTime+' '+post.textContent).toLowerCase()
-    post.hidden=!terms.every(term=>text.includes(term))
+  const terms = search.value.toLowerCase().trim().split(/\s+/)
+  let count = 0
+  for (const post of posts) {
+    post.element.hidden = (topics.value && post.topic !== topics.value) || !terms.every(term => post.text.includes(term))
+    if (!post.element.hidden) count++
   }
-  document.querySelector('#empty').hidden=!!document.querySelector('article:not([hidden])')
+  byId('category').textContent = topics.value || 'All topics'
+  byId('total').textContent = count
+  byId('empty').hidden = count !== 0
 }
-function toggle(open,value=''){
-  search.hidden=!open
-  find.setAttribute('aria-expanded',String(open))
-  search.value=value
+function toggleSearch(open){
+  byId('searchbar').hidden = !open
+  byId('find').setAttribute('aria-expanded', String(open))
+  if (open) search.focus()
+  else {
+    search.value = ''
+    filter()
+    byId('find').focus()
+  }
+}
+function layout(compact){
+  byId('writing').classList.toggle('compact', compact)
+  byId('compact').setAttribute('aria-pressed', String(compact))
+  byId('full').setAttribute('aria-pressed', String(!compact))
+  try { localStorage.setItem('compact', String(compact)) } catch {}
+}
+byId('find').onclick = () => toggleSearch(byId('searchbar').hidden)
+byId('close').onclick = () => toggleSearch(false)
+byId('reset').onclick = () => {topics.value=''; search.value=''; filter()}
+byId('full').onclick = () => layout(false)
+byId('compact').onclick = () => layout(true)
+topics.onchange = filter
+search.oninput = filter
+for (const post of posts) post.element.querySelector('.topic').onclick = () => {
+  topics.value = post.topic === topics.value ? '' : post.topic
   filter()
-  if(open) search.focus()
-  else find.focus()
+  byId('writing').scrollIntoView()
 }
-find.hidden=false
-find.onclick=()=>toggle(search.hidden)
-search.oninput=filter
-for(const topic of document.querySelectorAll('.topic')) topic.onclick=()=>toggle(true,topic.textContent)
-document.onkeydown=event=>{
-  if(event.key==='Escape'&&!search.hidden) toggle(false)
-  if(event.key==='/'&&event.target!==search&&!event.ctrlKey&&!event.metaKey){event.preventDefault();toggle(true)}
+document.onkeydown = event => {
+  if (event.key === 'Escape' && !byId('searchbar').hidden) toggleSearch(false)
+  if (event.key === '/' && event.target !== search && !event.ctrlKey && !event.metaKey) {
+    event.preventDefault()
+    toggleSearch(true)
+  }
 }
-if(location.hash==='#projects') location.replace('about.html#projects')
+try {layout(localStorage.getItem('compact') === 'true')} catch {}
+document.querySelector('.controls').hidden = false
+filter()
+if (location.hash === '#projects') location.replace('about.html#projects')
 </script>
 </body>
 </html>
