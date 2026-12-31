@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1540」银河英雄传说 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-903.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS1540」银河英雄传说</h1><div class="muted">2013-12-27 · AI 补解 · <a href="/oi/tags/union-find.html">并查集</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+公元五八○一年，地球居民迁移至金牛座α第二行星，在那里发表银河联邦创立宣言，同年改元为宇宙历元年，并开始向银河系深处拓展。
+宇宙历七九九年，银河系的两大军事集团在巴米利恩星域爆发战争。泰山压顶集团派宇宙舰队司令莱因哈特率领十万余艘战舰出征，气吞山河集团点名将杨威利组织麾下三万艘战舰迎敌。
+杨威利擅长排兵布阵，巧妙运用各种战术屡次以少胜多，难免恣生骄气。在这次决战中，他将巴米利恩星域战场划分成30000列，每列依次编号为1, 2, …, 30000。之后，他把自己的战舰也依次编号为1, 2, …, 30000，让第i号战舰处于第i列(i = 1, 2, …, 30000)，形成“一字长蛇阵”，诱敌深入。这是初始阵形。当进犯之敌到达时，杨威利会多次发布合并指令，将大部分战舰集中在某几列上，实施密集攻击。合并指令为M i j，含义为让第i号战舰所在的整个战舰队列，作为一个整体（头在前尾在后）接至第j号战舰所在的战舰队列的尾部。显然战舰队列是由处于同一列的一个或多个战舰组成的。合并指令的执行结果会使队列增大。
+然而，老谋深算的莱因哈特早已在战略上取得了主动。在交战中，他可以通过庞大的情报网络随时监听杨威利的舰队调动指令。
+在杨威利发布指令调动舰队的同时，莱因哈特为了及时了解当前杨威利的战舰分布情况，也会发出一些询问指令：C i j。该指令意思是，询问电脑，杨威利的第i号战舰与第j号战舰当前是否在同一列中，如果在同一列中，那么它们之间布置有多少战舰。
+作为一个资深的高级程序设计员，你被要求编写程序分析杨威利的指令，以及回答莱因哈特的询问。
+最终的决战已经展开，银河的历史又翻过了一页……
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+输入的第一行有一个整数T（1&lt;=T&lt;=500,000），表示总共有T条指令。
+以下有T行，每行有一条指令。指令有两种格式：
+1.M i j ：i和j是两个整数（1&lt;=i , j&lt;=30000），表示指令涉及的战舰编号。该指令是莱因哈特窃听到的杨威利发布的舰队调动指令，并且保证第i号战舰与第j号战舰不在同一列。
+2.C i j ：i和j是两个整数（1&lt;=i , j&lt;=30000），表示指令涉及的战舰编号。该指令是莱因哈特发布的询问指令。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+你的程序应当依次对输入的每一条指令进行分析和处理：
+如果是杨威利发布的舰队调动指令，则表示舰队排列发生了变化，你的程序要注意到这一点，但是不要输出任何信息；
+如果是莱因哈特发布的询问指令，你的程序要输出一行，仅包含一个整数，表示在同一列上，第i号战舰与第j号战舰之间布置的战舰数目。如果第i号战舰与第j号战舰当前不在同一列上，则输出-1。
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入1[复制]</div>
+<div></div>
+<blockquote>
+<pre>4
+M 2 3
+C 1 2
+M 2 4
+C 4 2</pre>
+</blockquote>
+<div class="problem-label">样例输出1[复制]</div>
+<div></div>
+<blockquote>
+<pre>-1
+1</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用带权并查集维护舰队，根表示队首，sum 记录整列长度，s 记录到父节点的位置差。路径压缩时先递归查找父节点的根，再累加父节点的距离。合并时将第一列的根接到第二列的根上，令其距离为第二列原长度，并更新总长度。查询时若根不同则输出 -1，否则两舰的位置差绝对值减一即为答案。若允许查询同一艘战舰，应特判输出 0。</p></aside><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+#include&lt;cstdio&gt; 
+#include&lt;cmath&gt; 
+#include&lt;algorithm&gt;
+using namespace std;
+int f[30001],s[30001],sum[30001];
+int find(int v)
+{
+    if(f[v]!=v)
+	   {
+ 		   int p=find(f[v]);
+		   s[v]+=s[f[v]];
+		   f[v]=p;
+	   }
+    return f[v];
+}
+int main()
+{
+    int f1,f2,num,a,b; 
+	char ch;
+	scanf(&quot;%d\n&quot;,&amp;num);
+	for(int i=1;i&lt;=30000;i++){sum[i]=1;f[i]=i;}
+	for(int i=1;i&lt;=num;i++)
+	{
+    	scanf(&quot;%c %d %d\n&quot;,&amp;ch,&amp;a,&amp;b);
+ 		f1=find(a),f2=find(b);
+    	if(ch==&#x27;M&#x27;)
+    	{
+    	f[f1]=f2;
+    	s[f1]=sum[f2];
+    	sum[f2]+=sum[f1];
+    	}
+    	else{
+    	if(f1==f2)printf(&quot;%d\n&quot;,abs(s[a]-s[b])-1);
+    	else printf(&quot;-1\n&quot;);
+    }
+    }
+return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-903" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-8454"><strong>JuicyMio</strong><small><a href="#comment-8454">2019-09-14 16:35</a></small><p>膜拜黄学长</p></div><div class="old" id="comment-5096"><strong>Tom</strong><small><a href="#comment-5096">2016-10-13 21:05</a></small><p>666</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2002均分纸牌 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-78.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2002均分纸牌</h1><div class="muted">2013-11-07 · AI 补解 · <a href="/oi/tags/greedy.html">贪心</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+有 N 堆纸牌，编号分别为 1，2，…, N。每堆上有若干张，但纸牌总数必为 N 的倍数。可以在任一堆上取若于张纸牌，然后移动。
+移牌规则为：在编号为 1 堆上取的纸牌，只能移到编号为 2 的堆上；在编号为 N 的堆上取的纸牌，只能移到编号为 N-1 的堆上；其他堆上取的纸牌，可以移到相邻左边或右边的堆上。
+现在要求找出一种移动方法，用最少的移动次数使每堆上纸牌数都一样多。
+例如 N=4，4 堆纸牌数分别为：
+①　9　②　8　③　17　④　6
+移动3次可达到目的：
+从 ③ 取 4 张牌放到 ④ （9 8 13 10） -&gt; 从 ③ 取 3 张牌放到 ②（9 11 10 10）-&gt; 从 ② 取 1 张牌放到①（10 10 10 10）。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第一行为一个整数N（N 堆纸牌，1 &lt;= N &lt;= 100）
+第二行有N个整数A1 A2 … An （N 堆纸牌，每堆纸牌初始数，l&lt;= Ai &lt;=10000）
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+所有堆均达到相等时的最少移动次数。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>4 9 8 17 6</div>
+<div class="problem-label">样例输出</div>
+<div>3</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>先求出每堆纸牌的平均张数，再将各堆张数减去平均数，得到各堆的盈亏。跳过两端盈亏为零的堆，从左向右扫描，若当前堆的盈亏不为零，就将其累加到右边一堆，当前堆清零，移动次数加一。此时转移的盈亏等于此前各堆（包括当前堆）的盈亏之和。该和非零时，必然需要跨过当前堆与右邻堆之间的界线移牌，且所需净转移量可一次移完，故所得次数最少。时间复杂度为O(N)。</p></aside><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+  int n,ave=0,step=0;
+  int a[10001];
+  int i,j;
+  cin&gt;&gt;n;
+  for(i=1;i&lt;=n;i++)
+  {
+  cin&gt;&gt;a[i];ave+=a[i];
+  }
+  ave/=n;
+  for(i=1;i&lt;=n;i++) a[i]-=ave;
+  i=1;j=n;
+  while(a[i]==0&amp;&amp;i&lt;n)i++;
+  while(a[j]==0&amp;&amp;j&gt;1)j--;
+  while(i&lt;j)
+  {
+    a[i+1]+=a[i];
+    a[i]=0;
+    step++;
+    i++;
+    while(a[i]==0&amp;&amp;i&lt;j)i++;
+      }
+    cout&lt;&lt;step;
+  return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-78" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

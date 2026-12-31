@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>打水漂 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-249.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>打水漂</h1><div class="muted">2013-11-16 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述：
+
+君不知，打靶大牛goleenuoer可喜欢打水漂了，他的靶子可以打到河面上的任何一条鱼,可是他的水漂打得实在是烂,无论怎么打那石子只会在河面上跳跃两次就“扑通”了.这天他又来打了.这条宽w米,每隔一米都会有一条鱼,每条鱼都有它的美观值.他想知道如何打才能得到两条鱼之间最大的美观值总和.刚接触OI的他想请您来解答,您能帮助他吗???
+
+输入格式
+
+输入文件包含n+1个整数,第一行为一个整数n(n&lt;=10000).从第二行工n个数,第i个整数表示第i条鱼的美观值范(围为-500..500).当所有整数都为负数时输出0.
+<div>输出格式输出文件包含两行,第一行为石子的起点和落点,用空格隔开.第二行为一个整数表示所得到的两条鱼之间美观值总和. 
+
+样例输入
+
+10
+5 8 -5 -10 5 1 -3 2 4 2
+
+样例输出
+0 2
+13
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用最大连续子段和算法，按样例用左右边界表示区间，即边界l和r之间包含第l+1至第r条鱼。初始左边界、当前和及最大和均为0，依次累加各条鱼的美观值，当前和超过最大和时记录两端边界。若当前和非正，则清零，并将左边界设为当前位置i，而非原程序的i+1。最大和为0时输出0，否则输出所记录的边界及最大和。时间复杂度为O(n)。</p></aside><details class="code"><summary>展开代码 · 19 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+int n,bg1=0,bg2,ed=0,mx=0,s=0;
+int a[10001];
+cin&gt;&gt;n;
+for(int i=1;i&lt;=n;i++)
+{
+cin&gt;&gt;a[i];
+s+=a[i];
+if(s&gt;mx){mx=s;ed=i;bg2=bg1;}
+else if(s&lt;=0){bg1=i+1;s=0;}
+}
+if(mx==0)cout&lt;&lt;0;
+else cout&lt;&lt;bg2&lt;&lt;&#x27; &#x27;&lt;&lt;ed&lt;&lt;endl&lt;&lt;mx;
+//system(&quot;pause&quot;);
+return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-249" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

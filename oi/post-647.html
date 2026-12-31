@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最大串和 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-647.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>最大串和</h1><div class="muted">2013-12-02 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<blockquote><span>有n个整数排成一圈，现在要从中找出连续的一段数串，使得这串数的和最大。</span>
+<span>输入（标准输入）：第一行一个整数m,表示有m组数据。每组数据第一行一个整数n(n&lt;=10^6)。第二行有n个整数，用空格隔开。</span>
+<span>输出（标准输出）：对于每组数据输出一行三个整数p,x,y。表示从x到y的数串有最大和p。在多解情况下要求x最小，x相同的情况下y最小。保证p在长整范围。</span>
+<span>Input:</span>
+<span>1</span>
+<span>3</span>
+<span>1 2 -9</span>
+<span>output:</span>
+<span>3 1 2</span></blockquote></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将数组复制一遍并计算前缀和S。枚举右端点j从1到2n−1，用单调队列维护下标范围[max(0,j−n),min(j−1,n−1)]内的最小前缀和，队首下标i对应最大和S[j]−S[i]。相等的前缀和保留较早下标。令x=i+1，y=(j−1)%n+1，和相同时依次比较x、y取较小者。答案初始化为负无穷。原程序枚举耗时O(n²)，数组容量不足且未正确处理跨环并列解。改用上述算法，时间、空间均为O(n)。</p></aside><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int q,n,a[100001];
+int main()
+{
+	cin&gt;&gt;q;
+	for(int p=1;p&lt;=q;p++)
+	   {
+	      long long ans=-0x7fffffff;
+	      int x,y;
+	   	  cin&gt;&gt;n;
+	   	  for(int i=1;i&lt;=n;i++)
+	   	     {cin&gt;&gt;a[i];a[n+i]=a[i];}
+ 	      for(int i=1;i&lt;=n;i++)
+ 	      {
+ 	         long long sum=0;
+ 	         for(int j=i;j&lt;n+i;j++)
+ 	         {
+ 	            sum+=a[j];
+ 	            if(sum&gt;ans)
+ 	            {
+ 	            	x=i;
+ 	            	y=j;
+ 	            	ans=sum;
+ 	            }
+ 	        }
+ 	        }
+ 	        cout&lt;&lt;ans&lt;&lt;&#x27; &#x27;&lt;&lt;x&lt;&lt;&#x27; &#x27;;
+ 			if(y&gt;n)cout&lt;&lt;y-n&lt;&lt;endl;
+            else cout&lt;&lt;y&lt;&lt;endl;
+	   }
+	return 0;
+}</code></pre></details><p>好像是因为没打高精，A不了，懒得写了</p></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-647" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

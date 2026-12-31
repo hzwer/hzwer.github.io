@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1136」火焰巨魔的惆怅 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1490.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1136」火焰巨魔的惆怅</h1><div class="muted">2014-01-28 · AI 补解 · <a href="/oi/tags/spfa.html">SPFA</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>背景 Background</div>
+<div>JoyOI2月月赛第一道
+巨魔家族在某天受到了其他种族的屠杀，作为一个英雄，他主动担任了断后的任务，但是，在巨魔家族整体转移过后，火焰巨魔却被困住了，他出逃的方式也只有召唤小火人这一种方式，所以请你帮助他。</div>
+<div>
+<div>
+<div>
+<div>描述 Description</div>
+<div>我们把火焰巨魔所处的位置抽象成一张有向图，他的位置就是1号点位，目的就是走到第N号点位，因为小火人会裂嘛，所以我们可以看做每走一条路，小火人的数量都会加倍，而每条路上的敌人有多强，会消耗多少小火人c[i]也会给出(c[i]为负值)；当然有些时候路上也会遇到魔法泉之类的东西，这时候就可以补充一些小火人咯(c[i]为正值）。如果小火人死光了，那么火焰巨魔也就可以看做是挂了，毕竟智力型英雄就是脆啊。希望你帮助火焰巨魔用最少的初始小火人逃离这次屠杀。</div>
+<div>
+<div>输入格式 InputFormat</div>
+<div>第一行两个数N（&lt;=50000），M（&lt;=100000）表示点位数与边数。
+一下M行，每行三个数a，b，c表示a，b两点间的边权是c（|c|&lt;=10000）</div>
+<div>
+<div>输出格式 OutputFormat</div>
+<div>输出仅一个整数，表示最小初始小火人数。</div>
+<div>输入格式 InputFormat</div>
+<div>
+
+5 4
+1 2 -3
+1 3 -6
+3 4 1
+4 5 -9
+
+样例输出 SampleOutput
+
+4
+<div>数据范围和注释 Hint</div>
+<div>初始小火人为4个，到3点剩2个，到4变成5个，到5剩1个。
+所以初始最少为4，更少的小火人是不足以走到5号点位的。</div>
+<div></div></div></div></div></div></div></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>反向建图，令 dis[u] 表示从 u 出发到达终点所需的最少小火人数，初始化 dis[n]=1，其余为无穷大。对于原边 u→v，必须满足 2x+c≥dis[v]，故用 max(1,⌈(dis[v]-c)/2⌉) 松弛 dis[u]。从终点开始用队列反复松弛，最终输出 dis[1]。原程序应先将候选值限制为至少 1 再比较，否则可能反复无效入队；还应改用标准队列并在出队时立即清除入队标记，以正确处理自环。</p></aside><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,m,cnt;
+struct data{
+       int to,next,v;
+       }e[100001];
+int head[50001],q[50001],dis[50001];
+bool inq[50001];
+int get(int x){if(x%2!=0)x++;x/=2;return x;}
+void insert(int u,int v,int w)
+{
+     cnt++;
+     e[cnt].to=u;
+     e[cnt].v=-w;
+     e[cnt].next=head[v];
+     head[v]=cnt;
+     }
+void spfa()
+{
+     memset(dis,127/3,sizeof(dis));
+     int t=0,w=1,i,now;
+     dis[n]=1;q[0]=n;inq[n]=1;
+     while(t!=w)
+     {
+         now=q[t];t++;if(t==n)t=1;
+         i=head[now];
+         while(i)
+         {
+                 if(get(dis[now]+e[i].v)&lt;dis[e[i].to])
+                 {
+                     dis[e[i].to]=get(dis[now]+e[i].v);
+                     if(dis[e[i].to]&lt;1)dis[e[i].to]=1;
+                     if(!inq[e[i].to])
+                     {
+                        inq[e[i].to]=1;
+                        q[w++]=e[i].to;
+                        if(w==n)w=1;            
+                     }
+                 }
+                 i=e[i].next;
+         }
+         inq[now]=0;
+     }
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {
+            int u,v,w;
+            scanf(&quot;%d%d%d&quot;,&amp;u,&amp;v,&amp;w);
+            insert(u,v,w);
+            }
+    spfa();
+    printf(&quot;%d&quot;,dis[1]);
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1490" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

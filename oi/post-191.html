@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2003乒乓球 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-191.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2003乒乓球</h1><div class="muted">2013-11-12 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+国际乒联现在主席沙拉拉自从上任以来就立志于推行一系列改革，以推动乒乓球运动在全球的普及。其中11分制改革引起了很大的争议，有一部分球员因为无法适应新规则只能选择退役。华华就是其中一位，他退役之后走上了乒乓球研究工作，意图弄明白11分制和21分制对选手的不同影响。在开展他的研究之前，他首先需要对他多年比赛的统计数据进行一些分析，所以需要你的帮忙。
+
+ 
+
+ 
+
+华华通过以下方式进行分析，首先将比赛每个球的胜负列成一张表，然后分别计算在11分制和21分制下，双方的比赛结果（截至记录末尾）。
+
+比如现在有这么一份记录，（其中W表示华华获得一分，L表示华华对手获得一分）：
+
+WWWWWWWWWWWWWWWWWWWWWWLW
+
+在11分制下，此时比赛的结果是华华第一局11比0获胜，第二局11比0获胜，正在进行第三局，当前比分1比1。而在21分制下，此时比赛结果是华华第一局21比0获胜，正在进行第二局，比分2比1。如果一局比赛刚开始，则此时比分为0比0。
+
+你的程序就是要对于一系列比赛信息的输入（WL形式），输出正确的结果。
+
+ 
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+ 
+
+每个输入文件包含若干行字符串（每行至多20个字母），字符串有大写的W、L和E组成。其中E表示比赛信息结束，程序应该忽略E之后的所有内容。
+
+ 
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出由两部分组成，每部分有若干行，每一行对应一局比赛的比分（按比赛信息输入顺序）。其中第一部分是11分制下的结果，第二部分是21分制下的结果，两部分之间由一个空行分隔。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>WWWWWWWWWWWWWWWWWWWW WWLWE</div>
+<div class="problem-label">样例输出</div>
+<div>11:0 11:0 1:1 21:0 2:1</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>逐字符读入记录，同时模拟11分制和21分制。遇到W给华华加1分，遇到L给对手加1分。两种赛制分别判断：若一方得分达到或超过规定分数且领先至少2分，就保存本局比分，并将该赛制的双方得分清零。遇到E时停止读取，保存两种赛制的当前比分，即使尚未得分也要保留0:0。最后依次输出两种赛制的比分，中间空一行。题面未限定总局数，原代码的定长比分数组应改为动态数组，以免越界。</p></aside><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;    
+using namespace std; 
+int main() 
+{ 
+    char ch;
+    int sa11[10000]={0},sb11[10000]={0},sa21[10000]={0},sb21[10000]={0}; 
+    int t11=1,t21=1,sca11=0,scb11=0,sca21=0,scb21=0;
+    int first=0;
+    while(cin&gt;&gt;ch) 
+    { 
+        if (ch==&#x27;E&#x27;)  
+        { 
+            if(first==0) {cout&lt;&lt;&quot;0:0&quot;&lt;&lt;endl&lt;&lt;endl&lt;&lt;&quot;0:0&quot;;return 0;} 
+            sa11[t11]=sca11;sb11[t11]=scb11;sa21[t21]=sca21;sb21[t21]=scb21;t11++;t21++;break; 
+        } 
+        first++; 
+        if (ch==&#x27;W&#x27;){sca11++;sca21++;} 
+        if (ch==&#x27;L&#x27;){scb11++;scb21++;} 
+        if (sca11&gt;=11&amp;&amp;sca11-scb11&gt;=2) {sa11[t11]=sca11;sb11[t11]=scb11;t11++;sca11=0;scb11=0;} 
+        if (scb11&gt;=11&amp;&amp;scb11-sca11&gt;=2) {sa11[t11]=sca11;sb11[t11]=scb11;t11++;sca11=0;scb11=0;} 
+        if (sca21&gt;=21&amp;&amp;sca21-scb21&gt;=2) {sa21[t21]=sca21;sb21[t21]=scb21;t21++;sca21=0;scb21=0;} 
+        if (scb21&gt;=21&amp;&amp;scb21-sca21&gt;=2) {sa21[t21]=sca21;sb21[t21]=scb21;t21++;sca21=0;scb21=0;} 
+    } 
+
+    for (int i=1;i&lt;t11;i++) 
+        { 
+            cout&lt;&lt;sa11[i]&lt;&lt;&#x27;:&#x27;&lt;&lt;sb11[i]&lt;&lt;endl; 
+        } 
+    cout&lt;&lt;endl; 
+    for (int i=1;i&lt;t21;i++) 
+        { 
+            cout&lt;&lt;sa21[i]&lt;&lt;&#x27;:&#x27;&lt;&lt;sb21[i]&lt;&lt;endl; 
+        } 
+    return 0; 
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-191" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3058"><strong>埋酱桑~</strong><small><a href="#comment-3058">2015-10-01 22:42</a></small><p>Yooooo~看不懂~</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

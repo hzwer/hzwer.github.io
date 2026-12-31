@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP1996找雷 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-68.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP1996找雷</h1><div class="muted">2013-11-06 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/topological-sort.html">拓扑排序</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>在一个地图上有N个地窖（N&lt;=200）,每个地窖中埋有一定数量的地雷。同时，给出地窖之间的连接路径，并规定路径都是单向的。某人可以从任一处开始挖地雷，然后沿着指出的连接往下挖（仅能选择一条路径），当无连接时挖地雷工作结束。设计一个挖地雷的方案，使他能挖到最多的地雷。</div>
+</div>
+<div class="problem-label">输入</div>
+<div>
+<div><b>[</b><b>输入]</b></div>
+<div> N {地窖的个数}</div>
+<div> W<sub>1</sub>，W<sub>2</sub>，……W<sub>N    每个地窖中的地雷数}</sub> {</div>
+<div> X1，Y1     {表示从X1可到Y1}</div>
+<div> X2，Y2</div>
+<div>……</div>
+<div>0，0           {表示输入结束}</div>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<div><b>[</b><b>输出]</b></div>
+<div> K1-K2-k3  …… -Kv   {挖地雷的顺序}</div>
+<div> MAX             {最多挖出的地雷数}</div>
+</div>
+<div class="problem-label">样例输入</div>
+<div>6 5 10 20 5 4 5 1 2 1 4 2 4 3 4 4 5 4 6 5 6 0 0</div>
+<div class="problem-label">样例输出</div>
+<div>3-4-5-6 34</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按原程序的假设，通道从小编号指向大编号。倒序枚举地窖 i，令 f[i] 为从这里出发的最大收益，等于本地雷数加上所有直接后继中最大的 f 值。没有后继时只取本地雷数。记下取得最大值的后继，从 f 最大的点出发依次输出。若编号不是拓扑序但图无环，应先拓扑排序；有环时不能直接套用这个递推。</p></aside><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main()
+{
+    long f[201]={0},w[201],c[201]={0};
+    bool pd[201][201]={0};
+    long i,j,n,x,y,l,k,mx;
+    cin&gt;&gt;n;
+    for(i=1;i&lt;=n;i++)
+		cin&gt;&gt;w[i];
+	do
+	{
+		cin&gt;&gt;x&gt;&gt;y;
+		if(x!=0&amp;&amp;y!=0)pd[x][y]=1;
+	}while(x!=0||y!=0);
+    f[n]=w[n];
+    for(i=n-1;i&gt;=1;i--)
+    {
+		l=0;k=0;
+		for(j=i+1;j&lt;=n;j++)
+			if(pd[i][j]==1&amp;&amp;f[j]&gt;l){l=f[j];k=j;}
+		f[i]=l+w[i];
+		c[i]=k;
+	}
+	k=1;
+	for(j=2;j&lt;=n;j++)
+		if(f[j]&gt;f[k])k=j;
+	mx=f[k];
+	cout&lt;&lt;k;
+	k=c[k];
+	while(k!=0)
+	{
+		cout&lt;&lt;&#x27;-&#x27;&lt;&lt;k;
+		k=c[k];
+	}
+	cout&lt;&lt;endl&lt;&lt;mx&lt;&lt;endl;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-68" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

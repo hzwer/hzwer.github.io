@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1093」文科生的悲哀 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1484.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1093」文科生的悲哀</h1><div class="muted">2014-01-28 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">背景</div>
+<div>
+
+化学不及格的Matrix67无奈选择了文科。他必须硬着头皮准备一次又一次的文科考试。
+
+</div>
+</div>
+<div>
+<div class="problem-label">描述</div>
+<div>
+
+在这一学期一共有n次文科考试，考试科目有4种，分别为政治、历史、地理和综合。每次考哪一科是不定的，因此在考试前Matrix67不知道应该去复习哪一科的功课。他希望能预测出下一次可能考的科目。于是，他收集到了以往的文科考试的资料。从以往的考试中，他发现了这样几个规律：
+
+1.如果这次考的是政治，那么下一次一定会考历史；
+2.如果这次考的是综合，那么下一次一定会考地理；
+3.如果这次考的是历史，那么下一次要么考政治，要么考地理；
+4.如果这次考的是地理，那么下一次要么考历史，要么考综合。
+
+Matrix67已经知道，本学期的第一次考试科目为政治。他打算拟定一个可以应对所有可能情况的应考复习计划。因此，他想知道，整个学期有多少种可能的考试科目安排满足以上规律。
+
+</div>
+</div>
+<div>
+<div class="problem-label">格式</div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+一个正整数n，代表本学期总的考试次数。
+
+输入数据保证n&lt;=10000。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+一个正整数，表示符合规律的科目安排方案的总数。
+
+考虑到这个结果可能会很大，因此你只需要输出它mod 7654321的值即可。
+
+</div>
+</div>
+</div>
+<div>
+<div class="problem-label">样例1</div>
+<div>
+<div class="problem-label">样例输入1[复制]</div>
+<div></div>
+<blockquote>
+<pre>5</pre>
+</blockquote>
+<div class="problem-label">样例输出1[复制]</div>
+<div></div>
+<blockquote>
+<pre>5</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将政治、综合归为一类，历史、地理归为另一类。设第 i 次考试以这两类结尾的方案数分别为 A[i]、B[i]。根据转移规则，A[i]=B[i-1]，B[i]=A[i-1]+B[i-1]。因此总方案数 F[i]=F[i-1]+F[i-2]，且 F[1]=F[2]=1。用两个变量滚动递推，每次对 7654321 取模即可，时间复杂度 O(n)，空间复杂度 O(1)。</p></aside><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+    long long a,b,c,i,n;
+    a=b=1;
+    cin&gt;&gt;n;
+    if(n&lt;3){cout&lt;&lt;1;return 0;} 
+    for(i=3;i&lt;=n;i++)
+    {
+    c=(a+b)%7654321;
+    a=b;
+    b=c;
+}
+cout&lt;&lt;c;
+return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1484" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

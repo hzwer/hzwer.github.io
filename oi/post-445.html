@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>音乐会的等待(诺诺的队列) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-445.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>音乐会的等待(诺诺的队列)</h1><div class="muted">2013-11-23 · AI 补解 · <a href="/oi/tags/monotone-stack.html">单调栈</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">来源：
+<div class="problem-label">题目描述</div>
+<div>
+
+　　N个人正在排队进入一个音乐会。人们等得很无聊，于是他们开始转来转去，想在队伍里寻找自己的熟人。队列中任意两个人A和B，如果他们是相邻或他们之间没有人比A或B高，那么他们是可以互相看得见的。
+写一个程序计算出有多少对人可以互相看见。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+        输入的第一行包含一个整数N (1 ≤ N ≤ 500 000), 表示队伍中共有N个人。
+接下来的N行中，每行包含一个整数，表示人的高度，以毫微米(等于10的-9次方米)为单位，每个人的调度都小于2^31毫微米。这些高度分别表示队伍中人的身高。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+        输出仅有一行，包含一个数S，表示队伍中共有S对人可以互相看见。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>7 2 4 1 2 2 5 1</div>
+<div class="problem-label">样例输出</div>
+<div>10</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>从左到右扫描，维护身高单调不增的栈。若当前身高 x 小于栈顶，只能看见栈顶；否则二分查找栈中最靠右的严格高于 x 的人，他和其后的所有人都能被看见。若不存在更高的人，则整个栈都能被看见。统计后弹出所有严格低于 x 的人，保留等高者，再将 x 入栈。答案用 long long 保存，时间复杂度为 O(n log n)。</p></aside><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int st[500001],top=1,x;
+int main()
+{
+    int n;
+    int l,r,m;
+    cin&gt;&gt;n;
+    long long tot=0;
+    cin&gt;&gt;st[1];
+    for(int i=2;i&lt;=n;i++){
+      scanf(&quot;%d&quot;,&amp;x);
+      if(x&lt;st[top]){
+        tot++;top++;st[top]=x;
+      }
+      else {
+	    l=1;
+        r=top;
+        while (l&lt;r){
+          m=(l+r)&gt;&gt;1;
+          if (r==l+1)  m=r;
+          if (st[m]&gt;x) l=m;
+          else r=m-1;
+        }
+        tot+=top-l+1;
+        while(top&gt;0&amp;&amp;st[top]&lt;x)top--;
+        st[++top]=x;
+      } 
+  }
+    cout&lt;&lt;tot&lt;&lt;endl;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-445" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

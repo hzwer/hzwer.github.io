@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1821」[JSOI2010] Group 部落划分 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1454.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1821」[JSOI2010] Group 部落划分</h1><div class="muted">2014-01-27 · AI 补解 · <a href="/oi/tags/kruskal.html">Kruskal</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>聪聪研究发现，荒岛野人总是过着群居的生活，但是，并不是整个荒岛上的所有野人都属于同一个部落，野人们总是拉帮结派形成属于自己的部落，不同的部落之间则经常发生争斗。只是，这一切都成为谜团了——聪聪根本就不知道部落究竟是如何分布的。 不过好消息是，聪聪得到了一份荒岛的地图。地图上标注了N个野人居住的地点（可以看作是平面上的坐标）。我们知道，同一个部落的野人总是生活在附近。我们把两个部落的距离，定义为部落中距离最近的那两个居住点的距离。聪聪还获得了一个有意义的信息——这些野人总共被分为了K个部落！这真是个好消息。聪聪希望从这些信息里挖掘出所有部落的详细信息。他正在尝试这样一种算法： 对于任意一种部落划分的方法，都能够求出两个部落之间的距离，聪聪希望求出一种部落划分的方法，使靠得最近的两个部落尽可能远离。 例如，下面的左图表示了一个好的划分，而右图则不是。请你编程帮助聪聪解决这个难题。<span class="picture-note">〔旧稿仅存图片引用：1821.jpg〕</span></div>
+<div class="problem-label">Input</div>
+<div>第一行包含两个整数N和K(1&lt;=N&lt;=1000,1&lt;k&lt;=n)，分别代表了野人居住点的数量和部落的数量。 接下来n行，每行包含两个正整数x,y，描述了一个居住点的坐标(0&lt;="x," y&lt;="10000)。" &lt;="" div=""&gt;
+<div class="problem-label">Output</div>
+<div>输出一行，为最优划分时，最近的两个部落的距离，精确到小数点后两位。</div>
+<div class="problem-label">Sample Input</div>
+<div>4 2
+0 0
+0 1
+1 1
+1 0
+</div>
+<div class="problem-label">Sample Output</div>
+<div>1.00</div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将所有居住点两两连边，以欧氏距离为边权，按边权升序执行Kruskal算法，用并查集维护连通块。剩下K个连通块时停止合并，继续寻找第一条连接不同块的边，其长度即为答案。此时各块间距离均不小于该值；若要求更大的距离，则此前合并的边及当前边的两端都必须同属一个部落，最多只能分成K-1个部落，故该划分最优。</p></aside><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,k;
+int x[1001],y[1001];
+struct data{
+       int x,y;
+       double v;
+       }e[1000001];
+int cnt,father[1001];
+inline bool cmp(data a,data b){return a.v&lt;b.v;}
+void INS(int a,int b)
+{
+     double s;
+     s=sqrt((x[a]-x[b])*(x[a]-x[b])+(y[a]-y[b])*(y[a]-y[b]));
+     cnt++;
+     e[cnt].x=a;
+     e[cnt].y=b;
+     e[cnt].v=s;
+ } 
+int find(int x){return x==father[x]? x:father[x]=find(father[x]);}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;k);
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%d%d&quot;,&amp;x[i],&amp;y[i]);
+    for(int i=1;i&lt;=n;i++)
+       for(int j=i+1;j&lt;=n;j++)
+          INS(i,j);
+    sort(e+1,e+cnt+1,cmp);
+    for(int i=1;i&lt;=n;i++)father[i]=i;
+    for(int i=1;i&lt;=cnt;i++)
+    {
+            if(find(e[i].x)!=find(e[i].y))
+            {
+                if(n&gt;k)
+                {
+                n--;
+                father[find(e[i].x)]=find(e[i].y);
+                }
+                else {printf(&quot;%.2lf&quot;,e[i].v);return 0;}
+            }
+    }
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1454" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

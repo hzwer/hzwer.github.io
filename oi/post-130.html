@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最长的白色段 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-130.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>最长的白色段</h1><div class="muted">2013-11-08 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/coordinate-compression.html">离散化</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+有一段从0到1000000000的数轴，它开始的颜色是白色。现在有人不断把其中的一段染成黑色或白色，总共染了N段（1≤N≤5000）。你的任务是编写一个程序，找出最后最长的白色段。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第一行只有一个数N，接下来的N行是每次染一段的信息，格式为：ai,bi,ci。
+ai,bi是整数,ci是符号’b’或’w’，三者用空格隔开，表示这次从ai染到bi，用的颜色为ci（’b’表示黑色，’w’表示白色），你可以认为0&lt;ai≤bi&lt;1000000000。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+仅两个数x，y（x&lt;y），用空格隔开，表示最长的白色段。如果有多个解，则输出x最小的解。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>4 1 999999997 b 40 300 w 300 634 w 43 47 b</div>
+<div class="problem-label">样例输出</div>
+<div>47 634</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将所有染色端点与数轴两端0、1000000000一起排序去重，相邻端点之间的区间颜色一致。对每个小区间逆序查找最后一次覆盖它的染色操作，若不存在则为白色。自左向右合并连续白色区间，仅在长度严格增大时更新答案，以保证长度相同时取左端点最小者。时间复杂度为O(N²)。原代码需补齐两端并扩充数组，避免读取未初始化元素，扫描时还须限制下标范围。</p></aside><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main()
+{
+int point[10001];
+int bg[5001],ed[5001],b1,b2,e;
+int mx=0;
+char cr[5001];
+int c[10000];
+int n;
+int i,j,l;
+cin&gt;&gt;n;
+for(int i=1;i&lt;=n;i++){
+cin&gt;&gt;bg[i]&gt;&gt;ed[i]&gt;&gt;cr[i];
+point[i]=bg[i];
+point[n+i]=ed[i];}
+sort(point,point+2*n+1);
+for(i=1;i&lt;2*n;i++)
+for(j=n;j&gt;=0;j--)
+if(point[i]==bg[j]||(bg[j]&lt;=point[i]&amp;&amp;ed[j]&gt;point[i])||j==0)
+{
+if(cr[j]==&#x27;w&#x27;||j==0){c[i]=point[i+1]-point[i];break;}
+else {c[i]=-1;break;}
+}
+for(i=1;i&lt;2*n;i++)
+{
+j=0,l=0;
+b1=point[i];
+while(c[i+j]!=-1)
+{
+l+=c[i+j];
+if(l&gt;mx){mx=l;b2=b1;e=point[i+j+1];}
+j++;
+}
+}
+cout&lt;&lt;b2&lt;&lt;&#x27; &#x27;&lt;&lt;e;
+return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-130" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-5418"><strong>黄学长的小迷妹</strong><small><a href="#comment-5418">2016-11-04 16:14</a></small><p>这代码不像黄学长的风格呀……</p><div class="old" id="comment-5441"><strong>dream</strong><small><a href="#comment-5441">2016-11-08 09:53</a></small><p>orz</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

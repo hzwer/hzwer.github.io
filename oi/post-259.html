@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2013转圈游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-259.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2013转圈游戏</h1><div class="muted">2013-11-16 · AI 补解 · <a href="/oi/tags/fast-power.html">快速幂</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div><em>描述</em></div>
+<div>
+<div>
+<div>
+
+n 个小伙伴（编号从 0 到 n-1）围坐一圈玩游戏。按照顺时针方向给 n 个位置编号，从 0 到 n-1。最初，第 0 号小伙伴在第 0 号位置，第 1 号小伙伴在第 1 号位置，……，依此类推。
+
+游戏规则如下：每一轮第 0 号位置上的小伙伴顺时针走到第 m 号位置，第 1 号位置小伙伴走到第 m+1 号位置，……，依此类推，第n − m号位置上的小伙伴走到第 0 号位置，第 n-m+1 号位置上的小伙伴走到第 1 号位置，……，第 n-1 号位置上的小伙伴顺时针走到第 m-1 号位置。
+
+现在，一共进行了 10<sup>k </sup>轮，请问 x 号小伙伴最后走到了第几号位置。
+
+</div>
+</div>
+</div>
+<div>
+<div><em>输入</em></div>
+<div>
+<div>输入共 1 行，包含 4 个整数 n、m、k、x，每两个整数之间用一个空格隔开。</div>
+</div>
+</div>
+<div>
+<div><em>输出</em></div>
+<div>
+<div>输出共 1 行，包含 1 个整数，表示 10^k 轮后 x 号小伙伴所在的位置编号。</div>
+</div>
+</div>
+<div>
+<div><em>样例</em></div>
+<div>
+<div>
+<div class="problem-label">输入数据</div>
+
+<div>
+<pre>10 3 4 5</pre>
+</div>
+<div class="problem-label">输出数据</div>
+
+<div>
+<pre>5</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div><em></em>备注</div>
+<div>
+
+对于 30%的数据，0 &lt; k &lt; 7；
+
+对于 80%的数据，0 &lt; k &lt; 10<sup>7</sup>；
+
+对于 100%的数据，1 &lt; n &lt; 1,000,000，0 &lt; m &lt; n，1 ≤ x ≤ n，0 &lt; k &lt; 10<sup>9</sup>。
+
+<strong></strong></div></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>每轮所有小伙伴都顺时针移动m个位置，走满n个位置就回到原处，因此经过10^k轮后，x号小伙伴的位置为(x+m×10^k) mod n。用快速幂计算10^k mod n：若当前指数为奇数，就将当前底数乘入结果；每轮将底数平方、指数整除2，乘法后及时取模。使用长整型保存乘积，时间复杂度为O(log k)，空间复杂度为O(1)。</p></aside><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main()
+{
+    long long n,m,x,ys=1;
+    long long k;
+    long long a=10;
+    cin&gt;&gt;n&gt;&gt;m&gt;&gt;k&gt;&gt;x;
+    while(k&gt;0)
+    {
+              if(k%2==1)ys=ys*a%n; 
+                   a=a*a%n;
+                   k/=2;
+    }
+    ys%=n;
+              cout&lt;&lt;(x+m*ys)%n;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-259" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

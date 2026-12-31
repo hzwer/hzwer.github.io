@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CODEVS天梯代码(入门菜鸟) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1580.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>CODEVS天梯代码(入门菜鸟)</h1><div class="muted">2014-02-13 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div><details class="contents"><summary>题目目录</summary><div><a href="#section-1">最小数和最大数</a><a href="#section-2">求和</a><a href="#section-3">判断浮点数是否相等</a><a href="#section-4">保留两位小数</a><a href="#section-5">机票打折</a><a href="#section-6">寻找子串位置</a><a href="#section-7">单词翻转</a></div></details>
+<div class="prose"><h2 id="section-1">最小数和最大数</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>读入 n 个整数，用第一个数初始化最小值和最大值，之后每读入一个数，分别用 min 和 max 更新两个变量，最后依次输出最小值与最大值。时间复杂度 O(n)，额外空间 O(1)。原程序的最大值初值应改为 INT_MIN 或使用首个输入值。</p></aside><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+    int n;
+    cin&gt;&gt;n;
+    int mx=-0x7fffffff,mn=0x7fffffff;
+    int x;
+    for(int i=1;i&lt;=n;i++)
+    {
+        cin&gt;&gt;x;
+        mn=min(mn,x);
+        mx=max(mx,x);
+    }
+    cout&lt;&lt;mn&lt;&lt;&#x27; &#x27;&lt;&lt;mx;
+    return 0;
+}</code></pre></details><h2 id="section-2">求和</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将累加器初始化为 0，依次读入 n 个数并加到累加器中。每次循环结束后，累加器保存已读入所有数的和，最终直接输出即可。若总和可能超出 int 范围，应使用 long long。时间复杂度 O(n)，额外空间 O(1)。</p></aside><details class="code"><summary>展开代码 · 11 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+    int n;
+    int x,ans=0;
+    cin&gt;&gt;n;
+    for(int i=1;i&lt;=n;i++)
+    {cin&gt;&gt;x;ans+=x;}
+    cout&lt;&lt;ans;
+    return 0;</code></pre></details><h2 id="section-3">判断浮点数是否相等</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>浮点数在存储和运算过程中可能产生舍入误差，因此不直接使用等号比较。读入两个 double 类型的数，计算差的绝对值，若不超过 1e-8，则输出 yes，否则输出 no。</p></aside><details class="code"><summary>展开代码 · 12 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+double a,b;
+int main()
+{
+    scanf(&quot;%lf%lf&quot;,&amp;a,&amp;b);
+    if(abs(a-b)&lt;=1e-8)printf(&quot;yes&quot;);
+    else printf(&quot;no&quot;);
+    return 0;
+}</code></pre></details><h2 id="section-4">保留两位小数</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用 double 类型读入实数，通过 printf 的 %.2f 格式输出，使结果按两位小数进行舍入，小数部分不足两位时自动补零。</p></aside><details class="code"><summary>展开代码 · 9 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+using namespace std;
+double x;
+int main()
+{
+    scanf(&quot;%lf&quot;,&amp;x);
+    printf(&quot;%.2lf&quot;,x);
+    return 0;
+}</code></pre></details><h2 id="section-5">机票打折</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按所附代码，设原票价为 a，折扣为 b 折，则折后票价为 a×b/10。要将票价四舍五入到整十元，可先除以 10，用 round 取最近的整数，再乘回 10，即计算 round(a×b/100)×10，最后按整数格式输出。</p></aside><details class="code"><summary>展开代码 · 11 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+using namespace std;
+int main()
+{
+    double a,b;
+    scanf(&quot;%lf%lf&quot;,&amp;a,&amp;b);
+    printf(&quot;%.lf&quot;,round(a*b/100)*10);
+    return 0;
+}</code></pre></details><h2 id="section-6">寻找子串位置</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>使用 KMP 算法寻找模式串 b 在主串 a 中首次出现的位置。先求出 p[i]，表示 b 的前 i 个字符的最长相等真前后缀长度。扫描主串时，用 j 记录已匹配长度，失配则反复令 j=p[j]，匹配则将 j 加一。当 j 等于模式串长度 m 时，输出从 1 开始计数的起点 i-m+1 并结束。时间复杂度 O(n+m)，额外空间 O(m)。</p></aside><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;string&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int p[101];
+int main()
+{
+    string a,b;
+    cin&gt;&gt;a&gt;&gt;b;
+    int n=a.length(),m=b.length();
+    a=&quot; &quot;+a;b=&quot; &quot;+b;
+    int j=0;
+    for(int i=2;i&lt;=m;i++)
+    {
+            while(j&gt;0&amp;&amp;b[j+1]!=b[i])j=p[j];
+            if(b[j+1]==b[i])j++;
+            p[i]=j;
+            }
+    j=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+            while(j&gt;0&amp;&amp;b[j+1]!=a[i])j=p[j];
+            if(b[j+1]==a[i])j++;
+            if(j==m){printf(&quot;%d&quot;,i-m+1);break;}
+            }
+    return 0;
+}</code></pre></details><h2 id="section-7">单词翻转</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按空白字符分隔读入各个单词，依次存入数组，再从最后一个单词向前输出，保留每个单词内部的字符顺序。原程序从下标1开始存储，却额外输出了空的ch[0]，且末尾有多余空格。应只倒序输出有效单词，并仅在相邻单词之间输出空格，注意数组容量和单词长度限制。</p></aside><details class="code"><summary>展开代码 · 11 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+char ch[100][100];
+int main()
+{
+    int i=1;
+    while(scanf(&quot;%s&quot;,ch[i])!=EOF)i++;
+    while(i--)printf(&quot;%s &quot;,ch[i]);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1580" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

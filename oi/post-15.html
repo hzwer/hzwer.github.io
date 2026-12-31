@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2011选择客栈 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-15.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2011选择客栈</h1><div class="muted">2013-11-06 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/prefix-sum.html">前缀和</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+丽江河边有 n 家很有特色的客栈，客栈按照其位置顺序从 1 到n 编号。每家客栈都按照某一种色调进行装饰（总共 k 种，用整数 0 ~ k-1 表示），且每家客栈都设有一家咖啡店，每家咖啡店均有各自的最低消费。
+
+两位游客一起去丽江旅游，他们喜欢相同的色调，又想尝试两个不同的客栈，因此决定分别住在色调相同的两家客栈中。晚上，他们打算选择一家咖啡店喝咖啡，要求咖啡店位于两人住的两家客栈之间（包括他们住的客栈），且咖啡店的最低消费不超过 p。
+他们想知道总共有多少种选择住宿的方案，保证晚上可以找到一家最低消费不超过 p元的咖啡店小聚。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入共n+1行。
+第一行三个整数 n，k，p，每两个整数之间用一个空格隔开，分别表示客栈的个数，色调的数目和能接受的最低消费的最高值；
+接下来的 n行，第 i+1 行两个整数，之间用一个空格隔开，分别表示 i 号客栈的装饰色调和 i 号客栈的咖啡店的最低消费。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出只有一行，一个整数，表示可选的住宿方案的总数。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>5 2 3 0 5 1 3 0 2 1 4 1 5</div>
+<div class="problem-label">样例输出</div>
+<div>3</div>
+<div class="problem-label">提示</div>
+<div>
+
+输入输出样例说明：
+
+客栈编号        1    2    3    4    5
+
+色调                0    1    0    1    1
+
+最低消费        5    3    2    4    5
+
+2 人要住同样色调的客栈，所有可选的住宿方案包括：住客栈①③，②④，②⑤，④⑤，
+
+但是若选择住 4、5 号客栈的话，4、5 号客栈之间的咖啡店的最低消费是 4，而两人能承受
+
+的最低消费是 3 元，所以不满足要求。因此只有前 3 种方案可选。
+数据范围：
+30% n&lt;=100
+50% n&lt;=1000
+100% 2&lt;=n&lt;=200000, 0&lt;k&lt;=50, 0&lt;=p&lt;=100, 0&lt;=最低消费&lt;=100
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>固定一种颜色，按位置依次看这种颜色的客栈。若相邻两家之间（含两端）有消费不超过 p 的咖啡店，则以后一家为右端点时，前面所有同色客栈都能作左端点；否则沿用前一家可选的左端点数。累加各右端点的贡献即可。同色相邻区间的内部不重叠，k 种颜色总耗时 O(nk)。原代码的 s 和 ans 应用 64 位整数，否则可能溢出。</p></aside><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
+int main()
+{
+    int n,ys,p;
+    bool pd,f;
+    int ans=0;
+    int k[200001],c[200001];
+    int y[51]={0},s[51]={0},w[51];
+    memset(w,-1,sizeof(w));
+    cin&gt;&gt;n&gt;&gt;ys&gt;&gt;p;
+    for(int i=1;i&lt;=n;i++)
+		cin&gt;&gt;k[i]&gt;&gt;c[i];
+    for(int i=1;i&lt;=n;i++){
+		pd=0;
+		if(c[i]&lt;=p)pd=1;
+		for(int j=i+1;j&lt;=n;j++){
+			if(c[j]&lt;=p)pd=1;
+			if(k[j]==k[i]){
+				if(pd){
+					pd=0;w[k[i]]=-1;y[k[i]]++;s[k[i]]+=y[k[i]];}
+				else{
+					if(w[k[i]]==-1){w[k[i]]=y[k[i]];}               
+					s[k[i]]+=w[k[i]];
+					y[k[i]]++;
+				}
+				break;}
+		}
+	}
+    for(int i=0;i&lt;ys;i++)
+		ans+=s[i];cout&lt;&lt;ans;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-15" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4263"><strong>红A白A红白A</strong><small><a href="#comment-4263">2016-06-18 14:32</a></small><p>同想问w数组的作用</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

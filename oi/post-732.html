@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ255」排队接水 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-732.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「RQNOJ255」排队接水</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/greedy.html">贪心</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述
+
+有n个人在一个水龙头前排队接水，假如每个人接水的时间为t[i]，请编程找出这n个人排队的一种顺序，使得n个人的平均等待时间最小。
+
+注意：若两个人的等待时间相同，则序号小的优先。
+<div>输入格式第一行为n。
+
+第二行到最后一行中,共有n个整数,
+
+分别表示第一个人到第n个人每人的接水时间t[1],t[2],t[3],t[4],……t[n]，每个数据之间有一个空格或换行。
+
+数据范围: 0&lt;n&lt;=900, 0&lt;t&lt;=1000
+
+</div>
+<div>输出格式共两行，第一行为一种排队顺序，即1到n的一种排列；第二行为这种排列方案下的平均等待时间（保留到小数点后第二位）。
+
+</div>
+<div>样例输入</div>
+<div>
+
+10
+56 12 1 99 1000 234 33 55 99 812
+
+输出
+
+3 2 7 8 1 4 9 6 10 5
+291.90
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按接水时间从小到大排序，时间相同则编号小的在前。若相邻两人中前者接水更慢，交换后两人等待时间之和减少，其他人不受影响，故此排序最优。第i个人的接水时间会计入后面n-i个人的等待时间，累加t[i]×(n-i)后除以n即可。原程序比较函数在两参数相同时仍返回真，应改为严格小于比较；总等待时间宜用整数累加，再用double计算平均值。</p></aside><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+struct data{
+    int t,num;
+}a[901];
+int gz(const data &amp;a,const data &amp;b)
+{
+	if(a.t&gt;b.t||a.t==b.t&amp;&amp;a.num&gt;b.num)return 0;
+	return 1;
+}
+int main()
+{
+	int n;
+	float ans=0;
+	cin&gt;&gt;n;
+	for(int i=1;i&lt;=n;i++)
+	{
+	   cin&gt;&gt;a[i].t;
+	   a[i].num=i;
+}
+    sort(a+1,a+n+1,gz);
+    for(int i=1;i&lt;=n;i++)
+    {
+       cout&lt;&lt;a[i].num;
+       ans+=a[i].t*(n-i);
+       if(i!=n)cout&lt;&lt;&#x27; &#x27;;
+    }
+    cout&lt;&lt;endl;
+    printf(&quot;%.2f&quot;,ans/n);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-732" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

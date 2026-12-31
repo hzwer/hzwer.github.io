@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>城市交通 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-385.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>城市交通</h1><div class="muted">2013-11-21 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+有n个城市，编号1~n，有些城市之间有路相连，有些则没有，有路则当然有一个距离。现在规定只能从编号小的城市走到编号大的城市，问你从编号为1的城市走到编号为n的城市要花费的最短距离是多少？
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入格式：
+先输入一个n，表示城市数，n&lt;100。
+下面的n行，是一个n*n的邻接矩阵map[1..n,1..n]。
+map[i,j]=0，表示城市i和城市j之间没有路相连，否则为两者之间的距离。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出格式：
+一个数，表示从城市1走到城市n的最短距离。
+输入数据保证可以从城市1走到城市n。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>6 0 1 4 1 0 0 1 0 2 0 4 0 4 2 0 0 0 3 1 0 0 0 3 2 0 4 0 3 0 2 0 0 3 2 2 0</div>
+<div class="problem-label">样例输出</div>
+<div>3</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>由于只能从编号小的城市走向编号大的城市，可按编号递增进行动态规划。设 f[j] 为从城市 1 到城市 j 的最短距离，初始化 f[1]=0，其余为无穷大。枚举所有 i&lt;j 且存在道路的城市，用 f[i]+a[i][j] 更新 f[j]，跳过不可达的前驱。最终输出 f[n]，时间复杂度为 O(n²)。原程序未排除逆向道路，且用 9999 表示无穷大不够可靠。</p></aside><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+int n,i,j,k;
+cin&gt;&gt;n;
+int a[n+1][n+1];
+
+for(i=1;i&lt;=n;i++)
+{
+    for(j=1;j&lt;=n;j++)
+    {
+        cin&gt;&gt;a[i][j];
+        if(a[i][j]==0) {a[i][j]=9999; }
+    }
+}
+
+for(k=1;k&lt;=n;k++)
+   for(i=1;i&lt;=n;i++)
+      for(j=1;j&lt;=n;j++)
+      if(a[i][j]&gt;a[i][k]+a[k][j]) a[i][j]=a[i][k]+a[k][j];     
+      cout&lt;&lt;a[1][n];
+      }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-385" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2011数字反转 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1378.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2011数字反转</h1><div class="muted">2014-01-19 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+给定一个整数，请将该数各个位上数字反转得到一个新数。新数也应满足整数的常见形式，即除非给定的原数为零，否则反转后得到的新数的最高位数字不应为零（如：输入-380，输出-83）。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入共1行，一个整数N。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出共1行，一个整数，表示反转后的新数。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>123</div>
+<div class="problem-label">样例输出</div>
+<div>321</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+-1,000,000,000&lt;=N&lt;=1,000,000,000。
+NOIP2011 普及组 reverse
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>先记住整数的符号，按绝对值从个位起逐位取出数字，每次令结果为原结果的十倍加上当前数字，再把原数整除 10。这样原数末尾的零不会变成输出的前导零。最后恢复负号，输入 0 就输出 0。旧稿贴出的代码在做单词匹配，并非本题实现。</p></aside><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+string a,b;
+int ans=-1,total;
+bool jud(int x)
+{
+     if(x&gt;0&amp;&amp;b[x-1]!=&#x27; &#x27;)return 0;
+     for(int k=0;k&lt;a.length();k++)
+        if(b[x+k]!=a[k])return 0;
+         if(b[x+a.length()]!=&#x27; &#x27;)return 0;
+     if(ans==-1)ans=x;
+     total++;
+     return 1;
+     }
+int main()
+{
+    getline(cin,a);getline(cin,b);
+    for(int i=0;i&lt;a.length();i++)
+       if(a[i]&gt;=&#x27;a&#x27;)a[i]-=(&#x27;a&#x27;-&#x27;A&#x27;);
+    for(int i=0;i&lt;b.length();i++)
+       if(b[i]&gt;=&#x27;a&#x27;)b[i]-=(&#x27;a&#x27;-&#x27;A&#x27;);
+    for(int i=0;i&lt;b.length();i++)
+       jud(i);
+    if(ans==-1)printf(&quot;-1&quot;);
+    else printf(&quot;%d %d&quot;,total,ans);
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1378" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4212"><strong>周佳程</strong><small><a href="#comment-4212">2016-06-01 14:39</a></small><p>代码错了，这是上一题的啊？！(+﹏+)~</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

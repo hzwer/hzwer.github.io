@@ -1,0 +1,221 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1002」搭桥 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1531.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS1002」搭桥</h1><div class="muted">2014-02-04 · AI 补解 · <a href="/oi/tags/kruskal.html">Kruskal</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>有一矩形区域的城市中建筑了若干建筑物，如果某两个单元格有一个点相联系，则它们属于同一座建筑物。现在想在这些建筑物之间搭建一些桥梁，其中桥梁只能沿着矩形的方格的边沿搭建，如下图城市1有5栋建筑物，可以搭建4座桥将建筑物联系起来。城市2有两座建筑物，但不能搭建桥梁将它们连接。城市3只有一座建筑物，城市4有3座建筑物，可以搭建一座桥梁联系两栋建筑物，但不能与第三座建筑物联系在一起。
+
+<span class="picture-note">〔旧稿仅存图片引用：1002.gif〕</span></blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>在输入的数据中的第一行包含描述城市的两个整数<em>r</em> 和<em>c,</em> 分别代表从北到南、从东到西的城市大小(1 &lt;= <em>r </em>&lt;= 50 and 1 &lt;= <em> c</em><em> </em>&lt;= 50). 接下来的<em>r</em> 行, 每一行由<em>c </em>个(“#”)和(“.”)组成的字符. 每一个字符表示一个单元格。“#”表示建筑物，“.”表示空地。
+
+ </blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>在输出的数据中有两行，第一行表示建筑物的数目。第二行输出桥的数目和所有桥的总长度。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>样例1
+
+3 5
+
+#...#
+
+..#..
+
+#...#
+
+ 
+
+样例2
+
+3 5
+
+##...
+
+.....
+
+....#
+
+ 
+
+样例3
+
+3 5
+
+#.###
+
+#.#.#
+
+###.#
+
+ 
+
+样例4:
+
+3 5
+
+#.#..
+
+.....
+
+....#
+
+ </blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>样例1
+
+5
+
+4 4
+
+ 
+
+样例2
+
+2
+
+0 0
+
+ 
+
+样例3
+
+1
+
+0 0
+
+ 
+
+样例4
+
+3
+
+1 1</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>见描述</blockquote>
+</div><div>
+<div>
+</div></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>先用八方向 DFS 标记每座建筑物并统计数量，访问邻格前须检查边界，原程序的 DFS 还应改为 void。将每个建筑格的四个角标记为所属建筑编号，共用角点的格子必属同一建筑。逐行、逐列扫描网格顶点，在相邻的两个有标记顶点属于不同建筑时，加入一条权值为两点距离的候选桥。将候选桥按长度排序，用并查集执行 Kruskal，统计成功合并的次数及总长度。无法全部连通时得到最小生成森林。</p></aside><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,m,mark[51][51],cnt,ans,sum,father[2001];
+bool mp[51][51];
+int xx[8]={0,0,1,1,1,-1,-1,-1},
+    yy[8]={1,-1,0,1,-1,0,1,-1};
+struct data{int x,y,v;}e[100001];
+inline bool cmp(data a,data b){return a.v&lt;b.v;}
+int find(int x){return x==father[x]?x:father[x]=find(father[x]);}
+bool insert(int x1,int y1,int x2,int y2,int v)
+{
+     if(y2&lt;1||y2&gt;m||x2&lt;1||x2&gt;n||!mark[x2][y2])return 1;
+     if(mark[x1][y1]==mark[x2][y2])return 0;
+     cnt++;
+     e[cnt].x=mark[x1][y1];
+     e[cnt].y=mark[x2][y2];
+     e[cnt].v=v-1;
+     return 1;
+     }
+int dfs(int x,int y)
+{
+    mark[x][y]=ans;
+    for(int i=0;i&lt;8;i++)
+    {
+            int nowx=x+xx[i],nowy=y+yy[i];
+            if(mp[nowx][nowy]&amp;&amp;!mark[nowx][nowy])
+                dfs(nowx,nowy);
+            }
+    }
+void work1()
+{
+     ans=0;
+     for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+           if(mp[i][j]&amp;&amp;!mark[i][j]){ans++;dfs(i,j);}
+     printf(&quot;%d\n&quot;,ans);
+     }
+void build(int x,int y)
+{
+     for(int i=x+1;i&lt;=n;i++)
+         if(!insert(x,y,i,y,i-x)||!insert(x,y,i,y+1,i-x)||!insert(x,y,i,y-1,i-x))
+             break;
+     for(int i=x-1;i&gt;0;i--)
+         if(!insert(x,y,i,y,x-i)||!insert(x,y,i,y+1,x-i)||!insert(x,y,i,y-1,x-i))
+             break;
+     for(int i=y+1;i&lt;=m;i++)
+         if(!insert(x,y,x,i,i-y)||!insert(x,y,x-1,i,i-y)||!insert(x,y,x+1,i,i-y))
+             break;
+     for(int i=y-1;i&gt;0;i--)       
+         if(!insert(x,y,x,i,y-i)||!insert(x,y,x-1,i,y-i)||!insert(x,y,x+1,i,y-i))
+             break; 
+     }
+void work2()
+{
+     for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+           if(mp[i][j])build(i,j);
+     sort(e+1,e+cnt+1,cmp);
+     for(int i=1;i&lt;=ans;i++)father[i]=i;
+     ans=0;
+     for(int i=1;i&lt;=cnt;i++)
+     {
+             int p=find(e[i].x),q=find(e[i].y);
+             if(p!=q){father[p]=q;ans++;sum+=e[i].v;}
+             }
+     printf(&quot;%d %d\n&quot;,ans,sum);
+     }
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+    {
+            char ch[60];
+            scanf(&quot;%s&quot;,ch);
+            for(int j=1;j&lt;=m;j++)
+               if(ch[j-1]==&#x27;#&#x27;)mp[i][j]=1;
+            }
+    work1();
+    work2();
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1531" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

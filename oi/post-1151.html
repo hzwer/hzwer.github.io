@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1099」超级书架 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1151.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1099」超级书架</h1><div class="muted">2014-01-04 · AI 补解 · <a href="/oi/tags/greedy.html">贪心</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+        Farmer  John最近为奶牛们的图书馆添置了一个巨大的书架，尽管它是如此的大，但它还是几乎瞬间就被各种各样的书塞满了。现在，只有书架的顶上还留有一点空间。
+所有N(1  &lt; =  N  &lt; =  20,000)头奶牛都有一个确定的身高H_i (1  &lt; =  H_i  &lt; =  10,000)。设所有奶牛身高的和为S。书架的高度为B，并且保证 1  &lt; =  B  &lt; =  S  &lt;   2,000,000,007。
+为了够到比最高的那头奶牛还要高的书架顶，奶牛们不得不象演杂技一般，一头站在另一头的背上，叠成一座“奶牛塔”。当然，这个塔的高度，就是塔中所有奶牛的身高之和。为了往书架顶上放东西，所有奶牛的身高和必须不小于书架的高度。显然，塔中的奶牛数目越多，整座塔就越不稳定，于是奶牛们希望在能够到书架顶的前提下，让塔中奶牛的数目尽量少。
+现在，奶牛们找到了你，希望你帮她们计算这个最小的数目。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+*  第1行:  2个用空格隔开的整数：N  和  B *  第2..N+1行:  第i+1行是1个整数：H_i
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+*  第1行:  输出1个整数，即最少要多少头奶牛叠成塔，才能够到书架顶部
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>6 40 6 18 11 13 19 11</div>
+<div class="problem-label">样例输出</div>
+<div>3</div>
+<div class="problem-label">提示</div>
+<div>
+
+输入说明:         一共有6头奶牛，书架的高度为40，奶牛们的身高在6..19之间。 输出说明:         一种只用3头奶牛就达到高度40的方法：18+11+13。当然还有其他方法，在此不一一列出了。
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将奶牛身高升序排序，从最高的奶牛开始依次选取，每选一头就从书架高度中减去其身高，首次减至非正数时输出已选数量。对于任意固定数量的奶牛，选择最高的若干头所得总高度最大，因此首次达到目标时的数量一定最少。时间复杂度为O(N log N)。</p></aside><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;algorithm&gt; 
+using namespace std;
+int h[20001];
+int main()
+{
+    int n,s;
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;s);
+    for(int i=1;i&lt;=n;i++)
+       scanf(&quot;%d&quot;,&amp;h[i]);
+    sort(h+1,h+n+1);
+    for(int i=n;i&gt;0;i--)
+       {
+            s-=h[i];
+            if(s&lt;=0){printf(&quot;%d&quot;,n-i+1);return 0;}
+            }
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1151" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

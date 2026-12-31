@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2013车站分级(level) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-767.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2013车站分级(level)</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/topological-sort.html">拓扑排序</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>一条单向的铁路线上，依次有编号为 1, 2, …, n 的 n 个火车站。每个火车站都有一个级别，最低为 1 级。现有若干趟车次在这条线路上行驶，每一趟都满足如下要求：如果这趟车次停靠了火车站 x，则始发站、终点站之间所有级别大于等于火车站 x 的都必须停靠。（注意：起始站和终点站自然也算作事先已知需要停靠的站点）</div>
+<div>例如，下表是 5 趟车次的运行情况。其中，前 4 趟车次均满足要求，而第 5 趟车次由于停靠了 3 号火车站（2 级）却未停靠途经的 6号火车站（亦为 2 级）而不满足要求。</div>
+<div></div>
+<div></div>
+<div>现有 m 趟车次的运行情况（全部满足要求） ，试推算这 n 个火车站至少分为几个不同的</div>
+<div>级别。</div>
+<div>「输入」</div>
+<div>输入文件为 level.in。</div>
+<div>第一行包含 2 个正整数 n, m，用一个空格隔开。</div>
+<div>第 i + 1 行（1 ≤ i ≤ m）中，首先是一个正整数 si （2 ≤ si≤ n），表示第 i 趟车次有 si 个停靠站；接下来有 si 个正整数，表示所有停靠站的编号，从小到大排列。每两个数之间用一个空格隔开。输入保证所有的车次都满足要求。</div>
+<div>「输出」</div>
+<div>输出文件为 level.out。</div>
+<div>输出只有一行，包含一个正整数，即 n 个火车站最少划分的级别数。</div>
+「数据范围」
+
+对于 20%的数据，1 ≤ n, m ≤ 10；
+
+对于 50%的数据，1 ≤ n, m ≤ 100；
+
+对于 100%的数据，1 ≤ n, m ≤ 1000。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+9 2
+4 1 3 5 6
+3 3 5 6
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+2
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>9 3 4 1 3 5 6 3 3 5 6 3 1 5 9</div>
+<div class="problem-label">样例输出</div>
+<div>3</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>对于每趟列车，标记所有停靠站。始发站与终点站之间的每个未停靠站，级别都必须低于该车的所有停靠站，因此从未停靠站向各停靠站连有向边，注意重复边只统计一次入度。对所得图分层拓扑排序，每轮同时取出所有入度为 0 的未处理站点，赋予相同级别，再删除它们的出边。每轮至少需要一个新级别，而按轮次赋级恰好满足全部限制，故轮数即为答案。</p></aside><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+bool a[1001],f[1001];
+int r[1001],b[1001],sk[1001];
+bool e[1001][1001];
+int main()
+{
+    int n,m,q;
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {
+            memset(a,0,sizeof(a));
+            scanf(&quot;%d&quot;,&amp;q);
+            for(int j=1;j&lt;=q;j++)
+               {
+                    scanf(&quot;%d&quot;,&amp;b[j]);
+                    a[b[j]]=1;
+                    }
+            for(int j=b[1];j&lt;=b[q];j++)
+               if(!a[j])
+                  for(int k=1;k&lt;=q;k++)
+                      if(!e[j][b[k]])
+                      {
+                          e[j][b[k]]=1;
+                          r[b[k]]++;
+                     }
+            }
+    int ans=0,top;
+    while(1)
+    {
+              top=0;
+              for(int i=1;i&lt;=n;i++)
+                 if(!r[i]&amp;&amp;!f[i]){
+                             sk[++top]=i;
+                             f[i]=1;
+                 }
+              if(top==0)break;
+              for(int k=1;k&lt;=top;k++)
+              {
+                          for(int i=1;i&lt;=n;i++)
+                             if(e[sk[k]][i])
+                             {
+                                         e[sk[k]][i]=0;
+                                         r[i]--;  
+                                              }
+                          }
+              ans++;
+              }
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-767" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4901"><strong>InWILL</strong><small><a href="#comment-4901">2016-09-27 13:25</a></small><p>这个能用dfs的拓扑排序做吗？</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1625」[Usaco2007 Dec] 宝石手镯 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2315.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1625」[Usaco2007 Dec] 宝石手镯</h1><div class="muted">2014-03-28 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+贝茜在珠宝店闲逛时，买到了一个中意的手镯。很自然地，她想从她收集的 N(1 &lt;= N &lt;= 3,402)块宝石中选出最好的那些镶在手镯上。对于第i块宝石，它的重量为W_i(1 &lt;= W_i &lt;= 400)，并且贝茜知道它在镶上手镯后能为自己增加的魅力值D_i(1 &lt;= D_i &lt;= 100)。由于贝茜只能忍受重量不超过M(1 &lt;= M &lt;= 12,880)的手镯，她可能无法把所有喜欢的宝石都镶上。 于是贝茜找到了你，告诉了你她所有宝石的属性以及她能忍受的重量，希望你能帮她计算一下，按照最合理的方案镶嵌宝石的话，她的魅力值最多能增加多少。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* 第1行: 2个用空格隔开的整数：N 和 M
+
+* 第2..N+1行: 第i+1行为2个用空格隔开的整数：W_i、D_i，分别为第i块宝石 的重量与能为贝茜增加的魅力值
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+* 第1行: 输出1个整数，表示按照镶嵌要求，贝茜最多能增加的魅力值
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>4 6
+1 4
+2 6
+3 12
+2 7
+
+输入说明:
+
+贝茜收集了4块宝石，她能忍受重量最大为6的手镯。
+</div>
+<div class="problem-label">Sample Output</div>
+<div>23
+
+输出说明:
+
+贝茜把除了第二块宝石的其余所有宝石都镶上手镯，这样她能增加
+4+12+7=23的魅力值，并且所有宝石的重量为1+2+3 &lt;= 6，同样符合要求。</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>每块宝石只能选择一次，使用 01 背包。设 f[j] 为总重量不超过 j 时能获得的最大魅力值，初始均为 0。依次枚举宝石，将容量 j 从 M 倒序枚举到 Wi，执行 f[j]=max(f[j],f[j-Wi]+Di)。倒序更新保证转移所用的状态尚未选取当前宝石。最终答案为 f[M]，也可以像原程序一样维护全局最大值。时间复杂度 O(NM)。</p></aside><details class="code"><summary>展开代码 · 19 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,m,ans,f[13001],v[3501],c[3501];
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+	    scanf(&quot;%d%d&quot;,&amp;v[i],&amp;c[i]);
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=m;j&gt;=v[i];j--)
+	   {
+	      f[j]=max(f[j],f[j-v[i]]+c[i]);
+	      ans=max(ans,f[j]);
+	  }
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2315" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

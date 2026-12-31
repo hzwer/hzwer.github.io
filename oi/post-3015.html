@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1755」[Usaco2005 qua] Bank Interest · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3015.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1755」[Usaco2005 qua] Bank Interest</h1><div class="muted">2014-05-14 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>Farmer John made a profit last year! He would like to invest it well but wonders how much money he will make. He knows the interest rate R (an integer between 0 and 20) that is compounded annually at his bank. He has an integer amount of money M in the range 100..1,000,000. He knows how many years Y (range: 0..400) he intends to invest the money in the bank. Help him learn how much money he will have in the future by compounding the interest for each year he saves. Print an integer answer without rounding. Answers for the test data are guaranteed to fit into a signed 32 bit integer. 看了样例输入输出就知道怎么回事了..........</div>
+<div class="problem-label">Input</div>
+<div>* Line 1: Three space-separated integers: R, M, and Y</div>
+<div class="problem-label">Output</div>
+<div>* Line 1: A single integer that is the number of dollars FJ will have after Y years.</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 5000 4
+
+INPUT DETAILS:
+
+5% annual interest, 5000 money, 4 years
+
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>6077
+
+OUTPUT DETAILS:
+
+Year 1: 1.05 * 5000 = 5250
+Year 2: 1.05 * 5250 = 5512.5
+Year 3: 1.05 * 5512.50 = 5788.125
+Year 4: 1.05 * 5788.125 = 6077.53125
+The integer part of 6077.53125 is 6077.</span></div></div></details><p>奇怪的金组题。</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>每年结算利息后，本金变为原来的1+R/100倍，因此Y年后的金额为M×(1+R/100)^Y。只在最后取整数部分，不能逐年取整。原程序使用浮点幂运算，在结果恰为整数时可能因精度误差少算1。可用高精度整数计算M×(100+R)^Y，再整除100^Y。</p></aside><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+using namespace std;
+double n,m,k;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return f*x;
+}
+int main()
+{
+	n=read();m=read();k=read();
+	printf(&quot;%d&quot;,int(m*pow(1+n/100,k)));
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3015" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ272」马棚问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-467.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「RQNOJ272」马棚问题</h1><div class="muted">2013-11-25 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述
+
+每天，小明和他的马外出，然后他们一边跑一边玩耍。当他们结束的时候，必须带所有的马返回马棚，小明有K个马棚。他把他的马排成一排然后跟随它走向马棚，因为他们非常疲劳，小明不想让他的马做过多的移动。因此他想了一个办法：将马按照顺序放在马棚中，后面的马放的马棚的序号不会大于前面的马放的马棚的序号。而且，他不想他的K个马棚中任何一个空置，也不想任何一匹马在外面。已知共有黑、白两种马，而且它们相处得并不十分融洽。如果有i个白马和j个黑马在一个马棚中，那么这个马棚的不愉快系数将是i*j。所有k个马棚不愉快系数的和就是系数总和。确定一种方法把n匹马放入k个马棚，使得系数总和最小。
+<div>输入格式输入：在第一行有两个数字：n（1≤n≤500）和k（1≤k≤n）。在接下来的n行是n个数。在这些行中的第i行代表队列中的第i匹马的颜色：1意味着马是黑色的，0意味着马是白色的。
+
+</div>
+<div>输出格式输出：只输出一个单一的数字，代表系数总和可能达到的最小值。
+
+样例输入
+
+6 3 {6匹马，3个马棚}
+1 {第1匹马为黑马}
+1
+0 {第3匹马为白马}
+1
+0
+1
+
+样例输出
+
+2    {最小系数总和}
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按顺序分配且马棚不能为空，等价于将序列划分为 m 个非空连续段。预处理黑马、白马数量的前缀和 b、w。设 f[i][j] 为前 i 匹马分入 j 个马棚的最小代价，枚举最后一段的前一个位置 k，在 j-1≤k&lt;i 范围内取 f[k][j-1]+(b[i]-b[k])×(w[i]-w[k]) 的最小值。初始化 f[0][0]=0，其余为无穷大，答案为 f[n][m]。时间复杂度为 O(mn²)。</p></aside><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int b[501]={0},w[501]={0},t;
+int value(int x,int y)
+{
+    return (b[y]-b[x])*(w[y]-w[x]);
+}
+int main()
+{
+    int n,m,a[501],f[501][501];
+	memset(f,127,sizeof(f));
+	cin&gt;&gt;n&gt;&gt;m;
+	for(int i=1;i&lt;=n;i++)
+	{
+	   cin&gt;&gt;t;
+	   if(t==1){b[i]=b[i-1]+1;w[i]=w[i-1];}
+	   else {b[i]=b[i-1];w[i]=w[i-1]+1;}
+	}
+	f[0][0]=0;
+	for(int j=1;j&lt;=m;j++)
+	   for(int i=j;i&lt;=n;i++)
+	      for(int k=j-1;k&lt;=i-1;k++)
+			 f[i][j]=min(f[i][j],f[k][j-1]+value(k,i));
+	cout&lt;&lt;f[n][m];
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-467" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1037」[ZJOI2008] 生日聚会Party · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2926.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1037」[ZJOI2008] 生日聚会Party</h1><div class="muted">2014-05-06 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+今天是hidadz小朋友的生日，她邀请了许多朋友来参加她的生日party。 hidadz带着朋友们来到花园中，打算坐成一排玩游戏。为了游戏不至于无聊，就座的方案应满足如下条件：对于任意连续的一段，男孩与女孩的数目之差不超过k。很快，小朋友便找到了一种方案坐了下来开始游戏。hidadz的好朋友Susie发现，这样的就座方案其实是很多的，所以大家很快就找到了一种，那么到底有多少种呢？热爱数学的hidadz和她的朋友们开始思考这个问题…… 假设参加party的人中共有n个男孩与m个女孩，你是否能解答Susie和hidadz的疑问呢？由于这个数目可能很多，他们只想知道这个数目除以12345678的余数。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+仅包含一行共3个整数，分别为男孩数目n, 女孩数目m, 常数k。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+应包含一行，为题中要求的答案。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>1 2 1
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>1</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于30%的数据，n , m ≤ 20；对于100%的数据, n , m ≤ 150，k ≤ 20。
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>把男孩记作 +1，女孩记作 −1。设 f[i][j][x][y] 表示排好 i 人、其中 j 个男孩，所有后缀中男孩比女孩最多多 x 人、女孩比男孩最多多 y 人的方案数，允许空后缀。追加男孩后，两个差值变为 x+1 和 max(y−1,0)，追加女孩时对称。每次新产生的连续段都是后缀，因此只保留两者都不超过 k 的状态即可。空队方案数为 1，排完后累加合法状态，对 12345678 取模。</p></aside><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+#define inf 0x7fffffff
+#define mod 12345678
+int n,m,k,f[301][151][21][21];
+int main()
+{
+    scanf(&quot;%d%d%d&quot;,&amp;n,&amp;m,&amp;k);
+    f[0][0][0][0]=1;
+    for(int i=0;i&lt;n+m;++i)
+        for(int j=0;j&lt;=n;++j)
+            for(int x=0;x&lt;=k;++x)
+                for(int y=0;y&lt;=k;++y)
+                    if(f[i][j][x][y])
+                    {
+                        if(x+1&lt;=k&amp;&amp;j+1&lt;=n)
+                        {
+                            f[i+1][j+1][x+1][max(y-1,0)]+=f[i][j][x][y];
+                            f[i+1][j+1][x+1][max(y-1,0)]%=mod;
+                        }
+                        if(y+1&lt;=k&amp;&amp;i+1-j&lt;=m)
+                        {
+                            f[i+1][j][max(x-1,0)][y+1]+=f[i][j][x][y];
+                            f[i+1][j][max(x-1,0)][y+1]%=mod;
+                        }
+                    }
+    int ans=0;
+    for(int i=0;i&lt;=n;++i)
+        for(int x=0;x&lt;=k;++x)
+            for(int y=0;y&lt;=k;++y)
+            {
+                ans+=f[n+m][i][x][y];
+                ans%=mod;
+            }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2926" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2991"><strong>No.</strong><small><a href="#comment-2991">2015-09-20 08:02</a></small><p>黄学长，可以问一下，写博客的时候，怎么将代码像您这样放到代码框里呢？我用的是新浪博客，如果不可以的话别的博客也可以…</p><div class="old" id="comment-2995"><strong>xcw0754</strong><small><a href="#comment-2995">2015-09-20 22:28</a></small><p>cnblogs</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

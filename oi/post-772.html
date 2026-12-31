@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ3414」Pots · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-772.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ3414」Pots</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/bfs.html">广度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+You are given two pots, having the volume of <b>A</b> and <b>B</b> liters respectively. The following operations can be performed:
+<ol>
+<li>FILL(i)        fill the pot <b>i</b> (1 ≤ <b>i </b>≤ 2) from the tap;</li>
+<li>DROP(i)      empty the pot <b>i</b> to the drain;</li>
+<li>POUR(i,j)    pour from pot <b>i</b> to pot <b>j</b>; after this operation either the pot <b>j</b> is full (and there may be some water left in the pot <b>i</b>), or the pot <b>i</b> is empty (and all its contents have been moved to the pot <b>j</b>).</li>
+</ol>
+Write a program to find the shortest possible sequence of these operations that will yield exactly <b>C</b> liters of water in one of the pots.
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+On the first and only line are the numbers <b>A</b>, <b>B</b>, and <b>C</b>. These are all integers in the range from 1 to 100 and <b>C</b>≤max(<b>A</b>,<b>B</b>).
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+The first line of the output must contain the length of the sequence of operations <b>K</b>. The following <b>K</b> lines must each describe one operation. If there are several sequences of minimal length, output any one of them. If the desired result can’t be achieved, the first and only line of the file must contain the word ‘<b>impossible</b>’.
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>3 5 4</div>
+<div class="problem-label">样例输出</div>
+<div>6 FILL(2) POUR(2,1) DROP(1) POUR(2,1) FILL(2) POUR(2,1)</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>以两壶当前水量 (x,y) 为状态，从 (0,0) 开始广度优先搜索。每次枚举装满、倒空及互相倾倒共六种操作，倾倒量为源壶水量与目标壶剩余容量的较小值。首次访问状态时记录步数、前驱和操作，首次达到任一壶水量为 C 时立即结束，沿前驱回溯并逆序输出。队列耗尽仍未找到则输出 impossible。原程序队首、队尾初始化不一致，可能漏搜最后一个状态，且找到答案后未立即停止，可能重复输出，应统一队列边界并及时返回。</p></aside><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int p1,p2,e,m;
+int t=0,w=1,ans=0;
+int d[10000][3],step[10000],father[10000],mv[10000],a[10000];
+bool pd(int x,int y)
+{
+     for(int k=0;k&lt;=w;k++)
+         if(d[k][1]==x&amp;&amp;d[k][2]==y)return 0;
+         else continue;
+     return 1;
+}
+void an()
+{
+     if(d[w][1]==e||d[w][2]==e)
+     {
+     ans=1;
+     cout&lt;&lt;step[w]&lt;&lt;endl;
+     int s=w;
+     while(1){
+              a[step[s]]=mv[s];
+              s=father[s];
+              if(s==0)break;
+              }
+     for(int i=1;i&lt;=step[w];i++)
+     {
+             if(a[i]==1)cout&lt;&lt;&quot;FILL(1)&quot;;
+             if(a[i]==2)cout&lt;&lt;&quot;FILL(2)&quot;;
+             if(a[i]==3)cout&lt;&lt;&quot;DROP(1)&quot;;
+             if(a[i]==4)cout&lt;&lt;&quot;DROP(2)&quot;;
+             if(a[i]==5)cout&lt;&lt;&quot;POUR(1,2)&quot;;
+             if(a[i]==6)cout&lt;&lt;&quot;POUR(2,1)&quot;;
+             cout&lt;&lt;endl;
+             }
+     }
+ }
+void search()
+{
+     while(t&lt;w)
+     {
+           if(ans==1)return;
+           if(pd(p1,d[t][2])){w++;step[w]=step[t]+1;mv[w]=1;father[w]=t;
+           d[w][1]=p1;d[w][2]=d[t][2];an();}
+           if(pd(d[t][1],p2)){w++;step[w]=step[t]+1;mv[w]=2;father[w]=t;
+           d[w][1]=d[t][1];d[w][2]=p2;an();}
+           if(pd(0,d[t][2])){w++;step[w]=step[t]+1;mv[w]=3;father[w]=t;
+           d[w][1]=0;d[w][2]=d[t][2];an();}
+           if(pd(d[t][1],0)){w++;step[w]=step[t]+1;mv[w]=4;father[w]=t;
+           d[w][1]=d[t][1];d[w][2]=0;an();}
+           m=min(d[t][1],p2-d[t][2]);
+           if(pd(d[t][1]-m,d[t][2]+m)){w++;step[w]=step[t]+1;mv[w]=5;father[w]=t;
+           d[w][1]=d[t][1]-m;d[w][2]=d[t][2]+m;an();}
+           m=min(p1-d[t][1],d[t][2]);
+           if(pd(d[t][1]+m,d[t][2]-m)){w++;step[w]=step[t]+1;mv[w]=6;father[w]=t;
+           d[w][1]=d[t][1]+m;d[w][2]=d[t][2]-m;an();}
+           t++;
+     }
+} 
+int main()
+{
+    cin&gt;&gt;p1&gt;&gt;p2&gt;&gt;e;
+    search();
+    if(ans==0)cout&lt;&lt;&quot;impossible&quot;;
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-772" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2001装箱问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-108.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2001装箱问题</h1><div class="muted">2013-11-07 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>有一个箱子容量为V（正整数，0＜＝V＜＝20000），同时有n个物品（0＜n＜＝30），每个物品有一个体积（正整数）。</div>
+<div>要求n个物品中，任取若干个装入箱内，使箱子的剩余空间为最小。</div>
+ 
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+<div>输入：</div>
+<div>24             一个整数，表示箱子容量</div>
+<div>6       一个整数，表示有n个物品</div>
+<div>8　   接下来n行，分别表示这n 个物品的各自体积</div>
+<div>3</div>
+<div>12</div>
+<div>7</div>
+<div>9</div>
+<div>7</div>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<div>输出：</div>
+<div>0　　一个整数，表示箱子剩余空间。</div>
+ 
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>24 6 8 3 12 7 9 7</div>
+<div class="problem-label">样例输出</div>
+<div>0</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用 can[j] 表示已处理的物品能否恰好装出体积 j，初始只有 can[0] 为真。依次处理每个物品，若体积 j 可达，则加入当前物品后体积 j+a[i] 也可达。原程序应将内层循环起点由 V 改为 V-a[i]，再倒序枚举到 0，既能防止数组越界，又能避免重复使用同一物品。最后从 V 向下找到最大的可达体积，用 V 减去它即得最小剩余空间。</p></aside><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+#include&lt;string.h&gt; 
+using namespace std; 
+int n,v,i,j;
+int a[30]={0}; 
+int can[30000]={0}; 
+int work() 
+{ 
+    for(i=0;i&lt;n;i++) 
+        for(j=v;j&gt;=0;j--) 
+            if(can[j]==1) can[j+a[i]]=1; 
+    for(i=v;;i--) 
+        if(can[i]==1)return i; 
+} 
+int main() 
+{ 
+    can[0]=1; 
+    cin&gt;&gt;v&gt;&gt;n; 
+    for (i=0;i&lt;n;i++) 
+        cin&gt;&gt;a[i]; 
+    cout&lt;&lt;v-work()&lt;&lt;endl; 
+    return 0; 
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-108" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

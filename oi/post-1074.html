@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1077」多源最短路 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1074.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS1077」多源最短路</h1><div class="muted">2013-12-30 · AI 补解 · <a href="/oi/tags/floyd.html">Floyd</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>已知n个点(n&lt;=100)，给你n*n的方阵，a[i,j]表示从第i个点到第j个点的直接距离。
+
+现在有Q个询问，每个询问两个正整数，a和b，让你求a到b之间的最短路程。
+
+满足a[i,j]=a[j,i];</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote> 第一行一个正整数n，接下来n行每行n个正整数，满足a[i,i]=0,再一行一个Q，接下来Q行，每行两个正整数a和b。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>一共Q行，每行一个整数。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>3
+
+0 1 1
+
+1 0 3
+
+1 3 0
+
+1
+
+2 3</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>2</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>n&lt;=100，Q可能非常大。g[i][j]均&gt;=0
+
+请使用flyod算法
+
+<strong>使用C/C++的同学请注意：由于输入数据较大，使用cin和cout会导致程序超时。请使用scanf与printf进行输入和输出。</strong></blockquote>
+</div><div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用Floyd算法预处理任意两点间的最短距离。初始距离为输入矩阵，依次枚举允许经过的中间点k，对所有点对更新d[i][j]=min(d[i][j],d[i][k]+d[k][j])。枚举完k后，所得距离即为只允许前k个点作为中间点的最短距离，因此k必须放在最外层。预处理时间O(n³)，每次询问直接查表，耗时O(1)。距离相加时应注意整数溢出。</p></aside><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int a[101][101];
+int main()
+{
+	int n,q;
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=n;j++)
+	   {
+	      scanf(&quot;%d&quot;,&amp;a[i][j]);
+	      a[j][i]=a[i][j];
+       }
+    for(int k=1;k&lt;=n;k++)
+       for(int i=1;i&lt;=n;i++)
+          for(int j=1;j&lt;=n;j++)
+             a[i][j]=min(a[i][j],a[i][k]+a[k][j]);
+    scanf(&quot;%d&quot;,&amp;q);
+    for(int i=1;i&lt;=q;i++)
+       {
+       	   int x,y;
+       	   scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+       	   printf(&quot;%d\n&quot;,a[x][y]);
+       }
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1074" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

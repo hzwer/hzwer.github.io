@@ -1,0 +1,301 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2010三国游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-72.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2010三国游戏</h1><div class="muted">2013-11-06 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/greedy.html">贪心</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>小涵很喜欢电脑游戏，这些天他正在玩一个叫做《三国》的游戏。</div>
+<div>在游戏中，小涵和计算机各执一方，组建各自的军队进行对战。游戏中共有N 位武将（N为偶数且不小于4），任意两个武将之间有一个“默契值”，表示若此两位武将作为一对组合作战时，该组合的威力有多大。游戏开始前，所有武将都是自由的（称为自由武将，一旦某个自由武将被选中作为某方军队的一员，那么他就不再是自由武将了），换句话说，所谓的自由武将不属于任何一方。游戏开始，小涵和计算机要从自由武将中挑选武将组成自己的军队，规则如下：小涵先从自由武将中选出一个加入自己的军队，然后计算机也从自由武将中选出一个加入计算机方的军队。接下来一直按照“小涵→计算机→小涵→……”的顺序选择武将，直到所有的武将被双方均分完。然后，程序自动从双方军队中各挑出一对默契值最高的武将组合代表自己的军队进行二对二比武，拥有更高默契值的一对武将组合获胜，表示两军交战，拥有获胜武将组合的一方获胜。</div>
+<div>已知计算机一方选择武将的原则是尽量破坏对手下一步将形成的最强组合，它采取的具</div>
+<div>体策略如下：任何时刻，轮到计算机挑选时，它会尝试将对手军队中的每个武将与当前每个</div>
+<div>自由武将进行一一配对，找出所有配对中默契值最高的那对武将组合，并将该组合中的自由</div>
+<div>武将选入自己的军队。</div>
+<div>下面举例说明计算机的选将策略，例如，游戏中一共有6 个武将，他们相互之间的默契值如下表所示：</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div>武将编号</div></td>
+<td>
+<div>1</div></td>
+<td>
+<div>2</div></td>
+<td>
+<div>3</div></td>
+<td>
+<div>4</div></td>
+<td>
+<div>5</div></td>
+<td>
+<div>6</div></td>
+</tr>
+<tr>
+<td>
+<div>1</div></td>
+<td></td>
+<td>
+<div>5</div></td>
+<td>
+<div>28</div></td>
+<td>
+<div>16</div></td>
+<td>
+<div>29</div></td>
+<td>
+<div>27</div></td>
+</tr>
+<tr>
+<td>
+<div>2</div></td>
+<td>
+<div>5</div></td>
+<td></td>
+<td>
+<div>23</div></td>
+<td>
+<div>3</div></td>
+<td>
+<div>20</div></td>
+<td>
+<div>1</div></td>
+</tr>
+<tr>
+<td>
+<div>3</div></td>
+<td>
+<div>28</div></td>
+<td>
+<div>23</div></td>
+<td></td>
+<td>
+<div>8</div></td>
+<td>
+<div>32</div></td>
+<td>
+<div>26</div></td>
+</tr>
+<tr>
+<td>
+<div>4</div></td>
+<td>
+<div>16</div></td>
+<td>
+<div>3</div></td>
+<td>
+<div>8</div></td>
+<td></td>
+<td>
+<div>33</div></td>
+<td>
+<div>11</div></td>
+</tr>
+<tr>
+<td>
+<div>5</div></td>
+<td>
+<div>29</div></td>
+<td>
+<div>20</div></td>
+<td>
+<div>32</div></td>
+<td>
+<div>33</div></td>
+<td></td>
+<td>
+<div>12</div></td>
+</tr>
+<tr>
+<td>
+<div>6</div></td>
+<td>
+<div>27</div></td>
+<td>
+<div>1</div></td>
+<td>
+<div>26</div></td>
+<td>
+<div>11</div></td>
+<td>
+<div>12</div></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<div>双方选将过程如下所示：</div>
+<table>
+<tbody>
+<tr>
+<td></td>
+<td>
+<div>小涵 轮到计算机时可选的自由武将</div></td>
+<td>
+<div>计算机</div></td>
+<td>
+<div>计算机选将说明</div></td>
+<td></td>
+</tr>
+<tr>
+<td>
+<div>第一轮</div></td>
+<td>
+<div>5</div></td>
+<td>
+<div>1 2 3 4 6</div></td>
+<td>
+<div>4</div></td>
+<td>
+<div>小涵手中5 号武将与4 号的默契值最高，所以选择4 号</div></td>
+</tr>
+<tr>
+<td>
+<div>第二轮</div></td>
+<td>
+<div>5 3</div></td>
+<td>
+<div>1 2 6</div></td>
+<td>
+<div>4 1</div></td>
+<td>
+<div>小涵手中的5 号和3 号武将与自由</div>
+<div>武将中配对可产生的最大默契值</div>
+<div>为29，是由5 号与1 号配对产生</div>
+<div>的，因此计算机选择1 号</div></td>
+</tr>
+<tr>
+<td>
+<div>第三轮</div></td>
+<td>
+<div>5 3 6</div></td>
+<td>
+<div>2</div></td>
+<td>
+<div>4 1 2</div></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<div></div>
+<div>小涵想知道，如果计算机在一局游戏中始终坚持上面这个策略，那么自己有没有可能必胜？如果有，在所有可能的胜利结局中，自己那对用于比武的武将组合的默契值最大是多少？</div>
+<div>假设整个游戏过程中，对战双方任何时候均能看到自由武将队中的武将和对方军队的武将。为了简化问题，保证对于不同的武将组合，其默契值均不相同。</div>
+<div></div>
+<div>
+<div>「输入输出样例1」</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div><b>sanguo.in</b></div></td>
+<td>
+<div><b>sanguo.out</b></div></td>
+</tr>
+<tr>
+<td>
+<div>6</div>
+<div>5 28 16 29 27</div>
+<div>23 3 20 1</div>
+<div>8 32 26</div>
+<div>33 11</div>
+<div>12</div></td>
+<td>
+<div>1</div>
+<div>32</div>
+<div><b> </b></div></td>
+</tr>
+</tbody>
+</table>
+<div>「输入输出样例说明」</div>
+<div>首先小涵拿走5 号武将；计算机发现5 号武将和剩下武将中的4 号默契值最高，于是拿走4 号；小涵接着拿走3 号；计算机发现3、5 号武将之一和剩下的武将配对的所有组合中，5 号和1 号默契值最高，于是拿走1 号；小涵接着拿走2 号；计算机最后拿走6 号。在小涵手里的2，3，5 号武将中，3 号和5 号配合最好，默契值为32，而计算机能推出的最好组合为1 号和6 号，默契值为27。结果为小涵胜，并且这个组合是小涵用尽所有方法能取到的最好组合。</div>
+<div>「输入输出样例2」</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div><b>sanguo.in</b></div></td>
+<td>
+<div><b>sanguo.out</b></div></td>
+</tr>
+<tr>
+<td>
+<div>8</div>
+<div>42 24 10 29 27 12 58</div>
+<div>31 8 16 26 80 6</div>
+<div>25 3 36 11 5</div>
+<div>33 20 17 13</div>
+<div>15 77 9</div>
+<div>4 50</div>
+<div>19</div></td>
+<td>
+<div>1</div>
+<div>77</div>
+<div><b> </b></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="problem-label">输入</div>
+<div>
+<div>输入文件名为sanguo.in，共N 行。</div>
+<div>第一行为一个偶数N，表示武将的个数。</div>
+<div>第2 行到第N 行里，第（i+1）行有（N−i）个非负整数，每两个数之间用一个空格隔开，表示i 号武将和i+1，i+2，……，N 号武将之间的默契值（0 ≤ 默契值≤ 1,000,000,000）。</div>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<div>输出文件sanguo.out 共1 或2 行。</div>
+<div>若对于给定的游戏输入，存在可以让小涵获胜的选将顺序，则输出1，并另起一行输出所有获胜的情况中，小涵最终选出的武将组合的最大默契值。</div>
+<div>如果不存在可以让小涵获胜的选将顺序，则输出0。</div>
+</div>
+<div class="problem-label">提示</div>
+<div>
+<div>对于40%的数据有N≤ 10。</div>
+<div>对于70%的数据有N≤ 18。</div>
+<div>对于100%的数据有N≤ 500。</div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>建立对称的默契值矩阵，扫描每一行求出次大值，再取所有次大值的最大值M。默契值大于M的组合互不共用武将，否则某行的次大值就会超过M。小涵先选次大值为M的武将，计算机抢走其最佳搭档后，小涵再选次佳搭档即可得到M。此后若计算机选走某个大于M的组合中的一人，小涵就选走其仍自由的搭档，保证计算机无法取得更强组合。反之，小涵每次选中这类组合中的一人，若其搭档仍自由，计算机必立即抢走。因此小涵必胜，最优值为M。时间和空间复杂度均为O(N²)。</p></aside><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt; 
+using namespace std; 
+int main() 
+{ 
+    int n; 
+    int mx1,mx2,mx3=0; 
+    cin&gt;&gt;n; 
+    int f[501][501]={0}; 
+    for(int i=1;i&lt;=n;i++) 
+		for(int j=i+1;j&lt;=n;j++){ 
+			cin&gt;&gt;f[i][j]; 
+			f[j][i]=f[i][j]; 
+		} 
+    for(int i=1;i&lt;=n;i++){ 
+		mx1=mx2=0; 
+		for(int j=1;j&lt;=n;j++) 
+		{ 
+			if(f[i][j]&gt;mx1){mx2=max(mx1,mx2);mx1=f[i][j];} 
+			else mx2=max(f[i][j],mx2); 
+			mx3=max(mx2,mx3); 
+		} 
+	} 
+	cout&lt;&lt;1&lt;&lt;endl&lt;&lt;mx3; 
+	return 0; 
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-72" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

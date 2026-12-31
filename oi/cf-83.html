@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF83 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-83.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF83</h1><div class="muted">2015-02-01 · Codeforces · <a href="/oi/tags/dp.html">递推与动态规划</a></div><div class="jump"><a href="#e">E</a></div>
+<div class="prose"><h2 id="e">E. Two Subsequences <a class="problem" href="https://codeforces.com/contest/83/problem/E">原题 ↗</a></h2><small>2015-02-01 · <a href="/oi/tags/dp.html">递推与动态规划</a></small><p>xhr神犇的cf题目泛做中有详细题解，第42页</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设串长为L，拼接代价为L减去前串后缀与后串前缀的最长重合长度。处理完第i串时，一条子序列以它结尾；用dp[j][s]记录另一条末串有长度j的后缀s时，总代价减去公共偏移delta的最小值。初始delta=L，dp[0][0]=0。将下一串接到当前序列只需给delta加上拼接代价tmp；若接到另一条，则枚举下一串所有前缀，取dp[j][前缀]+L-j的最小值，再减tmp，更新第i串所有后缀对应的状态。答案为delta加最小状态值。</p></aside><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define rad 100000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[25];
+int n,L,delta;
+char a[200005][25];
+int b[200005][25],S[200005];
+int dp[25][1048576];
+int F(int x,int y)
+{
+	int t1=S[x],t2=S[y];
+    for(int i=L;i;i--)
+	{
+		if(t1==t2)return i;
+		t2&gt;&gt;=1;t1-=b[x][L-i+1]*bin[i-1];
+	}
+	return 0;
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;=20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	memset(dp,127/3,sizeof(dp));
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+		scanf(&quot;%s&quot;,a[i]+1);
+	L=strlen(a[1]+1);
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=L;j++)
+		{
+			b[i][j]=a[i][j]-&#x27;0&#x27;;
+			S[i]+=b[i][j]*bin[L-j];
+		}
+	dp[0][0]=0;delta=L;
+	for(int i=1;i&lt;n;i++)
+	{
+		int tmp=L-F(i,i+1),mn=inf,now=0;
+		delta+=tmp;
+		for(int j=0;j&lt;=L;j++)
+		{
+			now=(now&lt;&lt;1)+b[i+1][j];
+			mn=min(mn,dp[j][now]+L-j);
+		}
+		now=0;
+		for(int j=0;j&lt;=L;j++)
+		{
+			dp[j][now]=min(dp[j][now],mn-tmp);
+			now+=b[i][L-j]*bin[j];
+		}
+	}
+	int ans=0;
+	for(int i=0;i&lt;=L;i++)
+		for(int j=0;j&lt;bin[i];j++)
+			ans=min(ans,dp[i][j]);
+	printf(&quot;%d\n&quot;,ans+delta);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / cf-83" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

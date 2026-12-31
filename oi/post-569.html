@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1019」配对 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-569.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1019」配对</h1><div class="muted">2013-11-28 · AI 补解 · <a href="/oi/tags/greedy.html">贪心</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+      给出2个序列A={a[1]，a[2]，…，a[n]}，B={b[1]，b[2]，…，b[n]}，从A、B中各选出n个元素进行一一配对（可以不按照原来在序列中的顺序），并使得所有配对元素差的绝对值之和最大。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入的第1行为1个整数n 第2行包含n个整数，题目中的A序列。  第3行包含n个整数，题目中的B序列。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+一个数，最大配对
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>4 2 5 6 3 1 4 6 7</div>
+<div class="problem-label">样例输出</div>
+<div>14</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+3与6配对，2与7配对，5与4配对，6与1配对，绝对值之差和为14 对于10%的数据，有n≤20；  对于30%的数据，有n≤100；  对于50%的数据，有n≤1000；  对于100%的数据，有n≤10000；a[i]，b[i]≤1000。
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将两个序列分别升序排序，再将 A 中第 i 小的数与 B 中第 i 大的数配对。对于 a≤b、c≤d，有 |a-d|+|b-c|≥|a-c|+|b-d|，因此将同序配对交换为逆序配对不会使答案减小，最终逆序配对即可取得最大值。原程序需引入 algorithm 头文件，并将累加变量 ans 初始化为 0。时间复杂度为 O(n log n)。</p></aside><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int as(int x,int y)
+{
+    if(x&gt;y)return x-y;
+    else return y-x;
+}
+int main()
+{
+    int n;
+    int a[10001],b[10001],ans;
+    cin&gt;&gt;n;
+    for(int i=1;i&lt;=n;i++)
+       cin&gt;&gt;a[i];
+    for(int i=1;i&lt;=n;i++)
+       cin&gt;&gt;b[i];
+    sort(a+1,a+n+1);
+    sort(b+1,b+n+1);
+    for(int i=1;i&lt;=n;i++)
+       ans+=as(a[i],b[n-i+1]);
+    cout&lt;&lt;ans;
+    //system(&quot;pause&quot;);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-569" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

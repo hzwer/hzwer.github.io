@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1229」数字游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1574.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS1229」数字游戏</h1><div class="muted">2014-02-13 · AI 补解 · <a href="/oi/tags/hash-table.html">哈希表</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>
+<div>Lele 最近上课的时候都很无聊，所以他发明了一个数字游戏来打发时间。  这个游戏是这样的，首先，他拿出几张纸片，分别写上0到9之间的任意数字(可重复写某个数字)，然后，他叫同学随便写两个数字X和K。Lele要做的事情就是重新拼这些纸牌，组成数字 T ，并且 T + X 是 K 的正整数倍。 有时候，当纸片很多的时候，Lele经常不能在一节课之内拼出来，但是他又想知道答案，所以，他想请你帮忙写一个程序来计算答案。</div></blockquote>
+<div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>
+<ol>
+<li>第一行包含两个整数 N和M(0&lt;N&lt;9,0&lt;M&lt;2000)，分别代表纸片的数目和询问的数目。</li>
+<li>第二行包含N个整数分别代表纸片上写的数字，每个数字可能取0～9。</li>
+<li>接下来有M行询问，每个询问给出两个整数X和K(0&lt;=x&lt;10^9,0&lt;K&lt;100)。</li>
+</ol>
+</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>
+<ol>
+<li>对于每次询问，如果能够用这些纸片拼出符合答案的T，就输出结果T。如果有多个结果，就输出符合要求的最小的T。</li>
+<li>如果不能拼出，就输出"None"。</li>
+</ol>
+</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>4 3
+
+1 2 3 4
+
+5 7
+
+33 6
+
+12 8</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>1234
+
+None
+
+1324</blockquote>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>由于 N≤8，可用深度优先搜索枚举所有纸片排列。用 used 标记已选纸片，每次将一张未选纸片的数字乘当前位权加入结果，再将位权乘 10 继续搜索。选完全部纸片后保存所得整数，将所有结果升序排序。每次询问依次检查 T+X&gt;0 且 (T+X)%K=0，首个满足条件的 T 即为最小解，否则输出 None。原程序漏判了正整数倍的要求。</p></aside><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,m,a[10],cnt,b[362881];
+bool used[10];
+void search(int k,int sum,int s)
+{
+	if(k==n){b[++cnt]=sum;return;}
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(!used[i])
+		{
+		   used[i]=1;
+		   search(k+1,sum+a[i]*s,s*10);
+		   used[i]=0;
+	    }
+	}
+}
+void work()
+{
+	int x,k;
+	scanf(&quot;%d%d&quot;,&amp;x,&amp;k);
+	for(int i=1;i&lt;=cnt;i++)
+	   if((b[i]+x)%k==0){printf(&quot;%d\n&quot;,b[i]);return;}
+	printf(&quot;None\n&quot;);
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+	   scanf(&quot;%d&quot;,&amp;a[i]);
+	search(0,0,1);
+	sort(b+1,b+cnt+1);
+	for(int i=1;i&lt;=m;i++)
+	   work();
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1574" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3779"><strong>圜点</strong><small><a href="#comment-3779">2016-03-06 07:29</a></small><p>代码为啥放上面？我一开始还以为没题目背景呢……</p><div class="old" id="comment-3781"><strong>hzwer</strong><small><a href="#comment-3781">2016-03-06 09:03</a></small><p>贴错了</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,136 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1040」表达式计算 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-801.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1040」表达式计算</h1><div class="muted">2014-05-20 · AI 补解 · <a href="/oi/tags/big-integer.html">高精度</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+给出一个表达式,其中运算符仅包含+,要求求出表达式的最终值
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+仅一行，即为表达式
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+仅一行，既为表达式算出的结果
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>1+1</div>
+<div class="problem-label">样例输出</div>
+<div>2</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+表达式总长度&lt; =1500
+
+ 
+
+</div></div></details><p>2013.12.21</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>从右向左扫描表达式，将连续数字按低位在前的顺序存入临时数组。遇到加号或扫描结束时，将当前数逐位加到答案数组中，再从低位向高位处理进位，清空临时数组。输出时去掉高位多余的零，但至少保留一位。原第一份代码可能在结果为零时没有输出；第二份代码还需扩大数组，为字符串结束符和进位预留空间。</p></aside><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;string&gt;
+using namespace std;
+int ans[1501],num[1501],ansl=0;
+string str1;
+void plus1(int x)
+{
+    for(int i=0;i&lt;x;i++)
+    {
+        ans[i]+=num[i];
+    }
+    ansl=max(ansl,x-1);
+    for(int i=0;i&lt;ansl;i++)
+    {
+        ans[i+1]+=ans[i]/10;
+        ans[i]%=10;
+    }
+    if(ans[ansl]&gt;0)ansl++;
+}
+void doit()
+{
+    int i=0;
+    int x=str1.length();
+    while(x--)
+    {
+        if(str1[x]==&#x27;+&#x27;)
+        {
+           plus1(i);
+           i=0;
+           memset(num,0,sizeof(num));
+           }
+        else num[i++]=str1[x]-48;
+    }
+    plus1(i);
+}
+int main()
+{
+   cin&gt;&gt;str1;
+   doit();
+   for(int i=ansl-1;i&gt;=0;i--)
+      cout&lt;&lt;ans[i];
+   return 0;    
+}</code></pre></details><p>2014.5.20</p><p>有学弟一直纠结这个就重写了一次没写函数的。。</p><p>发现代码风格变化很大</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+char ch[1501];
+int l;
+int a[1501],b[1501];
+int main()
+{
+    scanf(&quot;%s&quot;,ch+1);
+    ch[0]=&#x27;+&#x27;;
+    l=strlen(ch)-1;
+    for(int i=l;i&gt;=0;i--)
+    {
+        if(ch[i]==&#x27;+&#x27;)
+        {
+            a[0]=max(a[0],b[0]);
+            for(int i=1;i&lt;=b[0];i++)
+                a[i]=a[i]+b[i];
+            for(int i=1;i&lt;=a[0];i++)
+            {
+                a[i+1]+=a[i]/10;
+                if(i==a[0]&amp;&amp;a[i+1]&gt;0)a[0]++;
+                a[i]%=10;
+            }
+            memset(b,0,sizeof(b));
+            b[0]=0;
+        }
+        else b[++b[0]]=ch[i]-&#x27;0&#x27;;
+    }
+    for(int i=a[0];i&gt;0;i--)
+        printf(&quot;%d&quot;,a[i]);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-801" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-255"><strong>caoyi0905</strong><small><a href="#comment-255">2014-05-20 15:46</a></small><p>你还可以贴一个python的 python大法好→_→</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

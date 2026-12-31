@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1087」sumsets · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1401.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1087」sumsets</h1><div class="muted">2014-01-23 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+        正整数N可以被表示成若干2的幂次之和。例如，N  =  7时，共有下列6种不同的方案： 1)  1+1+1+1+1+1+1 2)  1+1+1+1+1+2 3)  1+1+1+2+2 4)  1+1+1+4 5)  1+2+2+2 6)  1+2+4         给出正整数N，计算不同方案的数量（保留最后9位数字）。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+一个整数，表示正整数N。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+一个整数，表示不同方案的数量。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>7</div>
+<div class="problem-label">样例输出</div>
+<div>6</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+1  &lt; =  N  &lt; =  1000000
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将每个不超过N的2的幂视为一种可无限使用的物品。设f[j]为凑出和j的方案数，初始化f[0]=1。依次枚举每个幂值v，再从v到N正序枚举j，令f[j]加上f[j−v]，并对10的9次方取模。正序更新允许重复使用同一幂值，而外层枚举幂值保证不同排列只统计一次。</p></aside><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,a[21],f[1000001];
+int main()
+{
+    a[1]=1;
+    for(int i=2;i&lt;=20;i++)
+       a[i]=a[i-1]&lt;&lt;1;
+    f[0]=1;
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=20;i++)
+       for(int j=a[i];j&lt;=n;j++)
+       {
+               f[j]+=f[j-a[i]];
+               f[j]%=1000000000;
+               }
+    printf(&quot;%d&quot;,f[n]);
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1401" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

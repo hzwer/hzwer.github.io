@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最小中间和 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-383.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>最小中间和</h1><div class="muted">2013-11-21 · AI 补解 · <a href="/oi/tags/interval-dp.html">区间 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+给定一个正整数序列a1,a2,...,an，不改变序列中的每个元素在序列中的位置，把它们相加，并用括号记每次加法所得的和，称为中间和。
+编程：找到一种方法，添上n-1对括号，加法运算依括号顺序进行，得到n-2个中间和，使得求出使中间和最少。
+例如给出的序列是4，1，2，3。
+第一种添加括号方法：
+（（4＋1）＋（2＋3））＝（（5）＋（5））＝（10），有三个中间和是5,5，10，它们之和为5＋5＋10＝20；
+第二种添括号方法：
+（4＋（（1＋2）＋3））＝（4＋（（3）＋3）＝（4＋（6））＝（10），中间和是3,6，10，它们之和为19。
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第一行为N，第二行依次为a1,a2,...,an（均为不大于1000的整数）。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出仅有一行为S（最小的中间和）。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>5 10 3 5 6 8</div>
+<div class="problem-label">样例输出</div>
+<div>72</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>采用区间动态规划。设 f[i][j] 为合并第 i 至第 j 个数所需的最小中间和，单个数无需合并，故 f[i][i]=0。枚举最后一次加法的分界点 k，取 f[i][k]+f[k+1][j]+s[j]-s[i-1] 的最小值，其中 s 为前缀和。按区间长度递增计算，答案为 f[1][n]。原程序须先初始化 s[0]=0。时间复杂度为 O(n³)。</p></aside><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int main()
+{
+int f[101][101];
+int s[101];
+int n,i,j,k,x;
+cin&gt;&gt;n;
+for(i=1;i&lt;=n;i++)
+{
+cin&gt;&gt;x;
+s[i]=s[i-1]+x;
+}
+memset(f,127/3,sizeof(f));
+for(i=1;i&lt;=n;i++) f[i][i]=0;
+for(i=n-1;i&gt;=1;i--)
+   for(j=i+1;j&lt;=n;j++)
+      for(k=i;k&lt;=j-1;k++)
+         if(f[i][k]+f[k+1][j]+s[j]-s[i-1]&lt;=f[i][j]) f[i][j]=f[i][k]+f[k+1][j]+s[j]-s[i-1];
+cout&lt;&lt;f[1][n];
+return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-383" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

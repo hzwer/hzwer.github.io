@@ -1,0 +1,143 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2815」[ZJOI2012] 灾难 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6317.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2815」[ZJOI2012] 灾难</h1><div class="muted">2015-02-05 · AI 补解 · <a href="/oi/tags/topological-sort.html">拓扑排序</a> · <a href="/oi/tags/tree-dp.html">树形 DP</a> · <a href="/oi/tags/lca.html">最近公共祖先</a></div>
+<div class="prose"><p>小强和阿米巴0.0</p><p>fhq神犇的题= =</p><p>http://fanhq666.blog.163.com/blog/static/8194342620124274154996/</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按原程序，将没有食物依赖的物种接到虚根，按食物在前的顺序建树。一个物种只有在全部食物消失时才会消失，因此能导致它消失的单点灾难，恰好来自所有食物在树上的公共祖先。把它接在这些食物的最近公共祖先下，用倍增在线维护祖先。最后统计每个点的子树大小，减去自身，就是它消失时连带消失的其他物种数。</p></aside><details class="code"><summary>展开代码 · 115 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;stack&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[20];
+int n,cnt;
+struct edge{
+    int to,next;       
+}e[2000005];
+vector&lt;int&gt; st,q;
+struct G{
+    int last[100005],deep[100005],in[100005],size[100005];
+    int fa[100005][20];
+    void insert(int u,int v)
+    {
+        e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+        in[v]++;
+    }
+    void dfs(int x)
+    {
+        for(int i=last[x];i;i=e[i].next)
+            if(e[i].to!=fa[x][0])
+            {
+                fa[e[i].to][0]=x;
+                dfs(e[i].to);
+                size[x]+=size[e[i].to]+1;
+            }
+    }
+    int lca(int x,int y)
+    {
+        if(x==-1)return y;
+        if(deep[x]&lt;deep[y])swap(x,y);
+        int t=deep[x]-deep[y];
+        for(int i=0;bin[i]&lt;=t;i++)
+            if(t&amp;bin[i])x=fa[x][i];
+        for(int i=19;i&gt;=0;i--)
+            if(fa[x][i]!=fa[y][i])
+                x=fa[x][i],y=fa[y][i];
+        if(x==y)return x;
+        return fa[x][0];
+    }
+    void tp()
+    {
+        for(int i=1;i&lt;=n;i++)
+            if(!in[i])st.push_back(i);
+        while(!st.empty())
+        {
+            int now=st.back();
+            st.pop_back();
+            q.push_back(now);
+            for(int i=last[now];i;i=e[i].next)
+            {
+                in[e[i].to]--;
+                if(!in[e[i].to])
+                    st.push_back(e[i].to);
+            }
+        }
+    }
+    void pre(int x)
+    {
+        for(int i=1;bin[i]&lt;=deep[x];i++)
+            fa[x][i]=fa[fa[x][i-1]][i-1];
+    }
+}G1,G2;
+void build_tree()
+{
+    for(int i=q.size()-1;i&gt;=0;i--)
+    {
+        int now=q[i],Fa=-1;
+        for(int j=G1.last[now];j;j=e[j].next)
+            Fa=G2.lca(Fa,e[j].to);
+        if(Fa==-1)Fa=0;
+        G2.insert(Fa,now);
+        G2.deep[now]=G2.deep[Fa]+1;
+        G2.fa[now][0]=Fa;
+        G2.pre(now);
+    }
+}
+int main()
+{
+    bin[0]=1;
+    for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x=read();
+        while(x)
+        {
+            G1.insert(i,x);
+            x=read();
+        }
+    }
+    G1.tp();
+    build_tree();
+    G2.dfs(0);
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%d\n&quot;,G2.size[i]);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6317" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4080"><strong>李洪燕</strong><small><a href="#comment-4080">2016-04-26 08:35</a></small><p>看不懂啊</p></div><div class="old" id="comment-3236"><strong>刘丁洢</strong><small><a href="#comment-3236">2015-11-04 21:30</a></small><p>马上复赛了前来膜拜黄学长</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2008志愿者招募 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3294.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOI2008志愿者招募</h1><div class="muted">2014-05-31 · AI 补解 · <a href="/oi/tags/min-cost-flow.html">费用流</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+申奥成功后，布布经过不懈努力，终于成为奥组委下属公司人力资源部门的主管。布布刚上任就遇到了一个难题：为即将启动的奥运新项目招募一批短期志愿者。经过估算，这个项目需要N 天才能完成，其中第i 天至少需要Ai 个人。 布布通过了解得知，一共有M 类志愿者可以招募。其中第i 类可以从第Si 天工作到第Ti 天，招募费用是每人Ci 元。新官上任三把火，为了出色地完成自己的工作，布布希望用尽量少的费用招募足够的志愿者，但这并不是他的特长！于是布布找到了你，希望你帮他设计一种最优的招募方案。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含两个整数N, M，表示完成项目的天数和可以招募的志愿者的种类。 接下来的一行中包含N 个非负整数，表示每天至少需要的志愿者人数。 接下来的M 行中每行包含三个整数Si, Ti, Ci，含义如上文所述。为了方便起见，我们可以认为每类志愿者的数量都是无限多的。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+仅包含一个整数，表示你所设计的最优方案的总费用。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 3
+2 3 4
+1 2 2
+2 3 5
+3 3 2
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>14
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+招募第一类志愿者3名，第三类志愿者4名 30%的数据中，1 ≤ N, M ≤ 10，1 ≤ Ai ≤ 10； 100%的数据中，1 ≤ N ≤ 1000，1 ≤ M ≤ 10000，题目中其他所涉及的数据均 不超过2^31-1。
+
+</div></div></details><p>https://www.byvoid.com/blog/noi-2008-employee/</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>令A₀=Aₙ₊₁=0，对每天需求作差分。若Aᵢ−Aᵢ₋₁为正，从源点向i连对应容量的边；为负则从i向汇点连绝对值容量的边。每类志愿者连Sᵢ到Tᵢ+1的边，单位费用为Cᵢ；另连i+1到i的零费用边表示当天多余人数，后二者容量不限。由流量守恒，满流恰好对应满足需求的方案，用SPFA寻找最短增广路求最小费用最大流。原程序应扩大循环队列，并用足够宽的整数存储容量、距离及费用。</p></aside><details class="code"><summary>展开代码 · 86 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define T 1004
+#define inf 0x7fffffff
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x*=10;x+=ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt=1,ans;
+int head[1005],q[1005],dis[1005],from[1005];
+bool inq[1005];
+struct data{int from,to,next,v,c;}e[50005];
+void ins(int u,int v,int w,int c)
+{
+     e[++cnt].from=u;e[cnt].to=v;
+     e[cnt].next=head[u];head[u]=cnt;
+     e[cnt].v=w;e[cnt].c=c;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+bool spfa()
+{
+     int t=0,w=1;
+     for(int i=0;i&lt;=T;i++)dis[i]=inf;
+     q[t]=0;dis[0]=0;inq[0]=1;
+     while(t!=w)
+     {
+         int now=q[t];t++;if(t==1001)t=0;
+         for(int i=head[now];i;i=e[i].next)
+             if(e[i].v&amp;&amp;dis[now]+e[i].c&lt;dis[e[i].to])
+             {
+                 dis[e[i].to]=dis[now]+e[i].c;
+                 from[e[i].to]=i;
+                 if(!inq[e[i].to])
+                 {
+                     inq[e[i].to]=1;
+                     q[w++]=e[i].to;
+                     if(w==1001)w=0;
+                 }
+             }
+         inq[now]=0;
+     }
+     if(dis[T]==inf)return 0;
+     return 1;
+}
+void mcf()
+{
+     int x=inf;
+     for(int i=from[T];i;i=from[e[i].from])
+         x=min(x,e[i].v);
+     for(int i=from[T];i;i=from[e[i].from])
+         {e[i].v-=x;e[i^1].v+=x;ans+=e[i].c*x;}
+}
+void init()
+{
+     n=read();m=read();
+     int l=0,r;
+     for(int i=1;i&lt;=n;i++)
+     {
+         r=read();
+         int x=r-l;
+         if(x&gt;0)insert(0,i,x,0);
+         else insert(i,T,-x,0);
+         insert(i+1,i,inf,0);
+         l=r;
+     }
+     insert(n+1,T,l,0);
+     for(int i=1;i&lt;=m;i++)
+     {
+         int x=read(),y=read(),c=read();
+         insert(x,y+1,inf,c);
+     }
+}
+int main()
+{
+    init();
+    while(spfa())mcf();
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3294" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4059"><strong>chrt</strong><small><a href="#comment-4059">2016-04-16 22:22</a></small><p>黄学长你好！建图明白了，最小费用是显然的，为什么是最大流呢？</p></div><div class="old" id="comment-300"><strong>Mektpoy</strong><small><a href="#comment-300">2014-05-31 20:13</a></small><p>开始虐NOI了</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,222 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「网络流24题」搭配飞行员(飞行员配对方案问题) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1263.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「网络流24题」搭配飞行员(飞行员配对方案问题)</h1><div class="muted">2014-01-10 · AI 补解 · <a href="/oi/tags/min-cut.html">最小割</a> · <a href="/oi/tags/bipartite-matching.html">二分图匹配</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div><b>「问题描述」</b></div>
+<div>    飞行大队有若干个来自各地的驾驶员，专门驾驶一种型号的飞机，这种飞机每架有两个驾驶员,需一个正驾驶员和一个副驾驶员。由于种种原因，例如相互配合的问题，有些驾驶员不能在同一架飞机上飞行，问如何搭配驾驶员才能使出航的飞机最多。</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：Flyer.jpg〕</span></div>
+<div>如图，假设有10个驾驶员，如图中的V1，V2，…，V10就代表达10个驾驶员,其中V1，V2，V3，V4，V5是正驾驶员,V6，V7，V8，V9，V10是副驾驶员。如果一个正驾驶员和一个副驾驶员可以同机飞行，就在代表他们两个之间连一条线,两个人不能同机飞行，就不连。例如V1和V7可以同机飞行，而V1和V8就不行。请搭配飞行员，使出航的飞机最多。注意:因为驾驶工作分工严格,两个正驾驶员或两个副驾驶员都不能同机飞行.</div>
+<div>「输入格式」</div>
+<div>输入文件有若干行
+第一行，两个整数n与n1，表示共有n个飞行员(2&lt;=n&lt;=100),其中有n1名飞行员是正驾驶员.
+下面有若干行,每行有2个数字a,b。表示正驾驶员a和副驾驶员b可以同机飞行。</div>
+<div>注:正驾驶员的编号在前,即正驾驶员的编号小于副驾驶员的编号.</div>
+<div>「输出格式」</div>
+<div>输出文件有一行
+第一行，1个整数，表示最大起飞的飞机数。</div>
+<div>「输入输出样例」</div>
+<div>输入文件名： flyer.in</div>
+<div>10 5
+1 7
+2 6
+2 10
+3 7
+4 8
+5 9</div>
+<div>输出文件名：flyer.out</div>
+<div>4</div>
+<div></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将正、副驾驶员分别作为二分图左右两侧的顶点。源点向每名正驾驶员连边，每名副驾驶员向汇点连边，允许搭配的正、副驾驶员之间从左向右连边，容量均为1。用Dinic算法求最大流，BFS建立分层图，DFS沿分层图增广。单位容量保证每人至多参与一次配对，最大流即最大匹配数。按本题格式应采用第一份代码，读边直到文件结束。</p></aside><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+struct data{
+       int to,next,v;
+       }e[40001];
+int n,m,ne=1,ans;
+int h[201],q[201],head[201];
+void insert(int u,int v,int w)
+{
+     ne++;
+     e[ne].to=v;
+     e[ne].v=w;
+     e[ne].next=head[u];
+     head[u]=ne;
+     ne++;
+     e[ne].to=u;
+     e[ne].next=head[v];
+     head[v]=ne;
+ }
+bool bfs()
+{
+     int now,t=0,w=1,p,i;
+     memset(h,-1,sizeof(h));
+     q[t]=h[0]=0;
+     while(t&lt;w)
+     {
+           now=q[t];t++;
+           i=head[now];
+           while(i)
+           {
+                  if(e[i].v&amp;&amp;h[e[i].to]&lt;0)
+                  {
+                         q[w++]=e[i].to;
+                         h[e[i].to]=h[now]+1;
+                  }
+           i=e[i].next;
+           }
+     }
+     if(h[n+1]==-1)return 0;
+     return 1;
+ }
+int dfs(int x,int f)
+{
+    if(x==n+1)return f;
+    int i=head[x];
+    int w,used=0;
+    while(i)
+    {
+            if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+            {
+                w=f-used;
+                w=dfs(e[i].to,min(w,e[i].v));
+                e[i].v-=w;
+                e[i^1].v+=w;
+                used+=w;
+                if(used==f)return f;
+                }
+                i=e[i].next;
+    }
+    if(!used)h[x]=-1;
+    return used;
+}
+void dinic()
+{
+     while(bfs())ans+=dfs(0,0x7fffffff);
+     }
+int main()
+{
+    //freopen(&quot;flyer.in&quot;,&quot;r&quot;,stdin);
+    //freopen(&quot;flyer.out&quot;,&quot;w&quot;,stdout);
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    int x,y;
+    while(scanf(&quot;%d%d&quot;,&amp;x,&amp;y)!=EOF)insert(x,y,1);
+    for(int i=1;i&lt;=m;i++)
+        insert(0,i,1);
+    for(int i=m+1;i&lt;=n;i++)
+        insert(i,n+1,1);
+    dinic();
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><p>在http://cojs.tk/cogs/problem/problem.php?pid=14进行评测</p><p>输出方案codevs（评测有问题。。我也不知道是不是对的）</p><details class="code"><summary>展开代码 · 89 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+struct data{
+       int to,next,v;
+       }e[40001];
+int n,m,ne=1,ans;
+int h[201],q[201],head[201],father[201];
+void insert(int u,int v,int w)
+{
+     ne++;
+     e[ne].to=v;
+     e[ne].v=w;
+     e[ne].next=head[u];
+     head[u]=ne;
+     ne++;
+     e[ne].to=u;
+     e[ne].next=head[v];
+     head[v]=ne;
+ }
+bool bfs()
+{
+     int now,t=0,w=1,p,i;
+     memset(h,-1,sizeof(h));
+     q[t]=h[0]=0;
+     while(t&lt;w)
+     {
+           now=q[t];t++;
+           i=head[now];
+           while(i)
+           {
+                  if(e[i].v&amp;&amp;h[e[i].to]&lt;0)
+                  {
+                         q[w++]=e[i].to;
+                         h[e[i].to]=h[now]+1;
+                  }
+           i=e[i].next;
+           }
+     }
+     if(h[n+1]==-1)return 0;
+     return 1;
+ }
+int dfs(int x,int f)
+{
+    if(x==n+1)return f;
+    int i=head[x];
+    int w,used=0;
+    while(i)
+    {
+            if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+            {
+                w=f-used;
+                w=dfs(e[i].to,min(w,e[i].v));
+                if(w)father[x]=e[i].to;
+                e[i].v-=w;
+                e[i^1].v+=w;
+                used+=w;
+                if(used==f)return f;
+                }
+                i=e[i].next;
+    }
+    if(!used)h[x]=-1;
+    return used;
+}
+void dinic()
+{
+     while(bfs())ans+=dfs(0,0x7fffffff);
+     }
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;m,&amp;n);
+    int x,y;
+    scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+    while(x!=-1)
+    {
+        insert(x,y,1);
+        scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+    }
+    for(int i=1;i&lt;=m;i++)
+        insert(0,i,1);
+    for(int i=m+1;i&lt;=n;i++)
+        insert(i,n+1,1);
+    dinic();
+    printf(&quot;%d\n&quot;,ans);
+    for(int i=1;i&lt;=m;i++)
+    if(father[i])printf(&quot;%d %d\n&quot;,i,father[i]);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1263" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2877"><strong>龙龙</strong><small><a href="#comment-2877">2015-08-21 22:04</a></small><p>对于这个问题，配对方案是不是可能有多种</p><div class="old" id="comment-2880"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2880">2015-08-21 22:54</a></small><p>是的</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

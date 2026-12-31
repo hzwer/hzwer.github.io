@@ -1,0 +1,184 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS2924」数独挑战 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1068.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS2924」数独挑战</h1><div class="muted">2013-12-29 · AI 补解 · <a href="/oi/tags/dfs.html">深度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>“芬兰数学家因卡拉，花费3个月时间设计出了世界上迄今难度最大的数独游戏，而且它只有一个答案。因卡拉说只有思考能力最快、头脑最聪明的人才能破解这个游戏。”这是英国《每日邮报》2012年6月30日的一篇报道。这个号称“世界最难数独”的“超级游戏”，却被扬州一位69岁的农民花三天时间解了出来。
+
+看到这个新闻后，我激动不已，证明我们OI的实力的机会来了，我们虽然不是思考能力最快、头脑最聪明的人，但是我们可以保证在1s之内解题。
+
+好了废话不多说了……
+
+数独是一种填数字游戏，英文名叫Sudoku，起源于瑞士，上世纪70年代由美国一家数学逻辑游戏杂志首先发表，名为Number Place，后在日本流行，1984年将Sudoku命名为数独，即“独立的数字”的省略，解释为每个方格都填上一个个位数。2004年，曾任中国香港高等法院法官的高乐德(Wayne Gould)把这款游戏带到英国，成为英国流行的数学智力拼图游戏。
+
+<strong>玩家需要根据9×9盘面上的已知数字，推理出所有剩余位置（数据表示为数字0）的数字，并满足每一行、每一列、每一个粗线宫内的数字均含1-9，不重复。</strong>
+
+现在给你一个数独，请你解答出来。每个数独保证有解且只有一个。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>9行9列。
+
+每个数字用空格隔开。0代表要填的数
+
+<strong>行末没有空格，末尾没有回车。</strong></blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>输出答案。
+
+排成9行9列。
+
+<strong>行末没有空格，结尾可以有回车。</strong></blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>2 0 0 0 1 0 8 9 0
+0 0 7 0 0 0 0 0 0
+0 0 0 9 0 0 0 0 7
+0 6 0 0 0 1 3 0 0
+0 9 0 7 3 4 0 8 0
+0 0 3 6 0 0 0 5 0
+6 0 0 0 0 2 0 0 0
+0 0 0 0 0 0 1 0 0
+0 5 9 0 8 0 0 0 3</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>2 4 5 3 1 7 8 9 6
+9 1 7 2 6 8 5 3 4
+3 8 6 9 4 5 2 1 7
+4 6 2 8 5 1 3 7 9
+5 9 1 7 3 4 6 8 2
+8 7 3 6 2 9 4 5 1
+6 3 8 1 7 2 9 4 5
+7 2 4 5 9 3 1 6 8
+1 5 9 4 8 6 7 2 3</blockquote>
+</div><div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按从左到右、从上到下的顺序深度优先搜索。遇到已填数字直接进入下一格，否则枚举1至9，检查当前行、列及所属的3×3宫内是否已有该数字。若没有则填入并递归，返回后恢复为空格。搜索到第10行说明整个盘面填写完毕，输出答案并设置结束标记。两份代码仅在进入下一格时分别使用函数和宏，搜索原理相同。</p></aside><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int a[10][10];
+bool flag=0;
+void search(int,int);
+void print()
+{
+	for(int i=1;i&lt;=9;i++)
+    {
+	   for(int j=1;j&lt;=9;j++)
+	   {
+	      printf(&quot;%d&quot;,a[i][j]);
+	      if(j!=9)printf(&quot; &quot;);
+	  }
+    printf(&quot;\n&quot;);
+    }
+    flag=1;
+}
+bool pd(int x,int y,int k)
+{
+	for(int i=1;i&lt;=9;i++)
+	   if(a[x][i]==k||a[i][y]==k)return 0;
+    for(int i=(x-1)/3*3+1;i&lt;=(x-1)/3*3+3;i++)
+       for(int j=(y-1)/3*3+1;j&lt;=(y-1)/3*3+3;j++)
+          if(a[i][j]==k)return 0;
+    return 1;
+}
+void searchnext(int x,int y)
+{
+	if(y==9)search(x+1,1);
+	else search(x,y+1);
+}
+void search(int x,int y)
+{
+	if(x==10&amp;&amp;y==1)print();
+	if(flag)return;
+	if(a[x][y]!=0){searchnext(x,y);}
+	else{
+		for(int i=1;i&lt;=9;i++)
+			if(pd(x,y,i)){a[x][y]=i;searchnext(x,y);a[x][y]=0;}
+	}
+}
+int main()
+{
+	for(int i=1;i&lt;=9;i++)
+	   for(int j=1;j&lt;=9;j++)
+	      scanf(&quot;%d&quot;,&amp;a[i][j]);
+    search(1,1);
+	return 0;
+}</code></pre></details><p>使用宏定义</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define searchnext(x,y) y==9? search(x+1,1):search(x,y+1)
+using namespace std;
+int a[10][10];
+bool flag=0;
+void print()
+{
+	for(int i=1;i&lt;=9;i++)
+    {
+	   for(int j=1;j&lt;=9;j++)
+	   {
+	      printf(&quot;%d&quot;,a[i][j]);
+	      if(j!=9)printf(&quot; &quot;);
+	  }
+    printf(&quot;\n&quot;);
+    }
+    flag=1;
+}
+bool pd(int x,int y,int k)
+{
+	for(int i=1;i&lt;=9;i++)
+	   if(a[x][i]==k||a[i][y]==k)return 0;
+    for(int i=(x-1)/3*3+1;i&lt;=(x-1)/3*3+3;i++)
+       for(int j=(y-1)/3*3+1;j&lt;=(y-1)/3*3+3;j++)
+          if(a[i][j]==k)return 0;
+    return 1;
+}
+void search(int x,int y)
+{
+	if(x==10&amp;&amp;y==1)print();
+	if(flag)return;
+	if(a[x][y]!=0){searchnext(x,y);}
+	else{
+		for(int i=1;i&lt;=9;i++)
+			if(pd(x,y,i)){a[x][y]=i;searchnext(x,y);a[x][y]=0;}
+	}
+}
+int main()
+{
+	for(int i=1;i&lt;=9;i++)
+	   for(int j=1;j&lt;=9;j++)
+	      scanf(&quot;%d&quot;,&amp;a[i][j]);
+    search(1,1);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1068" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-828"><strong>安雨洁</strong><small><a href="#comment-828">2014-11-03 11:15</a></small><p>对于一个动规或贪心的题，写一个dfs或bfs来对拍，大神大约需要多少时间</p><div class="old" id="comment-831"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-831">2014-11-03 14:32</a></small><p>简单的几分钟吧？</p><div class="old" id="comment-841"><strong>安雨洁</strong><small><a href="#comment-841">2014-11-03 23:39</a></small><p>(⊙o⊙)哦orz...</p></div></div></div><div class="old" id="comment-353"><strong>雪狼</strong><small><a href="#comment-353">2014-06-13 20:37</a></small><p>这是n年前我上传的题= =</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

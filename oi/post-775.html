@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1165」火烧赤壁 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-775.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1165」火烧赤壁</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+曹操平定北方以后，公元208年，率领大军南下，进攻刘表。他的人马还没有到荆州，刘表已经病死。他的儿子刘琮听到曹军声势浩大，吓破了胆，先派人求降了。
+
+孙权任命周瑜为都督，拨给他三万水军，叫他同刘备协力抵抗曹操。
+
+隆冬的十一月，天气突然回暖，刮起了东南风。
+
+没想到东吴船队离开北岸大约二里距离，前面十条大船突然同时起火。火借风势，风助火威。十条火船，好比十条火龙一样，闯进曹军水寨。那里的船舰，都挤在一起，又躲不开，很快地都烧起来。一眨眼工夫，已经烧成一片火海。
+
+曹操气急败坏的把你找来，要你钻入火海把连环线上着火的船只的长度统计出来！
+
+</div>
+</div>
+<div>
+<div class="problem-label">格式</div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行：N
+以后N行，每行两个数：Ai Bi(表示连环线上着火船只的起始位置和终点,-10^9&lt;=Ai,Bi&lt;=10^9)
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+输出着火船只的总长度
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<div></div>
+<blockquote>
+<pre>3
+-1 1
+5 11
+2 9</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<div></div>
+<blockquote>
+<pre>11</pre>
+</blockquote>
+</div>
+</div>
+<div>
+<div class="problem-label">提示</div>
+<div>
+
+n&lt;=20000
+如果Ai=Bi是一个点则看作没有长度
+
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将区间按左端点升序排序，先用最大右端点减去最小左端点得到总跨度。用 s 记录已经扫描到的最远右端点，初始为最小左端点。若当前区间左端点大于 s，就从答案中扣除两者之间的空隙，再用当前右端点更新 s 的最大值。这样重叠部分不会重复计算，单点也不会贡献长度。时间复杂度为 O(n log n)。</p></aside><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+struct data{
+	int x,y;
+}p[20001];
+inline bool cp(data a,data b)
+{
+	return a.x&lt;b.x;
+}
+int main()
+{
+	int n;
+	int b=-0x7fffffff;
+	cin&gt;&gt;n;
+	for(int i=1;i&lt;=n;i++)
+	{
+	   cin&gt;&gt;p[i].x&gt;&gt;p[i].y;
+	   if(p[i].y&gt;b)b=p[i].y;
+}
+
+    sort(p+1,p+n+1,cp);
+    int s=p[1].x;
+    int ans=b-s;
+    for(int i=1;i&lt;=n;i++)
+    {
+       if(p[i].x&gt;s)ans-=p[i].x-s;
+       s=max(s,p[i].y);
+   }
+    cout&lt;&lt;ans;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-775" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

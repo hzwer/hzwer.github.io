@@ -1,0 +1,132 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1367」[Baltic2004] sequence · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5676.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1367」[Baltic2004] sequence</h1><div class="muted">2014-12-17 · AI 补解 · <a href="/oi/tags/meldable-heap.html">可并堆</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1367_1.jpg〕</span></div>
+<div class="problem-label">Input</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1367_2.jpg〕</span></div>
+<div class="problem-label">Output</div>
+<div>一个整数R</div>
+<div class="problem-label">Sample Input</div>
+<div><span>7
+9
+4
+8
+20
+14
+15
+18</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>13</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+所求的Z序列为6,7,8,13,14,15,18.
+R=13
+
+</div></div></details><p>hyh论文例题</p><p>http://wenku.baidu.com/link?url=t55yGX-UkUdEXBhpvBwuzjKP16F7lFl0RKSVVBBW5zXWRB7rRXvLLj1jM-pzhbH834hQl0KKT4va247VmSepsGDSrYF1E3le_WpnKc2xfCi</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>令a_i为原数减去i，目标就转化为用非降序列拟合a，使绝对误差之和最小。一个取值相同的区间应取中位数。用栈维护连续区间，每加入一个单点，若栈顶两段的中位数逆序，就合并并继续检查。用大根左偏树维护中位数，合并后不断弹出堆顶，直到堆大小不超过区间长度的一半向上取整。最终按各段堆顶计算误差和，用64位整数保存。时间复杂度O(n log n)。</p></aside><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define N 1000005
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n,now;
+int a[N],root[N];
+int L[N],R[N],tot[N];
+struct Ltree{
+	int cnt;
+	int l[N],r[N];
+	int v[N],Size[N],d[N];
+	int merge(int x,int y){
+		if(x==0||y==0)return x+y;
+		if(v[x]&lt;v[y])swap(x,y);
+		r[x]=merge(r[x],y);
+		Size[x]=Size[l[x]]+Size[r[x]]+1;
+		if(d[r[x]]&gt;d[l[x]])swap(l[x],r[x]);
+		d[x]=d[r[x]]+1;
+		return x;
+	}
+	inline int top(int x){
+		return v[x];
+	}
+	inline int size(int x){
+		return Size[x];
+	}
+	inline void pop(int &amp;x){
+		x=merge(l[x],r[x]);
+	}
+	inline int new_heap(int x){
+		v[++cnt]=x;
+		Size[cnt]=1;
+		l[cnt]=r[cnt]=d[cnt]=0;
+		return cnt;
+	}
+}heap;
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read()-i;
+	for(int i=1;i&lt;=n;i++)
+	{
+		now++;
+		root[now]=heap.new_heap(a[i]);
+		tot[now]=1;
+		L[now]=R[now]=i;
+		while(now&gt;1&amp;&amp;heap.top(root[now-1])&gt;heap.top(root[now]))
+		{
+			now--;
+			root[now]=heap.merge(root[now],root[now+1]);
+			tot[now]+=tot[now+1];R[now]=R[now+1];
+			while(heap.size(root[now])*2&gt;tot[now]+1)
+			    heap.pop(root[now]);
+		}
+	}
+	for(int i=1;i&lt;=now;i++)
+		for(int j=L[i],t=heap.top(root[i]);j&lt;=R[i];j++)
+			ans+=abs(a[j]-t);
+	printf(&quot;%lld&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5676" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2316"><strong>conan_c</strong><small><a href="#comment-2316">2015-05-26 16:06</a></small><p>题目到底是不下降序列呢。。还是递增序列呢。。</p><div class="old" id="comment-9499"><strong>zlxFTH</strong><small><a href="#comment-9499">2020-04-14 22:54</a></small><p>把ai减i就可以把递增序列变成不下降序列</p></div></div><div class="old" id="comment-1316"><strong>cyx</strong><small><a href="#comment-1316">2015-01-06 00:52</a></small><p>程序好像有bug
+数据为5 5 4 3 2 1 输出20 正解应为12 （1 2 3 4 5）
+不解</p><div class="old" id="comment-1317"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1317">2015-01-06 08:33</a></small><p>代码贴错了。此题应该维护大根堆TAT</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

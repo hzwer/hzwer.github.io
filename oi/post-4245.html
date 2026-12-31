@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1860」后缀数组 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4245.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1860」后缀数组</h1><div class="muted">2014-09-04 · AI 补解 · <a href="/oi/tags/suffix-array.html">后缀数组</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>描述 Description</div>
+<div>我们定义一个字符串的后缀suffix(i)表示从s[i]到s[length(s)]这段子串。
+后缀数组（Suffix array）SA[i]中存放着一个排列，满足suffix(sa[i])&lt;suffix(sa[i+1]) 按照字典序方式比较
+定义height[i]表示suffix(sa[i])与suffix(sa[i-1])之间的最长公共前缀长度，其中height[1]=0
+你的任务就是求出SA和height这两个数组。字符串长度&lt;=200000</div>
+<div>
+<div>
+<div>
+<div>
+<div>输入格式 InputFormat</div>
+<div>一行，为描述中的字符串（仅会出现小写字母）</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>输出格式 OutputFormat</div>
+<div>共两行，每行n个数，第一行为sa[i]，第二行为height[i]，其中每行的数均用空格隔开</div>
+<span>样例输入 SampleInput</span>
+
+aabaaaab
+
+<span>样例输出 SampleOutput </span>
+
+4 5 6 1 7 2 8 3
+0 3 2 3 1 2 0 1
+</div></div></div></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用倍增法构造后缀数组。先按首字符计数排序，每轮将长度 k 的排名作为关键字，按 (rk[i],rk[i+k]) 排序。利用上一轮的 sa 得到第二关键字的顺序，再按第一关键字稳定桶排序，重新编号并将 k 翻倍。原程序比较排名时可能越界，须将超过 n 的第二关键字视为 0。求 height 时按原串位置依次处理，与排名前一位的后缀比较，利用上次公共前缀长度减一作为下界继续匹配，令 height[1]=0。总时间复杂度为 O(n log n)。</p></aside><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define inf 2000000000
+#define N 200005
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+char ch[N];
+int a[N],h[N];
+int v[N];
+int sa[2][N],rk[2][N];
+int p,q,k;
+void calsa(int sa[N],int rk[N],int SA[N],int RK[N])
+{
+	for(int i=1;i&lt;=n;i++)v[rk[sa[i]]]=i;
+	for(int i=n;i;i--)
+		if(sa[i]&gt;k)
+			SA[v[rk[sa[i]-k]]--]=sa[i]-k;
+	for(int i=n-k+1;i&lt;=n;i++)SA[v[rk[i]]--]=i;
+	for(int i=1;i&lt;=n;i++)
+		RK[SA[i]]=RK[SA[i-1]]+(rk[SA[i]]!=rk[SA[i-1]]||rk[SA[i]+k]!=rk[SA[i-1]+k]);
+}
+void work()
+{
+	p=0,q=1;
+	for(int i=1;i&lt;=n;i++)v[a[i]]++;
+	for(int i=1;i&lt;=30;i++)v[i]+=v[i-1];
+	for(int i=1;i&lt;=n;i++)
+		sa[p][v[a[i]]--]=i;
+	for(int i=1;i&lt;=n;i++)
+		rk[p][sa[p][i]]=rk[p][sa[p][i-1]]+(a[sa[p][i]]!=a[sa[p][i-1]]);
+    for(k=1;k&lt;n;k&lt;&lt;=1)
+	{
+		calsa(sa[p],rk[p],sa[q],rk[q]);
+		swap(p,q);
+	}
+}
+void geth()
+{
+	k=0;
+	for(int i=1;i&lt;=n;i++)
+		if(rk[p][i]==1)h[rk[p][i]]=0;
+		else 
+		{
+			int j=sa[p][rk[p][i]-1];
+			while(a[i+k]==a[j+k])k++;
+			h[rk[p][i]]=k;if(k&gt;0)k--;
+		}
+}
+int main()
+{
+	scanf(&quot;%s&quot;,ch+1);n=strlen(ch+1);
+	for(int i=1;i&lt;=n;i++)a[i]=ch[i]-&#x27;a&#x27;+1;
+	work();
+	geth();
+	for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,sa[p][i]);
+	puts(&quot;&quot;);
+	for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,h[i]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4245" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">6</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2271"><strong>heoi2015</strong><small><a href="#comment-2271">2015-05-19 15:54</a></small><p>大神从哪里学的后缀数组，能不能给个地址或者资料</p><div class="old" id="comment-2272"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2272">2015-05-19 16:13</a></small><p>后缀数组处理字符串的有力工具</p></div></div><div class="old" id="comment-1790"><strong>conic</strong><small><a href="#comment-1790">2015-03-17 11:26</a></small><p>你的代码TLE了..你当年做了什么让它A掉的..</p><div class="old" id="comment-1791"><strong>&gt;_</strong><small><a href="#comment-1791">2015-03-17 16:19</a></small><p>数据加强过了O.O……</p><div class="old" id="comment-1792"><strong>conic</strong><small><a href="#comment-1792">2015-03-17 17:10</a></small><p>我已换fgets读入和putchar输出 效率提高了20多倍</p><div class="old" id="comment-1796"><strong>翁家翌</strong><small><a href="#comment-1796">2015-03-18 17:55</a></small><p>应该用fread和fwrite才是正确姿势= =</p></div></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

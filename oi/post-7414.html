@@ -1,0 +1,186 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1180」[CROATIAN2009] OTOCI · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7414.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1180」[CROATIAN2009] OTOCI</h1><div class="muted">2015-07-01 · AI 补解 · <a href="/oi/tags/link-cut-tree.html">Link-Cut Tree</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+给出n个结点以及每个点初始时对应的权值wi。起始时点与点之间没有连边。有3类操作： 1、bridge A B：询问结点A与结点B是否连通。如果是则输出“no”。否则输出“yes”，并且在结点A和结点B之间连一条无向边。 2、penguins A X：将结点A对应的权值wA修改为X。 3、excursion A B：如果结点A和结点B不连通，则输出“impossible”。否则输出结点A到结点B的路径上的点对应的权值的和。给出q个操作，要求在线处理所有操作。数据范围：1&lt;=n&lt;=30000, 1&lt;=q&lt;=300000, 0&lt;=wi&lt;=1000。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含一个整数n(1&lt;=n&lt;=30000)，表示节点的数目。第二行包含n个整数，第i个整数表示第i个节点初始时对应的权值。第三行包含一个整数q(1&lt;=n&lt;=300000)，表示操作的数目。以下q行，每行包含一个操作，操作的类别见题目描述。任意时刻每个节点对应的权值都是1到1000的整数。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出所有bridge操作和excursion操作对应的输出，每个一行。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5
+4 2 4 5 6
+10
+excursion 1 1
+excursion 1 2
+bridge 1 2
+excursion 1 2
+bridge 3 4
+bridge 3 5
+excursion 4 5
+bridge 1 3
+excursion 2 4
+excursion 2 5</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>4
+impossible
+yes
+6
+yes
+yes
+15
+yes
+15
+16</span></div></div></details><p>模板题QAQ</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用Link-Cut Tree维护动态森林，每个辅助树节点记录自身权值及子树权值和。连边前比较两点所在树的根，若不同则将一端换根后连接；修改时将该点伸展至辅助树根，修改权值并更新。查询时先判断连通性，再将A换根，对B执行access和splay，此时B的辅助树恰为所求路径，输出其权值和。原程序getrt沿左儿子找根时应逐层下传翻转标记，找到根后再将其伸展，以保证正确性和均摊复杂度。</p></aside><details class="code"><summary>展开代码 · 116 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+#define eps 1e-12
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,q,top;
+int c[30005][2],fa[30005],sum[30005],v[30005],st[30005];
+bool rev[30005];
+char ch[15];
+void update(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	sum[x]=sum[l]+sum[r]+v[x];
+}
+void pushdown(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	if(rev[x])
+	{
+		rev[x]^=1,rev[l]^=1,rev[r]^=1;
+		swap(c[x][0],c[x][1]);
+	}
+}
+bool isroot(int x)
+{
+	return !(c[fa[x]][0]==x||c[fa[x]][1]==x);
+}
+void rotate(int &amp;x)
+{
+	int y=fa[x],z=fa[y],l,r;
+	l=(c[y][1]==x);r=l^1;
+	if(!isroot(y))c[z][c[z][1]==y]=x;
+	fa[x]=z;fa[y]=x;fa[c[x][r]]=y;
+	c[y][l]=c[x][r];c[x][r]=y;
+	update(y);update(x);
+}
+void splay(int x)
+{
+	top=0;st[++top]=x;
+	for(int i=x;!isroot(i);i=fa[i])st[++top]=fa[i];
+	while(top)pushdown(st[top--]);
+	while(!isroot(x))
+	{
+		int y=fa[x],z=fa[y];
+		if(!isroot(y))
+		{
+			if(c[y][0]==x^c[z][0]==y)rotate(x);
+			else rotate(y);
+		}
+		rotate(x);
+	}
+}
+void access(int x)
+{
+	for(int t=0;x;t=x,x=fa[x])
+		splay(x),c[x][1]=t,update(x);
+}
+void makeroot(int x)
+{
+	access(x);splay(x);rev[x]^=1;
+}
+void link(int x,int y)
+{
+    makeroot(x);fa[x]=y;
+}
+int getrt(int x)
+{
+	access(x);splay(x);
+	while(c[x][0])x=c[x][0];
+	return x;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)sum[i]=v[i]=read();
+	q=read();
+	while(q--)
+	{
+		scanf(&quot;%s&quot;,ch+1);int x=read(),y=read();
+		if(ch[1]==&#x27;b&#x27;)
+		{
+			if(getrt(x)==getrt(y))puts(&quot;no&quot;);
+			else puts(&quot;yes&quot;),link(x,y);
+		}
+		if(ch[1]==&#x27;p&#x27;)
+		{
+			makeroot(x);v[x]=y;update(x);
+		}
+		if(ch[1]==&#x27;e&#x27;)
+		{
+			if(getrt(x)!=getrt(y))puts(&quot;impossible&quot;);
+			else 
+			{
+				makeroot(x),access(y),splay(y);
+				printf(&quot;%d\n&quot;,sum[y]);
+			}
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-7414" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">6</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-5927"><strong>WK</strong><small><a href="#comment-5927">2017-01-04 22:43</a></small><p>同问为什么修改要用makeroot...，测的感觉跑起来差不多呀QAQ</p></div><div class="old" id="comment-5925"><strong>老蒋</strong><small><a href="#comment-5925">2017-01-03 21:40</a></small><p>为什么修改的时候要makeroot啊……splay一下不可以吗？是不是要保证均摊复杂度？</p></div><div class="old" id="comment-3553"><strong>Yzx835</strong><small><a href="#comment-3553">2016-01-21 08:25</a></small><p>黄学长，那个加rev标记有啥用呀０．０</p><div class="old" id="comment-3555"><strong>噫</strong><small><a href="#comment-3555">2016-01-21 09:23</a></small><p>区间翻转</p><div class="old" id="comment-3556"><strong>Yzx835</strong><small><a href="#comment-3556">2016-01-21 10:52</a></small><p>但是为啥要翻转左右子树</p><div class="old" id="comment-3701"><strong>黄励新</strong><small><a href="#comment-3701">2016-02-22 08:46</a></small><p>因为要换根</p></div></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1003」[ZJOI2006] 物流运输trans · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1208.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1003」[ZJOI2006] 物流运输trans</h1><div class="muted">2014-01-06 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/spfa.html">SPFA</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+物流公司要把一批货物从码头A运到码头B。由于货物量比较大，需要n天才能运完。货物运输过程中一般要转停好几个码头。物流公司通常会设计一条固定的运输路线，以便对整个运输过程实施严格的管理和跟踪。由于各种因素的存在，有的时候某个码头会无法装卸货物。这时候就必须修改运输路线，让货物能够按时到达目的地。但是修改路线是一件十分麻烦的事情，会带来额外的成本。因此物流公司希望能够订一个n天的运输计划，使得总成本尽可能地小。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行是四个整数n（1&lt;=n&lt;=100）、m（1&lt;=m&lt;=20）、K和e。n表示货物运输所需天数，m表示码头总数，K表示每次修改运输路线所需成本。接下来e行每行是一条航线描述，包括了三个整数，依次表示航线连接的两个码头编号以及航线长度（&gt;0）。其中码头A编号为1，码头B编号为m。单位长度的运输费用为1。航线是双向的。再接下来一行是一个整数d，后面的d行每行是三个整数P（ 1 &lt; P &lt; m）、a、b（1 &lt; = a &lt; = b &lt; = n）。表示编号为P的码头从第a天到第b天无法装卸货物（含头尾）。同一个码头有可能在多个时间段内不可用。但任何时间都存在至少一条从码头A到码头B的运输路线。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+包括了一个整数表示最小的总成本。总成本=n天运输路线长度之和+K*改变运输路线的次数。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>5 5 10 8
+1 2 1
+1 3 3
+1 4 2
+2 3 2
+2 4 4
+3 4 1
+3 5 2
+4 5 2
+4
+2 2 3
+3 1 1
+3 3 3
+4 4 5</div>
+<div class="problem-label">Sample Output</div>
+<div>32</div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 
+
+前三天走1-4-5，后两天走1-3-5，这样总成本为(2+2)*3+(3+2)*2+10=32
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>预处理t[l][r]表示第l至r天始终使用同一路线时的最短单日路程。禁用该区间内曾关闭的所有码头，再用SPFA求1到m的最短路。设f[i]为前i天的最小费用，枚举最后一段的起点j+1，转移为f[i]=min(f[j]+t[j+1][i]×(i-j)+K)，其中0≤j&lt;i。令f[0]=-K抵消首次选路费用。不可达的区间应跳过，费用用long long保存，原程序输出格式应改为%lld。</p></aside><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+using namespace std;
+struct data{
+int next,to,w;
+}e[801];
+int ne,head[21];
+int n,m,k;
+bool flag[101][21];
+long long t[101][101],f[101];
+void insert(int u,int v,int w)
+{
+	ne++;
+	e[ne].to=v;
+	e[ne].w=w;
+	e[ne].next=head[u];
+	head[u]=ne;
+}
+int spfa(int a,int b)
+{
+	bool block[21];
+	int dis[21],q[500],inq[21];
+	memset(block,0,sizeof(block));
+	memset(dis,127/3,sizeof(dis));
+	memset(inq,0,sizeof(inq));
+	for(int i=a;i&lt;=b;i++)
+	   for(int j=1;j&lt;=m;j++)
+	      if(flag[i][j])block[j]=1;
+    q[0]=1;inq[1]=1;dis[1]=0;
+    int t=0,w=1;
+	while(t&lt;w)
+	{
+		int p=head[q[t]];
+		while(p)
+		{
+			if(!block[e[p].to]&amp;&amp;dis[e[p].to]&gt;dis[q[t]]+e[p].w)
+			{
+				dis[e[p].to]=dis[q[t]]+e[p].w;
+				if(!inq[e[p].to]){q[w++]=e[p].to;inq[e[p].to]=1;}
+			}
+			p=e[p].next;
+		}
+		inq[q[t]]=0;
+		t++;
+	}
+	return dis[m];
+}
+void dp()
+{
+	for(int i=1;i&lt;=n;i++)
+	{
+	   f[i]=(long long)t[1][i]*i;
+	   for(int j=0;j&lt;i;j++)
+	      f[i]=min(f[i],f[j]+k+t[j+1][i]*(i-j));
+	  }
+}
+int main()
+{
+	int q;
+	scanf(&quot;%d%d%d%d&quot;,&amp;n,&amp;m,&amp;k,&amp;q);
+	for(int i=1;i&lt;=q;i++)
+    {
+    	int x,y,z;
+    	scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;z);
+    	insert(x,y,z);insert(y,x,z);
+    }
+    int d;
+    scanf(&quot;%d&quot;,&amp;d);
+    for(int i=1;i&lt;=d;i++)
+    {
+    	int x,y,z;
+    	scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;z);
+    	for(int j=y;j&lt;=z;j++)flag[j][x]=1;
+    }
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=n;j++)
+          {t[i][j]=spfa(i,j);}
+    dp();
+    printf(&quot;%d&quot;,f[n]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1208" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2976"><strong>凹凸凹凸</strong><small><a href="#comment-2976">2015-09-15 21:25</a></small><p>跪黄学长， 求镜像的说TAT，妈妈再也不用担心我没网刷题了</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2768」[JLOI2010] 冠军调查 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2851.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2768」[JLOI2010] 冠军调查</h1><div class="muted">2014-04-30 · AI 补解 · <a href="/oi/tags/min-cut.html">最小割</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+一年一度的欧洲足球冠军联赛已经进入了淘汰赛阶段。随着卫冕冠军巴萨罗那的淘汰，英超劲旅切尔西成为了头号热门。新浪体育最近在吉林教育学院进行了一次大规模的调查，调查的内容就是关于切尔西能否在今年问鼎欧洲冠军。新浪体育的记者从各个院系中一共抽取了n位同学作为参与者，大家齐聚一堂，各抒己见。每一位参与者都将发言，阐述自己的看法。参与者的心里都有一个看法，比如FireDancer认为切尔西不可能夺冠，而WaterDancer认为切尔西一定问鼎。但是因为WaterDancer是FireDancer的好朋友，所以可能FireDancer为了迁就自己的好朋友，会在发言中支持切尔西。也就是说每个参与者发言时阐述的看法不一定就是心里所想的。现在告诉你大家心里的想法和参与者的朋友网，希望你能安排每个人的发言内容，使得违心说话的人的总数与发言时立场不同的朋友（对）的总数的和最小。
+
+ 
+<div class="problem-label">Input</div>
+第一行两个整数n和m，其中n（2≤n≤300）表示参与者的总数，m（0≤m≤n(n-1)/2）表示朋友的总对数。
+
+第二行n个整数，要么是0要么是1。如果第i个整数的值是0的话，表示第i个人心里认为切尔西将与冠军无缘，如果是1的话，表示他心里认为切尔西必将夺魁。
+
+下面m行每行两个不同的整数，i和j（1≤i, j≤n）表示i和j是朋友。注意没有一对朋友会在输入中重复出现。朋友关系是双向的，并且不会传递。
+<div class="problem-label">Output</div>
+ 
+
+只有一个整数，为最小的和。
+<div class="problem-label">Sample Input</div>
+3 3
+1 0 0
+1 2
+1 3
+2 3
+<div class="problem-label">Sample Output</div>
+1
+<div class="problem-label">HINT</div>
+最好的安排是所有人都在发言时说切尔西不会夺冠。这样没有一对朋友的立场相左，只有第1个人他违心说了话。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>建立最小割模型，源点侧表示发言支持，汇点侧表示发言反对。内心支持的人从源点向其连容量为 1 的边，内心反对的人向汇点连容量为 1 的边，这些边被割断恰好表示违心发言。每对朋友之间建立两个方向容量均为 1 的边，只有两人立场不同时才贡献 1 的割容量。因此任意割的容量恰为对应方案的总代价，用 Dinic 求最大流即得最小值。</p></aside><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define T 301
+#define inf 0x7fffffff
+using namespace std;
+int n,m,cnt=1,ans;
+int q[305],h[305],head[305],cur[305];
+struct data{int to,next,v;}e[500001];
+void ins(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];e[cnt].v=w;head[u]=cnt;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,0);}
+bool bfs()
+{
+	int t=0,w=1;
+	for(int i=0;i&lt;=T;i++)h[i]=-1;
+	q[0]=0;h[0]=0;
+	while(t!=w)
+	{
+		int now=q[t];t++;
+		for(int i=head[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;h[e[i].to]==-1)
+			{
+				h[e[i].to]=h[now]+1;
+				q[w++]=e[i].to;
+			}
+    }
+    if(h[T]==-1)return 0;
+    return 1;
+}
+int dfs(int x,int f)
+{
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=cur[x];i;i=e[i].next)
+	{
+	    if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+	    {
+	    	w=f-used;
+			w=dfs(e[i].to,min(e[i].v,w));
+	    	e[i].v-=w;
+	    	if(e[i].v)cur[x]=i;
+			e[i^1].v+=w;
+	    	used+=w;if(used==f)return f;
+	    }
+	}
+    if(!used)h[x]=-1;
+    return used;
+}
+void dinic()
+{while(bfs()){for(int i=0;i&lt;=T;i++)cur[i]=head[i];ans+=dfs(0,inf);}}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x;scanf(&quot;%d&quot;,&amp;x);
+		if(x)insert(0,i,1);
+		else insert(i,T,1); 
+	}
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u,v;scanf(&quot;%d%d&quot;,&amp;u,&amp;v);
+		ins(u,v,1);ins(v,u,1);
+	}
+	dinic();
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2851" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

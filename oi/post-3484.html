@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「hdu1004」Let the Balloon Rise · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3484.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「hdu1004」Let the Balloon Rise</h1><div class="muted">2014-06-17 · AI 补解 · <a href="/oi/tags/stl.html">STL</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Problem Description</div>
+<div>Contest time again! How excited it is to see balloons floating around. But to tell you a secret, the judges' favorite time is guessing the most popular problem. When the contest is over, they will count the balloons of each color and find the result.
+This year, they decide to leave this lovely job to you.</div>
+<div class="problem-label">Input</div>
+<div>Input contains multiple test cases. Each test case starts with a number N (0 &lt; N &lt;= 1000) -- the total number of balloons distributed. The next N lines contain one color each. The color of a balloon is a string of up to 15 lower-case letters.
+A test case with N = 0 terminates the input and this test case is not to be processed.</div>
+<div class="problem-label">Output</div>
+<div>For each case, print the color of balloon for the most popular problem on a single line. It is guaranteed that there is a unique solution for each test case.</div>
+<div class="problem-label">Sample Input</div>
+<div>
+<div>5 green red blue red red 3 pink orange pink 0</div>
+</div>
+<div class="problem-label">Sample Output</div>
+<div>
+<div>red pink</div>
+</div>
+<div class="problem-label">Author</div>
+<div>WU, Jiazhi</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用 map&lt;string,int&gt; 统计每种颜色出现的次数。每组开始时清空映射，读入一个颜色就将对应计数加一。统计结束后用 max_element 按键值对的 second 比较，输出计数最大的颜色。题目保证答案唯一，读到 N=0 时结束。设不同颜色数为 C，时间复杂度为 O(N log(C+1))，空间复杂度为 O(C)。</p></aside><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+int n;
+char ch[20];
+inline bool cmp(const pair&lt;string,int&gt; &amp;a,const pair&lt;string,int&gt; &amp;b)
+{
+	return a.second&lt;b.second;
+}
+int main()
+{
+	map&lt;string,int&gt; a;
+	while(scanf(&quot;%d&quot;,&amp;n))
+	{
+		if(!n)break;
+		a.clear();
+		for(int i=1;i&lt;=n;i++)
+		{
+			scanf(&quot;%s&quot;,ch);
+			a[ch]++;
+	    }
+	    map&lt;string,int&gt;::iterator b=max_element(a.begin(),a.end(),cmp); 
+	    printf(&quot;%s\n&quot;,b-&gt;first.c_str());
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3484" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

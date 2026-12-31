@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2007守望者的逃离 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-550.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2007守望者的逃离</h1><div class="muted">2013-11-28 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+恶魔猎手尤迫安野心勃勃<span>.</span>他背叛了暗夜精灵，率深藏在海底的那加企图叛变：守望者在与尤迪安的交锋中遭遇了围杀<span>.</span>被困在一个荒芜的大岛上。为了杀死守望者，尤迪安开始对这个荒岛施咒，这座岛很快就会沉下去，到那时，刀上的所有人都会遇难：守望者的跑步速度，为<span>17m/s</span>， 以这样的速度是无法逃离荒岛的。庆幸的是守望者拥有闪烁法术，可在<span>1s</span>内移动<span>60m</span>，不过每次使用闪烁法术都会消耗魔法值<span>10</span>点。守望者的魔法值恢复的速度为<span>4</span>点<span>/s</span>，只有处在原地休息状态时才能恢复。
+
+现在已知守望者的魔法初值<span>M</span>，他所在的初始位置与岛的出口之间的距离<span>S</span>，岛沉没的时间<span>T</span>。你的任务是写一个程序帮助守望者计算如何在最短的时间内逃离荒岛，若不能逃出，则输出守望者在剩下的时间内能走的最远距离。注意<span>:</span>守望者跑步、闪烁或休息活动均以秒<span>(s)</span>为单位。且每次活动的持续时间为整数秒。距离的单位为米<span>(m)</span>。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入文件<span>escape.in</span>仅一行，包括空格隔开的三个非负整数<span>M</span>，<span>S</span>，<span>T</span>。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出文件<span>escape.out</span>包含两行<span>:</span>
+
+第<span>1</span>行为字符串<span>"Yes"</span>或<span>"No" (</span>区分大小写<span>)</span>，即守望者是否能逃离荒岛。
+
+第<span>2</span>行包含一个整数，第一行为<span>"Yes" (</span>区分大小写）时表示守望着逃离荒岛的最短时间
+
+第一行为<span>"No" (</span>区分大小写<span>) </span>时表示守望者能走的最远距离。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>39 200 4</div>
+<div class="problem-label">样例输出</div>
+<div>No 197</div>
+<div class="problem-label">提示</div>
+<div>
+<span>30%</span>的数据满足<span>: 1 &lt;= T&lt;= 10</span>， <span>1 &lt;=S&lt;= 100</span>
+<span>50%</span>的数据满足<span>: 1 &lt;= T &lt;= 1000</span>， <span>1 &lt;= S &lt;= 10000</span>
+<span>100%</span>的数据满足<span>: 1 &lt;= T &lt;= 300000</span>， <span>0 &lt;= M&lt;=1000 1 &lt;=S &lt;= 10^8</span>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>先计算只允许闪烁和休息时每秒能到达的最远距离 f[i]：魔法值足够就闪烁并消耗 10 点，否则休息恢复 4 点。由于跑步不影响魔法值，可将任意方案中的跑步全部移到最后。于是再从前往后更新 f[i]=max(f[i],f[i-1]+17)，分别对应不跑步和最后一秒跑步。首次满足 f[i]&gt;=S 时输出 Yes 和 i；若始终未达到，则输出 No 和 f[T]。时间复杂度为 O(T)。</p></aside><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+int m,s,t,i,f[300001]; 
+using namespace std;
+int main()
+{
+    cin&gt;&gt;m&gt;&gt;s&gt;&gt;t; 
+    for(i=1;i&lt;=t;i++)
+    {
+        if(m&gt;=10)
+        {
+          f[i]=f[i-1]+60; 
+          m-=10; 
+        }
+        else
+        {
+          f[i]=f[i-1]; 
+          m+=4; 
+        } 
+    } 
+  for(i=1;i&lt;=t;i++)
+    {
+      if(f[i]&lt;f[i-1]+17)f[i]=f[i-1]+17; 
+      if(f[i]&gt;=s)
+        {
+          cout&lt;&lt;&quot;Yes&quot;&lt;&lt;endl; 
+          cout&lt;&lt;i&lt;&lt;endl; 
+          return 0; 
+        } 
+    } 
+  cout&lt;&lt;&quot;No&quot;&lt;&lt;endl; 
+  cout&lt;&lt;f[t]&lt;&lt;endl; 
+  return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-550" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

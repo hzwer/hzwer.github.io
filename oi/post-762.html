@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2012文化之旅 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-762.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2012文化之旅</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/shortest-path.html">最短路</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<span>　　有一位使者要游历各国，他每到一个国家，都能学到一种文化，但他不愿意学习任何一种文化超过一次（即如果他学习了某种文化，则他就不能到达其他有这种文化的国家）。不同的国家可能有相同的文化。不同文化的国家对其他文化的看法不同，有些文化会排斥外来文化（即如果他学习了某种文化，则他不能到达排斥这种文化的其他国家）。
+现给定各个国家间的地理关系，各个国家的文化，每种文化对其他文化的看法，以及这位使者游历的起点和终点（在起点和终点也会学习当地的文化），国家间的道路距离，试求从起点到终点最少需走多少路。</span>
+</div>
+<div class="problem-label">输入</div>
+<div>
+<span>　　第一行为五个整数 N，K，M，S，T，每两个整数之间用一个空格隔开，依次代表国家个数（国家编号为 1 到 N），文化种数（文化编号为 1 到 K），道路的条数，以及起点和终点的编号（保证 S 不等于 T）；
+第二行为 N 个整数，每两个整数之间用一个空格隔开，其中第 i 个数 Ci，表示国家 i的文化为 Ci。
+接下来的 K 行，每行 K 个整数，每两个整数之间用一个空格隔开，记第 i 行的第 j 个数为 aij，aij= 1 表示文化 i 排斥外来文化 j（i 等于 j 时表示排斥相同文化的外来人），aij= 0 表示不排斥（注意 i 排斥 j 并不保证 j 一定也排斥 i）。
+接下来的 M 行，每行三个整数 u，v，d，每两个整数之间用一个空格隔开，表示国家 u与国家 v 有一条距离为 d 的可双向通行的道路（保证 u 不等于 v，两个国家之间可能有多条道路）。</span>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<span>　　输出只有一行，一个整数，表示使者从起点国家到达终点国家最少需要走的距离数（如果无解则输出-1）。</span>
+</div>
+<div class="problem-label">样例输入</div>
+<div>2 2 1 1 2 1 2 0 1 1 0 1 2 10</div>
+<div class="problem-label">样例输出</div>
+<div>-1</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+<span>「输入输出样例说明」</span>
+
+由于到国家 2 必须要经过国家 1，而国家 2 的文明却排斥国家 1 的文明，所以不可能到
+
+达国家 2。
+<span>「数据范围」</span>
+
+对于 20%的数据，有 2≤N≤8，K≤5；
+
+对于 30%的数据，有 2≤N≤10，K≤5；
+
+对于 50%的数据，有 2≤N≤20，K≤8；
+
+对于 70%的数据，有 2≤N≤100，K≤10；
+
+对于 100%的数据，有 2≤N≤100，1≤K≤100，1≤M≤N2，1≤ki≤K，1≤u, v≤N，1≤d≤1000，
+
+S≠T，1 ≤S, T≤N。
+
+ 
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用深搜枚举合法路径，记录当前国家、累计距离和已学文化集合。进入下一国家前，须确认其文化尚未学习，且不排斥集合中的任何文化；递归前标记，返回时撤销。到达终点更新最短距离，当前距离不小于已有答案时剪枝。重边只保留最短的一条，无解输出 −1。原程序仅按国家记录最短距离，会误删距离较长但文化集合不同的可行路径；还需修正重复文化检查、全局回溯标记及 dis 数组越界。可预求忽略文化限制的到终点距离作为剪枝下界，最坏仍为指数级。</p></aside><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+bool ec[101][101];
+int mp[101][101];
+int ct[101],study[101];
+int dis[100];
+int n,k,m,bg,ed,flag;
+bool pd(int x)
+{
+    for(int i=1;i&lt;=k;i++)
+    {
+        if(study[i]&amp;&amp;ec[ct[x]][i])return 0;
+    }
+    return 1;
+}
+int search(int x)
+{
+    flag=0;
+    if(!study[ct[x]])
+    {
+    flag=1;
+    study[ct[x]]=1;
+}
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(mp[x][i]+dis[x]&lt;dis[i]&amp;&amp;pd(i)){dis[i]=mp[x][i]+dis[x];search(i);}
+    }
+    if(flag==1)study[ct[x]]=0;
+}
+int main()
+{
+    cin&gt;&gt;n&gt;&gt;k&gt;&gt;m&gt;&gt;bg&gt;&gt;ed;
+    for(int i=1;i&lt;=n;i++)
+       cin&gt;&gt;ct[i];
+    for(int i=1;i&lt;=k;i++)
+       for(int j=1;j&lt;=k;j++)
+            cin&gt;&gt;ec[i][j];
+    memset(mp,127/3,sizeof(mp));
+    for(int i=1;i&lt;=n;i++)dis[i]=999999;
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x,y,v;
+        cin&gt;&gt;x&gt;&gt;y&gt;&gt;v;
+        mp[x][y]=mp[y][x]=v;
+    }
+    dis[bg]=0;
+    search(bg);
+    if(dis[ed]!=999999)cout&lt;&lt;dis[ed];
+    else cout&lt;&lt;-1;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-762" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2494"><strong>薛定谔的猫</strong><small><a href="#comment-2494">2015-06-13 18:04</a></small><p>dis[100]--&gt;dis[101]</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

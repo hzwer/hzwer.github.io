@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1512」SuperBrother打鼹鼠 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1072.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1512」SuperBrother打鼹鼠</h1><div class="muted">2013-12-30 · AI 补解 · <a href="/oi/tags/fenwick.html">树状数组</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">背景</div>
+<div>
+
+SuperBrother在机房里闲着没事干(再对比一下他的NOIP,真是讽刺啊......),于是便无聊地开始玩“打鼹鼠”......
+
+</div>
+</div>
+<div>
+<div class="problem-label">描述</div>
+<div>
+
+在这个“打鼹鼠”的游戏中，鼹鼠会不时地从洞中钻出来，不过不会从洞口钻进去（鼹鼠真胆大……）。洞口都在一个大小为n(n&lt;=1024)的正方形中。这个正方形在一个平面直角坐标系中，左下角为(0,0)，右上角为(n-1,n-1)。洞口所在的位置都是整点，就是横纵坐标都为整数的点。而SuperBrother也不时地会想知道某一个范围的鼹鼠总数。这就是你的任务。
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+每个输入文件有多行。
+
+第一行，一个数n，表示鼹鼠的范围。
+
+以后每一行开头都有一个数m，表示不同的操作：
+m=1，那么后面跟着3个数x,y,k(0&lt;=x,y&lt;n)，表示在点(x,y)处新出现了k只鼹鼠；
+m=2，那么后面跟着4个数x1,y1,x2,y2(0&lt;=x1&lt;=x2&lt;n,0&lt;=y1&lt;=y2&lt;n)，表示询问矩形(x1,y1)-(x2,y2)内的鼹鼠数量；
+m=3，表示老师来了，不能玩了。保证这个数会在输入的最后一行。
+
+询问数不会超过10000，鼹鼠数不会超过maxlongint。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+对于每个m=2，输出一行数，这行数只有一个数，即所询问的区域内鼹鼠的个数。
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入1[复制]</div>
+<div></div>
+<blockquote>
+<pre>4
+1 2 2 5
+2 0 0 2 3
+3</pre>
+</blockquote>
+<div class="problem-label">样例输出1[复制]</div>
+<div></div>
+<blockquote>
+<pre>5</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用二维树状数组维护各点的鼹鼠数量。将输入坐标均加1，避免下标为0时无法更新。单点增加时两维下标分别不断加上lowbit，查询前缀和时则不断减去lowbit。设S(x,y)表示原坐标满足横坐标小于x、纵坐标小于y的点权和，则矩形答案为S(x2+1,y2+1)-S(x1,y2+1)-S(x2+1,y1)+S(x1,y1)。每次操作时间复杂度O(log²n)。</p></aside><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define lowbit(x) x&amp;(-x)
+using namespace std;
+int c[1025][1025];
+int n;
+void update(int x,int y,int k)
+{
+	for(int i=x;i&lt;=n;i+=lowbit(i))
+	   for(int j=y;j&lt;=n;j+=lowbit(j))
+	      c[i][j]+=k;
+}
+int ask(int x,int y)
+{
+	int s=0;
+	for(int i=x;i&gt;0;i-=lowbit(i))
+	   for(int j=y;j&gt;0;j-=lowbit(j))
+	      s+=c[i][j];
+    return s;
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	int m;scanf(&quot;%d&quot;,&amp;m);
+	while(m!=3)
+	{
+		int x,y,k,x1,y1;
+		if(m==1)
+		{
+			scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;k);
+			update(x+1,y+1,k); 
+		}
+		else if(m==2)
+	    {
+	    	scanf(&quot;%d%d%d%d&quot;,&amp;x,&amp;y,&amp;x1,&amp;y1);
+	    	int ans=ask(x1+1,y1+1)-ask(x1+1,y)-ask(x,y1+1)+ask(x,y);
+	    	printf(&quot;%d\n&quot;,ans);
+	    }
+		scanf(&quot;%d&quot;,&amp;m);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1072" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

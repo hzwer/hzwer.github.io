@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2001方程的解数 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-290.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOI2001方程的解数</h1><div class="muted">2013-11-18 · AI 补解 · <a href="/oi/tags/hash-table.html">哈希表</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div><span>已知一个n元高次方程：</span></div>
+<div><span><span class="picture-note">〔旧稿仅存图片引用〕</span></span></div>
+<div><span>其中：x<sub>1</sub>, x<sub>2</sub>, …,x<sub>n</sub>是未知数，k<sub>1</sub>,k<sub>2</sub>,…,k<sub>n</sub>是系数，p<sub>1</sub>,p<sub>2</sub>,…p<sub>n</sub>是指数。且方程中的所有数均为整数。</span></div>
+<div><span>假设未知数1≤ x<sub>i </sub>≤M, i=1,,,n，求这个方程的整数解的个数。</span></div>
+<div><span> </span></div>
+</div>
+<div class="problem-label">输入</div>
+<div>
+<div><span>文件的第1行包含一个整数n。第2行包含一个整数M。第3行到第n+2行，每行包含两个整数，分别表示k<sub>i</sub>和p<sub>i</sub>。两个整数之间用一个空格隔开。第3行的数据对应i=1，第n+2行的数据对应i=n。</span></div>
+<div><span> </span></div>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<div><span>文件仅一行，包含一个整数，表示方程的整数解的个数。</span></div>
+<div><span> </span></div>
+</div>
+<div class="problem-label">样例输入</div>
+<div>3 150 1 2 -1 2 1 2</div>
+<div class="problem-label">样例输出</div>
+<div>178</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+<div><b><span>约束条件</span></b></div>
+<div><span><span class="picture-note">〔旧稿仅存图片引用〕</span></span></div>
+<div><span>方程的整数解的个数小于2<sup>31</sup>。</span></div>
+<div><span>★本题中，指数Pi(i=1,2,……,n)均为正整数。</span></div>
+<div></div></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>采用折半搜索，将未知数分为前⌊n/2⌋个和其余两组。预处理各项可能的取值，枚举前组的所有取值组合，用哈希表记录每种和的出现次数，冲突时向后顺次探测。枚举后组的所有取值组合，查找其和的相反数，累加对应次数即可。原程序预处理所有150次以内的幂会导致整数溢出，应只计算所需的幂，并选用足以容纳各项及其和的整数类型。</p></aside><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cmath&gt;
+#include &lt;cstring&gt;
+#include &lt;cstdio&gt;
+#define mod 12313813
+using namespace std;
+struct data
+{int value,num;
+       }hash[mod];
+int n,m;
+int k[10],p[10],pd[153][153];
+int ans;
+inline int HASH(int value)
+{
+       int lc=int(abs(value))%mod;
+       while(hash[lc].num&gt;0&amp;&amp;hash[lc].value!=value)
+       lc=(lc+1)%mod;
+       return lc;
+       }
+void dfs1(int nod,int value)
+{
+     if(nod&gt;n/2)
+     {
+     int x=HASH(value);
+     hash[x].num++;    
+     hash[x].value=value;
+     return;
+                }
+     for(int i=1;i&lt;=m;i++)
+     {
+             dfs1(nod+1,value+k[nod]*pd[i][p[nod]]);
+             } 
+             }
+void dfs2(int nod,int value)
+{
+     if(nod&gt;n)
+     {
+     int x=HASH(value);
+     ans+=hash[x].num;
+     return;
+                }
+     for(int i=1;i&lt;=m;i++)
+             dfs2(nod+1,value-k[nod]*pd[i][p[nod]]);
+     }
+int main() 
+{
+    for (int i=0;i&lt;=150;i++){
+        pd[i][0]=1;
+        for (int j=1;j&lt;=150;j++)
+            pd[i][j] = pd[i][j-1]*i;
+    }
+    cin&gt;&gt;n&gt;&gt;m;
+    for (int i=1;i&lt;=n;i++)
+        cin&gt;&gt;k[i]&gt;&gt;p[i];
+    ans=0;
+    dfs1(1,0);
+    dfs2(n/2+1,0);
+    cout&lt;&lt;ans;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-290" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-5477"><strong>老黄人的父亲</strong><small><a href="#comment-5477">2016-11-09 20:46</a></small><p>报告黄学长，mod太大，在codevs上爆空间了</p></div><div class="old" id="comment-5320"><strong>陈俊先</strong><small><a href="#comment-5320">2016-10-24 15:53</a></small><p>很是不明白为什么搜一半查一半</p><div class="old" id="comment-5325"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-5325">2016-10-24 18:47</a></small><p>meet in the middle 为了降低复杂度</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

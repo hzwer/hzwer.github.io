@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ34」紧急援救 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-188.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「RQNOJ34」紧急援救</h1><div class="muted">2013-11-12 · AI 补解 · <a href="/oi/tags/bfs.html">广度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述
+
+话说2007年8月5日，Mike博士神秘失踪了，最后发现是被外星人绑架了，幸好外星人目前还是在地球上活动，并且知道外星人不了解地球，幸好，Milk博士身上有无线信号发送装置，我们终于确定了他的位置，必须赶快到那里去救他。
+
+根据无线信号发送装置，我们确定出一张地图，为了尽快寻找到Mike博士，于是这个光荣和艰巨的任务便交给了你，编写程序，通过使用一张地图帮助研究所确定从研究所出发找到Mike博士最短距离。
+
+数据范围： n&lt;=1000
+<div>输入格式第一行为n
+
+第二行为n*n的地图（其中0表示通路，1表示死路）
+
+最后两行每行有两个数字，分别表示研究所的坐标和博士信号所在的位置。
+
+</div>
+<div>输出格式一个数字k，表示从研究所出发找到Milk博士的最短距离。
+
+样例输入
+
+10
+0100110100
+0001110010
+1000000001
+1000100011
+0000101100
+1000001100
+1001010011
+0000010100
+0101010000
+1001000001
+1 7
+10 2
+
+样例输出
+
+14
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>采用广度优先搜索，将起点标记为已访问并入队，步数设为0。每次从队首取出一个位置，向上下左右四个方向扩展，将地图内尚未访问的通路标记并入队，步数加1。由于每步距离相同，首次到达终点时的步数就是最短距离。若起点与终点相同，直接输出0。原代码队列下标从1开始，数组长度应改为1000001，以容纳全部格子。时间和空间复杂度均为O(n²)。</p></aside><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;cstdio&gt;
+using namespace std;
+int n;
+int a[1001][1001];
+int xp[4]={0,0,-1,1}, yp[4]={1,-1,0,0};
+int xx,yy;
+struct data{
+    int x,y,step;
+}dl[1000000];
+int pr(int x,int y)
+{
+    if(x==xx&amp;&amp;y==yy)return 1;
+    else return 0;
+}
+int pd(int x,int y)
+{
+	if(x&gt;=1&amp;&amp;y&gt;=1&amp;&amp;x&lt;=n&amp;&amp;y&lt;=n&amp;&amp;a[x][y]==0) return true;
+    else return false;
+}
+void bfs()
+{
+    int x,y,t=1,w=1;
+	cin&gt;&gt;x&gt;&gt;y&gt;&gt;xx&gt;&gt;yy;
+	a[x][y]=1;
+	dl[t].x=x;dl[t].y=y;dl[t].step=0;
+	if(pr(x,y))
+        {cout&lt;&lt;dl[t].step&lt;&lt;endl;return;}
+	while(t&lt;=w)
+	{
+		 for(int i=0;i&lt;4;i++)
+		    {x=dl[t].x+xp[i];y=dl[t].y+yp[i];
+			if(pd(x,y))
+			    {
+				a[x][y]=1;
+				w++;
+			    dl[w].x=x;dl[w].y=y;dl[w].step=dl[t].step+1;
+				if(pr(x,y)){cout&lt;&lt;dl[w].step&lt;&lt;endl; return;}
+				}
+			}
+		t++;
+	   }
+}
+int main()
+{
+	cin&gt;&gt;n;
+	char s[1001];
+	for(int i=1;i&lt;=n;i++)
+	{
+	scanf(&quot;%s&quot;,s);
+	 for(int j=0;j&lt;n;j++)
+	    a[i][j+1]=s[j]-&#x27;0&#x27;;
+	}
+    bfs();
+    //system(&quot;pause&quot;);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-188" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

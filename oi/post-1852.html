@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>归并排序 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1852.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>归并排序</h1><div class="muted">2014-03-06 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/divide-and-conquer.html">分治</a></div>
+<div class="prose"><p>学了一下归并排序</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>把区间从中点分成两半，分别递归排序，再用两个指针合并。两边尚未取出的最小值必在各自的开头，每次取较小者，一边取完便把另一边剩余部分接上。相等时先取左边，可保持稳定。每层合并总计 O(n)，共 O(log n) 层。原程序在每次递归中都开了大数组，改用一份共享辅助数组可节省栈空间。</p></aside><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int num[100001],n;
+void merge(int *num,int *a,int l,int r)
+{
+     int i=l,j,k=l,m=(l+r)&gt;&gt;1;
+     for(j=m+1;i&lt;=m&amp;&amp;j&lt;=r;k++)
+     {
+             if(num[i]&lt;=num[j])a[k]=num[i++];
+             else a[k]=num[j++];
+             }
+     while(i&lt;=m)a[k++]=num[i++];
+     while(j&lt;=r)a[k++]=num[j++];
+ }
+void sort(int *num,int *a,int l,int r)
+{
+     if(l==r)a[l]=num[l];
+     else 
+     {
+          int t[100001];
+          int m=(l+r)&gt;&gt;1;
+          sort(num,t,l,m);
+          sort(num,t,m+1,r);
+          merge(t,a,l,r); 
+          } 
+ }
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;num[i]);
+    sort(num,num,1,n);
+    for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,num[i]);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1852" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

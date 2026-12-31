@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2154」Crash的数字表格 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6858.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2154」Crash的数字表格</h1><div class="muted">2015-04-24 · AI 补解 · <a href="/oi/tags/mobius-inversion.html">莫比乌斯反演</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+今天的数学课上，Crash小朋友学习了最小公倍数(Least Common Multiple)。对于两个正整数a和b，LCM(a, b)表示能同时被a和b整除的最小正整数。例如，LCM(6, 8) = 24。回到家后，Crash还在想着课上学的东西，为了研究最小公倍数，他画了一张N*M的表格。每个格子里写了一个数字，其中第i行第j列的那个格子里写着数为LCM(i, j)。一个4*5的表格如下： 1 2 3 4 5 2 2 6 4 10 3 6 3 12 15 4 4 12 4 20 看着这个表格，Crash想到了很多可以思考的问题。不过他最想解决的问题却是一个十分简单的问题：这个表格中所有数的和是多少。当N和M很大时，Crash就束手无策了，因此他找到了聪明的你用程序帮他解决这个问题。由于最终结果可能会很大，Crash只想知道表格里所有数的和mod 20101009的值。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入的第一行包含两个正整数，分别表示N和M。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出一个正整数，表示表格中所有数的和mod 20101009的值。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4 5
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>122
+「数据规模和约定」
+100%的数据满足N, M ≤ 107。
+</span></div></div></details><p>http://wenku.baidu.com/link?url=S3BYV_MmqJbRt5LQRqXkjRbTVhBiGGVocxcLjlXHjD2KBqyyOOLu2AvGGAbvHR9a4rJ_ilM3lFI32vG4raKIQmPMXFuzDrvPci9ROqN9DMu</p><p>PoPoQQQ大爷好强好强哒</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>枚举最大公约数 d，令 i=da、j=db，则最小公倍数为 dab。设 F(x,y) 为 a≤x、b≤y 且互质时 ab 的总和，答案为 ΣdF(⌊N/d⌋,⌊M/d⌋)。用莫比乌斯反演展开互质条件，得到 F(x,y)=Σμ(k)k²S(⌊x/k⌋)S(⌊y/k⌋)，其中 S(t)=t(t+1)/2。线性筛求 μ 并预处理 μ(k)k² 的前缀和，内外两层均按两个整除商同时不变的区间分块求和，最后规范化取模结果。</p></aside><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 20101009
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int tot;
+int mu[10000005],pri[10000005],s[10000005];
+ll n,m,ans;
+bool mark[10000005];
+ll sum(ll x,ll y)
+{
+	return ((x*(x+1)/2)%mod)*((y*(y+1)/2)%mod)%mod;
+}
+void pre()
+{
+	mu[1]=1;
+	for(int i=2;i&lt;=min(n,m);i++)
+	{
+		if(!mark[i])pri[++tot]=i,mu[i]=-1;
+		for(int j=1;j&lt;=tot&amp;&amp;pri[j]*i&lt;=min(n,m);j++)
+		{
+			mark[pri[j]*i]=1;
+			mu[pri[j]*i]=-mu[i];
+			if(i%pri[j]==0){mu[pri[j]*i]=0;break;}
+		}
+	}
+	for(ll i=1;i&lt;=min(n,m);i++)
+ 		s[i]=(s[i-1]+(i*i*mu[i])%mod)%mod;
+}
+ll F(ll x,ll y)
+{
+	ll ans=0,last;
+	for(ll i=1;i&lt;=min(x,y);i=last+1)
+	{
+		last=min(x/(x/i),y/(y/i));
+		ans=(ans+(s[last]-s[i-1])*sum(x/i,y/i)%mod)%mod;
+	}
+	return ans;
+}
+int main()
+{
+	n=read();m=read();
+	pre();
+	ll last;
+	for(ll d=1;d&lt;=min(n,m);d=last+1)
+	{
+		last=min(n/(n/d),m/(m/d));
+		ans=(ans+(d+last)*(last-d+1)/2%mod*F(n/d,m/d)%mod)%mod;
+	}
+	printf(&quot;%lld&quot;,(ans+mod)%mod);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6858" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2287"><strong>1</strong><small><a href="#comment-2287">2015-05-22 20:53</a></small><p>hzw学长现在70.。。</p></div><div class="old" id="comment-2278"><strong>dysnpv</strong><small><a href="#comment-2278">2015-05-20 16:33</a></small><p>hzwer大神这道题数据错了。。。tsinsen上已经更正了
+您3个10^7相乘取模的时候爆掉了</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,227 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3206」[Apio2013] 道路费用 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6888.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3206」[Apio2013] 道路费用</h1><div class="muted">2015-04-27 · AI 补解 · <a href="/oi/tags/kruskal.html">Kruskal</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：1(15).jpg〕</span>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+你的程序必须从标准输入读入。第一行包含三个由空格隔开的整数N，M和K。接下来的 M行描述最开始的M 条道路。这M行中的第i行包含由空格隔开的整数ai，bi和c i，表示有一条在a i和b i之间，费用为c i的双向道路。接下来的K行描述新建的K条道路。这 K行中的第i行包含由空格隔开的整数 xi和yi，表示有一条连接城镇xi和yi新道路。最后一行包含N个由空格隔开的整数，其中的第j个为pj，表示从城镇j 前往城镇 1的人数。
+输入也满足以下约束条件。
+
+  1 ≤ N ≤ 100000；
+  1 ≤ K ≤ 20；
+
+  1 ≤ M ≤ 300000；
+
+  对每个i和j，1 ≤ ci, pj ≤ 10^6；
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+你的程序必须输出恰好一个整数到标准输出，表示能获得的最大的收入。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 5 1
+3 5 2
+1 2 3
+2 3 5
+2 4 4
+4 3 6
+1 3
+10 20 30 40 50
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>400</span></div>
+<div class="problem-label">HINT</div>
+<div>
+<div>在样例中， Mr. Greedy应该将新道路(1,3)的费用设置为 5分钱。在这个费用下，他可以选择道路(3,5)，(1,2)，(2,4)和(1,3)来最小化总费用，这个费用为   14。从城镇 3出发的 30个人和从城镇 5出发的 50个人将经过新道路前往城镇 1，因此他可以获得为(30+50)_5=400 分钱的最好收入。</div>
+<div></div>
+<div>如果我们这样做，将新道路(1,3)的费用设置为 10分钱。根据传统的限制，Mr. Greedy必须选择(3,5)，(1,2)，(2,4)和(2,3)，因为这是唯一费用最小的集合。因此，在嘉年华的过程中道路(1,3)将没有任何收入。</div>
+</div></div></details><p>说起来好麻烦。。应该题解到处都是吧</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按原程序及样例，同价时可优先选新路。先把新路视为免费，用 Kruskal 选出此时仍需的旧路并缩点，合并各点人数。再保留缩点后旧路的一棵最小生成树。枚举选用的新路子集，成环则跳过，否则用旧树边按费用补成树。删去任一选中的新路，跨越该割的最便宜旧路就是它的定价上限，否则换边更优。以城镇 1 为根，每条新路的收入等于定价乘其下方子树的人数。对各方案取最大值。若新路本身有环，代码中缩点数和旧树边数要按实际数量计算。</p></aside><details class="code"><summary>展开代码 · 158 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n,m,K,top,cnt,st;
+int fa[100005],fa2[100005],p[100005];
+struct edge{
+	int u,v,w;
+}e[300005],ne[25],q[300005];
+struct data{
+	int to,next;
+}ed[50];
+int po[25],dep[100005],last[100005],mn[100005];
+ll val[100005],sum[100005];
+bool mark[300005];
+void insert(int u,int v)
+{
+	ed[++cnt]=(data){v,last[u]};last[u]=cnt;
+	ed[++cnt]=(data){u,last[v]};last[v]=cnt;
+}
+int find(int x)
+{
+	return x==fa[x]?x:fa[x]=find(fa[x]);
+}
+int find2(int x)
+{
+	return x==fa2[x]?x:fa2[x]=find2(fa2[x]);
+}
+bool operator&lt;(edge a,edge b)
+{
+	return a.w&lt;b.w;
+}
+void dp(int x)
+{
+	sum[x]=val[x];
+	for(int i=last[x];i;i=ed[i].next)
+		if(ed[i].to!=fa2[x])
+		{
+			dep[ed[i].to]=dep[x]+1;
+			fa2[ed[i].to]=x;
+			dp(ed[i].to);
+			sum[x]+=sum[ed[i].to];
+		}
+}
+void solve()
+{
+	cnt=0;
+	for(int i=1;i&lt;=K+1;i++)
+	{
+		int p=po[i];
+		last[p]=fa2[p]=0;
+		fa[p]=p;mn[p]=inf;
+	}
+	for(int i=1;i&lt;=K;i++)
+		if(mark[i])
+		{
+			int x=find(ne[i].u),y=find(ne[i].v);
+			if(x==y)return;
+			fa[x]=y;
+			insert(ne[i].u,ne[i].v);
+        }
+	for(int i=1;i&lt;=K;i++)
+	{
+		int x=find(q[i].u),y=find(q[i].v);
+		if(x!=y)fa[x]=y,insert(q[i].u,q[i].v);
+	}
+	dp(st);
+	for(int i=1;i&lt;=K;i++)
+	{
+		int u=q[i].u,v=q[i].v;
+		if(dep[u]&gt;dep[v])swap(u,v);
+		while(dep[v]!=dep[u])mn[v]=min(mn[v],q[i].w),v=fa2[v];
+		while(u!=v)
+		{
+            mn[v]=min(mn[v],q[i].w);
+            mn[u]=min(mn[u],q[i].w);
+            u=fa2[u];v=fa2[v];
+        }
+	}
+	ll inc=0;
+	for(int i=1;i&lt;=K;i++)
+		if(mark[i])
+		{
+			int u=ne[i].u,v=ne[i].v;
+			if(dep[u]&gt;dep[v])swap(u,v);
+			inc+=mn[v]*sum[v];
+		}
+	ans=max(inc,ans);
+}
+void dfs(int x)
+{
+	if(x==K+1)
+	{
+		solve();return;
+	}
+	mark[x]=0;dfs(x+1);
+	mark[x]=1;dfs(x+1);
+}
+int main()
+{
+	n=read();m=read();K=read();
+	for(int i=1;i&lt;=m;i++)
+		e[i].u=read(),e[i].v=read(),e[i].w=read();
+	sort(e+1,e+m+1);
+	for(int i=1;i&lt;=K;i++)
+		ne[i].u=read(),ne[i].v=read();
+	for(int i=1;i&lt;=n;i++)p[i]=read();
+	for(int i=1;i&lt;=n;i++)fa[i]=fa2[i]=i;
+    for(int i=1;i&lt;=K;i++)
+		fa[find(ne[i].u)]=find(ne[i].v);
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=e[i].u,v=e[i].v;
+		if(find(u)!=find(v))
+		{
+			fa[find(u)]=fa[find(v)];
+			fa2[find2(u)]=fa2[find2(v)];
+		}
+	}
+	st=find2(1);
+	for(int i=1;i&lt;=n;i++)
+	{
+		val[find2(i)]+=p[i];
+		if(find2(i)==i)po[++po[0]]=i;
+	}
+	for(int i=1;i&lt;=K;i++)
+		ne[i].u=find2(ne[i].u),ne[i].v=find2(ne[i].v);
+	for(int i=1;i&lt;=m;i++)
+		e[i].u=find2(e[i].u),e[i].v=find2(e[i].v);
+	for(int i=1;i&lt;=m;i++)
+	{
+		int p=find2(e[i].u),q=find2(e[i].v);
+		if(p!=q)mark[i]=1,fa2[p]=q;
+	}
+	for(int i=1;i&lt;=m;i++)
+		if(mark[i])q[++top]=e[i];
+	dfs(1);
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6888" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

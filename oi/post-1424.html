@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3109」[CQOI2013] 新数独 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1424.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3109」[CQOI2013] 新数独</h1><div class="muted">2014-01-26 · AI 补解 · <a href="/oi/tags/dfs.html">深度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：1(5).jpg〕</span>
+
+ 
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>输入一共15行，包含一个新数独的实例。第奇数行包含左右方向的符号（&lt;和&gt;），第偶数行包含上下方向的符号（^和v）。</div>
+<div></div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>输出包含9行，每行9个1~9的数字，以单个空格隔开。输入保证解惟一。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div>&lt; &gt; &gt; &lt; &gt; &lt;
+v v ^ ^ v v ^ ^ ^
+&lt; &lt; &gt; &lt; &gt; &lt;
+^ ^ ^ v ^ ^ ^ v v
+&lt; &lt; &lt; &lt; &gt; &gt;
+&gt; &lt; &gt; &gt; &gt; &gt;
+v ^ ^ ^ ^ v v v ^
+&gt; &gt; &gt; &gt; &lt; &gt;
+v v ^ v ^ v ^ v ^
+&gt; &lt; &lt; &gt; &gt; &gt;
+&lt; &lt; &lt; &lt; &gt; &lt;
+v ^ v v v v ^ ^ v
+&lt; &gt; &gt; &lt; &lt; &gt;
+^ v v v ^ v ^ v v
+&lt; &gt; &lt; &gt; &lt; &gt;</div>
+<div class="problem-label">Sample Output</div>
+<div>4 9 1 7 3 6 5 2 8
+2 3 7 8 1 5 6 4 9
+5 6 8 2 4 9 7 3 1
+9 1 3 6 5 4 8 7 2
+8 5 4 9 7 2 1 6 3
+7 2 6 3 8 1 9 5 4
+3 4 9 5 6 8 2 1 7
+1 8 5 4 2 7 3 9 6
+6 7 2 1 9 3 4 8 5</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按从上到下、从左到右的顺序搜索，每格依次尝试填入1～9。用三个布尔数组记录各行、各列及各九宫格已经使用的数字。读入时将不等号转换为当前格与左格、上格的大小关系，九宫格边界处不设比较限制。由于左格和上格均已填好，检查这些条件即可。填入后递归处理下一格，回溯时撤销标记，找到完整解后输出。</p></aside><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define searchnext(x,y) y==9? search(x+1,1):search(x,y+1)
+using namespace std;
+int ans[10][10];
+int cpl[10][10],cpr[10][10];
+bool usel[10][10],user[10][10],uses[10][10],flag;
+void print()
+{
+     for(int i=1;i&lt;=9;i++)
+     {
+       for(int j=1;j&lt;=9;j++)
+           {
+               printf(&quot;%d&quot;,ans[i][j]);
+               if(j!=9)printf(&quot; &quot;);
+           }
+          printf(&quot;\n&quot;);
+          }
+ }
+int cmp(int x,int y){return x&gt;y? 1:-1;}
+bool pd(int x,int y,int k)
+{
+     if(usel[x][k]||user[y][k])return 0;
+     if(uses[((x-1)/3)*3+(y-1)/3+1][k])return 0;
+     if(cmp(k,ans[x][y-1])!=cpl[x][y]&amp;&amp;cpl[x][y]!=0)return 0;
+     if(cmp(k,ans[x-1][y])!=cpr[x][y]&amp;&amp;cpr[x][y]!=0)return 0;
+     usel[x][k]=user[y][k]=uses[((x-1)/3)*3+(y-1)/3+1][k]=1;
+     return 1;
+ }
+void search(int x,int y)
+{
+     if(x==10)
+     {flag=1;print();return;}
+     if(flag)return;
+     for(int i=1;i&lt;=9;i++)
+     {
+             if(pd(x,y,i))
+             {
+                 ans[x][y]=i;
+                 searchnext(x,y);
+                 ans[x][y]=0;
+                 usel[x][i]=user[y][i]=uses[((x-1)/3)*3+(y-1)/3+1][i]=0;
+             }
+     }
+ }
+int main()
+{
+    char ch[2];
+    for(int i=1;i&lt;=9;i++)
+    {
+            for(int j=1;j&lt;=9;j++)
+            {
+                    if(j%3!=0)
+                    {
+                        scanf(&quot;%s&quot;,ch);
+                        if(ch[0]==&#x27;&gt;&#x27;)cpl[i][j+1]=-1;
+                        else cpl[i][j+1]=1;
+                    }
+            }
+            if(i%3!=0)
+            for(int j=1;j&lt;=9;j++)
+            {
+                    scanf(&quot;%s&quot;,ch);
+                    if(ch[0]==&#x27;v&#x27;)cpr[i+1][j]=-1;
+                    else cpr[i+1][j]=1;
+                    }
+            }
+    search(1,1);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1424" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

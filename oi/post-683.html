@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>寻找国都名 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-683.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>寻找国都名</h1><div class="muted">2013-12-07 · AI 补解 · <a href="/oi/tags/dfs.html">深度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body">来源：
+<div class="problem-label">题目描述</div>
+<div>
+
+给出一个字符矩阵及要寻找的国都名，要求从这个矩阵中找到这个国都名，并输出这个国都名的起始位置及搜索的方向。搜索可沿8个方向进行，见下图：
+
+<span class="picture-note">〔旧稿仅存图片引用〕</span>
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第一行有一个整数M和N（1&lt;=M，N&lt;=10），表示该字符矩阵的长和宽。接下来就是M*N的字符矩阵。接下来一行是一串字符，代表要寻找的国都名。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+<div>如果没有找到，则输出“No Answer!”；</div>
+<div>如果有找到，输出分两行，第一行为国都名的起始位置坐标，第二行为寻找的方向</div>
+</div>
+<div class="problem-label">样例输入</div>
+<div>8 8 okdublin alpgocev rasmusmb oslondon yibdglrc krzurich oaibxmuz tpqglamv dublin</div>
+<div class="problem-label">样例输出</div>
+<div>1 3 11111</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按行、列顺序枚举起点，用深度优先搜索匹配国都名。状态为当前行列坐标及待匹配字符下标，先检查坐标是否合法，再判断字符是否相同。若已匹配最后一个字符则成功，否则依次尝试八个方向，并记录每一步的方向编号。找到后输出起点及长度为字符串长度减一的方向序列，遍历完仍未找到则输出No Answer!。原程序应将边界判断提前，并按字符串长度分配方向数组，避免越界。</p></aside><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;string&gt;
+#include&lt;cstring&gt;
+using namespace std;
+char mp[11][11];
+string a;
+bool ans=0;
+int l,x[8]={1,-1,0,0,-1,1,1,-1},y[8]={0,0,1,-1,1,-1,1,-1};
+int b[11];
+int m,n;
+bool pd(int k,int i,int j)
+{
+     if(mp[i][j]!=a[k]||i&lt;=0||j&lt;=0||i&gt;m||j&gt;n)return 0;
+     return 1;
+}
+void dfs(int k,int i,int j)
+{
+   if(!pd(k,i,j))return;
+   if(k==l-1)ans=1;
+   for(int s=0;s&lt;8;s++)   
+   {
+           if(ans)return;
+           b[k]=s+1;
+           dfs(k+1,i+y[s],j+x[s]);
+           }  
+}
+int main()
+{
+    cin&gt;&gt;m&gt;&gt;n;
+    for(int i=1;i&lt;=m;i++)
+       for(int j=1;j&lt;=n;j++)
+          cin&gt;&gt;mp[i][j];
+    cin&gt;&gt;a;
+    l=a.length();
+    for(int i=1;i&lt;=m;i++)
+       for(int j=1;j&lt;=n;j++)
+          {
+               dfs(0,i,j);
+               if(ans)
+               {
+                      cout&lt;&lt;i&lt;&lt;&#x27; &#x27;&lt;&lt;j&lt;&lt;endl;
+                      int k=0;
+                      while(b[k]!=0)cout&lt;&lt;b[k++];
+                      return 0;
+                      }
+          }
+    cout&lt;&lt;&quot;No Answer!&quot;;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-683" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2005过河(青蛙过河) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-261.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2005过河(青蛙过河)</h1><div class="muted">2013-11-16 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>题目描述　　在河上有一座独木桥，一只青蛙想沿着独木桥从河的一侧跳到另一侧。在桥上有一些石子，青蛙很讨厌踩在这些石子上。由于桥的长度和青蛙一次跳过的距离都是正整数，我们可以把独木桥上青蛙可能到达的点看成数轴上的一串整点：0，1，……，L（其中L是桥的长度）。坐标为0的点表示桥的起点，坐标为L的点表示桥的终点。青蛙从桥的起点开始，不停的向终点方向跳跃。一次跳跃的距离是S到T之间的任意正整数（包括S,T）。当青蛙跳到或跳过坐标为L的点时，就算青蛙已经跳出了独木桥。 
+
+ 
+
+题目给出独木桥的长度L，青蛙跳跃的距离范围S,T，桥上石子的位置。你的任务是确定青蛙要想过河，最少需要踩到的石子数。
+
+ 
+
+对于30%的数据，L &lt;= 10000；
+
+对于全部的数据，L &lt;= 10^9。
+
+</div>
+<div>输入格式　　输入的第一行有一个正整数L（1 &lt;= L &lt;= 10^9），表示独木桥的长度。第二行有三个正整数S，T，M，分别表示青蛙一次跳跃的最小距离，最大距离，及桥上石子的个数，其中1 &lt;= S &lt;= T &lt;= 10，1 &lt;= M &lt;= 100。第三行有M个不同的正整数分别表示这M个石子在数轴上的位置（数据保证桥的起点和终点处没有石子）。所有相邻的整数之间用一个空格隔开。 
+
+</div>
+<div>输出格式　　输出只包括一个整数，表示青蛙过河最少需要踩到的石子数。 
+
+样例输入
+
+10
+2 3 5
+2 3 5 6 7
+<div>样例输出</div>
+<div>2</div>
+<div></div></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>若S=T，统计坐标为S的倍数的石子数。否则将起点、石子和终点按坐标排序，把每段原始间距缩短至至多100，再累加得到新坐标，不能像原程序那样直接对90取模。由于可跳T−1或T步，任何不少于(T−1)(T−2)的整数距离均可跳达，保留100足以跨越长空段。设压缩后桥长为D，f[i]为到达i最少踩到的石子数，初始f[0]=0，其余为无穷大。从距离为S至T的合法前驱取最小值，再加上当前位置的石子标记。答案取f[D]至f[D+T−1]的最小值，而非仅取f[D]。</p></aside><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int main()
+{
+int l,s,t,m;
+int a[100000],f[100000],sz[100000];
+memset(sz,0,sizeof(sz));
+memset(a,0,sizeof(a));
+memset(f,127,sizeof(f));
+cin&gt;&gt;l&gt;&gt;s&gt;&gt;t&gt;&gt;m;
+for(int i=1;i&lt;=m;i++)
+   cin&gt;&gt;a[i];    
+if(s==t)//s=t单独讨论
+{
+    int ans=0;
+    for(int i=1;i&lt;=m;i++)
+    {
+        if(a[i]%s==0)ans++;
+    }
+    cout&lt;&lt;ans;
+    return 0;
+}
+sort(a,a+m+1);
+a[m+1]=l;
+for(int i=0;i&lt;=m;i++)if(a[i+1]-a[i]&gt;90)a[i+1]=a[i]+(a[i+1]-a[i])%90;//压缩路径
+for(int i=1;i&lt;=m;i++)sz[a[i]]=1;
+for(int i=s;i&lt;=t;i++){if(sz[i])f[i]=1;else f[i]=0;}
+for(int i=2*s;i&lt;=a[m+1];i++)
+   {
+   for(int j=s;j&lt;=t;j++)
+   {
+      if(j&gt;i)break;
+      f[i]=min(f[i-j],f[i]);
+   }
+   if(sz[i])f[i]++;
+} 
+cout&lt;&lt;f[a[m+1]]&lt;&lt;endl;
+//system(&quot;pause&quot;);
+return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-261" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">10</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-7676"><strong>匿名</strong><small><a href="#comment-7676">2017-08-13 11:57</a></small><p>首先桥很长，但石子很少，所以可以对桥的长度进行压缩，
+然后再DP。首先特判S==T，如果相等的话，那么就看石子是否落在S的整数倍格子上。
+然后我们再进行分析。青蛙最坏的情况就是S=T-1，它每次跳跃只有两种选择，我们只考虑这种情况即可。
+问题的关键就是多么长的空地才能保证青蛙对这些空地是处处可达的？假设这个距离是X，
+那么比X长的空地也都是处处可达的，就与长为X的空地等效了，因此这就是压缩长度的关键。
+最后的结论是X=T^2。青蛙跳跃X需要跳T次T长度，但是可以把每个T逐个换成S（也就是T-1）
+那么TS到TT就是跳T次能到达的所有格子了。而跳T-1次能到达的最大长度为(T-1)T=ST，
+与跳T次的最小长度衔接上了。而T的最大值是10，也就是X取100。
+因此先对输入数据进行一次初始化，如果发现两个石子之间的长度比100大，那么就直接视为它们相距100即可。</p></div><div class="old" id="comment-6083"><strong>qoing</strong><small><a href="#comment-6083">2017-02-19 21:40</a></small><p>1-10的最小公倍数不是2520么？？</p></div><div class="old" id="comment-5396"><strong>wsyzm</strong><small><a href="#comment-5396">2016-11-01 20:49</a></small><p>同同同问啊qaq为什么要从2*s开始呢</p><div class="old" id="comment-5414"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-5414">2016-11-03 21:25</a></small><p>90是1到10的最小公倍数
+因为我当时是走1步为边界的，所以从走2步的最小值开始递推</p><div class="old" id="comment-5420"><strong>wsyzm</strong><small><a href="#comment-5420">2016-11-04 20:40</a></small><p>哦哦哦原来如此qwq
+谢谢OvO</p></div></div></div><div class="old" id="comment-5095"><strong>oppressive?</strong><small><a href="#comment-5095">2016-10-13 20:23</a></small><p>为何%90？？？？
+还有for(int i=2*s;i&lt;=a[m+1];i++)为何要从2*s开始？？？？</p></div><div class="old" id="comment-2820"><strong>酱油</strong><small><a href="#comment-2820">2015-08-09 15:02</a></small><p>%%%
+为何%90？</p></div><div class="old" id="comment-2408"><strong>Mendez</strong><small><a href="#comment-2408">2015-06-05 15:53</a></small><p>for(int i=s;i&lt;=t;i++){if(sz [图片] )f [图片] =1;else f [图片] =0;}
+为什么？</p><div class="old" id="comment-2419"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2419">2015-06-06 09:11</a></small><p>一开始可以跳到这些位置，如果有石头，踩的石头数就是1</p><div class="old" id="comment-2817"><strong>tshen</strong><small><a href="#comment-2817">2015-08-08 21:15</a></small><p>为什么模90？？</p></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

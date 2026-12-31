@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「Luogu2006」赵神牛的游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1098.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「Luogu2006」赵神牛的游戏</h1><div class="muted">2014-01-01 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>    在DNF 中，赵神牛有一个缔造者，他一共有k点法力值，一共有m个技能，每个技能耗费的法力值为a[i]，可以造成的伤害为b[i]，而boss 的体力值为n，请你求出它放哪个技能，才可以打死boss。
+当然，赵神牛技术很菜，他一局只放一个技能（这技术……）,不过每个技能都可以放无数次。</div>
+<div class="problem-label">输入格式</div>
+<div>    输入文件为dnf.in。
+第一行，三个数k,m,n；
+后面m行，每行两个数，表示耗费的法力值和造成的伤害。</div>
+<div class="problem-label">输出格式</div>
+<div>    输出文件为dnf.out。
+输出仅一行，既可以杀死boss 的技能序号，如果有多个，按从小到大的顺序输出，中间用一个空格隔开；如果没有技能能杀死boss，输出-1。</div>
+<div class="problem-label">样例输入 </div>
+
+<blockquote>
+<div>「输入样例1」
+100 3 5000
+20 1000
+90 1
+110 10000
+「输入样例2」
+50 4 10
+60 100
+70 1000
+80 1000
+90 0</div></blockquote>
+<div class="problem-label">样例输出 </div>
+<blockquote>
+<div>「输出样例1」
+1
+「输出样例1」
+-1</div></blockquote>
+<div class="problem-label">注释</div>
+<div>「数据规模」
+对于100%的数据，0&lt;=n,m,k&lt;=30000,
+a[i],b[i]&lt;=maxlongint</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按编号依次检查每个技能。若耗蓝a&gt;0，最多释放⌊k/a⌋次，总伤害达到n即可输出编号，乘法应使用long long避免溢出。若a=0且伤害b&gt;0，则能无限释放；若a和b均为0，则只有n=0时才满足要求。原程序将所有零耗蓝技能直接判为可行，应修正。用标记记录是否输出过编号，若没有则输出-1。时间复杂度O(m)。</p></aside><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;  
+#include&lt;iostream&gt;  
+using namespace std;  
+int main()  
+{  
+    int k,m,n;  
+    int a,b;  
+    int flag=0;  
+    scanf(&quot;%d%d%d&quot;,&amp;k,&amp;m,&amp;n);  
+    for(int i=1;i&lt;=m;i++)  
+    {  
+            scanf(&quot;%d%d&quot;,&amp;a,&amp;b);  
+            if(!a||k/a*b&gt;=n){printf(&quot;%d &quot;,i);flag=1;}  
+            }  
+    if(!flag)printf(&quot;-1&quot;);  
+    return 0;  
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1098" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1618」[Usaco2008 Nov] Buying Hay 购买干草 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2309.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1618」[Usaco2008 Nov] Buying Hay 购买干草</h1><div class="muted">2014-03-28 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>    约翰的干草库存已经告罄，他打算为奶牛们采购日(1≤日≤50000)磅干草．</div>
+<div>    他知道N(1≤N≤100)个干草公司，现在用1到N给它们编号．第i个公司卖的干草包重量为Pi(1≤Pi≤5000)磅，需要的开销为Ci(l≤Ci≤5000)美元．每个干草公司的货源都十分充足，可以卖出无限多的干草包．    帮助约翰找到最小的开销来满足需要，即采购到至少H磅干草．</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>    第1行输入N和日，之后N行每行输入一个Pi和Ci．</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div></div>
+<div>    最小的开销．</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div>2 15
+3 2
+5 3</div>
+<div class="problem-label">Sample Output</div>
+<div>9
+
+
+FJ can buy three packages from the second supplier for a total cost of 9.</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>每种干草包可以购买无限次，使用完全背包。设 f[j] 为恰好购买 j 磅干草的最小开销，初始化 f[0]=0，其余为无穷大。枚举每种干草包，正序枚举重量 j，用 f[j-Pi]+Ci 更新 f[j] 的最小值。由于每包最多重 5000 磅，若总重量达到 H+5000，去掉任意一包仍能满足需求且费用更低，因此在区间 [H,H+5000] 内取最小值即可。</p></aside><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,m,p[101],c[101],f[55001],ans=inf;
+int main()
+{
+	memset(f,127,sizeof(f));
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+	   scanf(&quot;%d%d&quot;,&amp;p[i],&amp;c[i]);
+    f[0]=0;
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=p[i];j&lt;=m+5000;j++)
+	      f[j]=min(f[j-p[i]]+c[i],f[j]);
+	for(int i=m;i&lt;=m+5000;i++)ans=min(ans,f[i]);
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2309" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-7605"><strong>I_am_wx</strong><small><a href="#comment-7605">2017-07-21 20:08</a></small><p>日磅干草【手动滑稽】另外可以把代价反过来么QAQ</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

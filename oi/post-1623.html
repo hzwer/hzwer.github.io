@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1690」开关灯 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1623.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS1690」开关灯</h1><div class="muted">2014-02-15 · AI 补解 · <a href="/oi/tags/segment-tree.html">线段树</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>    YYX家门前的街上有N(2&lt;=N&lt;=100000)盏路灯，在晚上六点之前，这些路灯全是关着的，六点之后，会有M(2&lt;=m&lt;=100000)个人陆续按下开关，这些开关可以改变从第i盏灯到第j盏灯的状态，现在YYX想知道，从第x盏灯到第y盏灯中有多少是亮着的(1&lt;=i,j,x,y&lt;=N)</blockquote>
+<div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>
+<div>第 1 行: 用空格隔开的两个整数N和M</div>
+<div>第 2..M+1 行: 每行表示一个操作, 有三个用空格分开的整数: 指令号(0代表按下开关，1代表询问状态), x 和 y </div></blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>第 1..询问总次数 行:对于每一次询问，输出询问的结果</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>4 5
+0 1 2
+0 2 4
+1 2 3
+0 2 4
+1 1 4</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>
+<div>1
+2</div>
+<div> </div></blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>一共4盏灯，5个操作，下面是每次操作的状态(X代表关上的，O代表开着的)：
+
+XXXX -&gt; OOXX -&gt; OXOO -&gt; 询问1~3 -&gt; OOXX -&gt; 询问1~4</blockquote>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用线段树维护各区间的亮灯数v和翻转标记lazy。整段翻转时，将v改为区间长度减v，并将标记取反，因为翻转两次等于没有翻转。部分修改或查询时，先将标记下传给两个子区间，再递归处理，修改后用左右子区间的亮灯数之和更新父节点。原程序先下传再置标记，等价于上述操作，但下传时应跳过叶节点，避免访问不存在的子节点。建树耗时O(N)，每次操作耗时O(log N)。</p></aside><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt; 
+using namespace std;
+int n,m;
+struct data{
+       int l,r,v;
+       bool lazy;
+       }tr[2000001];
+void build(int k,int s,int t)
+{
+     tr[k].l=s;tr[k].r=t;
+     if(s==t)return;
+     int mid=(s+t)&gt;&gt;1;
+     build(k&lt;&lt;1,s,mid);
+     build(k&lt;&lt;1|1,mid+1,t);
+ }
+void pushdown(int k)
+{   
+     if(!tr[k].lazy)return;
+     tr[k&lt;&lt;1].lazy=!tr[k&lt;&lt;1].lazy;
+     tr[k&lt;&lt;1|1].lazy=!tr[k&lt;&lt;1|1].lazy;
+     tr[k&lt;&lt;1].v=tr[k&lt;&lt;1].r-tr[k&lt;&lt;1].l+1-tr[k&lt;&lt;1].v;
+     tr[k&lt;&lt;1|1].v=tr[k&lt;&lt;1|1].r-tr[k&lt;&lt;1|1].l+1-tr[k&lt;&lt;1|1].v;
+     tr[k].lazy=0;
+ }
+void change(int k,int x,int y)
+{
+	 pushdown(k);
+     int l=tr[k].l,r=tr[k].r;
+     if(l==x&amp;&amp;r==y)
+     {
+          tr[k].v=y-x+1-tr[k].v;
+          if(l!=r)tr[k].lazy=1;
+          return;
+          }
+     int mid=(l+r)&gt;&gt;1;
+     if(mid&gt;=y)change(k&lt;&lt;1,x,y);
+     else if(mid&lt;x)change(k&lt;&lt;1|1,x,y);
+     else {change(k&lt;&lt;1,x,mid);change(k&lt;&lt;1|1,mid+1,y);}
+     tr[k].v=tr[k&lt;&lt;1].v+tr[k&lt;&lt;1|1].v;
+ }
+int ask(int k,int x,int y)	
+{
+	pushdown(k);
+    int l=tr[k].l,r=tr[k].r;
+    if(l==x&amp;&amp;y==r)return tr[k].v;
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)return ask(k&lt;&lt;1,x,y);
+    else if(mid&lt;x)return ask(k&lt;&lt;1|1,x,y);
+    else return (ask(k&lt;&lt;1,x,mid)+ask(k&lt;&lt;1|1,mid+1,y));
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    build(1,1,n);
+    for(int i=1;i&lt;=m;i++)
+    {
+            int flag,x,y;
+            scanf(&quot;%d%d%d&quot;,&amp;flag,&amp;x,&amp;y);
+            if(flag)printf(&quot;%d\n&quot;,ask(1,x,y));
+            else change(1,x,y);
+            }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1623" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

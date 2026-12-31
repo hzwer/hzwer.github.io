@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1083」分糖果 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1467.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1083」分糖果</h1><div class="muted">2014-01-27 · AI 补解 · <a href="/oi/tags/bfs.html">广度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+童年的我们，将和朋友分享美好的事物作为自己的快乐。这天，C小朋友得到了Plenty  of  candies，将要把这些糖果分给要好的朋友们。已知糖果从一个人传给另一个人需要1  秒的时间，同一个小朋友不会重复接受糖果。由于糖果足够多，如果某时刻某小朋友接受了糖果，他会将糖果分成若干份，分给那些在他身旁且还没有得到糖果的小朋友们，而且自己会吃一些糖果。由于嘴馋，小朋友们等不及将糖果发完，会在得到糖果后边吃边发。每个小朋友从接受糖果到吃完糖果需要m秒的时间。那么，如果第一秒C小朋友开始发糖，第多少秒所有小朋友都吃完了糖呢?
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第一行为三个数n、p、c，为小朋友数、关系数和C小朋友的编号。 第二行为一个数m，表示小朋友吃糖的时间。 下面p行每行两个整数，表示某两个小朋友在彼此身旁
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+一个数，为所有小朋友都吃完了糖的时间
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>4 3 1 2 1 2 2 3 1 4</div>
+<div class="problem-label">样例输出</div>
+<div>5</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+「限制」 40%的数据满足：1&lt; =n&lt; =100 60%的数据满足：1&lt; =n&lt; =1000 100%的数据满足：1&lt; =n&lt; =100000 m&lt; =n*(n-1)/2,不会有同一个关系被描述多次的情况。 「样例解释」 　　第一秒，糖在1手上。第二秒，糖传到了2、3的手中。第三秒，糖传到了4的手中，此时1吃完了。第四秒，2、3吃完了。第五秒，4吃完了。所以答案是5。
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将相邻关系建成无向图，从C开始广度优先搜索。令step[C]=1，表示第一秒糖果已在C手中。首次访问相邻点时，将其接糖时间设为当前点的接糖时间加1。由于所有人可以同时传糖，首次到达时间就是最早接糖时间。队列中最后入队者接糖最晚，其接糖时间加m即为答案。原程序应先将局部数组step清零，并按2p条有向边分配存储空间。</p></aside><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,p,c,m,cnt;
+struct data{
+       int to,next,v;
+       }e[1000001];
+int head[100001];
+void insert(int u,int v)
+{
+     cnt++;
+     e[cnt].to=v;
+     e[cnt].v=1;
+     e[cnt].next=head[u];
+     head[u]=cnt;
+     }
+void bfs(int x)
+{
+     int t=0,w=1,i,now;
+     int q[100001],step[100001];
+     q[0]=x;step[x]=1;
+     while(t&lt;w)
+     {
+               now=q[t];t++;
+               i=head[now];
+               while(i)
+               {
+                       if(!step[e[i].to])
+                       {
+                       q[w++]=e[i].to;
+                       step[e[i].to]=step[now]+1;
+                       }
+                       i=e[i].next;
+                       }
+               }
+     printf(&quot;%d&quot;,step[q[w-1]]+m);
+     }
+int main()
+{
+    scanf(&quot;%d%d%d&quot;,&amp;n,&amp;p,&amp;c);
+    scanf(&quot;%d&quot;,&amp;m);
+    for(int i=1;i&lt;=p;i++)
+    {
+            int x,y;
+            scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+            insert(x,y);insert(y,x);
+            }
+    bfs(c);
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1467" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

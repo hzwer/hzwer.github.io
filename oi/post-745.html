@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1071」新年趣事之打牌 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-745.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1071」新年趣事之打牌</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+过年的时候，大人们最喜欢的活动，就是打牌了。xiaomengxian不会打牌，只好坐在一边看着。
+
+这天，正当一群人打牌打得起劲的时候，突然有人喊道：“这副牌少了几张！”众人一数，果然是少了。于是这副牌的主人得意地说：“这是一幅特制的牌，我知道整副牌每一张的重量。只要我们称一下剩下的牌的总重量，就能知道少了哪些牌了。”大家都觉得这个办法不错，于是称出剩下的牌的总重量，开始计算少了哪些牌。由于数据量比较大，过了不久，大家都算得头晕了。
+
+这时，xiaomengxian大声说：“你们看我的吧！”于是他拿出笔记本电脑，编出了一个程序，很快就把缺少的牌找了出来。
+
+如果是你遇到了这样的情况呢？你能办到同样的事情吗？
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行一个整数TotalW，表示剩下的牌的总重量。
+
+第二行一个整数N（1&lt;N&lt;=100），表示这副牌有多少张。
+
+接下来N行，每行一个整数Wi（1&lt;=Wi&lt;=1000），表示每一张牌的重量。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+如果无解，则输出“0”；如果有多解，则输出“-1”；否则，按照升序输出丢失的牌的编号，相邻两个数之间用一个空格隔开。
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<div></div>
+<blockquote>
+<pre>270
+4
+100
+110
+170
+200</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<div></div>
+<blockquote>
+<pre>2 4</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设f[v]表示凑出剩余重量v的方案数，超过1按2计，初始f[0]=1。逐张牌倒序枚举v，更新f[v]=min(2,f[v]+f[v-w[i]])，首次由唯一方案到达v时记录father[v]=i。目标状态为0或2时分别输出0或-1，否则沿father回溯并标记剩下的牌，升序输出未标记的编号。原程序把表示多解的-1也当作真，导致后续多解分支无法执行，必须修正。目标重量超过总重量时直接输出0。</p></aside><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int n;
+int w[101],f[100001],used[101],father[100001];
+int mw;
+int main()
+{
+    f[0]=1;
+    cin&gt;&gt;mw&gt;&gt;n;
+    for(int i=1;i&lt;=n;i++)
+       cin&gt;&gt;w[i];
+    if(mw==0)
+    {
+             for(int i=1;i&lt;=n;i++)
+                 cout&lt;&lt;i&lt;&lt;&#x27; &#x27;;
+             return 0;
+}
+    for(int i=1;i&lt;=n;i++)
+        for(int v=mw;v&gt;=w[i];v--)
+        {
+           if(f[v-w[i]])
+           {
+                        if(f[v]==0){f[v]=1;father[v]=i;}
+                        else f[v]=-1;
+                        }
+           else if(f[v-w[i]]==-1)f[v]=-1;
+    }
+    if(!f[mw]||f[mw]==-1){cout&lt;&lt;f[mw];return 0;}
+    int s=mw;
+    while(s!=0)
+    {
+               used[father[s]]=1;
+               s=s-w[father[s]];
+               }
+    for(int i=1;i&lt;=n;i++)
+       if(!used[i])cout&lt;&lt;i&lt;&lt;&#x27; &#x27;;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-745" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

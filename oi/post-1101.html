@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「Luogu2007」魔方 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1101.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「Luogu2007」魔方</h1><div class="muted">2014-01-01 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">题目背景</div>
+<div>常神牛从来没接触过魔方，所以他要借助计算机来玩。即使是这样，他还是很菜。</div>
+<div></div>
+<div class="problem-label">题目描述</div>
+<div>　　常神牛家的魔方都是3*3*3的三阶魔方，大家都见过。
+<span class="picture-note">〔旧稿仅存图片引用：getpic.php〕</span>
+（更正：3 4以图为准。）
+作为一名菜鸟，常神牛从网上搜了一篇攻略，并找人翻译成了他自己会做的方法。现在告诉你他的魔方情况，以及他从网上搜到的攻略，请你求出最后魔方变成什么样子。</div>
+<div class="problem-label">输入格式</div>
+<div>      输入文件为cube.out。
+第一行，一串数字（长度不大于100），表示常神牛从网上搜到的攻略。
+下面6*3行，每行3个数字，每三行表示魔方一个面的情况，六个面的顺序是前、后、左、右、上、下。</div>
+<div class="problem-label">输出格式</div>
+<div>      输出文件为cube.out。
+6*3行，表示处理后的魔方，形式同输入。</div>
+<div class="problem-label">样例输入</div>
+<blockquote>
+<div>23
+121
+221
+111
+123
+321
+111
+123
+321
+132
+132
+231
+132
+121
+112
+233
+332
+111
+333</div></blockquote>
+<div class="problem-label">样例输出</div>
+<blockquote>
+<div>123
+222
+113
+212
+321
+113
+122
+321
+132
+121
+333
+121
+211
+312
+113
+331
+111
+331</div></blockquote>
+<div class="problem-label">注释</div>
+<div>「样例解释」
+<span class="picture-note">〔旧稿仅存图片引用：getpic.php〕</span>图中有误，是2操作
+<span class="picture-note">〔旧稿仅存图片引用：getpic.php〕</span></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用三维数组记录六个面的颜色。单面顺时针旋转时，新位置(i,j)取原位置(4-j,i)的颜色。操作1将右面顺时针旋转，同时把前、下、后、上的第三列依次用下一面的对应列覆盖；操作3将上面顺时针旋转，同时对前、左、后、右的第一行做同样的循环替换。操作2、4分别等价于执行三次操作1、3。按字符串顺序模拟即可，替换前注意暂存原数据。</p></aside><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;  
+#include&lt;cstdio&gt;  
+using namespace std;  
+int a[7][4][4],b[4][4],t[4];  
+void cwface(int k)  
+{  
+     for(int i=1;i&lt;=3;i++)  
+        for(int j=1;j&lt;=3;j++)  
+            b[i][j]=a[k][i][j];  
+     for(int i=1;i&lt;=3;i++)  
+        for(int j=1;j&lt;=3;j++)  
+           a[k][i][j]=b[4-j][i];  
+ }  
+void rt()  
+{  
+     for(int i=1;i&lt;=3;i++)t[i]=a[1][i][3];  
+     for(int i=1;i&lt;=3;i++)a[1][i][3]=a[6][i][3];  
+     for(int i=1;i&lt;=3;i++)a[6][i][3]=a[2][i][3];  
+     for(int i=1;i&lt;=3;i++)a[2][i][3]=a[5][i][3];  
+     for(int i=1;i&lt;=3;i++)a[5][i][3]=t[i];  
+ }  
+void up()  
+{  
+     for(int i=1;i&lt;=3;i++)t[i]=a[1][1][i];  
+     for(int i=1;i&lt;=3;i++)a[1][1][i]=a[3][1][i];  
+     for(int i=1;i&lt;=3;i++)a[3][1][i]=a[2][1][i];  
+     for(int i=1;i&lt;=3;i++)a[2][1][i]=a[4][1][i];  
+     for(int i=1;i&lt;=3;i++)a[4][1][i]=t[i];  
+ }  
+void doit(int k)  
+{  
+     if(k==1){cwface(4);rt();}  
+     if(k==2){for(int i=1;i&lt;=3;i++)cwface(4);for(int i=1;i&lt;=3;i++)rt();}  
+     if(k==3){cwface(5);up();}  
+     if(k==4){for(int i=1;i&lt;=3;i++)cwface(5);for(int i=1;i&lt;=3;i++)up();}  
+ }  
+int main()  
+{  
+    string str1,str2;cin&gt;&gt;str1;  
+    for(int i=1;i&lt;=6;i++)  
+       for(int j=1;j&lt;=3;j++)  
+       {  
+          cin&gt;&gt;str2;  
+          for(int k=0;k&lt;3;k++)  
+             a[i][j][k+1]=str2[k]-&#x27;0&#x27;;      
+             }  
+    for(int i=0;i&lt;str1.length();i++)  
+    {  
+            doit(str1[i]-&#x27;0&#x27;);  
+            }  
+    for(int i=1;i&lt;=6;i++)  
+       for(int j=1;j&lt;=3;j++)  
+       {  
+          for(int k=1;k&lt;=3;k++)  
+             printf(&quot;%d&quot;,a[i][j][k]);  
+          printf(&quot;\n&quot;);  
+             }  
+    return 0;  
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1101" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

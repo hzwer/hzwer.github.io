@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ107」找试场 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-729.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「RQNOJ107」找试场</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述
+
+小王同学在坐标系的（0，0）处，但是他找不到考试的试场，于是一边走路一边问路，每个被问路的人会告诉他一个指令（包括走路或转弯），现在请编一个程序，显示他每次走路后的坐标（转弯后不必显示坐标）。
+
+ 
+
+数据范围
+
+对于50 %的数据，0&lt;n &lt;=20，对于100 %的数据，0&lt;n &lt;=500, 所有数据都在longint范围内。
+<div>输入格式第一行一个数n,表示有n个指令,接下来n行每行一个指令，每个指令是“left” 或“right”或数字。
+
+</div>
+<div>输出格式（有m个走路的指令）共m行,每一行一个坐标，表示走完后的坐标。如果只是原地转弯，从来不走动，则输出“(0,0)”.
+
+</div>
+<div>样例输入</div>
+<div>
+
+6
+2
+left
+2
+right
+right
+3
+
+样例输出
+
+(0,2)
+(-2,2)
+(1,2)
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>初始坐标为(0,0)，根据样例确定初始方向向上。用0、1、2、3依次表示上、右、下、左，左转时方向减1，右转时加1，并循环调整到0至3。遇到数字指令，将字符串转换为步数，按当前方向增减对应坐标并输出。另用标记记录是否执行过走路指令，若始终没有走路，则输出(0,0)。</p></aside><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;string&gt;
+using namespace std;
+int n;
+int x=0,y=0;
+int k=0;//0向上，1向右，2向下，3向左 
+void work(int s)
+{
+     if(k==0)y+=s;
+     if(k==1)x+=s;
+     if(k==2)y-=s;
+     if(k==3)x-=s;
+     printf(&quot;(%d,%d)\n&quot;,x,y);
+}
+void lt()
+{
+     k--;
+     if(k==-1)k=3;
+ }
+void rt()
+{
+     k++;
+     if(k==4)k=0;
+ }
+int getint(string p)
+{
+    int num=0;
+    for(int i=0;i&lt;p.length();i++)
+    {
+            num=num*10+int(p[i]-&#x27;0&#x27;); 
+            }
+    return num;
+}
+int main()
+{
+    cin&gt;&gt;n;
+    int flag=0;
+    string p;
+    for(int i=1;i&lt;=n;i++)
+    {
+            cin&gt;&gt;p;
+            if(p==&quot;left&quot;)lt();
+            else if(p==&quot;right&quot;)rt();
+            else {work(getint(p));flag=1;}
+            }
+    if(flag==0)printf(&quot;(%d,%d)\n&quot;,x,y);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-729" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>倒酒问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-811.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>倒酒问题</h1><div class="muted">2013-12-21 · AI 补解 · <a href="/oi/tags/bfs.html">广度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">来源：
+<div class="problem-label">题目描述</div>
+<div>
+
+ 分别输入三个杯子容量a，b,c 且第一个为初始杯中的酒量，另外两个为空的。现要求你要精确量出
+
+的e容量的酒。问最少通过几步能精确量出你所要的容量。.例如有三个烧杯容量分别为:80、50、30毫升，现在第一个杯中装满了80
+
+毫升水，其余两个是空的。现要精确的40毫升水，不许用其它工具，请找出最少步骤的方法。 若超过100步，则认为这种计量方法太麻烦
+
+，直接输出“no answer”
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>80 50 30 40</div>
+<div class="problem-label">样例输出</div>
+<div>step1:30 50 0</div>
+<div>step2:30 20 30</div>
+<div>step3:60 20 0</div>
+<div>step4:60 0 20</div>
+<div>step5:10 50 20</div>
+<div>step6:10 40 30</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>以三个杯中的酒量为状态，从(a,0,0)开始广度优先搜索。枚举六种倒酒方向，每次倒出的量为源杯酒量与目标杯剩余容量的较小值。跳过倒酒量为零或已经访问的状态，记录新状态的前驱和步数。首次找到任一杯酒量为e的状态时，沿前驱回溯并逆序输出，初始状态也应检查。深度达到100后不再扩展，搜索失败则输出no answer。原程序误用队首编号限制步数，且队列下标不连续，应修正。</p></aside><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int n,t=0,w=1,m,ans=0;
+int d[10000][4],f[10000],h[100];
+int a,b,c,e;
+bool pd(int x,int y,int z,int t)
+{
+	for(int k=0;k&lt;=w;k++)
+	{
+		if(d[k][1]==x&amp;&amp;d[k][2]==y&amp;&amp;d[k][3]==z)
+			return 0;
+		else continue;
+	}
+	return 1;
+}
+void an()
+{
+	if(d[w][1]==e||d[w][2]==e||d[w][3]==e)
+	{
+		ans=1;
+		int s=w;
+		while(s!=0)
+		{
+			h[d[s][0]]=s;
+			s=f[s];
+		}
+		for(int i=1;i&lt;=d[w][0];i++)
+		{
+			cout&lt;&lt;&quot;step&quot;&lt;&lt;i&lt;&lt;&#x27;:&#x27;&lt;&lt;d[h[i]][1]&lt;&lt;&#x27; &#x27;&lt;&lt;d[h[i]][2]&lt;&lt;&#x27; &#x27;&lt;&lt;d[h[i]][3]&lt;&lt;endl;
+		}
+	}
+}
+void search()
+{
+	d[0][1]=a;d[0][2]=0;d[0][3]=0;d[0][0]=0;
+	while(t&lt;w)
+	{
+		if(ans==1||t&gt;100)return;
+		m=min(d[t][1],b-d[t][2]);
+		if(pd(d[t][1]-m,d[t][2]+m,d[t][3],d[t][0]))
+		{f[++w]=t;d[w][1]=d[t][1]-m;
+			d[w][2]=d[t][2]+m;d[w][3]=d[t][3];d[w][0]=d[t][0]+1;an();}//1&gt;2
+		m=min(d[t][1],c-d[t][3]);
+		if(pd(d[t][1]-m,d[t][2],d[t][3]+m,d[t][0]))
+		{f[++w]=t;d[w][1]=d[t][1]-m;
+			d[w][2]=d[t][2];d[w][3]=d[t][3]+m;d[w][0]=d[t][0]+1;an();}//1&gt;3
+		m=min(d[t][2],c-d[t][3]);
+		if(pd(d[t][1],d[t][2]-m,d[t][3]+m,d[t][0]))
+		{f[++w]=t;d[w][1]=d[t][1];
+			d[w][2]=d[t][2]-m;d[w][3]=d[t][3]+m;d[w][0]=d[t][0]+1;an();}//2&gt;3
+		m=min(d[t][2],a-d[t][1]);
+		if(pd(d[t][1]+m,d[t][2]-m,d[t][3],d[t][0]))
+		{f[++w]=t;d[w][1]=d[t][1]+m;
+			d[w][2]=d[t][2]-m;d[w][3]=d[t][3];d[w][0]=d[t][0]+1;an();}//2&gt;1
+		m=min(d[t][3],a-d[t][1]);
+		if(pd(d[t][1]+m,d[t][2],d[t][3]-m,d[t][0]))
+		{f[++w]=t;d[w][1]=d[t][1]+m;
+			d[w][2]=d[t][2];d[w][3]=d[t][3]-m;d[w][0]=d[t][0]+1;an();}//3&gt;1
+		m=min(d[t][3],b-d[t][2]);
+		if(pd(d[t][1],d[t][2]+m,d[t][3]-m,d[t][0]))
+		{f[++w]=t;d[w][1]=d[t][1];
+			d[w][2]=d[t][2]+m;d[w][3]=d[t][3]-m;d[w][0]=d[t][0]+1;an();}//3&gt;2
+		t++;
+	}
+}
+int main()
+{
+    cin&gt;&gt;a&gt;&gt;b&gt;&gt;c&gt;&gt;e;
+    search();
+    if(ans==0)cout&lt;&lt;&quot;no answer&quot;;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-811" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

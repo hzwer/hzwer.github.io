@@ -1,0 +1,194 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「fzyzoj1969」无敌的妹子2 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1564.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「fzyzoj1969」无敌的妹子2</h1><div class="muted">2014-02-12 · AI 补解 · <a href="/oi/tags/segment-tree.html">线段树</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div></div>
+<div>      土豪无敌有很多相机，因为需要秀相机，所以需要拍很多妹纸，现在，无敌招募了n只妹纸，从1到n编号摆在架子上。现在无敌要给妹纸穿各种衣服来增加妹纸的美丽值（由于无敌很正直，他懒得把妹纸的衣服卸下来，只会不停地给妹纸穿衣服（妹纸：热出翔）</div>
+<div>       他经常会把某个让他很不爽的区间内的妹纸全部替换掉；或者给某个区间内的妹纸都穿上某种衣服。</div>
+<div>有时候无敌要试下某个相机，无敌就会随手在架子上的某个区间内找到最美丽的妹纸（一般是XXX）。</div>
+<div>       有时候会用些镜头歪斜的相机(都是小叶子给搞歪的)拍照，无敌为了防止美丽的妹纸（一般是XXX）生他的气，不敢乱拍美丽的妹纸，就只好随手在架子上的某个区间内找到最ugly的妹纸。</div>
+<div>       当然，还有时候无敌要给小叶子炫自己的妹纸，就会随手抱出在架子上的某个区间内的妹纸，并计算她们美丽值的和。</div>
+ 
+<div class="problem-label">Input Format</div>
+<div>第一行输入妹纸数n和操作数m</div>
+<div>第二行n个数，表示妹纸自身的美丽值ai（这时候还<strong>没进行</strong>操作）</div>
+<div>接下来m行，每行有四个数或五个数，c，dir，ql，qr，(v) (表示询问时，一行只有四个数，表示修改时，一行有五个数)</div>
+<div>第一个数c若为1，表示询问：</div>
+<div>         表示询问时,第二个数dir若为1，表示无敌要对小叶子炫妹子，输出区间[ql,qr]内妹纸美丽值的总和</div>
+<div>                    第二个数dir若为2，表示无敌只能用逗逼的镜头，输出区间[ql,qr]内最ugly的妹纸的美丽值</div>
+<div>                    第二个数dir若为3，表示无敌试相机，输出区间[ql,qr]内最美丽的妹纸的美丽值</div>
+<div>第一个数c若为2，表示修改：</div>
+<div>          第二个数dir若为1，表示无敌要给区间[ql,qr]内的妹纸都<strong>穿上一件</strong>美丽值为v的<strong>衣服</strong></div>
+<div>          第二个数dir若为2，表示无敌要把区间[ql,qr]内的妹纸全部替换成美丽值为v的妹纸</div>
+ 
+<div class="problem-label">Output Format</div>
+对于每个询问，输出一行对应的信息
+
+ 
+<div class="problem-label">Sample Input</div>
+<pre>10 15
+27 12 57 80 24 64 96 81 18 45 
+1 3 9 9
+1 1 3 10
+1 2 5 7
+2 2 1 8 79
+1 1 1 4
+2 2 5 8 42
+2 1 1 5 15
+2 1 2 5 72
+1 1 2 2
+2 1 1 5 35
+2 2 10 10 57
+1 1 5 5
+1 3 5 8
+2 1 8 8 78
+2 2 5 5 84</pre>
+<div class="problem-label">Sample Output</div>
+<pre>18
+465
+24
+316
+166
+164
+164</pre>
+<div class="problem-label">Hint</div>
+n&lt;=1000000,m&lt;=100000
+
+0&lt;=v,ai&lt;=10000</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用线段树维护区间和、最小值、最大值及赋值、加法两种懒标记。赋值时将区间和设为区间长度乘新值，最值均设为新值，并清除加法标记；加法时相应增加区间和及最值，累加加法标记。下传时先赋值再加法，部分修改后合并子树信息。原程序应将区间和、查询返回值及乘法运算改为 long long，并在下传前判断是否为叶子，避免访问越界。建树 O(n)，每次操作 O(log n)。</p></aside><details class="code"><summary>展开代码 · 113 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdlib&gt; 
+#include&lt;cstdio&gt;
+#define ll long long
+using namespace std;
+int n,m;
+struct data{int l,r,sum,mn,mx,atag,ctag;}t[4000001];
+void pushup(int k)
+{
+    t[k].sum=t[k&lt;&lt;1].sum+t[k&lt;&lt;1|1].sum;
+    t[k].mn=min(t[k&lt;&lt;1].mn,t[k&lt;&lt;1|1].mn);
+    t[k].mx=max(t[k&lt;&lt;1].mx,t[k&lt;&lt;1|1].mx);
+ }
+void build(int k,int l,int r)
+{
+    t[k].ctag=-1;t[k].l=l;t[k].r=r;
+    if(l==r){scanf(&quot;%d&quot;,&amp;t[k].sum);t[k].mn=t[k].mx=t[k].sum;return;}
+    int mid=(l+r)&gt;&gt;1;
+    build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+    pushup(k);
+}
+void pushdown(int k)
+{
+     int a=t[k].atag,c=t[k].ctag,x=t[k].r-t[k].l+1;
+     if(c!=-1){
+     t[k&lt;&lt;1].ctag=t[k&lt;&lt;1|1].ctag=c;
+     t[k&lt;&lt;1].atag=t[k&lt;&lt;1|1].atag=0;
+     t[k&lt;&lt;1].sum=c*(x-(x&gt;&gt;1));
+     t[k&lt;&lt;1|1].sum=c*(x&gt;&gt;1);
+     t[k&lt;&lt;1].mn=t[k&lt;&lt;1|1].mn=t[k&lt;&lt;1].mx=t[k&lt;&lt;1|1].mx=c;
+     t[k].ctag=-1;
+     }
+     if(a!=0){
+     t[k&lt;&lt;1].atag+=a;t[k&lt;&lt;1|1].atag+=a;
+     t[k&lt;&lt;1].sum+=a*(x-(x&gt;&gt;1));t[k&lt;&lt;1|1].sum+=a*(x&gt;&gt;1);
+     t[k&lt;&lt;1].mn+=a;t[k&lt;&lt;1|1].mn+=a;
+     t[k&lt;&lt;1].mx+=a;t[k&lt;&lt;1|1].mx+=a;
+     t[k].atag=0;
+     }
+}
+void change(int k,int x,int y,int z)
+{
+	 pushdown(k);
+     int l=t[k].l,r=t[k].r;
+     if(l==x&amp;&amp;y==r){
+			if(l!=r)t[k].ctag=z;
+			t[k].mn=t[k].mx=z;
+			t[k].sum=(r-l+1)*z;
+			return;}
+     int mid=(l+r)&gt;&gt;1;
+     if(mid&gt;=y)change(k&lt;&lt;1,x,y,z);
+     else if(mid&lt;x)change(k&lt;&lt;1|1,x,y,z);
+     else {
+          change(k&lt;&lt;1,x,mid,z);
+          change(k&lt;&lt;1|1,mid+1,y,z);}
+     pushup(k);
+}
+void add(int k,int x,int y,int z)
+{
+
+	 pushdown(k);
+     int l=t[k].l,r=t[k].r;
+     if(l==x&amp;&amp;y==r){
+			if(l!=r)t[k].atag=z;
+			t[k].sum+=(r-l+1)*z;
+			t[k].mn+=z;t[k].mx+=z;
+			return;}
+     int mid=(l+r)&gt;&gt;1;
+     if(mid&gt;=y)add(k&lt;&lt;1,x,y,z);
+     else if(mid&lt;x)add(k&lt;&lt;1|1,x,y,z);
+     else {
+          add(k&lt;&lt;1,x,mid,z);
+          add(k&lt;&lt;1|1,mid+1,y,z);
+          }
+     pushup(k);
+}
+int ask(int k,int x,int y,int f)
+{
+    pushdown(k);
+    int l=t[k].l,r=t[k].r;
+    if(l==x&amp;&amp;r==y)
+    {
+        if(f==1)return t[k].sum;
+        else if(f==2)return t[k].mn;
+        else return t[k].mx;
+    }
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)return ask(k&lt;&lt;1,x,y,f);
+    else if(mid&lt;x)return ask(k&lt;&lt;1|1,x,y,f);
+    else {
+         if(f==1)return (ask(k&lt;&lt;1,x,mid,f)+ask(k&lt;&lt;1|1,mid+1,y,f));
+         else if(f==2)return min(ask(k&lt;&lt;1,x,mid,f),ask(k&lt;&lt;1|1,mid+1,y,f));
+         else return max(ask(k&lt;&lt;1,x,mid,f),ask(k&lt;&lt;1|1,mid+1,y,f));
+         }
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    build(1,1,n);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int c,dir,x,y,v;
+        scanf(&quot;%d&quot;,&amp;c);
+        if(c==1){scanf(&quot;%d%d%d&quot;,&amp;dir,&amp;x,&amp;y);printf(&quot;%d\n&quot;,ask(1,x,y,dir));}
+        else
+        {
+             scanf(&quot;%d%d%d%d&quot;,&amp;dir,&amp;x,&amp;y,&amp;v);
+             if(dir==1)add(1,x,y,v);
+             else change(1,x,y,v); 
+         }
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1564" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

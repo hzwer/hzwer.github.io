@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1624」[Usaco2008 Open] Clear And Present Danger 寻宝之路 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2482.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1624」[Usaco2008 Open] Clear And Present Danger 寻宝之路</h1><div class="muted">2014-04-04 · AI 补解 · <a href="/oi/tags/floyd.html">Floyd</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>    农夫约翰正驾驶一条小艇在牛勒比海上航行．</div>
+<div>    海上有N(1≤N≤100)个岛屿，用1到N编号．约翰从1号小岛出发，最后到达N号小岛．一</div>
+<div>张藏宝图上说，如果他的路程上经过的小岛依次出现了Ai，A2，…，AM(2≤M≤10000)这样的序列（不一定相邻），那他最终就能找到古老的宝藏．  但是，由于牛勒比海有海盗出没．约翰知道任意两个岛屿之间的航线上海盗出没的概率，他用一个危险指数Dij(0≤Dij≤100000)来描述．他希望他的寻宝活动经过的航线危险指数之和最小．那么，在找到宝藏的前提下，这个最小的危险指数是多少呢？</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>    第1行输入N和M，之后M行一行一个整数表示A序列，之后输入一个NxN的方阵，表示两两岛屿之间航线的危险指数．数据保证Dij=Dji，Dii=0．</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div></div>
+<div>    最小的危险指数和．</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div>3 4
+1
+2
+1
+3
+0 5 1
+5 0 2
+1 2 0
+
+INPUT DETAILS:
+
+There are 3 islands and the treasure map requires Farmer John to
+visit a sequence of 4 islands in order: island 1, island 2, island
+1 again, and finally island 3. The danger ratings of the paths are
+given: the paths (1, 2); (2, 3); (3, 1) and the reverse paths have
+danger ratings of 5, 2, and 1, respectively.
+</div>
+<div class="problem-label">Sample Output</div>
+<div>7
+
+OUTPUT DETAILS:
+
+He can get the treasure with a total danger of 7 by traveling in
+the sequence of islands 1, 3, 2, 3, 1, and 3. The cow map's requirement
+(1, 2, 1, and 3) is satisfied by this route. We avoid the path
+between islands 1 and 2 because it has a large danger rating.</div></div></details><p>数据保证坑爹</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>藏宝图只要求指定岛屿按顺序出现，允许途中经过其他岛屿，因此相邻两个指定岛屿之间可以独立选择最短路。先用Floyd算法计算任意两岛间的最小危险指数，再将指定序列中相邻两项间的最短路累加，并补上从1号岛到首项、从末项到N号岛的距离。时间复杂度为O(N³+M)。</p></aside><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,m,a[10001],d[101][101],ans;
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=m;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=n;j++)
+          scanf(&quot;%d&quot;,&amp;d[i][j]);
+    for(int k=1;k&lt;=n;k++)
+       for(int i=1;i&lt;=n;i++)
+          for(int j=1;j&lt;=n;j++)
+             d[i][j]=min(d[i][j],d[i][k]+d[k][j]);
+    for(int i=2;i&lt;=m;i++)ans+=d[a[i-1]][a[i]];
+    ans+=d[1][a[1]];ans+=d[a[m]][n];
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2482" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

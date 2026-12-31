@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1078」[SCOI2008] 斜堆 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5790.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1078」[SCOI2008] 斜堆</h1><div class="muted">2014-12-24 · AI 补解 · <a href="/oi/tags/meldable-heap.html">可并堆</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+斜堆(skew heap)是一种常用的数据结构。它也是二叉树，且满足与二叉堆相同的堆性质：每个非根结点的值都比它父亲大。因此在整棵斜堆中，根的值最小。但斜堆不必是平衡的，每个结点的左右儿子的大小关系也没有任何规定。在本题中，斜堆中各个元素的值均不相同。 在斜堆H中插入新元素X的过程是递归进行的：当H为空或者X小于H的根结点时X变为新的树根，而原来的树根（如果有的话）变为X的左儿子。当X大于H的根结点时，H根结点的两棵子树交换，而X（递归）插入到交换后的左子树中。 给出一棵斜堆，包含值为0~n的结点各一次。求一个结点序列，使得该斜堆可以通过在空树中依次插入这些结点得到。如果答案不惟一，输出字典序最小的解。输入保证有解。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含一个整数n。第二行包含n个整数d1, d2, ... , dn， di &lt; 100表示i是di的左儿子，di&gt;=100表示i是di-100的右儿子。显然0总是根，所以输入中不含d0。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+仅一行，包含n+1整数，即字典序最小的插入序列。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6
+100 0 101 102 1 2 </span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>0 1 2 3 4 5 6</span></div></div></details><p>orz mato大神的题解。。。我不敢写题解了</p><p>http://www.cppblog.com/MatoNo1/archive/2013/03/03/192131.html</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>逆推最后插入的结点。插入时沿途交换左右子树，因此从根沿左儿子走，直到遇到没有右儿子的结点x。若其左儿子是叶子，则优先删除该叶子，否则删除x。前者使较小的x保留在更早的插入序列中；若左儿子不是叶子，继续向下撤销会使x仅有右儿子，不可能由插入产生。删除时用左儿子替代被删结点，并交换其所有祖先的左右儿子，最后逆序输出。原程序须在新儿子非空时才修改其父指针，并在换根后重置根的父指针。</p></aside><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define inf 1000000000
+using namespace std;
+int read()
+{
+	int f=1,x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,top,root;
+int ls[105],rs[105],fa[105],ans[105];
+void solve()
+{
+	int x=root;
+	while(rs[x]!=-1)x=ls[x];
+	int t=ls[x];
+	if(t!=-1&amp;&amp;ls[t]==-1&amp;&amp;rs[t]==-1)x=t;
+	ans[++top]=x;
+	if(x==root)root=ls[root];
+	int f=fa[x];
+	if(f!=-1)ls[f]=ls[x],fa[ls[f]]=f;
+	while(f!=-1)swap(ls[f],rs[f]),f=fa[f];
+}
+int main()
+{
+	fa[0]=-1;
+	memset(ls,-1,sizeof(ls));
+	memset(rs,-1,sizeof(rs));
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x=read();
+		if(x&lt;100)ls[x]=i,fa[i]=x;
+		else rs[x-100]=i,fa[i]=x-100;
+	}
+	for(int i=1;i&lt;=n+1;i++)
+		solve();
+	while(top)printf(&quot;%d &quot;,ans[top--]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5790" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-11830"><strong>Jiao_Xie</strong><small><a href="#comment-11830">2020-11-04 20:02</a></small><p>orz黄学长</p></div><div class="old" id="comment-4121"><strong>BDF</strong><small><a href="#comment-4121">2016-05-06 22:13</a></small><p>你的代码可能有错。。。fa[ls [图片] ]=f;处ls [图片] 可能等于-1</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

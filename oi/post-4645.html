@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1023」[SHOI2008] cactus仙人掌图 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4645.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1023」[SHOI2008] cactus仙人掌图</h1><div class="muted">2014-10-10 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/monotone-queue.html">单调队列</a> · <a href="/oi/tags/cactus.html">仙人掌</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+如果某个无向连通图的任意一条边至多只出现在一条简单回路（simple cycle）里，我们就称这张图为仙人图（cactus）。所谓简单回路就是指在图上不重复经过任何一个顶点的回路。
+
+<span class="picture-note">〔旧稿仅存图片引用：1.jpg〕</span>
+
+举例来说，上面的第一个例子是一张仙人图，而第二个不是——注意到它有三条简单回路：（4，3，2，1，6，5，4）、（7，8，9，10，2，3，7）以及（4，3，7，8，9，10，2，1，6，5，4），而（2，3）同时出现在前两个的简单回路里。另外，第三张图也不是仙人图，因为它并不是连通图。显然，仙人图上的每条边，或者是这张仙人图的桥（bridge），或者在且仅在一个简单回路里，两者必居其一。定义在图上两点之间的距离为这两点之间最短路径的距离。定义一个图的直径为这张图相距最远的两个点的距离。现在我们假定仙人图的每条边的权值都是1，你的任务是求出给定的仙人图的直径。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入的第一行包括两个整数n和m（1≤n≤50000以及0≤m≤10000）。其中n代表顶点个数，我们约定图中的顶点将从1到n编号。接下来一共有m行。代表m条路径。每行的开始有一个整数k（2≤k≤1000），代表在这条路径上的顶点个数。接下来是k个1到n之间的整数，分别对应了一个顶点，相邻的顶点表示存在一条连接这两个顶点的边。一条路径上可能通过一个顶点好几次，比如对于第一个样例，第一条路径从3经过8，又从8返回到了3，但是我们保证所有的边都会出现在某条路径上，而且不会重复出现在两条路径上，或者在一条路径上出现两次。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+只需输出一个数，这个数表示仙人图的直径长度。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>15 3
+9 1 2 3 4 5 6 7 8 3
+7 2 9 10 11 12 13 10
+5 2 14 9 15 10 8
+10 1
+10 1 2 3 4 5 6 7 8 9 10</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>9</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对第一个样例的说明：如图，6号点和12号点的最短路径长度为8，所以这张图的直径为8。
+<span class="picture-note">〔旧稿仅存图片引用：2.jpg〕</span>
+「注意」使用Pascal语言的选手请注意：你的程序在处理大数据的时候可能会出现栈溢出。如果需要调整栈空间的大小，可以在程序的开头填加一句：{$M 5000000}，其中5000000即指代栈空间的大小，请根据自己的程序选择适当的数值。
+
+</div></div></details><p>太神了我一点都不会</p><p>大家去围观这神题解吧。。。</p><p>http://z55250825.blog.163.com/blog/static/150230809201412793151890/</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>DFS用low和dfn判桥，令f[x]为从x到已合并部分的最远距离。合并桥(x,y)时用f[x]+f[y]+1更新直径，再用f[y]+1更新f[x]。对返祖边形成的环，沿父链取出环上各点的f值并复制一遍。设环长为L，只枚举间距不超过L/2的点对，用单调队列维护窗口内f[j]-j的最大值，与f[i]+i相加更新直径。最后用各点的f值加到环根的较短弧长更新环根。时间复杂度O(n+边数)。</p></aside><details class="code"><summary>展开代码 · 85 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt,ind,ans;
+int last[50005],deep[50005],f[50005];
+int low[50005],dfn[50005],fa[50005];
+int a[100005],q[100005],l,r;
+struct edge{int to,next;}e[20000005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void dp(int root,int x)
+{
+	int tot=deep[x]-deep[root]+1;
+	for(int i=x;i!=root;i=fa[i])
+		a[tot--]=f[i];
+	a[tot]=f[root];
+	tot=deep[x]-deep[root]+1;
+	for(int i=1;i&lt;=tot;i++)a[i+tot]=a[i];
+	q[1]=1;l=r=1;
+	for(int i=2;i&lt;=2*tot;i++)
+	{
+		while(l&lt;=r&amp;&amp;i-q[l]&gt;tot/2)l++;
+		ans=max(ans,a[i]+i+a[q[l]]-q[l]);
+		while(l&lt;=r&amp;&amp;a[q[r]]-q[r]&lt;=a[i]-i)r--;
+		q[++r]=i;
+	}
+	for(int i=2;i&lt;=tot;i++)
+		f[root]=max(f[root],a[i]+min(i-1,tot-i+1));
+}
+void dfs(int x)
+{
+	low[x]=dfn[x]=++ind;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa[x])
+		{
+			if(!dfn[e[i].to])
+			{
+				fa[e[i].to]=x;
+				deep[e[i].to]=deep[x]+1;
+				dfs(e[i].to);
+				low[x]=min(low[x],low[e[i].to]);
+			}
+			else low[x]=min(low[x],dfn[e[i].to]);
+			if(dfn[x]&lt;low[e[i].to])
+			{
+				ans=max(ans,f[x]+f[e[i].to]+1);
+				f[x]=max(f[x],f[e[i].to]+1);
+			}
+		}
+	for(int i=last[x];i;i=e[i].next)
+		if(fa[e[i].to]!=x&amp;&amp;dfn[x]&lt;dfn[e[i].to])
+			dp(x,e[i].to);
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int k=read(),a=read();
+		for(int i=2;i&lt;=k;i++)
+		{
+			int b=read();
+			insert(a,b);a=b;
+		}
+	}
+	dfs(1);
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4645" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-15281"><strong>LightningUZ</strong><small><a href="#comment-15281">2021-05-01 12:53</a></small><p>那篇文章没了qwq</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

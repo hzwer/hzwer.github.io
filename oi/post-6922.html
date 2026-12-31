@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ4031」[HEOI2015] 小Z的房间 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6922.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ4031」[HEOI2015] 小Z的房间</h1><div class="muted">2015-04-30 · AI 补解 · <a href="/oi/tags/matrix-tree.html">矩阵树定理</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+你突然有了一个大房子，房子里面有一些房间。事实上，你的房子可以看做是一个包含n*m个格子的格状矩形，每个格子是一个房间或者是一个柱子。在一开始的时候，相邻的格子之间都有墙隔着。
+<div>你想要打通一些相邻房间的墙，使得所有房间能够互相到达。在此过程中，你不能把房子给打穿，或者打通柱子（以及柱子旁边的墙）。同时，你不希望在房子中有小偷的时候会很难抓，所以你希望任意两个房间之间都只有一条通路。现在，你希望统计一共有多少种可行的方案。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行两个数分别表示n和m。
+<div>接下来n行，每行m个字符，每个字符都会是’.’或者’*’，其中’.’代表房间，’*’代表柱子。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+ 一行一个整数，表示合法的方案数 Mod 10^9
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 3
+...
+...
+.*.
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>15</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于前100%的数据，n,m&lt;=9
+
+</div></div></details><p>参见论文</p><p>http://wenku.baidu.com/link?url=8Ip57kVdFj8BbBRFpyT_soEDr6HUOUowHNOuCe_7c_LdAsFcehCDrH1oZVW37QofshCxPR1MTLPewJ6gXeg4OdmQpcIsohf_NWbY4sSqeWe</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将每个房间编号为顶点，相邻房间之间连无向边。任意两点间恰有一条路径等价于所选边构成生成树。构造拉普拉斯矩阵，对角元为顶点度数，相邻顶点对应的非对角元为-1，其余为0。由矩阵树定理，删去最后一行一列后的行列式即为答案。模数10^9不是质数，采用辗转相除式消元，通过整倍数行减和交换消去主元下方元素，每次交换改变符号，最后计算对角元乘积并修正符号。</p></aside><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000000
+using namespace std;
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+int n,m,id;
+char mp[105][105];
+ll a[105][105],p[105][105];
+int det(int n)
+{
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+			a[i][j]=(a[i][j]+mod)%mod;
+    ll ans=1,f=1;
+    for(int i=1;i&lt;=n;i++)
+    {
+		for(int j=i+1;j&lt;=n;j++)
+		{
+			ll A=a[i][i],B=a[j][i];
+            while(B!=0)
+            {
+				ll t=A/B;A%=B;swap(A,B);
+                for(int k=i;k&lt;=n;k++)
+                    a[i][k]=(a[i][k]-t*a[j][k]%mod+mod)%mod;
+                for(int k=i;k&lt;=n;k++)
+                    swap(a[i][k],a[j][k]);
+				f=-f;
+			}
+		}
+		if(!a[i][i])return 0;
+		ans=ans*a[i][i]%mod;
+    }
+	if(f==-1)return (mod-ans)%mod;
+    return ans;
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%s&quot;,mp[i]+1);
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            if(mp[i][j]==&#x27;.&#x27;)p[i][j]=++id;
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            if(mp[i][j]==&#x27;.&#x27;)
+                for(int k=0;k&lt;4;k++)
+                {
+                    int x=i+xx[k],y=j+yy[k];
+                    if(x&lt;1||y&lt;1||x&gt;n||y&gt;m||mp[x][y]!=&#x27;.&#x27;)continue;
+                    int u=p[i][j],v=p[x][y];
+                    a[u][u]++;a[u][v]--;
+                }
+    printf(&quot;%d\n&quot;,det(id-1));
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6922" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-8207"><strong>徐锦洋</strong><small><a href="#comment-8207">2018-01-03 17:55</a></small><p>论文地址是什么啊</p><div class="old" id="comment-8208"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-8208">2018-01-03 20:56</a></small><p>原来链接挂了 周冬 《生成树的计数及其应用》</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

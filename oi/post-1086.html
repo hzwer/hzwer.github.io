@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1083」小白逛公园 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1086.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1083」小白逛公园</h1><div class="muted">2013-12-31 · AI 补解 · <a href="/oi/tags/segment-tree.html">线段树</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+小新经常陪小白去公园玩，也就是所谓的遛狗啦…在小新家附近有一条“公园路”，路的一边从南到北依次排着n个公园，小白早就看花了眼，自己也不清楚该去哪些公园玩了。
+
+一开始，小白就根据公园的风景给每个公园打了分-.-。小新为了省事，每次遛狗的时候都会事先规定一个范围，小白只可以选择第a个和第b个公园之间（包括a、b两个公园）选择<strong>连续</strong>的一些公园玩。小白当然希望选出的公园的分数总和尽量高咯。同时，由于一些公园的景观会有所改变，所以，小白的打分也可能会有一些变化。
+
+那么，就请你来帮小白选择公园吧。
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行，两个整数N和M，分别表示表示公园的数量和操作（遛狗或者改变打分）总数。
+
+接下来N行，每行一个整数，依次给出小白 开始时对公园的打分。
+
+接下来M行，每行三个整数。第一个整数K，1或2。K=1表示，小新要带小白出去玩，接下来的两个整数a和b给出了选择公园的范围（1≤a,b≤N， <strong>a可以大于b！</strong>）；K=2表示，小白改变了对某个公园的打分，接下来的两个整数p和s，表示小白对第p个公园的打分变成了s（1≤p≤N）。
+
+其中，1≤N≤500 000，1≤M≤100 000，所有打分都是绝对值不超过1000的整数。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+小白每出去玩一次，都对应输出一行，只包含一个整数，表示小白可以选出的公园得分和的最大值。
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入1[复制]</div>
+<div></div>
+<blockquote>
+<pre>5 3
+1 2 -3 4 5
+1 2 3
+2 2 -1
+1 2 3</pre>
+</blockquote>
+<div class="problem-label">样例输出1[复制]</div>
+<div></div>
+<blockquote>
+<pre>2
+-1</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>线段树每个节点维护区间和sum、最大非空前缀和lm、最大非空后缀和rm及最大非空子段和mx。合并左右区间时，mx取左右mx及左rm加右lm三者的最大值；lm取左lm与左sum加右lm的较大值，rm同理。叶节点四值均为自身分数，保证全负时也不选空段。单点修改后逐层合并，查询前交换逆序端点。原程序ask合并时漏写a.sum=g.sum+h.sum，应补上。每次操作O(log N)。</p></aside><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+struct data1{
+       int lm,rm,mx;
+       int sum;
+       int l,r;
+       }tree[2000001];
+int n,m;
+int a[500001];
+void update(int k)
+{
+     tree[k].sum=tree[k&lt;&lt;1].sum+tree[k&lt;&lt;1|1].sum;
+     tree[k].lm=max(tree[k&lt;&lt;1].lm,tree[k&lt;&lt;1].sum+tree[k&lt;&lt;1|1].lm);
+     tree[k].rm=max(tree[k&lt;&lt;1|1].rm,tree[k&lt;&lt;1].rm+tree[k&lt;&lt;1|1].sum);
+     tree[k].mx=max(max(tree[k&lt;&lt;1].mx,tree[k&lt;&lt;1|1].mx),tree[k&lt;&lt;1].rm+tree[k&lt;&lt;1|1].lm);
+ }
+void build(int k,int s,int t)
+{
+     tree[k].l=s;tree[k].r=t;
+     if(s==t){tree[k].sum=tree[k].lm=tree[k].rm=tree[k].mx=a[s];return;}
+     int mid=(s+t)&gt;&gt;1;
+     build(k&lt;&lt;1,s,mid);
+     build(k&lt;&lt;1|1,mid+1,t);
+     update(k);
+}
+data1 ask(int k,int p,int q)
+{
+    data1 g,h,a;
+    int l=tree[k].l,r=tree[k].r;
+    if(l==p&amp;&amp;q==r)return tree[k];
+    int mid=(l+r)&gt;&gt;1;
+    if(q&lt;=mid) return ask(k&lt;&lt;1,p,q);
+    else if(p&gt;mid) return ask(k&lt;&lt;1|1,p,q);
+    else{
+    g=ask(k&lt;&lt;1,p,mid);
+    h=ask(k&lt;&lt;1|1,mid+1,q);
+    a.mx=max(max(g.mx,h.mx),g.rm+h.lm);
+    a.rm=max(h.sum+g.rm,h.rm);
+    a.lm=max(g.lm,g.sum+h.lm);
+    return a;
+   }
+}
+void change(int k,int x,int y)
+{
+     int l=tree[k].l,r=tree[k].r;
+     if(l==r){tree[k].sum=tree[k].lm=tree[k].rm=tree[k].mx=y;return;}
+     int mid=(l+r)&gt;&gt;1;
+     if(x&lt;=mid)change(k&lt;&lt;1,x,y);
+     else if(x&gt;mid)change(k&lt;&lt;1|1,x,y);
+     update(k);
+ }
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+       scanf(&quot;%d&quot;,&amp;a[i]);
+    build(1,1,n);
+    for(int i=1;i&lt;=m;i++)
+    {
+            int t,x,y;
+            scanf(&quot;%d%d%d&quot;,&amp;t,&amp;x,&amp;y);
+            if(t==1)
+            {
+                    if(x&gt;y)swap(x,y);
+                    printf(&quot;%d\n&quot;,ask(1,x,y).mx);
+                    }
+            if(t==2) change(1,x,y);
+            }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1086" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

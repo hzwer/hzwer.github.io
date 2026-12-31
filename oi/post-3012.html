@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1115」[POI2009] 石子游戏Kam · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3012.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1115」[POI2009] 石子游戏Kam</h1><div class="muted">2014-05-13 · AI 补解 · <a href="/oi/tags/game-theory.html">博弈论</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>有N堆石子，除了第一堆外，每堆石子个数都不少于前一堆的石子个数。两人轮流操作 每次操作可以从一堆石子中移走任意多石子，但是要保证操作后仍然满足初始时的条件 谁没有石子可移时输掉游戏。问先手是否必胜。</div>
+<div class="problem-label">Input</div>
+<div>第一行u表示数据组数。 对于每组数据，第一行N表示石子堆数，第二行N个数ai表示第i堆石子的个数(a1&lt;=a2&lt;=……&lt;=an)。 1&lt;=u&lt;=10 1&lt;=n&lt;=1000 0&lt;=ai&lt;=10000</div>
+<div class="problem-label">Output</div>
+<div>u行，若先手必胜输出TAK，否则输出NIE。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>2
+2
+2 2
+3
+1 2 4
+
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>NIE
+TAK</span></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>令 a[0]=0，d[i]=a[i]-a[i-1]。从第 i 堆取走若干石子，相当于将 d[i] 中相同数量转移到 d[i+1]，若 i=n 则直接移出。只考虑下标与 n 同奇偶的差分项，其异或和为零时，任何操作都会改变其中恰好一项，使异或和非零；非零时可按 Nim 的策略减小某个选中项，使异或和归零，转移到下一项不影响结果。因此从 n 开始隔项异或差分，非零输出 TAK，否则输出 NIE。</p></aside><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int T,n,a[1001];
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		int ans=0;
+		n=read();
+		for(int i=1;i&lt;=n;i++)
+		    a[i]=read();
+		for(int i=n;i&gt;1;i-=2)
+		    ans^=(a[i]-a[i-1]);
+        if(n&amp;1)ans^=a[1];
+		if(ans)printf(&quot;TAK\n&quot;);
+		else printf(&quot;NIE\n&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3012" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

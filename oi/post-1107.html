@@ -1,0 +1,187 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1642」班长的任务 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1107.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1642」班长的任务</h1><div class="muted">2014-01-02 · AI 补解 · <a href="/oi/tags/tree-dp.html">树形 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">背景</div>
+<div>
+
+十八居士的毕业典礼（1）
+
+</div>
+</div>
+<div>
+<div class="problem-label">描述</div>
+<div>
+
+福州时代中学2009届十班同学毕业了，于是班长PRT开始筹办毕业晚会，但是由于条件有限，可能每个同学不能都去，但每个人都有一个权值，PRT希望来的同学们的权值总和最大。
+
+十班有一个周密的电话通知网络，它其实就是一棵树，根结点为班长PRT，由她来负责通知她的下线（也就是儿子节点），下线们继续通知自己的下线（不一定每个下线都要通知），任何人都可以不去：”
+为了使权值总和最大，班长想安排一下人，但是人数很多，人脑是难以应付的，所以她找到十八居士，让他编程用电脑解决。
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+输入第一行两个整数n，m表示有n位同学，至多只能去m位同学。(1&lt;=m&lt;=n)
+接下来2*n行，每两行代表一个同学的信息（如果这位同学没有子节点，就只有一行）。
+
+每个同学的第一行两个整数p，s，表示这位同学权值为p，子节点个数s；(-100&lt;=p&lt;=100)
+第二行s个整数，表示这位同学的子节点的编号。
+
+班长的编号一定为1。
+
+对于20%数据1&lt;=n&lt;=10
+对于60%数据1&lt;=n&lt;=100
+对于100%数据1&lt;=n&lt;=1000
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+输出一个整数，表示权值的最大值。
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入1[复制]</div>
+<div></div>
+<blockquote>
+<pre>8 5
+100 2
+2 3
+79 2
+4 5
+109 3
+6 7 8
+100 0
+100 0
+100 0
+101 0
+108 0</pre>
+</blockquote>
+<div class="problem-label">样例输出1[复制]</div>
+<div></div>
+<blockquote>
+<pre>518</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><p>正常做法80分</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按通知关系，选择某个同学必须先选择其所有祖先。对树进行先序遍历，记录序列list及各子树大小size。设f[i][j]为从序列第i项开始至多选j人的最大权值，令u=list[i]。选u则得到v[u]+f[i+1][j-1]，不选则必须跳过整棵子树，得到f[i+size[u]][j]，取两者最大值。倒序计算，令f[n+1][j]=f[i][0]=0，答案为f[1][m]。原第二份代码应扩充数组以容纳第n+1行，时间复杂度为O(nm)。</p></aside><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int n,m,v[1001],f[1001][1001];
+struct data
+{
+int l,r;
+}a[1005];
+void insert(int w,int c)
+{
+	int p=a[w].l;
+	if(a[w].l==0)a[w].l=c;
+	else
+	   {
+          while(a[p].r!=0)p=a[p].r;
+	      a[p].r=c;
+	   }
+}
+void doit(int w,int sh)
+{
+	int p;
+	if(w==0||sh==0){f[w][sh]=0;return;}
+	if(f[w][sh]!=-1)return;
+	doit(a[w].r,sh);
+	f[w][sh]=f[a[w].r][sh];
+	for(int k=0;k&lt;sh;k++)
+	   {
+              doit(a[w].l,k); 
+              doit(a[w].r,sh-1-k);
+	      f[w][sh]=max(f[w][sh],f[a[w].l][k]+f[a[w].r][sh-1-k]+v[w]);
+	   }
+}
+int main()
+{
+	int s;
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m); 
+    memset(f,-1,sizeof(f));
+	for(int i=1;i&lt;=n;i++)
+	   {
+            scanf(&quot;%d%d&quot;,&amp;v[i],&amp;s);
+	    while(s--)
+	       {
+                  int t;
+		  scanf(&quot;%d&quot;,&amp;t);
+                  insert(i,t);
+		   }
+	   }
+	doit(1,m);
+	printf(&quot;%d&quot;,f[1][m]);
+	return 0;
+}</code></pre></details><p>优解（m*n）</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,m;
+int v[1001],s[1001],a[1001][1001];
+int f[1001][1001];
+int list[1001],count[1001],q;
+int tree_traversal(int k)
+{
+    list[++q]=k;
+    if(s[k]==0){return ++count[k];}
+    for(int i=1;i&lt;=s[k];i++)count[k]+=tree_traversal(a[k][i]);
+    return ++count[k];
+}
+int main()
+{
+    memset(f,-127,sizeof(f));
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+       {
+              int t;scanf(&quot;%d%d&quot;,&amp;v[i],&amp;t);
+              while(t--)scanf(&quot;%d&quot;,&amp;a[i][++s[i]]);
+       }
+    tree_traversal(1);
+    for(int i=1;i&lt;=n;i++){f[i][0]=0;f[i][1]=v[list[i]];}
+    for(int i=n-1;i&gt;=0;i--)
+       for(int j=1;j&lt;=m;j++)
+    {
+        f[i][j]=max(f[i+1][j-1]+v[list[i]],f[i+count[list[i]]][j]);
+    }
+    int ans=-999999;
+    for(int i=1;i&lt;=m;i++)ans=max(ans,f[1][i]);
+    printf(&quot;%d&quot;,max(ans,0));
+    return 0;
+}</code></pre></details><p>参考论文《浅谈数据的合理组织》</p></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1107" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

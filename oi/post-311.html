@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>整数去位 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-311.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>整数去位</h1><div class="muted">2013-11-19 · AI 补解 · <a href="/oi/tags/greedy.html">贪心</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+键盘输入一个高精度的正整数N，去掉其中任意M个数字后剩下的数字按原左右次序将组成一个新的正整数。编程对给定的N和M寻找一种方案使得剩下的数字组成的新数最小。输出组成的新的正整数。
+输入数据均不需判错。如果去掉了某几个位后得到的新整数开头为0，保留0。
+输入：
+505
+1
+输出：
+05
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第一行为高精度正整数N（N的长度不超过10^6位）
+第二行为M（0&lt;=M&lt;=N的长度）
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+去掉M位后的最小新数。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>82386782 3</div>
+<div class="problem-label">样例输出</div>
+<div>23672</div>
+<div class="problem-label">提示</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>两份原程序反复扫描候选区间，最坏时间复杂度为O(n²)，且未显式处理剩余数字应全部删除的情况。可改用单调栈：从左到右读入数字，若仍有删除次数且栈顶大于当前数字，就不断弹出栈顶，每次消耗一次删除机会，然后将当前数字入栈。遍历结束后若仍有删除次数，从栈尾删去相应数量的数字。按栈底到栈顶的顺序输出，保留前导零。每个数字至多入栈、出栈各一次，时间复杂度为O(n)。</p></aside><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;string&gt;
+using namespace std;
+int main()
+{
+    string a;
+    int k,i=0,j;
+    bool pd=false;
+    cin&gt;&gt;a&gt;&gt;k;
+    int l=a.length();
+    while(k&gt;0)
+    {
+              for(j=i+1;j&lt;=i+k;j++)
+                 if(a[j]&lt;a[i]){k-=j-i;i=j;pd=true;break;}
+              if(!pd){cout&lt;&lt;a[i];i++;}
+              else pd=false;
+              }
+    while(i&lt;l)
+    {
+       cout&lt;&lt;a[i];
+       i++;
+       }
+    //system(&quot;pause&quot;);
+    return 0;
+}</code></pre></details><p>输入输出改了似乎也快不了</p><p>不知道大神都怎么做的</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int main()
+{
+    char str[1000001];
+    int a[1000001],k,i=0,j;
+    bool pd=0;
+    scanf(&quot;%s%d&quot;,str,&amp;k);
+    int l=strlen(str);
+    for(int i=0;i&lt;l;i++)a[i]=str[i]-&#x27;0&#x27;;
+    while(k&gt;0)
+    {
+              for(j=i+1;j&lt;=i+k;j++)
+                 if(a[j]&lt;a[i]){k-=j-i;i=j;pd=1;break;}
+              if(!pd){printf(&quot;%d&quot;,a[i]);i++;}
+              else pd=0;
+              }
+    while(i&lt;l)
+    {
+       printf(&quot;%d&quot;,a[i]);
+       i++;
+       }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-311" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3422"><strong>某学弟</strong><small><a href="#comment-3422">2015-12-28 20:29</a></small><p>作为一个初一学弟，话说今年czhou有讲的</p></div><div class="old" id="comment-67"><strong>沈浩天</strong><small><a href="#comment-67">2014-01-22 19:16</a></small><p>太神了！</p><div class="old" id="comment-68"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-68">2014-01-22 19:20</a></small><p>也得啊</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

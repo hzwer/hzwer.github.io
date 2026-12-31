@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」灵魂分流药剂 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1867.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」灵魂分流药剂</h1><div class="muted">2014-03-07 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">问题描述</div>
+皇家炼金师赫布瑞姆刚刚发明了一种用来折磨一切生物的新产品，灵魂分流药剂。灵魂分流药剂的妙处在于能够给服用者带来巨大的痛苦，但是却不会让服用者死去，而且可以阻止服用者的自杀。用它来对付敢于反对希尔瓦娜斯女王的狂徒们，简直是太精妙了。最近，侦察兵抓获了一个来自暴风城的人类探子，希尔瓦娜斯女王命令你用最痛苦的手段来折磨他。
+
+ 
+
+你拥有N瓶药剂，按照成分配比的不同装在M个箱子中。每瓶药剂的有以下参数：对服用者造成的肉体伤害w，精神伤害v，所属的箱子t，和对服用者造成的痛苦程度p。人类探子的生命值为A，意志力为B。你只能从每个箱子中最多拿取1瓶药剂喂给他。注意，喂给他的药剂造成的总肉体伤害不能超过他的生命值A，否则他会死去，总的精神伤害不能超过他的意志力B，否则他会精神崩溃，我们没有必要给一个精神崩溃的傻瓜制造那么多痛苦。在不让他死去而且没有精神崩溃的前提下，你要尽可能给他制造更多的痛苦。这是女王的命令，如果你敢以任何理由或原因没有完成，你的下场就和他一样！
+
+ 
+<div class="problem-label">输入格式</div>
+第1行：四个整数N,M,A,B，M个箱子的编号为1..M。
+
+第2行至第N+1行：第i+1行四个整数w,v,t,p表示第i瓶药剂的肉体伤害，精神伤害，所属箱子的编号，和造成的痛苦值。
+
+ 
+<div class="problem-label">输出格式</div>
+第1行：一个整数，表示能够造成的最大的痛苦值。
+
+ 
+<div class="problem-label">样例输入</div>
+5 3 20 20
+
+5 10 1 200
+
+10 5 1 100
+
+8 11 2 56
+
+10 10 2 50
+
+5 5 3 100
+
+ 
+<div class="problem-label">样例输出</div>
+300
+
+ 
+<div class="problem-label">数据规模</div>
+对于30%的数据
+
+N&lt;=30
+
+M&lt;=5
+
+ 
+
+对于100%的数据
+
+N&lt;=100
+
+M&lt;=10
+
+A,B&lt;=100</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>采用二维费用分组背包，按箱子将药剂分组。设f[i][j]为两种伤害上限分别为i、j时的最大痛苦值，初始为0。依次处理各箱，倒序枚举两种容量，再枚举箱内药剂。若容量足够，用f[i-w][j-v]+p更新f[i][j]，保留原值表示不选。若允许零伤害，原程序应枚举到容量0，并使用上一组的状态副本转移，防止同组重复选择。答案为f[A][B]，时间复杂度为O(NAB)。</p></aside><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+using namespace std;
+int n,m,a,b,ans;
+int s[11][101],w[101],v[101],p[101],f[101][101];
+int main()
+{
+	//freopen(&quot;soultap.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;soultap.out&quot;,&quot;w&quot;,stdout);
+	scanf(&quot;%d%d%d%d&quot;,&amp;n,&amp;m,&amp;a,&amp;b);
+	for(int i=1;i&lt;=n;i++)
+	{
+		int t;
+		scanf(&quot;%d%d%d%d&quot;,&amp;w[i],&amp;v[i],&amp;t,&amp;p[i]);
+		s[t][0]++;
+		s[t][s[t][0]]=i;
+	}
+	for(int k=1;k&lt;=m;k++)
+	   for(int i=a;i&gt;0;i--)
+	      for(int j=b;j&gt;0;j--)
+	          for(int l=1;l&lt;=s[k][0];l++)
+	{
+		int t=s[k][l];
+		if(i&lt;w[t]||j&lt;v[t])continue;
+		f[i][j]=max(f[i][j],f[i-w[t]][j-v[t]]+p[t]);
+		if(f[i][j]&gt;ans)ans=f[i][j];
+	}
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1867" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-7297"><strong>zjq</strong><small><a href="#comment-7297">2017-04-28 13:11</a></small><p>二维费用的多重背包水题。。。</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

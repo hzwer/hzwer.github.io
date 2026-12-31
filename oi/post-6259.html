@@ -1,0 +1,145 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2004」[HNOI2010] Bus 公交线路 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6259.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2004」[HNOI2010] Bus 公交线路</h1><div class="muted">2015-01-31 · AI 补解 · <a href="/oi/tags/bitmask-dp.html">状压 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>小Z所在的城市有N个公交车站，排列在一条长(N-1)km的直线上，从左到右依次编号为1到N，相邻公交车站间的距离均为1km。 作为公交车线路的规划者，小Z调查了市民的需求，决定按下述规则设计线路： 1． 设共K辆公交车，则1到K号站作为始发站，N-K+1到N号台作为终点站。 2． 每个车站必须被一辆且仅一辆公交车经过（始发站和终点站也算被经过）。 3． 公交车只能从编号较小的站台驶往编号较大的站台。 4． 一辆公交车经过的相邻两个站台间距离不得超过Pkm。 在最终设计线路之前，小Z想知道有多少种满足要求的方案。由于答案可能很大，你只需求出答案对30031取模的结果。</div>
+<div class="problem-label">Input</div>
+<div>仅一行包含三个正整数N K P，分别表示公交车站数，公交车数，相邻站台的距离限制。</div>
+<div class="problem-label">Output</div>
+<div>仅包含一个整数，表示满足要求的方案数对30031取模的结果。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>样例一：10 3 3
+样例二：5 2 3
+样例三：10 2 4
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>1
+3
+81
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+「样例说明」
+样例一的可行方案如下：
+(1,4,7,10)，(2,5,8)，(3,6,9)
+样例二的可行方案如下：
+(1,3,5)，(2,4)
+(1,3,4)，(2,5)
+(1,4)，(2,3,5)
+「数据规模」
+40% N&lt;=1000
+100% 1&lt;n&lt;109，1&lt;p&lt;=10，k&lt;n，1&lt;k&lt;=p
+
+</div></div></details><p>参见ydc博客</p><p>http://ydcydcy1.blog.163.com/blog/static/21608904020131220135392/</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>从左向右扫描，用P位二进制数表示接下来P个站中已确定由公交车到达的站，最高位对应当前站。合法状态恰有K个1且最高位为1。处理当前站时，左移并去掉溢出的最高位，再任选一个0置1，表示安排该车的下一站。代码用异或判断是否恰好新增一位。初态和终态均为最高K位为1，对应编号1。将转移矩阵快速幂至N-K次，取第1行第1列，模30031。原程序输出long long应使用%lld。</p></aside><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define mod 30031
+#define inf 1000000000
+#define rad 100000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[20];
+int n,K,P,cnt;
+int v[205];
+struct M{
+	ll v[205][205];
+	M(){
+		memset(v,0,sizeof(v));
+	}
+	friend M operator*(M a,M b){
+		M c;
+		for(int i=1;i&lt;=cnt;i++)
+			for(int j=1;j&lt;=cnt;j++)
+			{
+				for(int k=1;k&lt;=cnt;k++)
+					c.v[i][j]+=a.v[i][k]*b.v[k][j];
+				c.v[i][j]%=mod;
+			}
+		return c;
+	}
+	friend M operator^(M a,int b){
+		M ans;
+		for(int i=1;i&lt;=cnt;i++)ans.v[i][i]=1;
+		for(int i=b;i;i&gt;&gt;=1,a=a*a)
+			if(i&amp;1)ans=ans*a;
+		return ans;
+	}
+}a,b,ans;
+int lowbit(int x)
+{
+	return x&amp;(-x);
+}
+void dfs(int now,int num,int sta)
+{
+	if(num==K)
+	{
+		v[++cnt]=sta;
+		return;
+	}
+	for(int i=now-1;i;i--)
+		dfs(i,num+1,sta+bin[i-1]);
+}
+void pre()
+{
+	for(int i=1;i&lt;=cnt;i++)
+		for(int j=1;j&lt;=cnt;j++)
+		{
+			int x=(v[i]&lt;&lt;1)^bin[P]^v[j];
+			if(x==lowbit(x))
+			    b.v[i][j]=1;
+		}
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read();K=read();P=read();
+	dfs(P,1,bin[P-1]);
+	pre();
+	ans.v[1][1]=1;
+	M t=b^(n-K);
+	ans=ans*t;
+	printf(&quot;%d\n&quot;,ans.v[1][1]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6259" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

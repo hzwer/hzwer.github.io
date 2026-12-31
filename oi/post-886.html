@@ -1,0 +1,199 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ2892」Tunnel Warfare · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-886.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ2892」Tunnel Warfare</h1><div class="muted">2013-12-25 · AI 补解 · <a href="/oi/tags/treap.html">Treap</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+<div>
+
+During the War of Resistance Against Japan, tunnel warfare was carried out extensively in the vast areas of north China Plain. Generally speaking, villages connected by tunnels lay in a line. Except the two at the ends, every village was directly connected with two neighboring ones.
+
+Frequently the invaders launched attack on some of the villages and destroyed the parts of tunnels in them. The Eighth Route Army commanders requested the latest connection state of the tunnels and villages. If some villages are severely isolated, restoration of connection must be done immediately!
+
+</div>
+Input
+<div>
+
+The first line of the input contains two positive integers <i>n</i> and <i>m</i> (<i>n</i>, <i>m</i> ≤ 50,000) indicating the number of villages and events. Each of the next <i>m</i> lines describes an event.
+
+There are three different events described in different format shown below:
+<ol>
+<li>D x: The <i>x</i>-th village was destroyed.</li>
+<li>Q x: The Army commands requested the number of villages that <i>x</i>-th village was directly or indirectly connected with including itself.</li>
+<li>R: The village destroyed last was rebuilt.</li>
+</ol>
+ 
+
+</div>
+Output
+<div>
+
+Output the answer to each of the Army commanders’ request in order on a separate line.
+
+</div>
+Sample Input
+<pre>7 9
+D 3
+D 6
+D 5
+Q 4
+Q 5
+R
+Q 4
+R
+Q 4</pre>
+Sample Output
+<pre>1
+0
+2
+4</pre>
+Hint
+<div>
+
+An illustration of the sample input:
+<pre>      OOOOOOO
+
+D 3   OOXOOOO
+
+D 6   OOXOOXO
+
+D 5   OOXOXXO
+
+R     OOXOOXO
+
+R     OOXOOOO</pre>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用 Treap 维护所有被破坏的村庄编号，另用栈记录破坏顺序。破坏时插入编号并压栈，恢复时弹栈并删除对应节点。查询 x 时，寻找不大于 x 的最大编号 s 和不小于 x 的最小编号 t，缺失时分别取 0 和 n+1。若 x 已被破坏则答案为 0，否则为 t-s-1。每次操作期望 O(log n)。原程序删除节点时应直接判断左右儿子是否为空，避免编号相乘溢出。</p></aside><details class="code"><summary>展开代码 · 112 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;ctime&gt;
+#include&lt;cstdlib&gt;
+using namespace std;
+struct data{
+       int l,r,num;
+       int w,rnd;
+       }tree[80001];
+int n,m;
+int sz,root=0;
+int s,t;
+int d[50001];
+void rturn(int &amp;t)
+{
+     int k=tree[t].l;
+     tree[t].l=tree[k].r;
+     tree[k].r=t;
+     t=k;
+ }
+void lturn(int &amp;t)
+{
+   int k=tree[t].r;
+   tree[t].r=tree[k].l;
+   tree[k].l=t;
+   t=k;
+}
+void insert(int &amp;w,int x)
+{
+     if(w==0)
+     {
+             sz++;
+             w=sz;
+             tree[w].num=x;
+             tree[w].w=1;
+             tree[w].rnd=rand();
+             return;
+     }
+     if(x==tree[w].num)
+     {tree[w].w++;return;}
+     else if(x&lt;tree[w].num)
+     {
+          insert(tree[w].l,x);
+          if(tree[tree[w].l].rnd&lt;tree[w].rnd)
+          rturn(w);
+          }
+     else if(x&gt;tree[w].num)
+     {
+          insert(tree[w].r,x);
+          if(tree[tree[w].r].rnd&lt;tree[w].rnd)
+          lturn(w);
+          }
+ }
+void del(int &amp;w,int x)
+{
+     if(tree[w].num==x)
+     {
+        if(tree[w].w&gt;1)
+        {tree[w].w--;return;}
+        if(tree[w].l*tree[w].r==0)w=tree[w].l+tree[w].r;
+        else if(tree[tree[w].l].rnd&lt;tree[tree[w].r].rnd)
+        {
+           rturn(w);
+           del(w,x);
+        }
+        else if(tree[tree[w].l].rnd&gt;=tree[tree[w].r].rnd)
+        {
+           lturn(w);
+           del(w,x);
+        }
+        return;
+        }
+        else if(tree[w].num&lt;x)
+        del(tree[w].r,x);
+        else del(tree[w].l,x);
+}
+void find(int &amp;w,int x)
+{
+    if(w==0)return;
+    if(tree[w].num&gt;=x&amp;&amp;tree[w].num&lt;t)t=tree[w].num;
+    if(tree[w].num&lt;=x&amp;&amp;tree[w].num&gt;s)s=tree[w].num;
+    if(tree[w].num&lt;x)find(tree[w].r,x);
+    else find(tree[w].l,x);
+}
+int main()
+{
+    srand(time(0));
+    cin&gt;&gt;n&gt;&gt;m;
+    char ch;
+    int a;
+    for(int i=1,j=0;i&lt;=m;i++)
+    {
+            cin&gt;&gt;ch;
+            if(ch==&#x27;D&#x27;)
+            {
+                       scanf(&quot;%d&quot;,&amp;a);
+                       insert(root,a);
+                       j++;
+                       d[j]=a;
+                       }
+            if(ch==&#x27;R&#x27;){del(root,d[j]);j--;}
+            if(ch==&#x27;Q&#x27;)
+            {
+                       scanf(&quot;%d&quot;,&amp;a);
+                       s=0;t=n+1;
+                       find(root,a);
+                       if(s==a&amp;&amp;t==a)printf(&quot;0\n&quot;);
+                       else printf(&quot;%d\n&quot;,t-s-1);
+                       }
+            }
+    return 0;
+}</code></pre></details><p>为学习平衡树而写，tree中的w在本题中没有用（不会重复破坏）</p></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-886" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

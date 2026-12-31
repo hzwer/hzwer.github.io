@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2001最大公约数和最小公倍数问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-199.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2001最大公约数和最小公倍数问题</h1><div class="muted">2013-11-12 · AI 补解 · <a href="/oi/tags/gcd-lcm.html">GCD 与 LCM</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+　　输入二个正整数x0,y0(2&lt;=x0&lt;100000,2&lt;=y0&lt;=1000000),求出满足下列条件的P,Q的个数。
+条件:
+1、P，Q是正整数
+2、要求P，Q以x0为最大公约数，以y0为最小公倍数。
+试求:满足条件的所有可能的两个正整数的个数。
+样例
+输入:x0=3   yo=60
+输出:4
+说明(不用输出)此时的  P  Q  分别为:
+3   60
+15   12
+12   15
+60    3
+所以:满足条件的所有可能的两个正整数的个数共4种.
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入只有一行，为两个正整数x0和y0。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出只有一行，为满足条件的所有可能的两个正整数的个数。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>3 60</div>
+<div class="problem-label">样例输出</div>
+<div>4</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>若 y₀ 不是 x₀ 的倍数，无解。否则令 P=x₀a、Q=x₀b，要求 a、b 互质且 ab=y₀/x₀。因此每个质因子的整份幂次必须全部分给 a 或全部分给 b。若不同质因子有 k 个，有序对就有 2ᵏ 种。原代码最后的 k×2 应改为 2ᵏ；特别地，x₀=y₀ 时答案为 1。</p></aside><details class="code"><summary>展开代码 · 16 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+    int x0,y0,x,i=2,k=0;
+    cin&gt;&gt;x0&gt;&gt;y0;
+    if(y0%x0!=0){cout&lt;&lt;0;return 0;}
+    x=y0/x0;
+    while(x!=1)
+        {
+            while(x%i!=0)i++;k++;
+            while(x%i==0)x/=i;
+        }
+    cout&lt;&lt;k*2;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-199" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-8387"><strong>Boxer</strong><small><a href="#comment-8387">2019-07-26 00:21</a></small><p>虽然不知道用hzwer你的代码也可以过测试点（可能是太水了）
+但是我觉得最后输出是不是应该是2^k而不是2*k？？？
+（可能是大佬疏忽了）</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

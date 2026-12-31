@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ9」佳佳的魔法照片 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-797.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「RQNOJ9」佳佳的魔法照片</h1><div class="muted">2013-12-20 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述
+
+[题目背景]
+
+如果你看过《哈利·波特》，你就会知道魔法世界里的照片是很神奇的。也许是因为小魔法师佳佳长的
+
+太帅，很多人都找他要那种神奇的魔法照片，而且还都要佳佳和他的MM的合照。那些照片可是非常珍贵的，他到底应该把照片给谁呢？
+
+[题目描述]
+
+一共有n个人（以1--n编号）向佳佳要照片，而佳佳只能把照片给其中的k个人。佳佳按照与他们的关系好坏的程度给每个人赋予了一个初始权值W[i]。然后将初始权值从大到小进行排序，每人就有了一个序号D[i]（取值同样是1--n）。按照这个序号对10取模的值将这些人分为10类。也就是说定义每个人的类别序号C[i]的值为(D[i]-1) mod 10 +1，显然类别序号的取值为1--10。第i类的人将会额外得到E[i]的权值。你需要做的就是求出加上额外权值以后，最终的权值最大的k个人，并输出他们的编号。权值都是正整数。在排序中，如果两人的W[i]相同，编号小的优先。
+<div>输入格式共三行：
+
+第一行输出用空格隔开的两个整数，分别是n和k。
+
+第二行给出了10个正整数，分别是E[1]到E[10]。
+
+第三行给出了n个正整数，第i个数表示编号为i的人的权值W[i]。
+
+</div>
+<div>输出格式只需输出一行用空格隔开的k个整数，分别表示最终的W[i]从高到低的人的编号。
+
+</div>
+<div>样例输入</div>
+<div>
+<pre>10 10
+1 2 3 4 5 6 7 8 9 10
+2 4 6 8 10 12 14 16 18 20</pre>
+样例输出
+<pre>10 9 8 7 6 5 4 3 2 1</pre></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>记录每个人的原编号和初始权值，先按权值降序、编号升序排序。排序后第 i 名所属类别为 (i-1) mod 10+1，将该类别的额外权值加到对应人的权值上。全部加分完成后，按相同规则再次排序，依次输出前 k 人的原编号。两次排序的总时间复杂度为 O(n log n)。</p></aside><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+struct data
+{
+       int num,w,d;
+       }a[5000001];
+inline bool cp(data a,data b)
+{
+    return (a.w==b.w)?a.num&lt;b.num:a.w&gt;b.w;
+}
+int main()
+{
+	int n,k,e[11];
+	cin&gt;&gt;n&gt;&gt;k;
+	for(int i=1;i&lt;=10;i++)
+	   cin&gt;&gt;e[i];
+	for(int i=1;i&lt;=n;i++)
+	{
+            a[i].num=i;
+            cin&gt;&gt;a[i].w;
+            }
+    sort(a+1,a+n+1,cp);
+    for(int i=1;i&lt;=n;i++)
+            a[i].w+=e[(i-1)%10+1];
+    sort(a+1,a+n+1,cp);
+    for(int i=1;i&lt;=k;i++) 
+    {
+       cout&lt;&lt;a[i].num&lt;&lt;&#x27; &#x27;;
+       }   
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-797" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

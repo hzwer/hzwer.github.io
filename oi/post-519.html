@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>铁轨 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-519.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>铁轨</h1><div class="muted">2013-11-27 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body">来源：
+<div class="problem-label">题目描述</div>
+<div>
+
+    某城市有一个火车站，铁轨铺设如图所示。有n节车厢从A方向驶入车站，按进站顺序编号为1~n。你的任务是让它们按照某种特定的顺序进入B方向的铁轨并驶出车站。为了重组车厢，你可以借助中转站C。这是一个可以停放任意多节车厢的车站，但由于末端封顶，驶入C的车厢必须按照相反的顺序驶出C。对于每个车厢，一旦从A移入C，就不能再回到A了；一旦从C移入B，就不能回到C了。换句话说，在任意时刻，只有两种选择：A--&gt;C和C--&gt;B。
+现在请你编写一个程序，对于输入指定进入B方向的铁轨并驶出车站的顺序，判断是否可行。
+
+<span class="picture-note">〔旧稿仅存图片引用〕</span>
+</div>
+<div class="problem-label">代码</div>
+ 
+<div>
+
+输入可能有多组数据，每组数据的第一行为一个整数N（N&lt;=1000)，第二有N个整数，分别为指定的进入B方向铁轨并驶出车站的顺序。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+对于每组数据，输出仅有一行，如果可以按指定的顺序驶出车站，则输出Yes，否则输出No。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>5 5 4 1 2 3 5 1 2 3 4 5 6 6 5 4 3 2 1</div>
+<div class="problem-label">样例输出</div>
+<div>No Yes Yes</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用栈模拟中转站，依次将编号为 1 至 n 的车厢压栈，用 j 指向下一个需要驶出的车厢。每次压栈后，只要栈非空且栈顶等于 a[j]，就弹栈并递增 j。此时若不立即出栈，后续车厢反而会挡住目标车厢。全部入栈操作结束后，栈空则输出 Yes，否则输出 No。判断时应先检查 top&gt;0 和 j&lt;=n，再访问数组。时间复杂度为 O(n)。</p></aside><details class="code"><summary>展开代码 · 22 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int sk[1001],a[1001];
+int main()
+{
+	int top,n;
+    while(cin&gt;&gt;n)
+	{
+	top=0;
+	for(int i=1;i&lt;=n;i++)
+	   cin&gt;&gt;a[i];
+        for(int i=1,j=1;i&lt;=n;i++)
+       {
+	   sk[++top]=i;
+	   while(sk[top]==a[j]&amp;&amp;top&gt;0&amp;&amp;j&lt;=n)
+       {top--;j++;}//注意栈顶&gt;0且出栈个数&lt;=n，或者可以每次清空数组
+}
+    if(top==0)cout&lt;&lt;&quot;Yes&quot;&lt;&lt;endl;//如果栈空
+    else cout&lt;&lt;&quot;No&quot;&lt;&lt;endl;
+}
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-519" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

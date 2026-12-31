@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF252 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-252.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF252</h1><div class="muted">2014-06-19 · Codeforces · <a href="/oi/tags/simulation.html">模拟</a></div><div class="jump"><a href="#a">A</a></div>
+<div class="prose"><h2 id="a">A. Valera and Antique Items <a class="problem" href="https://codeforces.com/contest/252/problem/A">原题 ↗</a></h2><small>2014-06-19 · <a href="/oi/tags/simulation.html">模拟</a></small><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按编号依次处理每位卖家，枚举其所有商品。只要存在当前价格严格小于预算 v 的商品，就能加价成交，将该卖家的编号加入答案。用 flag 保证同一卖家只记录一次，找到可购买商品后仍须读完该卖家的剩余价格。最后输出人数及编号，天然满足升序要求。时间复杂度为 O(∑kᵢ)。</p></aside><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int ans[55];
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x=read();bool flag=0;
+		for(int j=1;j&lt;=x;j++)
+		{
+			int y=read();
+			if(y&lt;m&amp;&amp;!flag){ans[++ans[0]]=i;flag=1;}
+		}
+	}
+	printf(&quot;%d\n&quot;,ans[0]);
+	for(int i=1;i&lt;=ans[0];i++)
+	    printf(&quot;%d &quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / cf-252" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

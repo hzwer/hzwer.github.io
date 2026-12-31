@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP1999拦截导弹 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-631.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP1999拦截导弹</h1><div class="muted">2013-12-01 · AI 补解 · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述
+
+某国为了防御敌国的导弹袭击，发展出一种导弹拦截系统。但是这种导弹拦截系统有一个缺陷：虽然它的第一发炮弹能够到达任意的高度，但是以后每一发炮弹都不能高于前一发的高度。某天，雷达捕捉到敌国的导弹来袭。由于该系统还在试用阶段，所以只有一套系统，因此有可能不能拦截所有的导弹。
+<div>输入格式输入数据为两行， 
+
+第一行为导弹的数目N(n&lt;=1000)
+
+第二行导弹依次飞来的高度，所有高度值均为不大于30000的正整数。
+
+</div>
+<div>输出格式输出只有一行是这套系统最多能拦截的导弹数和要拦截所有导弹最少要配备这种导弹拦截系统的套数。两个数据之间用一个空格隔开. 
+
+</div>
+<div>样例输入</div>
+<div>
+
+8
+389 207 155 300 299 170 158 65
+
+样例输出
+
+6 2
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>第一问求最长不升子序列。best[j]表示长度为j的不升子序列能取得的最大末尾高度，令best[0]为无穷大。对每个高度h，从大到小找到最大的满足best[j]≥h的j，更新best[j+1]=h。第二问用ht按升序维护各系统最后一次拦截的高度，每次选择其中不低于h的最小高度并替换为h，若不存在则新增系统。该贪心尽量保留较高的拦截能力，所得系统数等于最长严格上升子序列长度。</p></aside><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int n;
+int h[1001],ht[1001],best[1001];
+int ans=0;
+int main()
+{
+	cin&gt;&gt;n;
+	for(int i=1;i&lt;=n;i++)
+	   cin&gt;&gt;h[i];
+    best[0]=0x7fffffff;
+    for(int i=1;i&lt;=n;i++)
+    	for(int j=ans;j&gt;=0;j--)
+    	   if(best[j]&gt;=h[i]){best[j+1]=h[i];ans=max(ans,j+1);break;}
+    cout&lt;&lt;ans;
+    ans=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+       for(int j=0;j&lt;=ans;j++)
+          {
+          	 if(ht[j]&gt;=h[i]){ht[j]=h[i];break;}
+          }
+          if(ht[ans]&lt;h[i])ht[++ans]=h[i];
+    }
+    cout&lt;&lt;&#x27; &#x27;&lt;&lt;ans;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-631" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

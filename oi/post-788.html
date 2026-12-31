@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1190」繁忙的都市 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-788.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1190」繁忙的都市</h1><div class="muted">2013-12-20 · AI 补解 · <a href="/oi/tags/kruskal.html">Kruskal</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+城市C是一个非常繁忙的大都市，城市中的道路十分的拥挤，于是市长决定对其中的道路进行改造。城市C的道路是这样分布的：城市中有n个交叉路口，有些交叉路口之间有道路相连，两个交叉路口之间最多有一条道路相连接。这些道路是双向的，且把所有的交叉路口直接或间接的连接起来了。每条道路都有一个分值，分值越小表示这个道路越繁忙，越需要进行改造。但是市政府的资金有限，市长希望进行改造的道路越少越好，于是他提出下面的要求：
+1．改造的那些道路能够把所有的交叉路口直接或间接的连通起来。
+
+2．在满足要求1的情况下，改造的道路尽量少。
+
+3．在满足要求1、2的情况下，改造的那些道路中分值最大的道路分值尽量小。
+
+任务：作为市规划局的你，应当作出最佳的决策，选择那些道路应当被修建。
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行有两个整数n,m表示城市有n个交叉路口，m条道路。接下来m行是对每条道路的描述，u, v, c表示交叉路口u和v之间有道路相连，分值为c。(1≤n≤300，1≤c≤10000)
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+两个整数s, max，表示你选出了几条道路，分值最大的那条道路的分值是多少。
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<div></div>
+<blockquote>
+<pre>4 5
+1 2 3
+1 4 5
+2 4 7
+2 3 6
+3 4 8</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<div></div>
+<blockquote>
+<pre>3 6</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>连通 n 个路口至少需要 n-1 条道路，因此只需寻找最大边权尽量小的生成树。按分值升序排序所有道路，用并查集维护连通块，仅在两个端点属于不同连通块时选取该边并合并。首次连通全图时，最后选取的边权就是最小可能的最大分值，因为只用更小的边仍无法连通。输出 n-1 和该分值。原程序的边数组应按 m 动态分配，避免道路数超过 10000 时越界。</p></aside><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+struct data{
+	int x,y,v;
+}e[10001];
+int ft[301],ans=0;
+inline bool cp(data a,data b)
+{
+	return a.v&lt;b.v;
+}
+int find(int x)
+{
+	if(x!=ft[x])ft[x]=find(ft[x]);
+	return ft[x];
+}
+void un(int x,int y,int v)
+{
+	int p=find(x),q=find(y);
+	if(p!=q){ft[p]=q;ans=max(ans,v);}
+}
+int main()
+{
+	int n,m;
+	cin&gt;&gt;n&gt;&gt;m;
+	for(int i=1;i&lt;=m;i++)
+    cin&gt;&gt;e[i].x&gt;&gt;e[i].y&gt;&gt;e[i].v;
+    for(int i=1;i&lt;=n;i++)
+       ft[i]=i;
+    sort(e+1,e+m+1,cp);
+    for(int i=1;i&lt;=m;i++)
+       un(e[i].x,e[i].y,e[i].v);
+    cout&lt;&lt;n-1&lt;&lt;&#x27; &#x27;&lt;&lt;ans;
+    return 0;	
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-788" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

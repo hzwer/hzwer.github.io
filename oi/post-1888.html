@@ -1,0 +1,160 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「网络流24题」圆桌聚餐 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1888.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「网络流24题」圆桌聚餐</h1><div class="muted">2014-03-08 · AI 补解 · <a href="/oi/tags/max-flow.html">最大流</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">«问题描述： 
+
+假设有来自m 个不同单位的代表参加一次国际会议。每个单位的代表数分别为 
+
+ri(i=1,2,3...m), 。会议餐厅共有n张餐桌，每张餐桌可容纳c i(i=1,2...n) 个代表就餐。 
+
+为了使代表们充分交流，希望从同一个单位来的代表不在同一个餐桌就餐。试设计一个算法， 
+
+给出满足要求的代表就餐方案。 
+
+«编程任务： 
+
+对于给定的代表数和餐桌数以及餐桌容量，编程计算满足要求的代表就餐方案。 
+
+«数据输入： 
+
+由文件roundtable.in提供输入数据。文件第1行有2 个正整数m和n，m表示单位数，n表 
+
+示餐桌数，1&lt;=m&lt;=150, 1&lt;=n&lt;=270。文件第2 行有m个正整数，分别表示每个单位的代表 
+
+数。文件第3 行有n个正整数，分别表示每个餐桌的容量。 
+
+«结果输出: 
+
+程序运行结束时，将代表就餐方案输出到文件roundtable.out中。如果问题有解，在文件第 
+
+1 行输出1，否则输出0。接下来的m行给出每个单位代表的就餐桌号。如果有多个满足要 
+
+求的方案，只要输出1 个方案。 
+
+输入文件示例 输出文件示例 
+
+roundtable.in 
+
+ 
+<pre>4 5
+4 5 3 5
+3 5 2 6 4</pre>
+roundtable.out 
+<pre>1
+1 2 4 5
+1 2 3 4 5
+2 4 5
+1 2 3 4 5</pre>
+本题在cojs.tk评测 
+
+1、从S向每个Xi顶点连接一条容量为该单位人数的有向边。
+
+2、从每个Yi顶点向T连接一条容量为该餐桌容量的有向边。
+
+3、X集合中每个顶点向Y集合中每个顶点连接一条容量为1的有向边。
+
+求网络最大流，如果最大流量等于所有单位人数之和，则存在解，否则无解。对于每个单位，从X集合对应点出发的所有满流边指向的Y集合的顶点就是该单位人员的安排情况（一个可行解）。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>建立最大流网络：源点向每个单位连容量为该单位人数的边，每个单位向每张餐桌连容量为1的边，每张餐桌向汇点连容量为其座位数的边。中间边容量为1保证同单位代表不会同桌。用Dinic算法求最大流，若流量小于代表总数则无解，否则输出1，并逐个单位找出流量为1的单位到餐桌的边，输出对应桌号。恢复方案时应只检查通向餐桌的正向边。</p></aside><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define T 1001
+using namespace std;
+int head[1005],q[1005],h[1005];
+int m,n,cnt=1,ans;
+struct data{int to,next,v;}e[500001];
+void ins(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];e[cnt].v=w;head[u]=cnt;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,0);}
+bool bfs()
+{
+     int t=0,w=1,i,now;
+     memset(h,-1,sizeof(h));
+     q[0]=0;h[0]=0;
+     while(t&lt;w)
+     {
+               now=q[t];t++;i=head[now];
+               while(i)
+               {
+                       if(e[i].v&amp;&amp;h[e[i].to]==-1)
+                       {
+                                                 h[e[i].to]=h[now]+1;
+                                                 q[w++]=e[i].to;
+                                                 }
+                       i=e[i].next;
+                       }
+               }
+    return h[T]==-1? 0:1;
+ }
+int dfs(int x,int f)
+{
+    if(x==T)return f;
+    int w,used=0,i;
+    i=head[x];
+    while(i)
+    {
+            if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+            {
+                                          w=f-used;
+                                          w=dfs(e[i].to,min(w,e[i].v));
+                                          e[i].v-=w;
+                                          e[i^1].v+=w;
+                                          used+=w;
+                                          if(used==f)return f;
+                                          }
+            i=e[i].next;
+            }
+    if(!used)h[x]=-1;
+    return used;
+}
+void dinic(){while(bfs())ans-=dfs(0,inf);}
+int main()
+{
+    //freopen(&quot;roundtable.in&quot;,&quot;r&quot;,stdin);
+    //freopen(&quot;roundtable.out&quot;,&quot;w&quot;,stdout);
+    scanf(&quot;%d%d&quot;,&amp;m,&amp;n);int x;
+    for(int i=1;i&lt;=m;i++){scanf(&quot;%d&quot;,&amp;x);insert(0,i,x);ans+=x;}
+    for(int i=1;i&lt;=n;i++){scanf(&quot;%d&quot;,&amp;x);insert(m+i,T,x);}
+    for(int i=1;i&lt;=m;i++)
+       for(int j=1;j&lt;=n;j++)
+          insert(i,m+j,1);
+    dinic();
+    if(ans){printf(&quot;0&quot;);return 0;}
+    printf(&quot;1\n&quot;);
+    for(int i=1;i&lt;=m;i++)
+    {
+            int t=head[i];
+            while(t)
+            {
+                    if(!e[t].v)printf(&quot;%d &quot;,e[t].to-m);
+                    t=e[t].next;
+                    }
+            printf(&quot;\n&quot;);
+            }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1888" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3419"><strong>唯我独尊</strong><small><a href="#comment-3419">2015-12-28 11:39</a></small><p>cojs.TK怎么找不到网址。。</p><div class="old" id="comment-3420"><strong>zxcvbnm</strong><small><a href="#comment-3420">2015-12-28 12:21</a></small><p>http://www.cojs.tk/cogs/index.php</p><div class="old" id="comment-3421"><strong>唯我独尊</strong><small><a href="#comment-3421">2015-12-28 14:35</a></small><p>谢谢</p></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

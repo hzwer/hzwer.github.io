@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1031」[JSOI2007] 字符加密Cipher · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2918.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1031」[JSOI2007] 字符加密Cipher</h1><div class="muted">2014-05-05 · AI 补解 · <a href="/oi/tags/suffix-array.html">后缀数组</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+喜欢钻研问题的JS 同学，最近又迷上了对加密方法的思考。一天，他突然想出了一种他认为是终极的加密办法：把需要加密的信息排成一圈，显然，它们有很多种不同的读法。例如下图，可以读作： <span class="picture-note">〔旧稿仅存图片引用：1.jpg〕</span> JSOI07 SOI07J OI07JS I07JSO 07JSOI 7JSOI0 把它们按照字符串的大小排序： 07JSOI 7JSOI0 I07JSO JSOI07 OI07JS SOI07J 读出最后一列字符：I0O7SJ，就是加密后的字符串（其实这个加密手段实在很容易破解，鉴于这是突然想出来的，那就^^）。但是，如果想加密的字符串实在太长，你能写一个程序完成这个任务吗？
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入文件包含一行，欲加密的字符串。注意字符串的内容不一定是字母、数字，也可以是符号等。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出一行，为加密后的字符串。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span><span>JSOI07</span></span> 
+
+</div>
+<div class="problem-label">Sample Output</div>
+<div><span><span>I0O7SJ</span></span>数据规模
+对于40%的数据字符串的长度不超过10000。
+对于100%的数据字符串的长度不超过100000。
+
+</div></div></details><p>有时候你需要一个善良的学长...</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设原串长度为 n。把它复制一遍接在末尾，前 n 个位置各自开始的长为 n 的子串，正好对应所有循环移位。对双倍串建立后缀数组，按字典序遍历起点在前半段的后缀，输出起点向后偏移 n−1 处的字符。若两次移位得到相同字符串，末字符也相同，所以它们的先后次序不影响输出。</p></aside><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define N 200001
+using namespace std;
+char ch[N];
+int a[N],n,k;
+int v[N],sa[2][N],rank[2][N];
+void ini()
+{
+     scanf(&quot;%s&quot;,ch+1);
+     n=strlen(ch+1);
+     for(int i=1;i&lt;=n;++i)
+     {
+         a[i]=int(ch[i]);
+         a[i+n]=a[i];
+         ch[i+n]=ch[i];        
+     }
+     n&lt;&lt;=1;
+}
+void calsa(int sa[N],int rank[N],int SA[N],int Rank[N])
+{
+     for(int i=1;i&lt;=n;++i)v[rank[sa[i]]]=i;
+     for(int i=n;i&gt;=1;--i)
+         if(sa[i]&gt;k)
+             SA[v[rank[sa[i]-k]]--]=sa[i]-k;
+     for(int i=n-k+1;i&lt;=n;++i)
+         SA[v[rank[i]]--]=i;
+     for(int i=1;i&lt;=n;++i)
+         Rank[SA[i]]=Rank[SA[i-1]]+(rank[SA[i-1]]!=rank[SA[i]]||rank[SA[i-1]+k]!=rank[SA[i]+k]);
+}
+void work()
+{
+    int p=0,q=1;
+    for(int i=1;i&lt;=n;++i)v[a[i]]++;
+    for(int i=1;i&lt;=256;++i)v[i]+=v[i-1];
+    for(int i=1;i&lt;=n;++i)
+       sa[p][v[a[i]]--]=i;
+    for(int i=1;i&lt;=n;++i)
+        rank[p][sa[p][i]]=rank[p][sa[p][i-1]]+(a[sa[p][i]]!=a[sa[p][i-1]]);
+    k=1;
+    while(k&lt;n)
+    {
+        calsa(sa[p],rank[p],sa[q],rank[q]);          
+        p^=1;q^=1;k&lt;&lt;=1;
+    }
+    for(int i=1;i&lt;=n;++i)
+    {
+        if(sa[p][i]&lt;=n/2)
+        printf(&quot;%c&quot;,ch[sa[p][i]+n/2-1]);
+    }
+}
+int main()
+{
+    ini();
+    work();
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2918" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4041"><strong>lzr010506</strong><small><a href="#comment-4041">2016-04-13 12:38</a></small><p>就像您一样的善良的学长</p></div><div class="old" id="comment-235"><strong>SkyDec</strong><small><a href="#comment-235">2014-05-08 14:38</a></small><p>OrzSA</p><div class="old" id="comment-236"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-236">2014-05-08 16:58</a></small><p>未来国家队别d我</p></div></div><div class="old" id="comment-233"><strong>hjz</strong><small><a href="#comment-233">2014-05-07 13:16</a></small><p>orz——都开始虐SA啦（我现在是被SA虐）</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

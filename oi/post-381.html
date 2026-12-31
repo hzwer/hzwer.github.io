@@ -1,0 +1,218 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数字三角形系列 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-381.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>数字三角形系列</h1><div class="muted">2013-11-21 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div><details class="contents"><summary>题目目录</summary><div><a href="#section-1">数字三角形</a><a href="#section-2">数字三角形2</a><a href="#section-3">数字三角形3</a><a href="#section-4">数字三角形4</a></div></details>
+<div class="prose"><h2 id="section-1">数字三角形</h2><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">数字三角形</div>
+<div class="problem-label">题目描述</div>
+<div>
+
+示出了一个数字三角形。  请编一个程序计算从顶至底的某处的一条路 径，使该路径所经过的数字的总和最大。 　每一步可沿左斜线向下或右斜线向下走； 　1&lt; 三角形行数&lt; 25； 　三角形中的数字为整数&lt; 1000；
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第一行为N，表示有N行 后面N行表示三角形每条路的路径权
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+路径所经过的数字的总和最大的答案
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>5 7 3 8 8 1 0 2 7 4 4 4 5 2 6 5</div>
+<div class="problem-label">样例输出</div>
+<div>30</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+搜索80分，记忆化搜索AC
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>从最后一行向上进行动态规划。令 a[i][j] 表示从第 i 行第 j 个位置走到底层的最大路径和，最后一行直接保留原值。其余位置只能走向下一行的第 j 或第 j+1 个位置，因此将当前值加上这两个状态中的较大值。逐行更新后，a[1][1] 即为答案。时间复杂度为 O(n²)。</p></aside><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+using namespace std; 
+int main() 
+{ 
+int n; 
+cin&gt;&gt;n; 
+int a[n+1][n+1]; 
+for(int i=1;i&lt;=n;i++) 
+   for(int j=1;j&lt;=i;j++) 
+      cin&gt;&gt;a[i][j]; 
+for(int i=n-1;i&gt;0;i--) 
+   for(int j=1;j&lt;=i;j++) 
+      if(a[i+1][j]&gt;a[i+1][j+1])a[i][j]+=a[i+1][j]; 
+      else a[i][j]+=a[i+1][j+1]; 
+cout&lt;&lt;a[1][1]; 
+return 0;
+}</code></pre></details><h2 id="section-2">数字三角形2</h2><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">数字三角形2</div>
+<div class="problem-label">题目描述</div>
+<div>
+
+数字三角形 要求走到最后mod  100最大
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第1行n，表示n行  &lt; =25 第2到n+1行为每个的权值
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+mod  100最大值
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>2 1 99 98</div>
+<div class="problem-label">样例输出</div>
+<div>99</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>路径和取模后大小关系可能改变，因此每个位置都要保存所有可达余数。设 a[i][j][k] 表示到达该位置时路径和模 100 能否为 k。先标记顶点权值对应的余数，再枚举每行的合法位置和余数 k，若任一合法父节点可达 k，就标记当前余数 (k+s[i][j]) mod 100。最后从 99 到 0 检查底行，首个可达余数即为答案。原程序初始化和转移均遗漏取模，会导致数组越界，列循环也应限制为 j≤i。</p></aside><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+using namespace std; 
+int a[26][26][100]; 
+int s[26][26];
+int main() 
+{ 
+int n; 
+cin&gt;&gt;n; 
+for(int i=1;i&lt;=n;i++) 
+   for(int j=1;j&lt;=i;j++) 
+   {
+    cin&gt;&gt;s[i][j];
+   }
+a[1][1][s[1][1]]=1;
+for(int i=2;i&lt;=n;i++)
+    for(int j=1;j&lt;=n;j++)
+       for(int k=0;k&lt;100;k++)
+       {
+          if(a[i-1][j][k]==1||(a[i-1][j-1][k]==1&amp;&amp;j-1&gt;0)) a[i][j][k+s[i][j]]=1;
+      }
+for(int k=99;k&gt;=0;k--)
+   for(int i=1;i&lt;=n;i++)
+      if(a[n][i][k]==1){cout&lt;&lt;k;return 0;}
+return 0;
+}</code></pre></details><h2 id="section-3">数字三角形3</h2><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">数字三角形3</div>
+<div class="problem-label">题目描述</div>
+<div>
+
+数字三角形必须经过某一个点，使之走的路程和最大
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第1行n，表示n行  &lt; =25 第2到n+1行为每个的权值 程序必须经过n  div  2,n  div  2这个点
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+最大值
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>2 1 1 1</div>
+<div class="problem-label">样例输出</div>
+<div>2</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>令 t=⌊n/2⌋，从底向上计算每个位置走到底层的最大路径和。处理第 t 行时，除第 t 列外的所有位置均设为不可达，因为每条路径都恰好经过该行一次。其余位置从两个可达后继中选择最大值，加上自身权值；若两个后继均不可达，则当前点也不可达。最终输出顶点状态。原程序用 -9999 表示不可达不够稳妥，应单独标记不可达状态，避免其参与加法。时间复杂度为 O(n²)。</p></aside><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;  
+using namespace std;  
+int main()  
+{  
+int n;  
+cin&gt;&gt;n;  
+int a[n+1][n+1];  
+for(int i=1;i&lt;=n;i++)  
+   for(int j=1;j&lt;=i;j++)  
+      cin&gt;&gt;a[i][j];  
+for(int i=n-1;i&gt;0;i--)  
+   for(int j=1;j&lt;=i;j++)  
+   {  
+      if(i!=n/2||j==n/2)
+      {
+      if(a[i+1][j]&gt;a[i+1][j+1])a[i][j]+=a[i+1][j];  
+      else a[i][j]+=a[i+1][j+1];  
+  }
+  else a[i][j]=-9999;
+  }
+cout&lt;&lt;a[1][1];  
+return 0; 
+}</code></pre></details><h2 id="section-4">数字三角形4</h2><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">数字三角形4</div>
+、
+<div class="problem-label">题目描述</div>
+<div>
+
+数字三角形必须经过某一个点，使之走的路程和最大
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第1行n，表示n行  &lt; =25 第2到n+1行为每个的权值 第n+2行为两个数x,y表示必须经过的点
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+最大值
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>2 1 1 1 1 1</div>
+<div class="problem-label">样例输出</div>
+<div>2</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设 f[i][j] 为从第 i 行第 j 个点走到底层的最大路径和。自底向上计算，每个点的权值加上左下、右下两点状态的较大值。处理第 x 行时，将除第 y 个点外的状态标为不可达，转移时跳过不可达状态，这样得到的 f[1][1] 必经过指定点。原程序用 -9999 替换权值，若权值范围较大则不能保证正确。</p></aside><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+
+using namespace std; 
+int main() 
+{ 
+int n; 
+int x,y;
+cin&gt;&gt;n;
+int a[26][26]; 
+for(int i=1;i&lt;=n;i++) 
+   for(int j=1;j&lt;=i;j++) 
+   {
+      cin&gt;&gt;a[i][j]; 
+  }
+      cin&gt;&gt;x&gt;&gt;y;
+for(int j=1;j&lt;=x;j++) 
+   { 
+      if(j!=y) a[x][j]=-9999;
+   }
+
+for(int i=n-1;i&gt;0;i--) 
+   for(int j=1;j&lt;=i;j++) 
+   { 
+      if(a[i+1][j]&gt;a[i+1][j+1])a[i][j]+=a[i+1][j]; 
+      else a[i][j]+=a[i+1][j+1]; 
+   }
+cout&lt;&lt;a[1][1]; 
+return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-381" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-82"><strong>董希尧</strong><small><a href="#comment-82">2014-03-15 08:42</a></small><p>膜拜黄哲威计算机巨神</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

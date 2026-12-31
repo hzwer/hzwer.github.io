@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>You are my brother · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-596.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>You are my brother</h1><div class="muted">2013-11-30 · AI 补解 · <a href="/oi/tags/union-find.html">并查集</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">来源：
+<div class="problem-label">题目描述</div>
+<div>
+
+ 
+
+<span>Little A gets to know a new friend, Little B, recently. One day, they realize that they are family 500 years ago. Now, Little A wants to know whether Little B is his elder, younger or brother.</span>
+
+ 
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+ 
+
+<span>There are multiple test cases.</span>
+<span>For each test case, the first line has a single integer, n (n&lt;=1000). The next n lines have two integers a and b (1&lt;=a,b&lt;=2000) each, indicating b is the father of a. One person has exactly one father, of course. Little A is numbered 1 and Little B is numbered 2.</span>
+<span>Proceed to the end of file.</span>
+
+ 
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+ 
+
+<span>For each test case, if Little B is Little A’s younger, print “You are my younger”. Otherwise, if Little B is Little A’s elder, print “You are my elder”. Otherwise, print “You are my brother”. The output for each test case occupied exactly one line.</span>
+
+ 
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>5 1 3 2 4 3 5 4 6 5 6 6 1 3 2 4 3 5 4 6 5 7 6 7</div>
+<div class="problem-label">样例输出</div>
+<div>You are my elder You are my brother</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用数组记录每个人的父亲，读完全部关系后，分别从1号和2号沿父亲指针向上查找，统计到共同家族根节点的距离da和db。若db小于da，则B是长辈；若db大于da，则B是晚辈；否则两人同辈。原程序边读边向上查找，可能漏掉先输入的祖先关系，应先存储再查找，每组数据均须清空数组。</p></aside><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int main()
+{
+    int n;
+    while(cin&gt;&gt;n)
+    {
+        int a,b,la=1,lb=2,da=0,db=0;
+        for(int i=1;i&lt;=n;i++)
+        {
+            cin&gt;&gt;a&gt;&gt;b;
+            if(la==a){la=b;da++;}
+            if(lb==a){lb=b;db++;}
+        }
+        if(db&lt;da)cout&lt;&lt;&quot;You are my elder&quot;&lt;&lt;endl;
+        else if(db==da) cout&lt;&lt;&quot;You are my brother&quot;&lt;&lt;endl;
+        else if(db&gt;da) cout&lt;&lt;&quot;You are my younger&quot;&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-596" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1007」绕钉子的长绳子 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-688.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1007」绕钉子的长绳子</h1><div class="muted">2013-12-08 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">背景</div>
+<div>
+
+平面上有N个圆柱形的大钉子，半径都为R,所有钉子组成一个凸多边形。
+
+现在你要用一条绳子把这些钉子围起来，绳子直径忽略不计。
+
+</div>
+</div>
+<div>
+<div class="problem-label">描述</div>
+<div>
+
+求出绳子的长度
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第1行两个数：整数N(1&lt;=N&lt;=100)和实数R。
+
+接下来N行按逆时针顺序给出N个钉子中心的坐标
+坐标的绝对值不超过100。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+一个数，绳子的长度，精确到小数点后2位。
+
+</div>
+</div>
+</div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<blockquote>
+<pre>4 1
+0.0 0.0
+2.0 0.0
+2.0 2.0
+0.0 2.0</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<blockquote>
+<pre>14.28</pre>
+</blockquote>
+</div>
+<div>
+<div class="problem-label">提示</div>
+<div>
+
+如果你用比较复杂的方法AC了，请想一想有没有更加简便的方法。
+
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>绳子由相邻钉子之间的公切线段和绕过各钉子的圆弧组成。由于钉子半径相同，每段公切线的长度等于对应两圆心的距离。各圆弧的圆心角之和等于凸多边形的外角和，即2π，因此答案为圆心多边形的周长加2πR。按输入顺序累加相邻圆心距离，注意首尾相连。只有一个钉子时周长部分为0，公式仍成立。时间复杂度O(N)。</p></aside><details class="code"><summary>展开代码 · 15 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+int n;
+double ans,r,x[101],y[101];
+int main()
+{
+    scanf(&quot;%d%lf&quot;,&amp;n,&amp;r);
+    for(int i=1;i&lt;=n;i++)
+       scanf(&quot;%lf%lf&quot;,&amp;x[i],&amp;y[i]);
+    x[0]=x[n];y[0]=y[n];
+    for(int i=1;i&lt;=n;i++)
+       ans+=sqrt((x[i]-x[i-1])*(x[i]-x[i-1])+(y[i]-y[i-1])*(y[i]-y[i-1]));
+    printf(&quot;%.2lf&quot;,ans+2*r*3.1415926);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-688" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3577"><strong>mushbox</strong><small><a href="#comment-3577">2016-01-23 19:39</a></small><p>233</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

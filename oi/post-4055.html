@@ -1,0 +1,165 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2662」[BJ WC2012] 冻结 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4055.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2662」[BJ WC2012] 冻结</h1><div class="muted">2014-08-13 · AI 补解 · <a href="/oi/tags/dijkstra.html">Dijkstra</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+  “我要成为魔法少女！”
+“那么，以灵魂为代价，你希望得到什么？”
+“我要将有关魔法和奇迹的一切，封印于卡片之中„„”
+在这个愿望被实现以后的世界里，人们享受着魔法卡片（SpellCard，又名符
+卡）带来的便捷。
+现在，不需要立下契约也可以使用魔法了！你还不来试一试？
+比如，我们在魔法百科全书（Encyclopedia  of  Spells）里用“freeze”作为关
+键字来查询，会有很多有趣的结果。
+例如，我们熟知的Cirno，她的冰冻魔法当然会有对应的 SpellCard 了。 当然，
+更加令人惊讶的是，居然有冻结时间的魔法，Cirno 的冻青蛙比起这些来真是小
+巫见大巫了。
+这说明之前的世界中有很多魔法少女曾许下控制时间的愿望，比如 Akemi
+Homura、Sakuya Izayoi、„„
+当然，在本题中我们并不是要来研究历史的，而是研究魔法的应用。
+我们考虑最简单的旅行问题吧：  现在这个大陆上有 N 个城市，M 条双向的
+道路。城市编号为 1~N，我们在 1 号城市，需要到 N 号城市，怎样才能最快地
+到达呢？
+这不就是最短路问题吗？我们都知道可以用 Dijkstra、Bellman-Ford、
+Floyd-Warshall等算法来解决。
+现在，我们一共有 K 张可以使时间变慢 50%的 SpellCard，也就是说，在通
+过某条路径时，我们可以选择使用一张卡片，这样，我们通过这一条道路的时间
+就可以减少到原先的一半。需要注意的是：
+1. 在一条道路上最多只能使用一张 SpellCard。
+2. 使用一张SpellCard 只在一条道路上起作用。
+3. 你不必使用完所有的 SpellCard。
+给定以上的信息，你的任务是：求出在可以使用这不超过 K 张时间减速的
+SpellCard 之情形下，从城市1 到城市N最少需要多长时间。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含三个整数：N、M、K。
+接下来 M 行，每行包含三个整数：Ai、Bi、Timei，表示存在一条 Ai与 Bi之
+间的双向道路，在不使用 SpellCard 之前提下，通过它需要 Timei的时间。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出一个整数，表示从1 号城市到 N号城市的最小用时。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4 4 1
+1 2 4
+4 2 6
+1 3 8
+3 4 8
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>7
+「样例1 解释」
+在不使用 SpellCard 时，最短路为 1à2à4，总时间为 10。现在我们可
+以使用 1 次 SpellCard，那么我们将通过 2à4 这条道路的时间减半，此时总
+时间为7。
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于100%的数据：1  ≤  K  ≤  N ≤  50，M  ≤  1000。
+1≤  Ai，Bi ≤  N，2 ≤  Timei  ≤  2000。
+为保证答案为整数，保证所有的 Timei均为偶数。
+所有数据中的无向图保证无自环、重边，且是连通的。
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>建立分层图，令 dis[u][j] 表示到达城市 u 且恰好使用 j 张卡片的最短时间。对于边 (u,v,w)，不使用卡片时以代价 w 转移到 (v,j)；若 j&lt;K，还可使用卡片，以代价 w/2 转移到 (v,j+1)。所有边权非负，从 (1,0) 开始运行 Dijkstra，用配对堆维护各状态的距离。由于不必用完卡片，答案为所有 dis[N][j] 的最小值。</p></aside><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;ext/pb_ds/priority_queue.hpp&gt;
+#define pa pair&lt;int,pair&lt;int,int&gt; &gt;
+#define mp(a,b,c) make_pair(a,make_pair(b,c))
+#define fr first
+#define sc second.first
+#define tr second.second 
+#define inf 1000000000
+using namespace std;
+using namespace __gnu_pbds;
+typedef __gnu_pbds::priority_queue&lt;pa,greater&lt;pa&gt;,pairing_heap_tag &gt; heap;
+heap::point_iterator id[55][55];
+int n,m,k,cnt,ans=inf;
+int last[55],dis[55][55];
+struct edge{int to,next,v;}e[2005];
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void dijkstra()
+{
+	heap q;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=0;j&lt;=k;j++)
+			dis[i][j]=inf;
+	dis[1][0]=0;id[1][0]=q.push(mp(0,1,0));
+	while(!q.empty())
+	{
+	    int a=q.top().sc,b=q.top().tr;q.pop();
+		for(int i=last[a];i;i=e[i].next)
+		{
+			if(dis[a][b]+e[i].v&lt;dis[e[i].to][b])
+			{
+				dis[e[i].to][b]=dis[a][b]+e[i].v;
+				if(id[e[i].to][b]==0)id[e[i].to][b]=q.push(mp(dis[e[i].to][b],e[i].to,b));
+				else q.modify(id[e[i].to][b],mp(dis[e[i].to][b],e[i].to,b));
+			}
+			if(b&lt;k&amp;&amp;dis[a][b]+e[i].v/2&lt;dis[e[i].to][b+1])
+			{
+				dis[e[i].to][b+1]=dis[a][b]+e[i].v/2;
+				if(id[e[i].to][b+1]==0)id[e[i].to][b+1]=q.push(mp(dis[e[i].to][b+1],e[i].to,b+1));
+				else q.modify(id[e[i].to][b+1],mp(dis[e[i].to][b+1],e[i].to,b+1));
+			}
+		}
+	}
+}
+int main()
+{
+	n=read();m=read();k=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read(),w=read();
+		insert(u,v,w);
+	}
+	dijkstra();
+	for(int i=0;i&lt;=k;i++)
+		ans=min(ans,dis[n][i]);
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details><p>Source</p></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4055" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

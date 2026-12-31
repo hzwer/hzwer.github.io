@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1334」NASA的食物计划 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-780.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1334」NASA的食物计划</h1><div class="muted">2013-12-20 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">背景</div>
+<div>
+
+NASA(美国航空航天局)因为航天飞机的隔热瓦等其他安
+全技术问题一直大伤脑筋,因此在各方压力下终止了航天
+飞机的历史,但是此类事情会不会在以后发生，谁也无法
+保证,在遇到这类航天问题时,解决方法也许只能让航天
+员出仓维修,但是多次的维修会消耗航天员大量的能量,
+因此NASA便想设计一种食品方案,让体积和承重有限的
+条件下多装载一些高卡路里的食物.
+
+</div>
+</div>
+<div>
+<div class="problem-label">描述</div>
+<div>
+
+航天飞机的体积有限,当然如果载过重的物品,燃料会浪费很多钱,
+每件食品都有各自的体积、质量以及所含卡路里,在告诉你体积
+和质量的最大值的情况下,请输出能达到的食品方案所含卡路里
+的最大值,当然每个食品只能使用一次.
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行 两个数 体积最大值(&lt;400)和质量最大值(&lt;400)
+第二行 一个数 食品总数N(&lt;50).
+第三行－第3+N行
+每行三个数 体积(&lt;400) 质量(&lt;400) 所含卡路里(&lt;500)
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+一个数 所能达到的最大卡路里(int范围内)
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<div></div>
+<blockquote>
+<pre>320 350
+4
+160 40 120
+80 110 240
+220 70 310
+40 400 220</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<div></div>
+<blockquote>
+<pre>550</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>采用二维费用的 0/1 背包。令 f[i][j] 表示质量不超过 i、体积不超过 j 时的最大卡路里，初始均为零。依次枚举食品 k，将质量和体积容量分别从上限倒序枚举到该食品的需求量，用 f[i-m[k]][j-v[k]]+c[k] 更新 f[i][j] 的最大值。倒序保证每件食品最多使用一次，最终输出最大值。时间复杂度为 O(N×mm×mv)。</p></aside><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int mv,mm,n;
+int m[51],v[51],c[51],f[401][401];
+int main()
+{
+    cin&gt;&gt;mv&gt;&gt;mm;
+    cin&gt;&gt;n;
+    int ans=0;
+    for(int i=1;i&lt;=n;i++)
+       cin&gt;&gt;v[i]&gt;&gt;m[i]&gt;&gt;c[i];
+    for(int k=1;k&lt;=n;k++)
+        for(int i=mm;i&gt;=m[k];i--)
+            for(int j=mv;j&gt;=v[k];j--)
+            {
+                if(f[i-m[k]][j-v[k]]+c[k]&gt;f[i][j])
+                {
+                f[i][j]=f[i-m[k]][j-v[k]]+c[k];
+                ans=max(ans,f[i][j]);
+                }
+    }
+    cout&lt;&lt;ans;
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-780" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

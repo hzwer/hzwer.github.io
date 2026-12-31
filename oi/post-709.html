@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>牛奶容器 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-709.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>牛奶容器</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">来源：
+<div class="problem-label">题目描述</div>
+<div>
+
+  农民保罗有如下型号的牛奶容器: 10加伦，2加伦，1  加伦，1/4加伦，1/8加伦， 1/16加伦。
+请您帮他编写一个程序，能计算保罗用这些容器取X加伦牛奶共有多少不同方法。在所有的数据中，X都是整数且(1&lt;=X&lt;=100)。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入数据中有多组测试数据，每组测试数组仅有一行，包含一个整数x。最后一行以0表示结束。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+对于每组数据，输出一行，为保罗用这些容器取X加伦牛奶共有的不同方法数。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>5 10 0</div>
+<div class="problem-label">样例输出</div>
+<div>1308 12477</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>以 1/16 加仑为一个单位，将六种容器的容量转化为 1、2、4、16、32、160，目标容量为 16X。设 f[j] 表示恰好凑出容量 j 的方案数，初始化 f[0]=1，其余为零。依次枚举每种容量 a，再从 a 到目标容量正序枚举 j，执行 f[j]+=f[j-a]。正序转移允许同一种容器使用多次，外层枚举容器种类可避免重复计算不同排列。输出 f[16X]。</p></aside><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+int f[1601],x;
+int a[7]={0,1,2,4,16,32,160};
+using namespace std;
+int main()
+{
+    while(cin&gt;&gt;x)
+    {
+        if(x==0)break;
+        x*=16;
+        memset(f,0,sizeof(f));
+        f[0]=1;
+        for(int i=1;i&lt;=6;i++)
+           for(int j=a[i];j&lt;=x;j++)
+              f[j]+=f[j-a[i]];
+        cout&lt;&lt;f[x]&lt;&lt;endl;
+        }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-709" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-73"><strong>董希尧</strong><small><a href="#comment-73">2014-01-30 17:13</a></small><p>谢谢大牛</p></div><div class="old" id="comment-70"><strong>董希尧</strong><small><a href="#comment-70">2014-01-29 15:19</a></small><p>[图片] 为什么x要乘以16呢？
+
+from dp 沙茶</p><div class="old" id="comment-72"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-72">2014-01-30 16:05</a></small><p>为了不出现分数</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

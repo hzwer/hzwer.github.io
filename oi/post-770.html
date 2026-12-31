@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>寻找牧场 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-770.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>寻找牧场</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/interval-dp.html">区间 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">来源：
+<div class="problem-label">题目描述</div>
+<div>
+
+Farmer John<span>把家安在</span><span>Y</span><span>山林里，有一天他外出寻找新的牧场却走迷路了感觉他自己一直在兜圈。他只依稀记得他家附近</span><span>n*n</span><span>大小地区的海拔，他还可以观测到附近</span><span>n*n</span><span>大小地区的海拔情况。于是他希望通过判断海拔情况判断他家是否在附近。他于是定义两个区域的相似程度是它们</span>最大公共子矩阵的边长。你的任务就是帮忙他算出两个地区的相似程度以帮助他判断下一步应该怎么走。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+第一行一个正整数<span>n(n&lt;=50)</span><span>，表示区域大小。接下来</span><span>n</span><span>行每行</span><span>n</span><span>个</span><span>32</span><span>位有符号整数，这些数共同描述了</span><span>Farmer John</span><span>印象中的地区海拔分布。最后</span><span>n</span><span>行每行</span><span>n</span><span>个</span><span>32</span><span>位有符号整数，描述了观测到附近地区的海拔。</span>
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+一个整数，即两个地区的相似程度。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>3 1 2 3 4 5 6 7 8 9 5 6 7 8 9 1 2 3 4</div>
+<div class="problem-label">样例输出</div>
+<div>2</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设 f[i][j][k][l] 为分别以两个矩阵的 (i,j)、(k,l) 为右下角的相同正方形的最大边长。若对应元素不同，状态为 0；否则取两个位置同步向上、向左、向左上移动所得三个状态的最小值再加 1。这三个正方形与当前元素恰好覆盖扩展后的正方形。下标含 0 的状态初始化为 0，遍历所有位置对并取最大值即可。时间和空间复杂度均为 O(n⁴)。</p></aside><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int f[51][51][51][51],n;
+int a[51][51],b[51][51];
+int ans,now;
+int main()
+{
+     cin&gt;&gt;n;
+     int i,j,k,l;
+     for(i=1;i&lt;=n;i++)
+         for(j=1;j&lt;=n;j++)
+            cin&gt;&gt;a[i][j];
+     for(i=1;i&lt;=n;i++)
+         for(j=1;j&lt;=n;j++)
+            cin&gt;&gt;b[i][j];
+     for(i=1;i&lt;=n;i++)
+         for(j=1;j&lt;=n;j++)
+            for(k=1;k&lt;=n;k++)
+               for(l=1;l&lt;=n;l++)
+               {
+               if(a[i][j]==b[k][l])
+               {
+                now=min(f[i-1][j-1][k-1][l-1],f[i-1][j][k-1][l]);
+                now=min(now,f[i][j-1][k][l-1]);
+                f[i][j][k][l]=now+1;
+                ans=max(now+1,ans);
+               }
+     }
+     cout&lt;&lt;ans&lt;&lt;endl;
+     return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-770" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos2728」最佳课题选择 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-751.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos2728」最佳课题选择</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+Matrix67要在下个月交给老师n篇论文，论文的内容可以从m个课题中选择。由于课题数有限，Matrix67不得不重复选择一些课题。完成不同课题的论文所花的时间不同。具体地说，对于某个课题i，若Matrix67计划一共写x篇论文，则完成该课题的论文总共需要花费Ai*x^Bi个单位时间（系数Ai和指数Bi均为正整数）。给定与每一个课题相对应的Ai和Bi的值，请帮助Matrix67计算出如何选择论文的课题使得他可以花费最少的时间完成这n篇论文
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行有两个用空格隔开的正整数n和m，分别代表需要完成的论文数和可供选择的课题数。
+
+以下m行每行有两个用空格隔开的正整数。其中，第i行的两个数分别代表与第i个课题相对应的时间系数Ai和指数Bi。
+
+对于30%的数据，n&lt;=10,m&lt;=5；
+对于100%的数据，n&lt;=200，m&lt;=20，Ai&lt;=100，Bi&lt;=5。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+输出完成n篇论文所需要耗费的最少时间。
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<div></div>
+<blockquote>
+<pre>10 3
+2 1
+1 2
+2 1</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<div></div>
+<blockquote>
+<pre>19</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>把每个课题看作一组，选择写 j 篇的代价为 c[i][j]=Ai×j^Bi，先预处理这些代价。设 f[v] 为完成恰好 v 篇论文的最少时间，初始化 f[0]=0，其余为无穷大。依次处理各课题，倒序枚举 v，再枚举 1≤j≤v，用 f[v−j]+c[i][j] 更新最小值，保留原值表示不选该课题。答案为 f[n]，时间复杂度 O(mn²)，代价需用长整型保存。</p></aside><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int m,n;
+long long a[21],b[21],c[21][201],f[201];
+long long wk(int x,int y)
+{
+    long long s=1;
+    for(int i=1;i&lt;=y;i++)s*=x;
+    return s;
+}
+int main()
+{
+    cin&gt;&gt;n&gt;&gt;m;
+    memset(f,127,sizeof(f));
+    for(int i=1;i&lt;=m;i++)
+       cin&gt;&gt;a[i]&gt;&gt;b[i];
+    for(int i=1;i&lt;=m;i++)
+        for(int j=1;j&lt;=n;j++)
+           c[i][j]=a[i]*wk(j,b[i]);
+    f[0]=0;
+    for(int i=1;i&lt;=m;i++)
+        for(int v=n;v&gt;=0;v--)
+           for(int j=1;j&lt;=v;j++)
+              f[v]=min(f[v],f[v-j]+c[i][j]);
+    cout&lt;&lt;f[n];
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-751" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

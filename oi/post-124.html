@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>免费馅饼游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-124.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>免费馅饼游戏</h1><div class="muted">2013-11-07 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div>
+
+ 
+
+<span><span>SERKOI最新推出了一种叫做“免费馅饼”的游戏。</span></span>
+<span><span>　　游戏在一个舞台上进行。舞台的宽度为W格，天幕的高度为H格，游戏者占一格。开始时游戏者站在舞台的正中央，手里拿着一个托盘。下图为天幕的高度为4格时某一个时刻游戏者接馅饼的情景。</span></span>
+<span class="picture-note">〔旧稿仅存图片引用〕</span><span><span>　　游戏开始后，从舞台天幕顶端的格子中不断出现馅饼并垂直下落。游戏者左右移动去接馅饼。游戏者每秒可以向左或向右移动一格或两格，也可以站在原地不动。</span></span>
+<span><span>　　馅饼有很多种，游戏者事先根据自己的口味，对各种馅饼依次打了分。同时，在8-308电脑的遥控下，各种馅饼下落的速度也是不一样的，下落速度以格/秒为单位。</span></span>
+<span><span>　　当馅饼在某一秒末恰好到达游戏者所在的格子中，游戏者就收集到了这块馅饼。</span></span>
+<span><span>　　写一个程序，帮助我们的游戏者收集馅饼，使得所收集馅饼的分数之和最大。</span></span>
+
+ 
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+<span><span>　　输入文件的第一行是用空格隔开的两个正整数，分别给出了舞台的宽度W（1到99之间的奇数）和高度H（1到100之间的整数）。</span></span>
+<span><span>　　接下来依馅饼的初始下落时间顺序给出了所有馅饼的信息。每一行给出了一块馅饼的信息。由四个正整数组成，分别表示了馅饼的初始下落时刻（0到1000秒），水平位置、下落速度（1到100）以及分值。游戏开始时刻为0。从1开始自左向右依次对水平方向的每格编号。</span></span>
+<span><span>　　输入文件中同一行相邻两项之间用一个或多个空格隔开。</span></span>
+
+ 
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+<span><span>　　输出文件的第一行给出了一个正整数，表示你的程序所收集的最大分数之和。</span></span>
+<span><span>　　其后的每一行依时间顺序给出了游戏者每秒的决策。输出0表示原地不动、1或2表示向右移动一步或两步、-1 或-2表示向左移动一步或两步。输出应持续到游戏者收集完他要收集的最后一块馅饼为止。</span></span>
+
+ 
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>
+<pre>3 3
+
+0 1 2 5
+
+0 2 1 3
+
+1 2 1 3
+
+1 3 1 4</pre>
+</div>
+<div class="problem-label">样例输出</div>
+<div>
+<pre>12
+
+-1
+
+1
+
+1</pre>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>馅饼下落距离为H-1，仅当速度整除该距离时才能接到。将分值累加到对应的到达时刻和位置。设f[t][x]为第t秒位于x处时从此刻起能获得的最大分数，按时间倒推，其值为当前格分值加上下一秒距x不超过两格的合法位置中最大的状态值。从第0秒舞台中央出发，依次选择最优后继并输出位移，后继最大值为0时停止。原代码应只累加有效记录，并在访问数组前检查位置边界。</p></aside><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt; 
+#include &lt;cstring&gt; 
+using namespace std; 
+int step; 
+int f[1200][101]; 
+int mx(int i,int j) 
+{ 
+    int m=0; 
+    if(f[i+1][j-2]&gt;m&amp;&amp;j-2&gt;0){m=f[i+1][j-2];step=-2;} 
+    if(f[i+1][j-1]&gt;m&amp;&amp;j-1&gt;0){m=f[i+1][j-1];step=-1;} 
+    if(f[i+1][j]&gt;m){m=f[i+1][j];step=0;} 
+    if(f[i+1][j+1]&gt;m){m=f[i+1][j+1];step=1;} 
+    if(f[i+1][j+2]&gt;m){m=f[i+1][j+2];step=2;} 
+    return m; 
+} 
+int main() 
+{ 
+    int c[10001],x[10001],t[10001],v[10001]; 
+    int n=1,h,w; 
+    int i,j,k; 
+    int m=0,time=0; 
+    cin&gt;&gt;w&gt;&gt;h; 
+    h--; 
+    while(cin&gt;&gt;t[n]&gt;&gt;x[n]&gt;&gt;v[n]&gt;&gt;c[n]){ 
+        if(h%v[n]==0){ 
+            t[n]+=h/v[n]; 
+            time=max(time,t[n]); 
+            n++; 
+        } 
+    } 
+    memset(f,0,sizeof(f)); 
+    for(i=1;i&lt;=n;i++)f[t[i]][x[i]]+=c[i]; 
+    for(i=time-1;i&gt;=0;i--) 
+       for(j=w;j&gt;0;j--) 
+          f[i][j]+=mx(i,j); 
+    cout&lt;&lt;f[0][w/2+1]&lt;&lt;endl; 
+    for(i=0,j=w/2+1;;i++){ 
+         if(mx(i,j)==0)break; 
+         j+=step; 
+         cout&lt;&lt;step&lt;&lt;endl; 
+         } 
+    return 0; 
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-124" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

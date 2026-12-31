@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2007纪念品分组 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-555.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2007纪念品分组</h1><div class="muted">2013-11-28 · AI 补解 · <a href="/oi/tags/greedy.html">贪心</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+元旦快到了，校学生会让乐乐负责新年晚会的纪念品发放工作。为使得参加晚会的同学所获得 的纪念品价值相对均衡，他要把购来的纪念品根据价格进行分组，但每组最多只能包括两件纪念品， 并且每组纪念品的价格之和不能超过一个给定的整数。为了保证在尽量短的时间内发完所有纪念品，乐乐希望分组的数目最少。
+
+你的任务是写一个程序，找出所有分组方案中分组数最少的一种，输出最少的分组数目。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入文件<span><span>group.in</span></span>包含<span><span>n+2</span></span>行<span><span>:</span></span>
+
+第<span>1</span>行包括一个整数<span>w</span>，为每组纪念品价格之和的上眼<span>= </span>第<span>2</span>行为一个整数<span>n</span>，表示购来的纪念品的总件数<span>G</span>
+
+第<span><span>3-n+2</span></span>行每行包含一个正整数<span><span>Pi (5 &lt;= Pi &lt;= w3)w</span></span>表示所对应纪念品的价格。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出文件<span>group.out</span>仅→行，包含一个整数， <span>ep</span>最少的分组数目合
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>
+<pre>100
+9     
+90     
+20     
+20     
+30     
+50     
+60     
+70     
+80     
+90</pre>
+</div>
+<div class="problem-label">样例输出</div>
+<div>
+<pre>6</pre>
+</div>
+<div class="problem-label">提示</div>
+<div>
+<span>50%</span>的数据满足<span>: 1 &lt;=n &lt;= 1;</span>
+<span>100%</span>的数据满足<span>: 1 &lt;= n &lt;= 30000</span>， <span>80 &lt;= W &lt;= 200</span>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将价格从小到大排序，用左右指针指向当前最便宜和最贵的纪念品。若两者价格之和超过上限，则最贵的只能单独成组；否则将两者配对，通过交换配对对象可知这样不会增加组数。每次处理后移动相应指针，组数加一。原程序的循环已包含仅剩一件的情况，循环后的判断可以删除。时间复杂度为 O(n log n)。</p></aside><details class="code"><summary>展开代码 · 22 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int main()
+{
+	int mx,n,ans=0;
+	int a[30001];
+	cin&gt;&gt;mx&gt;&gt;n;
+	for(int i=1;i&lt;=n;i++)
+	   cin&gt;&gt;a[i];
+    sort(a+1,a+n+1);
+    int l=1,r=n;
+    while(l&lt;=r)
+    {
+    	if(a[l]+a[r]&lt;=mx){l++;r--;}
+    	else r--;
+    	ans++;
+    }
+    if(l==r)ans++;
+    cout&lt;&lt;ans;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-555" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

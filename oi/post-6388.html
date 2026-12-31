@@ -1,0 +1,130 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3884」上帝与集合的正确用法 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6388.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3884」上帝与集合的正确用法</h1><div class="muted">2015-02-28 · AI 补解 · <a href="/oi/tags/totient.html">欧拉函数</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div></div>
+<div>根据一些书上的记载，上帝的一次失败的创世经历是这样的：</div>
+<div>第一天， 上帝创造了一个世界的基本元素，称做“元”。</div>
+<div>第二天， 上帝创造了一个新的元素，称作“α”。“α”被定义为“元”构成的集合。容易发现，一共有两种不同的“α”。</div>
+<div>第三天， 上帝又创造了一个新的元素，称作“β”。“β”被定义为“α”构成的集合。容易发现，一共有四种不同的“β”。</div>
+<div>第四天， 上帝创造了新的元素“γ”，“γ”被定义为“β”的集合。显然，一共会有16种不同的“γ”。</div>
+<div>如果按照这样下去，上帝创造的第四种元素将会有65536种，第五种元素将会有2^65536种。这将会是一个天文数字。</div>
+<div>然而，上帝并没有预料到元素种类数的增长是如此的迅速。他想要让世界的元素丰富起来，因此，日复一日，年复一年，他重复地创造着新的元素……</div>
+<div>然而不久，当上帝创造出最后一种元素“θ”时，他发现这世界的元素实在是太多了，以致于世界的容量不足，无法承受。因此在这一天，上帝毁灭了世界。</div>
+<div>至今，上帝仍记得那次失败的创世经历，现在他想问问你，他最后一次创造的元素“θ”一共有多少种？</div>
+<div>上帝觉得这个数字可能过于巨大而无法表示出来，因此你只需要回答这个数对p取模后的值即可。</div>
+<div>你可以认为上帝从“α”到“θ”一共创造了10^9次元素，或10^18次，或者干脆∞次。</div>
+<div></div>
+<div>一句话题意：</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1.png〕</span></div>
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div></div>
+<div>接下来T行，每行一个正整数p，代表你需要取模的值</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>T行，每行一个正整数，为答案对p取模后的值</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3
+2
+3
+6</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>0
+1
+4</span></div>
+<div class="problem-label">HINT</div>
+<div>
+<div>对于100%的数据，T&lt;=1000,p&lt;=10^7</div>
+</div></div></details><p>见出题大爷blog</p><p>http://blog.csdn.net/popoqqq/article/details/43951401</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设 f(p) 为无限高的 2 的幂塔模 p 的结果，f(1)=0。分解 p=2^k·q，其中 q 为奇数。设幂塔最外层指数为 E，则答案为 2^k·(2^(E-k) mod q)。由于 2 与 q 互质，可用欧拉定理将指数化为 (f(φ(q))-k) mod φ(q)，注意调整为非负数。线性筛预处理欧拉函数，递归求解并用快速幂计算即可。</p></aside><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,p,cnt;
+int pri[1000005],phi[10000005];
+bool mark[10000005];
+void getphi()
+{
+	phi[1]=1;
+	for(int i=2;i&lt;=10000000;i++)
+	{
+		if(!mark[i])phi[i]=i-1,pri[++cnt]=i;
+		for(int j=1;j&lt;=cnt&amp;&amp;i*pri[j]&lt;=10000000;j++)
+		{
+			mark[i*pri[j]]=1;
+			if(i%pri[j]==0){phi[i*pri[j]]=phi[i]*pri[j];break;}
+			else phi[i*pri[j]]=phi[i]*(pri[j]-1);
+		}
+	}
+}
+int pow(ll a,ll b,int p)
+{
+	ll ans=1;a%=p;
+	for(ll i=b;i;i&gt;&gt;=1,a=a*a%p)
+		if(i&amp;1)ans=ans*a%p;
+	return ans;
+}
+int solve(int p)
+{
+	if(p==1)return 0;
+	int k=0;
+	while(~p&amp;1)p&gt;&gt;=1,k++;
+	int pp=phi[p],res=solve(pp);
+	res=(res+pp-k%pp)%pp;
+	res=pow(2,res,p)%p;
+	return res&lt;&lt;k;
+}
+int main()
+{
+	getphi();
+	T=read();
+	while(T--)
+	{
+		p=read();
+		printf(&quot;%d\n&quot;,solve(p));
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6388" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

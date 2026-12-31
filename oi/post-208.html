@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ95」苹果摘陶陶 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-208.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「RQNOJ95」苹果摘陶陶</h1><div class="muted">2013-11-14 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述
+
+背景
+
+根据去年的Noip普及组第一题衍生出的一题。
+
+但是有一点点的恶搞成分在里面.....
+<div>高度为0的淘淘不能摘，不知道为什么，但是请注意这点，原作者恶搞的估计</div>
+描述
+
+话说去年苹果们被陶陶摘下来后都很生气，于是就用最先进的克隆技术把陶陶克隆了好多份&gt;.&lt;然后把他们挂在树上，准备摘取。
+
+摘取的规则是，一个苹果只能摘一个陶陶，且只能在它所能摘到的高度以下（即是小于关系）的最高的陶陶，如果摘不到的话只能灰溜溜的走开了&gt;.&lt;给出苹果数目及每个苹果可以够到的高度和各个陶陶的高度，求苹果们都摘完后剩下多少个陶陶……
+<div>输入格式第一行为两个数，分别为苹果的数量n和陶陶的数量m（n,m&lt;=2000） 
+
+以下的n行，分别为各个苹果能够到的最大高度。
+
+再接下来的m行，分别为各个陶陶的高度。
+
+高度均不高于300。
+
+当然了，摘取的顺序按照输入的“苹果够到的最大高度”的顺序来摘。
+
+</div>
+<div>输出格式输出仅有一个数，是剩下的陶陶的数量 
+
+</div>
+<div>样例输入</div>
+<div>
+
+5 5
+9
+10
+2
+3
+1
+6
+7
+8
+9
+10
+
+样例输出
+
+3
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将陶陶的高度按升序排列，用标记数组记录哪些陶陶已被摘走。按输入顺序处理每个苹果，从最高处向下查找第一个尚未被摘走、高度非零且严格小于该苹果可达高度的陶陶，将其标记并把剩余数量减1；若找不到则跳过。初始剩余数量为m，最后输出该数量。原代码排序时应从下标1开始，只对下标1至m的元素排序，避免读入未初始化的第0个元素。</p></aside><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int main()
+{
+int n,m;
+int ae[2001],tt[2001];
+bool t[2001];
+memset(t,0,sizeof(t));
+cin&gt;&gt;n&gt;&gt;m;
+int ans=m;
+for(int i=1;i&lt;=n;i++)
+scanf(&quot;%d&quot;,&amp;ae[i]);
+for(int i=1;i&lt;=m;i++)
+scanf(&quot;%d&quot;,&amp;tt[i]);
+sort(tt,tt+m+1);
+for(int i=1;i&lt;=n;i++)
+for(int j=m;j&gt;0;j--)
+if(!t[j]&amp;&amp;tt[j]&lt;ae[i]&amp;&amp;tt[j]!=0){t[j]=1;ans--;break;}
+cout&lt;&lt;ans;
+return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-208" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

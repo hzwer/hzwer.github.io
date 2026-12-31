@@ -1,0 +1,174 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3876」[Ahoi2014] 支线剧情 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6224.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3876」[Ahoi2014] 支线剧情</h1><div class="muted">2015-01-25 · AI 补解 · <a href="/oi/tags/min-cost-flow.html">费用流</a> · <a href="/oi/tags/bounded-flow.html">上下界网络流</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>「故事背景」</div>
+<div>宅男JYY非常喜欢玩RPG游戏，比如仙剑，轩辕剑等等。不过JYY喜欢的并不是战斗场景，而是类似电视剧一般的充满恩怨情仇的剧情。这些游戏往往</div>
+<div>都有很多的支线剧情，现在JYY想花费最少的时间看完所有的支线剧情。</div>
+<div>「问题描述」</div>
+<div>JYY现在所玩的RPG游戏中，一共有N个剧情点，由1到N编号，第i个剧情点可以根据JYY的不同的选择，而经过不同的支线剧情，前往Ki种不同的新的剧情点。当然如果为0，则说明i号剧情点是游戏的一个结局了。</div>
+<div>JYY观看一个支线剧情需要一定的时间。JYY一开始处在1号剧情点，也就是游戏的开始。显然任何一个剧情点都是从1号剧情点可达的。此外，随着游戏的进行，剧情是不可逆的。所以游戏保证从任意剧情点出发，都不能再回到这个剧情点。由于JYY过度使用修改器，导致游戏的“存档”和“读档”功能损坏了，</div>
+<div>所以JYY要想回到之前的剧情点，唯一的方法就是退出当前游戏，并开始新的游戏，也就是回到1号剧情点。JYY可以在任何时刻退出游戏并重新开始。不断开始新的游戏重复观看已经看过的剧情是很痛苦，JYY希望花费最少的时间，看完所有不同的支线剧情。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>输入一行包含一个正整数N。</div>
+<div>接下来N行，第i行为i号剧情点的信息；</div>
+<div>第一个整数为，接下来个整数对，Bij和Tij，表示从剧情点i可以前往剧</div>
+<div>情点，并且观看这段支线剧情需要花费的时间。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+ 输出一行包含一个整数，表示JYY看完所有支线剧情所需要的最少时间
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6
+2 2 1 3 2
+2 4 3 5 4
+2 5 5 6 6
+0
+0
+0</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>24</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+ JYY需要重新开始3次游戏，加上一开始的一次游戏，4次游戏的进程是
+<div>1-&gt;2-&gt;4，1-&gt;2-&gt;5，1-&gt;3-&gt;5和1-&gt;3-&gt;6。</div>
+<div>对于100%的数据满足N&lt;=300,0&lt;=Ki&lt;=50,1&lt;=Tij&lt;=300,Sigma(Ki)&lt;=5000</div>
+</div></div></details><p>大爷题解传送门 http://blog.csdn.net/popoqqq/article/details/43024221</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将每条剧情边视为下界1、上界无限、费用为观看时间的流量边，再从每个点向1连无限容量零费用边，表示重新开始。消去下界时，对每条u到v、费用为t的边，保留无限容量费用t的边，另连超级源到v容量1费用t的边，以及u到超级汇容量1费用0的边，后者可按出度合并。求最小费用最大流，满流即满足所有下界。代码从汇点反向求最短路，再沿最短路增广，所得费用已包含每条边首次观看的时间。</p></aside><details class="code"><summary>展开代码 · 106 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-8
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+int ans,n,K,cnt=1;
+int last[305],q[305],dis[305];
+bool mark[305];
+struct edge{
+	int to,next,v,c;
+}e[100005];
+void insert(int u,int v,int w,int c)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;e[cnt].c=c;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=0;e[cnt].c=-c;
+}
+bool spfa()
+{
+	int head=0,tail=1;
+	q[0]=T;dis[T]=0;mark[T]=1;
+	for(int i=0;i&lt;T;i++)dis[i]=inf;
+	memset(mark,0,sizeof(mark));
+	while(head!=tail)
+	{
+		int now=q[head];//cout&lt;&lt;now&lt;&lt;&#x27; &#x27;;
+		head++;if(head==305)head=0;
+		mark[now]=0;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i^1].v&amp;&amp;dis[now]-e[i].c&lt;dis[e[i].to])
+			{
+				dis[e[i].to]=dis[now]-e[i].c;
+				if(!mark[e[i].to])
+					mark[e[i].to]=1,q[tail++]=e[i].to;
+				if(tail==305)tail=0;
+			}
+	}
+	return dis[0]!=inf;
+}
+int dfs(int x,int f)
+{
+	mark[x]=1;
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(dis[x]-e[i].c==dis[e[i].to]&amp;&amp;!mark[e[i].to]&amp;&amp;e[i].v)
+		{
+			w=dfs(e[i].to,min(f-used,e[i].v));
+			e[i].v-=w;e[i^1].v+=w;
+			ans+=e[i].c*w;
+			used+=w;if(used==f)return f;
+		}
+	return used;
+}
+int zkw()
+{
+	int tmp=0;
+	while(spfa())
+	{
+		mark[T]=1;
+		while(mark[T])
+		{
+			memset(mark,0,sizeof(mark));
+			tmp+=dfs(0,inf);
+		}
+	}
+	return tmp;
+}
+int main()
+{
+	n=read();T=n+1;
+	int b,t;
+	for(int i=1;i&lt;=n;i++)
+	{
+		K=read();
+		insert(i,T,K,0);
+		insert(i,1,inf,0);
+		for(int j=1;j&lt;=K;j++)
+		{
+			b=read();t=read();
+			insert(i,b,inf,t);
+			insert(0,b,1,t);
+		}
+	}
+	zkw();
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6224" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">9</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1522"><strong>Star</strong><small><a href="#comment-1522">2015-02-04 11:02</a></small><p>就算上下界也写的有问题= =跑得太慢了。。S到每个点不用一条边一条边加= =</p><div class="old" id="comment-1541"><strong>Recursion</strong><small><a href="#comment-1541">2015-02-05 12:10</a></small><p>Orz!</p></div></div><div class="old" id="comment-1470"><strong>WNJXYK</strong><small><a href="#comment-1470">2015-01-26 22:57</a></small><p>Orz</p></div><div class="old" id="comment-1468"><strong>Recursion</strong><small><a href="#comment-1468">2015-01-25 23:44</a></small><p>为啥你们都写上下界费用流啊
+先floyed，直接把所有点按出度和入度的大小关系分类，建一个类似二分图的模型就行了啊</p><div class="old" id="comment-1469"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1469">2015-01-26 08:34</a></small><p>噢原来如此我是当做模板练习TAT</p></div><div class="old" id="comment-1475"><strong>PoPoQQQ</strong><small><a href="#comment-1475">2015-01-28 19:41</a></small><p>原来如此- - 看来我傻叉了- -</p></div><div class="old" id="comment-1487"><strong>smkx</strong><small><a href="#comment-1487">2015-01-30 15:36</a></small><p>这种写法不是上下界吧。。</p><div class="old" id="comment-1491"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1491">2015-01-30 21:48</a></small><p>其实是的，只不过没有记那个数组，直接连了</p><div class="old" id="comment-1503"><strong>smkx</strong><small><a href="#comment-1503">2015-02-01 10:31</a></small><p>上下界不是用-inf的那种么</p></div></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,285 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI」五月有奖赛 暨Loi 55 Round #1 Day1 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6931.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI」五月有奖赛 暨Loi 55 Round #1 Day1</h1><div class="muted">2015-04-30 · AI 补解 · <a href="/oi/tags/bfs.html">广度优先搜索</a> · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/segment-tree.html">线段树</a> · <a href="/oi/tags/sieve.html">筛法</a> · <a href="/oi/tags/mobius-inversion.html">莫比乌斯反演</a></div><details class="contents"><summary>题目目录</summary><div><a href="#section-1">选择题（by Darkfalmes）</a><a href="#section-2">王的对决！(by rainheart &amp; seavot)</a><a href="#section-3">dC的肥皂（by skyfall（Orz））</a><a href="#section-4">DQS和序列（by 帝江&amp;Darkfalmes）</a></div></details>
+<div class="prose"><h2 id="section-1">选择题（by Darkfalmes）</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按原程序，相邻两题所选选项的编号之差至多为 1。用 f[i][j] 表示前 i 题中第 i 题选 j 能得到的最高分。枚举上一题的选项 j−1、j、j+1，忽略越界者，取最大值。若 j 是本题正确答案，再加上本题分数。最后在四种末尾选项中取最大值。选项数固定，时间 O(n)。</p></aside><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+int a[500005],c[500005],f[500005][4];
+char ch[2];
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%s&quot;,ch);
+		a[i]=ch[0]-&#x27;A&#x27;;
+		c[i]=read();
+	}
+	for(int i=0;i&lt;n;i++)
+		for(int j=0;j&lt;4;j++)
+		{
+			if(j==a[i])f[i][j]+=c[i];
+			for(int k=-1;k&lt;=1;k++)
+				if(0&lt;=j+k&amp;&amp;j+k&lt;4)f[i+1][j+k]=max(f[i+1][j+k],f[i][j]);
+		}
+	f[n][a[n]]+=c[n];
+	for(int i=0;i&lt;4;i++)ans=max(ans,f[n][i]);
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><h2 id="section-2">王的对决！(by rainheart &amp; seavot)</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按代码，令 f(d) 在 d 无平方因子时等于 d，否则为 0。目标是累计每对数的 f(gcd)。用线性筛求莫比乌斯函数 μ，再求 g(t)=∑_{d|t} f(d)μ(t/d)。由反演，f(x) 等于 x 的所有约数对应的 g 值之和。枚举共同约数 t，它的贡献为 g(t)⌊n/t⌋⌊m/t⌋。预处理 g 的前缀和，对两个整除结果都相同的区间一次求和。</p></aside><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,tot;
+int mu[1500005],f[1500005],pri[1500005];
+ll ans,F[1500005];
+bool mark[1500005];
+void pre()
+{
+	mu[1]=1;
+	for(int i=2;i&lt;=1500000;i++)
+	{
+		if(!mark[i])pri[++tot]=i,mu[i]=-1;
+		for(int j=1;j&lt;=tot&amp;&amp;i*pri[j]&lt;=1500000;j++)
+		{
+			mark[i*pri[j]]=1;
+			if(i%pri[j]==0){mu[i*pri[j]]=0;break;}
+			else mu[i*pri[j]]=-mu[i];
+		}
+	}
+	for(int i=1;i&lt;=1500000;i++)
+		if(mu[i])f[i]=i;
+	for(int i=1;i&lt;=1500000;i++)
+		if(f[i])
+			for(int j=1;j*i&lt;=1500000;j++)
+				F[j*i]+=f[i]*mu[j];
+	for(int i=1;i&lt;=1500000;i++)F[i]+=F[i-1];
+}
+int main()
+{
+	pre();
+	T=read();
+	while(T--)
+	{
+		ans=0;
+		n=read();m=read();
+		if(n&gt;m)swap(n,m);
+		for(int i=1,j;i&lt;=n;i=j+1)
+		{
+			j=min(n/(n/i),m/(m/i));
+			ans+=(F[j]-F[i-1])*(n/i)*(m/i);
+		}
+		printf(&quot;%lld\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-3">dC的肥皂（by skyfall（Orz））</h2><p>60暴力</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>这是原文标注的部分分做法。先用上一次答案异或还原 x、y、K。分别从 x、y 遍历树，只走到距离不超过 K 的点。树上任意两点的简单路径唯一，边权非负时，超出距离的分支可以直接剪掉。第一次遍历后保存点集并清空标记，第二次遍历后扫描第一个点集，统计仍被标记的点，即两集合交集大小。每次询问最坏 O(n)。</p></aside><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int x,y,K;
+int T,n,m,cnt,lastans;
+int last[100005],q1[100005],q2[100005],Log[100005],dis[100005];
+bool mark[100005];
+struct edge{
+	int to,next,v;
+}e[200005];
+void insert(int u,int v,int w)
+{
+	e[++cnt]=(edge){v,last[u],w};last[u]=cnt;
+	e[++cnt]=(edge){u,last[v],w};last[v]=cnt;
+}
+void bfs(int *q,int x)
+{
+	int head=1,tail=2;
+	q[1]=x;dis[x]=0;
+	while(head!=tail)
+	{
+		int now=q[head];head++;mark[now]=1;
+		for(int i=last[now];i;i=e[i].next)
+			if(dis[now]+e[i].v&lt;=K&amp;&amp;!mark[e[i].to])
+			{
+				q[tail++]=e[i].to;
+				dis[e[i].to]=dis[now]+e[i].v;
+			}
+	}
+	q[0]=tail-1;
+}
+void solve(int x,int y,int K)
+{
+	bfs(q1,x);
+	for(int i=1;i&lt;=q1[0];i++)mark[q1[i]]=0;
+	bfs(q2,y);
+	for(int i=1;i&lt;=q1[0];i++)
+		if(mark[q1[i]])lastans++;
+	for(int i=1;i&lt;=q2[0];i++)mark[q2[i]]=0;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read(),w=read();
+		insert(u,v,w);
+	}
+	m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		x=read();y=read();K=read();
+		x^=lastans;y^=lastans;K^=lastans;
+		lastans=0;
+		solve(x,y,K);
+		printf(&quot;%d\n&quot;,lastans);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-4">DQS和序列（by 帝江&amp;Darkfalmes）</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>原程序用线段树维护区间和与最大值。求和时按查询区间拆分，单点赋值则沿路径更新。区间取模时，若当前节点的最大值小于模数，所有非负元素都不变，直接返回；否则递归到叶子取模，再向上合并。每次取模真正改变一个正数时，结果都会小于原值的一半，因此同一元素在两次赋值之间只会被有效修改对数次。</p></aside><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+struct data{
+	int l,r;
+	ll sum,mx,v;
+}t[400005];
+void build(int k,int l,int r)
+{
+	t[k].l=l;t[k].r=r;int mid=(l+r)&gt;&gt;1;
+	if(l==r){t[k].mx=t[k].v=t[k].sum=read();return;}
+	build(k&lt;&lt;1,l,mid);
+	build(k&lt;&lt;1|1,mid+1,r);
+	t[k].mx=max(t[k&lt;&lt;1].mx,t[k&lt;&lt;1|1].mx);
+	t[k].sum=t[k&lt;&lt;1].sum+t[k&lt;&lt;1|1].sum;
+}
+void modify(int k,int x,int y,int val,int f)//0修改1取模
+{
+	int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+	if(f==1&amp;&amp;t[k].mx&lt;val)return;
+    if(l==r)
+	{
+		if(f==1)
+		{
+			t[k].v%=val;
+			t[k].sum=t[k].mx=t[k].v;
+		}
+		else 
+			t[k].v=t[k].mx=t[k].sum=val;
+		return;
+	}
+	if(x&lt;=mid)modify(k&lt;&lt;1,x,min(mid,y),val,f);
+	if(y&gt;mid)modify(k&lt;&lt;1|1,max(mid+1,x),y,val,f);
+	t[k].mx=max(t[k&lt;&lt;1].mx,t[k&lt;&lt;1|1].mx);
+	t[k].sum=t[k&lt;&lt;1].sum+t[k&lt;&lt;1|1].sum;
+}
+ll query(int k,int x,int y)
+{
+	int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+	if(l==x&amp;&amp;y==r)return t[k].sum;
+	ll ans=0;
+	if(x&lt;=mid)ans+=query(k&lt;&lt;1,x,min(mid,y));
+	if(y&gt;mid)ans+=query(k&lt;&lt;1|1,max(mid+1,x),y);
+	return ans;
+}
+int main()
+{
+	n=read();m=read();
+	build(1,1,n);
+	int opt,l,r,x;
+	while(m--)
+	{
+		opt=read();
+		if(opt==1)
+		{
+			l=read();r=read();
+			printf(&quot;%I64d\n&quot;,query(1,l,r));
+		}
+		if(opt==2)
+		{
+			l=read();r=read();x=read();
+			modify(1,l,r,x,1);
+		}
+		if(opt==3)
+		{
+			l=read();x=read();
+			modify(1,l,l,x,0);
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6931" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2917"><strong>caozy</strong><small><a href="#comment-2917">2015-08-29 00:49</a></small><p>请问题解的提取密码多少</p><div class="old" id="comment-2925"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2925">2015-08-29 23:28</a></small><p>丫我不知道。。。</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

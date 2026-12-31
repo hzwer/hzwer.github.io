@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1514」天才的记忆 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1242.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1514」天才的记忆</h1><div class="muted">2014-01-07 · AI 补解 · <a href="/oi/tags/sparse-table.html">ST 表</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">背景</div>
+<div>
+
+神仙飞啊飞
+
+</div>
+</div>
+<div>
+<div class="problem-label">描述</div>
+<div>
+
+从前有个人名叫W and N and B,他有着天才般的记忆力，他珍藏了许多许多的宝藏。在他离世之后留给后人一个难题(专门考验记忆力的啊！)，如果谁能轻松回答出这个问题，便可以继承他的宝藏。题目是这样的：给你一大串数字（编号为1到N，大小可不一定哦！），在你看过一遍之后，它便消失在你面前，随后问题就出现了，给你M个询问，每次询问就给你两个数字A,B，要求你瞬间就说出属于A到B这段区间内的最大数。一天，一位美丽的姐姐从天上飞过，看到这个问题，感到很有意思（主要是据说那个宝藏里面藏着一种美容水，喝了可以让这美丽的姐姐更加迷人），于是她就竭尽全力想解决这个问题。BUT，她每次都以失败告终，因为这数字的个数是在太多了！于是她请天才的你帮他解决。如果你帮她解决了这个问题，可是会得到很多甜头的哦！
+
+</div>
+</div>
+<div>
+<div class="problem-label">格式</div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+一个整数N表示数字的个数,接下来一行为N个数。第三行读入一个M，表示你看完那串数后需要被提问的次数，接下来M行，每行都有两个整数A,B。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+输出共M行，每行输出一个数。
+
+</div>
+</div>
+</div>
+<div>
+<div class="problem-label">样例1</div>
+<div>
+<div class="problem-label">样例输入</div>
+<blockquote>
+<pre>6
+34 1 8 123 3 2
+4
+1 2
+1 5
+3 4
+2 3</pre>
+</blockquote>
+<div class="problem-label">样例输出</div>
+<blockquote>
+<pre>34
+123
+123
+8</pre>
+</blockquote>
+</div>
+</div>
+<div>
+<div class="problem-label">提示</div>
+<div>
+
+对于30%的数据，1&lt;=N&lt;=10000,1&lt;=M&lt;=100
+对于100%的数据，1&lt;=N&lt;=200000,1&lt;=M&lt;=10000.
+</div></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用ST表维护区间最大值。设mx[i][j]表示从i开始、长度为2^j的区间最大值，初始mx[i][0]=a[i]，其余由左右两个等长子区间取最大值得到。查询[l,r]时令k=⌊log₂(r-l+1)⌋，取左右端点对应的两个长度为2^k的区间最大值即可。两段覆盖整个区间，重叠不影响答案。预处理时间O(NlogN)，单次查询O(1)。</p></aside><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int a[200001];
+int mx[200001][18],mn[200001][18];
+int n,q;
+void rmq_init()
+{
+     for(int j=1;j&lt;=n;j++)
+        mx[j][0]=a[j];
+     int m=log(n)/log(2);
+     for(int i=1;i&lt;=m;i++)
+        for(int j=n;j&gt;0;j--)
+           {
+                mx[j][i]=mx[j][i-1];
+                if(j+(1&lt;&lt;(i-1))&lt;=n)mx[j][i]=max(mx[j][i],mx[j+(1&lt;&lt;(i-1))][i-1]); 
+            }
+ }
+int rmp(int l,int r)
+{
+    int m=log(r-l+1)/log(2);
+    return max(mx[l][m],mx[r-(1&lt;&lt;m)+1][m]);
+}
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+    rmq_init();
+    scanf(&quot;%d&quot;,&amp;q);
+    while(q--)
+    {
+              int x,y;
+              scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+              printf(&quot;%d\n&quot;,rmp(x,y));
+              }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1242" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

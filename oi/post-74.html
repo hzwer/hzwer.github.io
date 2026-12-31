@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2010机器翻译 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-74.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2010机器翻译</h1><div class="muted">2013-11-06 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>小晨的电脑上安装了一个机器翻译软件，他经常用这个软件来翻译英语文章。</div>
+<div>这个翻译软件的原理很简单，它只是从头到尾，依次将每个英文单词用对应的中文含义来替换。对于每个英文单词，软件会先在内存中查找这个单词的中文含义，如果内存中有，软件就会用它进行翻译；如果内存中没有，软件就会在外存中的词典内查找，查出单词的中文含义然后翻译，并将这个单词和译义放入内存，以备后续的查找和翻译。</div>
+<div>假设内存中有M 个单元，每单元能存放一个单词和译义。每当软件将一个新单词存入内存前，如果当前内存中已存入的单词数不超过M−1，软件会将新单词存入一个未使用的内存单元；若内存中已存入M 个单词，软件会清空最早进入内存的那个单词，腾出单元来，存放新单词。</div>
+<div>假设一篇英语文章的长度为N 个单词。给定这篇待译文章，翻译软件需要去外存查找多少次词典？假设在翻译开始前，内存中没有任何单词。</div>
+<div></div>
+<div>「输入输出样例1」</div>
+<div>translate.in</div>
+<div>3 7</div>
+<div>1 2 1 5 4 4 1</div>
+<div>translate.out</div>
+<div>5</div>
+<div>「输入输出样例 1 说明」</div>
+<div>整个查字典过程如下：每行表示一个单词的翻译，冒号前为本次翻译后的内存状况：</div>
+<div>空：内存初始状态为空。</div>
+<div>1． 1：查找单词1 并调入内存。</div>
+<div>2． 1 2：查找单词2 并调入内存。</div>
+<div>3． 1 2：在内存中找到单词1。</div>
+<div>4． 1 2 5：查找单词5 并调入内存。</div>
+<div>5． 2 5 4：查找单词4 并调入内存替代单词1。</div>
+<div>6． 2 5 4：在内存中找到单词4。</div>
+<div>7． 5 4 1：查找单词1 并调入内存替代单词2。</div>
+<div>共计查了5 次词典。</div>
+<div>「输入输出样例2」</div>
+<div>translate.in</div>
+<div>2 10</div>
+<div>8 824 11 78 11 78 11 78 8 264</div>
+<div>translate.out</div>
+<div>6</div>
+</div>
+<div class="problem-label">输入</div>
+<div>
+<div>输入文件名为translate.in，输入文件共2 行。每行中两个数之间用一个空格隔开。</div>
+<div>第一行为两个正整数M 和N，代表内存容量和文章的长度。</div>
+<div>第二行为N 个非负整数，按照文章的顺序，每个数（大小不超过1000）代表一个英文单词。文章中两个单词是同一个单词，当且仅当它们对应的非负整数相同。</div>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<div>输出文件translate.out 共1 行，包含一个整数，为软件需要查词典的次数。</div>
+</div>
+<div class="problem-label">提示</div>
+<div>
+<div>对于10%的数据有M=1，N≤ 5。</div>
+<div>对于100%的数据有0&lt;M≤ 100，0&lt;N ≤ 1000。</div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用数组按进入内存的先后顺序存放单词，初始各位置均置为-1。依次处理文章中的单词，若在内存中找到，则直接处理下一个单词，不改变存放顺序；否则将查词典次数加一。若内存未满，就将新单词存入下一个空位；若已满，则将第二个及以后的单词依次前移一位，淘汰最早进入的单词，再将新单词存入末尾。时间复杂度为O(NM)。</p></aside><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
+int n,m,nc[101],q=0,a[1001]={0};
+void work(int h)
+{
+	for(int j=1;j&lt;=m;j++)
+		if(nc[j]==h)return;
+	q++;
+	if(q&lt;=m) nc[q]=h;
+	else {
+		for(int i=2;i&lt;=m;i++){
+			nc[i-1]=nc[i];
+		}
+		nc[m]=h;
+	}
+}
+int main()
+{
+    memset(nc,-1,sizeof(nc));
+    cin&gt;&gt;m&gt;&gt;n;
+    for(int i=1;i&lt;=n;i++)
+		cin&gt;&gt;a[i];
+    for(int i=1;i&lt;=n;i++)
+		work(a[i]);
+    cout&lt;&lt;q;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-74" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

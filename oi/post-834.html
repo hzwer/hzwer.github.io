@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1043」表达式计算4 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-834.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1043」表达式计算4</h1><div class="muted">2013-12-21 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+给出一个表达式,其中运算符仅包含+,-,*,/,^要求求出表达式的最终值 数据可能会出现括号情况  还有可能出现多余括号情况 数据保证不会出现&gt; maxlongint的数据 数据可能回出现负数情况
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+仅一行，即为表达式
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+仅一行，既为表达式算出的结果
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>(2+2)^(1+1)</div>
+<div class="problem-label">样例输出</div>
+<div>16</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+表达式总长度&lt; =30
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用数字栈和符号栈求值。左括号入栈，遇右括号则计算到对应的左括号并将其弹出。普通运算符入栈前，先计算栈顶优先级不低于它的运算，乘幂、乘除、加减的优先级依次降低。按原程序约定，多出的右括号在开头补左括号，多出的左括号在末尾补右括号，应扫描时检查前缀平衡，不能只看总数。负号须区分一元负号与减法，原程序仅预压一个0不能正确处理所有负数。</p></aside><details class="code"><summary>展开代码 · 89 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+#include&lt;cstring&gt; 
+#include&lt;stack&gt; 
+#include&lt;string&gt; 
+#include&lt;cmath&gt; 
+using namespace std; 
+char pred[8][8]= 
+{ 
+    {&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;}, 
+    {&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;}, 
+    {&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;}, 
+    {&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;}, 
+    {&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;,&#x27;&lt;&#x27;,&#x27;&gt;&#x27;,&#x27;&gt;&#x27;}, 
+    {&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;=&#x27;,&#x27;&gt;&#x27;}, 
+    {&#x27; &#x27;,&#x27; &#x27;,&#x27; &#x27;,&#x27; &#x27;,&#x27; &#x27;,&#x27; &#x27;,&#x27; &#x27;,&#x27; &#x27;}, 
+    {&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;&lt;&#x27;,&#x27;=&#x27;}
+}; 
+int convert(char ch) 
+{ 
+    if(ch==&#x27;+&#x27;)return 0; 
+    if(ch==&#x27;-&#x27;)return 1; 
+    if(ch==&#x27;*&#x27;)return 2; 
+    if(ch==&#x27;/&#x27;)return 3; 
+    if(ch==&#x27;^&#x27;)return 4; 
+    if(ch==&#x27;(&#x27;)return 5; 
+    if(ch==&#x27;)&#x27;)return 6; 
+    if(ch==&#x27;#&#x27;)return 7; 
+} 
+int calculate(int num1,int num2,char ch) 
+{ 
+    if(ch==&#x27;+&#x27;)return num1+num2; 
+    if(ch==&#x27;-&#x27;)return num1-num2; 
+    if(ch==&#x27;*&#x27;)return num1*num2; 
+    if(ch==&#x27;/&#x27;)return num1/num2; 
+    if(ch==&#x27;^&#x27;)return (int)pow((double)num1,(double)num2); 
+} 
+string str; 
+stack&lt;int&gt; num; 
+stack&lt;char&gt; op; 
+int l,sum=0,i=0,kh=0; 
+int main() 
+{ 
+    cin&gt;&gt;str; 
+    l=str.length(); 
+    for(int aa=0;aa&lt;=l-1;aa++)
+        if(str[aa]==&#x27;(&#x27;)kh++;
+        else if(str[aa]==&#x27;)&#x27;)kh--;
+    while(kh&gt;0)
+    {
+        str+=&quot;)&quot;;
+        kh--;
+    }
+    while(kh&lt;0)
+    {
+        str=&quot;(&quot;+str;
+        kh++;
+    }
+    str=str+&quot;#&quot;;op.push(&#x27;#&#x27;);
+    num.push(0); 
+    while ((str[i]!=&#x27;#&#x27;)||(op.top()!=&#x27;#&#x27;)) 
+    { 
+        if(str[i]&gt;=&#x27;0&#x27;&amp;&amp;str[i]&lt;=&#x27;9&#x27;) 
+        { 
+            int j=0; 
+            do
+            { 
+                j*=10;j+=int(str[i]-&#x27;0&#x27;); 
+                i++; 
+            } 
+            while(str[i]&gt;=&#x27;0&#x27;&amp;&amp;str[i]&lt;=&#x27;9&#x27;); 
+            num.push(j); 
+        } 
+        else
+        { 
+            char c=pred[convert(op.top())][convert(str[i])]; 
+            if(c==&#x27;&lt;&#x27;){op.push(str[i]);i++;} 
+            else if(c==&#x27;&gt;&#x27;) 
+            { 
+                int num2=num.top();num.pop(); 
+                int num1=num.top();num.pop(); 
+                char ch=op.top();op.pop(); 
+                num.push(calculate(num1,num2,ch)); 
+            } 
+            else if(c==&#x27;=&#x27;){op.pop();i++;}  
+        } 
+    } 
+    cout&lt;&lt;num.top()&lt;&lt;endl; 
+    return 0; 
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-834" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3992"><strong>Theodore</strong><small><a href="#comment-3992">2016-04-08 01:15</a></small><p>黄学长，你这个代码不能处理负数呀。。比如说  －2*3  这个代码就失效了</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

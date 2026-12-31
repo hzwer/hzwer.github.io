@@ -1,0 +1,126 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「cojs1487」麻球繁衍 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1989.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「cojs1487」麻球繁衍</h1><div class="muted">2014-03-14 · AI 补解 · <a href="/oi/tags/probability.html">概率与期望</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">「题目描述」</div>
+万有引力定律：
+
+“使物体相互靠近的力的大小与物体的质量成正比——而物体的质量又由同一种力决定。这是一个有趣并且有益的例子，说明了科学是如何用A证明B，再用B证明A的。”——安布罗斯·比尔斯（美国讽刺作家——译者注）。
+
+<span class="picture-note">〔旧稿仅存图片引用：20140115164431_12582.jpg〕</span>
+
+你有一坨K个毛球（&lt;星际迷航&gt;中的种族——译者注）。这种毛球只会存活一天。在死亡之前，一个毛球有P_i的概率生出i个毛球(i=0,1,...,n-1)。m天后所有毛球都死亡的概率是多少？（包含在第m天前全部死亡的情况）
+<div class="problem-label">「输入格式」</div>
+输入包含多组数据。
+
+输入文件的第1行是一个正整数N，表示数据组数。
+
+每组数据的第1行有3个正整数n(1&lt;=n&lt;=1000),k(0&lt;=k&lt;=1000),m(0&lt;=m&lt;=1000)。
+
+接下来有n行，给出P_0,P_1,...,P_n-1。
+<div class="problem-label">「输出格式」</div>
+对于第i组数据，输出"Case #i: "，后面是第m天后所有毛球均已死亡的概率。
+<div class="problem-label">「样例输入」</div>
+4
+
+3 1 1
+
+0.33
+
+0.34
+
+0.33
+
+3 1 2
+
+0.33
+
+0.34
+
+0.33
+
+3 1 2
+
+0.5
+
+0.0
+
+0.5
+
+4 2 2
+
+0.5
+
+0.0
+
+0.0
+
+0.5
+<div class="problem-label">「样例输出」</div>
+Case #1: 0.3300000
+
+Case #2: 0.4781370
+
+Case #3: 0.6250000
+
+Case #4: 0.3164063
+<div class="problem-label">「提示」</div>
+如果你的输出与标准答案相差不超过10^-5，那么你的答案就被认为是正确的。
+<div class="problem-label">「来源」</div>
+UVa11021 Tribles
+
+刘汝佳，《算法竞赛入门经典训练指南》表2.8</div></details><p>参看《算法竞赛入门经典训练指南》</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设f(t)为初始只有一个毛球时，经过t天全部死亡的概率，初值f(0)=0。按第一天产生的毛球数分类，由各后代独立繁衍可得f(t)=ΣP_j·f(t−1)^j，其中j从0到n−1，零次幂取1。原程序倒序计算该递推，最终答案为f(m)^k。若k=0则答案为1；若m=0且k&gt;0则答案为0。可用秦九韶算法计算每轮多项式，使时间复杂度为O(nm+k)。</p></aside><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int T,n,k,m;
+double p[1001],ans[1001];
+int main()
+{
+	  //freopen(&quot;tribbles.in&quot;,&quot;r&quot;,stdin);
+	  //freopen(&quot;tribbles.out&quot;,&quot;w&quot;,stdout);
+	  scanf(&quot;%d&quot;,&amp;T);
+	  for(int t=1;t&lt;=T;t++)
+	  {
+	  	  scanf(&quot;%d%d%d&quot;,&amp;n,&amp;k,&amp;m);
+	  	  for(int i=0;i&lt;n;i++)
+	  	      scanf(&quot;%lf&quot;,&amp;p[i]);
+        memset(ans,0,sizeof(ans));
+        ans[m]=p[0];
+        for(int i=m-1;i&gt;0;i--)
+        {
+        	 ans[i]=p[0];
+        	 for(int j=1;j&lt;n;j++)
+ 	            ans[i]+=p[j]*pow(ans[i+1],j);
+        }
+        double P=1;
+        for(int i=1;i&lt;=k;i++)P*=ans[1];
+        printf(&quot;Case #%d: %.7lf\n&quot;,t,P);
+	  }
+	  return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1989" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

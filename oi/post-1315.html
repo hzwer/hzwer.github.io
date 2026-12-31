@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1084」[SCOI2005] 最大子矩阵 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1315.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1084」[SCOI2005] 最大子矩阵</h1><div class="muted">2014-01-15 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+这里有一个n*m的矩阵，请你选出其中k个子矩阵，使得这个k个子矩阵分值之和最大。注意：选出的k个子矩阵不能相互重叠。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行为n,m,k（1≤n≤100,1≤m≤2,1≤k≤10），接下来n行描述矩阵每行中的每个元素的分值(每个元素的分值的绝对值不超过32767)。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+只有一行为k个子矩阵分值之和最大为多少。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>3 2 2
+1 -3
+2 3
+-2 3</div>
+<div class="problem-label">Sample Output</div>
+<div>9</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用列前缀和计算区间分值。单列时dp[i][k]表示前i行恰选k段的最大和，可跳过第i行或枚举末段起点。双列时f[i][j][k]表示两列分别取前i、j行时恰选k个矩形的最大和。可跳过任一列末格，或枚举该列末段并从少选一个矩形的状态转移；当i=j时，还可枚举同时覆盖两列的末段，从f[l][l][k-1]转移。原程序全零初始化会允许少选，应将不可达状态设为负无穷，仅k=0时初始化为0，并计算某列行数为0的边界状态。</p></aside><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+using namespace std;
+int dp[101][11],f[101][101][11];
+int n,m,K;
+int sum[101];
+int s1[101],s2[101];
+int main()
+{
+    int i,j,k,l;
+    int s,ss;
+    scanf(&quot;%d%d%d&quot;,&amp;n,&amp;m,&amp;K);
+    if(m==1)
+    {
+        for(i=1;i&lt;=n;i++)
+        {scanf(&quot;%d&quot;,&amp;k);sum[i]=sum[i-1]+k;}
+        for(i=1;i&lt;=n;i++)
+        for(k=1;k&lt;=K;k++)
+        {
+           dp[i][k]=dp[i-1][k];
+           for(j=0;j&lt;i;j++)
+           dp[i][k]=max(dp[i][k],dp[j][k-1]+sum[i]-sum[j]);
+        }
+        cout&lt;&lt;dp[n][K]&lt;&lt;endl;
+    }
+    else
+    {
+        for(i=1;i&lt;=n;i++)
+        {scanf(&quot;%d%d&quot;,&amp;s,&amp;ss);s1[i]=s1[i-1]+s;s2[i]=s2[i-1]+ss;}
+        for(k=1;k&lt;=K;k++)
+        for(i=1;i&lt;=n;i++)
+        for(j=1;j&lt;=n;j++)
+        {
+            f[i][j][k]=max(f[i-1][j][k],f[i][j-1][k]);
+            for(l=0;l&lt;i;l++)  f[i][j][k]=max(f[i][j][k],f[l][j][k-1]+s1[i]-s1[l]);
+            for(l=0;l&lt;j;l++)  f[i][j][k]=max(f[i][j][k],f[i][l][k-1]+s2[j]-s2[l]);
+            if(i==j)  
+            for(l=0;l&lt;i;l++)  
+            f[i][j][k]=max(f[i][j][k],f[l][l][k-1]+s1[i]-s1[l]+s2[j]-s2[l]);
+        }
+        cout&lt;&lt;f[n][n][K]&lt;&lt;endl;
+    }
+   // system(&quot;pause&quot;);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1315" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4445"><strong>orzzzzzz</strong><small><a href="#comment-4445">2016-07-30 23:15</a></small><p>黄学长……感觉不对啊……F数组和DP数组在K!=0的时候应该是-INF…这个程序是求最多选K个子矩阵的吧……</p></div><div class="old" id="comment-3747"><strong>dddd</strong><small><a href="#comment-3747">2016-03-03 11:39</a></small><p>应该是必须选取k个，不是最多选取k个</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

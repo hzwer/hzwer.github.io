@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2007Hanoi双塔问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-151.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2007Hanoi双塔问题</h1><div class="muted">2013-11-11 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/big-integer.html">高精度</a> · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+ 
+
+给定<span>A,B,C</span>三根足够长的细柱，在<span>A</span>柱上放有<span>2n</span>个中间有空的圆盘，共有<span>n</span>个不同的尺寸，每个尺寸都有两个相同的圆盘，注意这两个圆盘是不加区分的<span>(</span>下图为<span>n=3</span>的情形）。现要将 这些国盘移到<span>C</span>柱上，在移动过程中可放在<span>B</span>柱上暂存。要求<span>:</span>
+
+
+ 
+
+ 
+
+<span>(1)</span>每次只能移动一个圆盘；
+
+ 
+
+<span>(2) A</span>、<span>B</span>、<span>C</span>三根细柱上的圆盘都要保持上小下大的顺序；
+
+ 
+
+任务<span>:</span>设<span>An</span>为<span>2n</span>个圆盘完成上述任务所需的最少移动次数，对于输入的<span>n</span>，输出<span>An</span>。
+
+ 
+
+ 
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+ 
+
+输入文件<span>hanoi.in</span>为一个正整数<span>n</span>，表示在<span>A</span>柱上放有<span>2n</span>个圆盘。
+
+ 
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+ 
+
+输出文件<span>hanoi.out</span>仅一行，包含一个正整数，为完成上述任务所需的最少移动次数<span>An</span>。
+
+ 
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>1</div>
+<div class="problem-label">样例输出</div>
+<div>2</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+对于<span>50%</span>的数据， <span>1&lt;=n&lt;=25</span>
+对于<span>100% </span>数据， <span>1&lt;=n&lt;=200</span>
+
+ 
+
+设法建立<span>An</span>与<span>An-1</span>的递推关系式
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>把同尺寸的两个盘子看作一组。要把最大的两个盘子从 A 移到 C，先得把上面的小盘全部移到 B，接着连续移动两个大盘，最后把小盘从 B 移到 C。每一步都不可少，故 F(0)=0，F(n)=2F(n−1)+2，解得 F(n)=2ⁿ⁺¹−2。原程序先算 2ⁿ，减一后再乘二，用十进制数组处理进位。</p></aside><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+int main ()
+{
+    int n,l=1,a[1001]={0};
+    cin&gt;&gt;n;
+    n++;
+    a[1]=1;
+    for(int i=1;i&lt;=n;i++)
+       { 
+        for(int j=1;j&lt;=100;j++)
+              a[j]*=2;
+        for(int j=1;j&lt;=100;j++)
+        {
+            if(a[j]&gt;=10)
+            {
+                a[j+1]+=a[j]/10;
+                a[j]%=10;
+            }
+        }
+        if(i==n-1)a[1]--;
+       }
+       for(int i=1;i&lt;=1000;i++)
+          if(a[i]!=0)l=max(i,l);
+       for(int i=l;i&gt;=1;i--)
+           cout&lt;&lt;a[i];
+       return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-151" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

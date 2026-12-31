@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最少转弯 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1732.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>最少转弯</h1><div class="muted">2014-02-26 · AI 补解 · <a href="/oi/tags/bfs.html">广度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>给出一张地图，这张地图被分为n×m（n,m&lt;=100）个方块，任何一个方块不是平地就是高山。平地可以通过，高山则不能。现在你处在地图的（x1,y1）这块平地，问：你至少需要拐几个弯才能到达目的地（x2,y2）？你只能沿着水平和垂直方向的平地上行进，拐弯次数就等于行进方向的改变（从水平到垂直或从垂直到水平）的次数。</div>
+<div>例如：如图1，最少的拐弯次数为5。</div>
+<div>  <span class="picture-note">〔旧稿仅存图片引用〕</span></div>
+<div><b>输入：共三行</b></div>
+<div>第一行：n   m</div>
+<div>第2至n+1行：整个地图地形描述（0：空地；1：高山），</div>
+<div>如（图1）第2行地形描述为：1 0 0 0 0 1 0</div>
+<div>          第3行地形描述为：0 0 1 0 1 0 0</div>
+<div>          ……</div>
+<div>          最后放在同一行。</div>
+<div></div>
+<div>第n+2行：x1 y1 x2 y2 （分别为起点、终点坐标）</div>
+<div></div>
+<div><b>输出：</b>s （即最少的拐弯次数）</div>
+</div>
+<div></div>
+<div class="problem-label">样例输入</div>
+<div>5 7 1 0 0 0 0 1 0 0 0 1 0 1 0 0 0 0 0 0 1 0 1 0 1 1 0 0 0 0 0 0 0 0 1 1 0 1 3 1 7</div>
+<div class="problem-label">样例输出</div>
+<div>5</div></div></details><p>还是刷水题好</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将一次沿直线走任意正距离视为一步，从起点进行BFS。每次出队后向四个方向扫描，直到遇到高山或越界，将途中未访问的平地入队，步数加一。遇到已访问的平地仍须继续扫描。首次到达终点时，最少直线段数减一即为答案。起终点相同时应直接输出0。原程序还应将地图数组改为int类型，不能用%d直接读入bool变量。</p></aside><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,m,ex,ey,t=0,w=1;
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+bool mp[101][101],mark[101][101],flag;
+struct data{int x,y,s;}q[10001];
+void work()
+{
+     int x=q[t].x,y=q[t].y;
+     for(int i=0;i&lt;4;i++)
+     {
+             int nowx=x+xx[i],nowy=y+yy[i];
+             while(nowx&gt;0&amp;&amp;nowy&gt;0&amp;&amp;nowx&lt;=n&amp;&amp;nowy&lt;=m&amp;&amp;!mp[nowx][nowy])
+             {
+                 if(!mark[nowx][nowy])
+                 {
+                                      mark[nowx][nowy]=1;
+                                      q[w].x=nowx;q[w].y=nowy;q[w].s=q[t].s+1; 
+                                      if(nowx==ex&amp;&amp;nowy==ey){printf(&quot;%d&quot;,q[w].s-1);flag=1;return;}
+                                      w++;
+                                      }
+                                      nowx=nowx+xx[i],nowy=nowy+yy[i];
+                                                                     }
+             }
+ }
+void bfs()
+{
+     scanf(&quot;%d%d%d%d&quot;,&amp;q[0].x,&amp;q[0].y,&amp;ex,&amp;ey);
+     mark[q[0].x][q[0].y]=1;
+     while(t&lt;w)
+     {
+               work();
+               if(flag)return;
+               t++;
+               }
+ }
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=m;j++)
+          scanf(&quot;%d&quot;,&amp;mp[i][j]);
+    bfs();
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1732" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

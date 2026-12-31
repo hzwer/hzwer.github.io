@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2010数字统计 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-38.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2010数字统计</h1><div class="muted">2013-11-06 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>请统计某个给定范围[L, R]的所有整数中，数字2 出现的次数。</div>
+<div>比如给定范围[2, 22]，数字2 在数2 中出现了1 次，在数12 中出现1 次，在数20 中出现1 次，在数21 中出现1 次，在数22 中出现2 次，所以数字2 在该范围内一共出现了6次。</div>
+<div>「输入输出样例1」</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div><b>two.in</b></div></td>
+<td>
+<div><b>two.out</b></div></td>
+</tr>
+<tr>
+<td>
+<div>2 22</div></td>
+<td>
+<div>6</div></td>
+</tr>
+</tbody>
+</table>
+<div>「输入输出样例2」</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div><b>two.in</b></div></td>
+<td>
+<div><b>two.out</b></div></td>
+</tr>
+<tr>
+<td>
+<div>2 100</div></td>
+<td>
+<div>20</div></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="problem-label">输入</div>
+<div>
+<div>输入文件名为two.in。</div>
+<div>输入共1 行，为两个正整数L 和R，之间用一个空格隔开。</div>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<div>输出文件名为two.out。</div>
+<div>输出共1 行，表示数字2 出现的次数。</div>
+</div>
+<div class="problem-label">提示</div>
+<div>
+<div>1 ≤ L ≤ R≤ 10000。</div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>从 L 枚举到 R，逐位取出十进制数字，每遇到一个 2 就把计数加一。各位要分别判断，例如 22 贡献两次。上界为 10000，唯一可能出现的万位是 1，所以只检查低四位即可。原代码的局部计数器 s 必须先初始化为 0。</p></aside><details class="code"><summary>展开代码 · 15 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+	int a,b,s;
+	cin&gt;&gt;a&gt;&gt;b;
+	for(;a&lt;=b;a++)
+	{
+		if(a%10==2)s++;
+		if(a/10%10==2)s++;
+		if(a/10/10%10==2)s++;
+		if(a/10/10/10%10==2)s++;
+	}
+	cout&lt;&lt;s;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-38" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-10692"><strong>shehhh</strong><small><a href="#comment-10692">2020-07-28 15:15</a></small><p>这个错了！有错误！</p></div><div class="old" id="comment-8402"><strong>shemoo</strong><small><a href="#comment-8402">2019-08-08 20:39</a></small><p>黄学长可能忘了10000里有一个1，特判一下就好了吧？</p></div><div class="old" id="comment-2619"><strong>吴鸿宇</strong><small><a href="#comment-2619">2015-07-10 12:24</a></small><p>这个程序有错误</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

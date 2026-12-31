@@ -1,0 +1,193 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2157」旅游 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6360.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2157」旅游</h1><div class="muted">2015-02-15 · AI 补解 · <a href="/oi/tags/link-cut-tree.html">Link-Cut Tree</a></div>
+<div class="prose"><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Ray 乐忠于旅游，这次他来到了T 城。T 城是一个水上城市，一共有 N 个景点，有些景点之间会用一座桥连接。为了方便游客到达每个景点但又为了节约成本，T 城的任意两个景点之间有且只有一条路径。换句话说， T 城中只有N − 1 座桥。Ray 发现，有些桥上可以看到美丽的景色，让人心情愉悦，但有些桥狭窄泥泞，令人烦躁。于是，他给每座桥定义一个愉悦度w，也就是说，Ray 经过这座桥会增加w 的愉悦度，这或许是正的也可能是负的。有时，Ray 看待同一座桥的心情也会发生改变。现在，Ray 想让你帮他计算从u 景点到v 景点能获得的总愉悦度。有时，他还想知道某段路上最美丽的桥所提供的最大愉悦度，或是某段路上最糟糕的一座桥提供的最低愉悦度。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入的第一行包含一个整数N，表示T 城中的景点个数。景点编号为 0...N − 1。接下来N − 1 行，每行三个整数u、v 和w，表示有一条u 到v，使 Ray 愉悦度增加w 的桥。桥的编号为1...N − 1。|w| &lt;= 1000。输入的第N + 1 行包含一个整数M，表示Ray 的操作数目。接下来有M 行，每行描述了一个操作，操作有如下五种形式： C i w，表示Ray 对于经过第i 座桥的愉悦度变成了w。 N u v，表示Ray 对于经过景点u 到v 的路径上的每一座桥的愉悦度都变成原来的相反数。 SUM u v，表示询问从景点u 到v 所获得的总愉悦度。 MAX u v，表示询问从景点u 到v 的路径上的所有桥中某一座桥所提供的最大愉悦度。 MIN u v，表示询问从景点u 到v 的路径上的所有桥中某一座桥所提供的最小愉悦度。测试数据保证，任意时刻，Ray 对于经过每一座桥的愉悦度的绝对值小于等于1000。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于每一个询问(操作S、MAX 和MIN)，输出答案。
+
+裸模板
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用Link-Cut Tree维护路径，将每条边拆成一个带权新节点，连接原来的两个端点。原节点权值为0且不参与最大、最小值统计。辅助树维护权值和、最大值、最小值及翻转、取反两种懒标记。取反时将自身权值与总和取反，最大值和最小值交换后取反。通过makeroot(u)、access(v)、splay(v)提取整条路径，即可查询或打取反标记。修改单边时将对应边节点旋至辅助树根，赋值后更新。</p></aside><details class="code"><summary>展开代码 · 147 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define pi acos(-1)
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,cnt,top;
+int c[200005][2],fa[200005],last[200005],st[200005];
+int mn[200005],mx[200005],sum[200005],v[200005];
+int ed[200005];
+bool rev[200005],N[200005];
+bool isroot(int x)
+{
+	return (c[fa[x]][0]!=x)&amp;&amp;(c[fa[x]][1]!=x);
+}
+void rever(int x)
+{
+	sum[x]=-sum[x];v[x]=-v[x];
+	swap(mn[x],mx[x]);
+	mn[x]=-mn[x];mx[x]=-mx[x];
+	N[x]^=1;
+}
+void update(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	mx[x]=max(mx[l],mx[r]);
+	mn[x]=min(mn[l],mn[r]);
+	if(x&gt;n)mx[x]=max(mx[x],v[x]);
+	if(x&gt;n)mn[x]=min(mn[x],v[x]);
+	sum[x]=sum[l]+sum[r]+v[x];
+}
+void pushdown(int x)
+{
+  	int l=c[x][0],r=c[x][1];
+	if(N[x])
+	{
+		N[x]=0;
+		if(l)rever(l);
+		if(r)rever(r);
+	}
+	if(rev[x])
+	{
+		rev[x]^=1;rev[l]^=1;rev[r]^=1;
+		swap(c[x][0],c[x][1]);
+	}
+}
+void rotate(int &amp;x)
+{
+	int y=fa[x],z=fa[y],l,r;
+	if(c[y][0]==x)l=0;else l=1;r=l^1;
+	if(!isroot(y))
+	{
+		if(c[z][0]==y)c[z][0]=x;
+		else c[z][1]=x;
+	}
+	fa[x]=z;fa[y]=x;fa[c[x][r]]=y;
+	c[y][l]=c[x][r];c[x][r]=y;
+	update(y);update(x);
+}
+void splay(int x)
+{
+	top=0;st[++top]=x;
+	for(int i=x;!isroot(i);i=fa[i])
+		st[++top]=fa[i];
+	while(top)
+		pushdown(st[top--]);
+	while(!isroot(x))
+	{
+		int y=fa[x],z=fa[y];
+		if(!isroot(y))
+		{
+			if(c[y][0]==x^c[z][0]==y)rotate(x);
+			else rotate(y);
+		}
+		rotate(x);
+	}
+}
+void access(int x)
+{
+	for(int t=0;x;t=x,x=fa[x])
+		splay(x),c[x][1]=t,update(x);
+}
+void makeroot(int x)
+{
+	access(x);splay(x);rev[x]^=1;
+}
+void split(int x,int y)
+{
+	makeroot(x);access(y);splay(y);
+}
+void link(int x,int y)
+{
+	makeroot(x);fa[x]=y;
+}
+int main()
+{
+	n=read();
+	for(int i=0;i&lt;=n;i++)
+	    mn[i]=inf,mx[i]=-inf;
+	int id=n;
+	for(int i=1;i&lt;n;i++)
+	{
+		int a=read()+1,b=read()+1,w=read();
+		ed[i]=++id;
+		link(a,id);link(b,id);
+		v[id]=sum[id]=mx[id]=mn[id]=w;
+	}
+	m=read();
+	char ch[10];
+	int x,y;
+	while(m--)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		x=read();y=read();
+		if(ch[1]==&#x27;C&#x27;) 
+		{
+			splay(ed[x]),v[ed[x]]=y,update(ed[x]);
+		}
+		else if(ch[1]==&#x27;N&#x27;)
+		    split(x+1,y+1),rever(y+1);
+		else if(ch[1]==&#x27;S&#x27;)
+		    split(x+1,y+1),printf(&quot;%d\n&quot;,sum[y+1]);
+		else if(ch[2]==&#x27;A&#x27;)
+		    split(x+1,y+1),printf(&quot;%d\n&quot;,mx[y+1]);
+		else split(x+1,y+1),printf(&quot;%d\n&quot;,mn[y+1]);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6360" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">6</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1959"><strong>ACfastly</strong><small><a href="#comment-1959">2015-04-09 13:24</a></small><p>orz</p></div><div class="old" id="comment-1712"><strong>wulala</strong><small><a href="#comment-1712">2015-02-23 12:46</a></small><p>这题暴力可过= =</p></div><div class="old" id="comment-1705"><strong>smkx</strong><small><a href="#comment-1705">2015-02-16 08:11</a></small><p>又没有加边删边为啥用lct。。。</p><div class="old" id="comment-1706"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1706">2015-02-16 09:36</a></small><p>无聊</p></div></div><div class="old" id="comment-1703"><strong>asdf</strong><small><a href="#comment-1703">2015-02-15 22:48</a></small><p>orz</p></div><div class="old" id="comment-1702"><strong>ndsf</strong><small><a href="#comment-1702">2015-02-15 22:41</a></small><p>orz hzwer</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

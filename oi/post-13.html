@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2011铺地毯 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-13.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2011铺地毯</h1><div class="muted">2013-11-06 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+为了准备一个独特的颁奖典礼，组织者在会场的一片矩形区域（可看做是平面直角坐标系的第一象限）铺上一些矩形地毯，一共有n张地毯，编号从 1 到n。现在将这些地毯按照编号从小到大的顺序平行于坐标轴先后铺设，后铺的地毯覆盖在前面已经铺好的地毯之上。
+地毯铺设完成后，组织者想知道覆盖地面某个点的最上面的那张地毯的编号。注意：在矩形地毯边界和四个顶点上的点也算被地毯覆盖。
+
+<span class="picture-note">〔旧稿仅存图片引用〕</span>
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入共 n+2行。
+第一行有一个整数n，表示总共有 n张地毯。
+接下来的 n行中，第 i+1行表示编号 i的地毯的信息，包含四个正整数 a，b，g，k，每两个整数之间用一个空格隔开，分别表示铺设地毯的左下角的坐标（a，b）以及地毯在 x轴和 y轴方向的长度。
+第 n+2 行包含两个正整数 x 和 y，表示所求的地面的点的坐标（x，y）。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出共 1 行，一个整数，表示所求的地毯的编号；若此处没有被地毯覆盖则输出-1。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>3 1 0 2 3 0 2 3 3 2 1 3 3 2 2</div>
+<div class="problem-label">样例输出</div>
+<div>3</div>
+<div class="problem-label">提示</div>
+<div>
+
+数据范围：
+30% n&lt;=2
+50% 0&lt;=a,b,g,k&lt;=100
+100% 0&lt;=n&lt;=10000, 0&lt;=a,b,g,k&lt;=100000
+NOIP2011 DAY1 carpet
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>只问一个点，不必画出整张地面。后铺的地毯在上面，所以按编号从大到小检查。左下角为 (a,b)、宽高为 g、k 的地毯覆盖 (x,y)，当且仅当 a ≤ x ≤ a+g 且 b ≤ y ≤ b+k。第一次命中就输出编号，都没命中则输出 −1。边界也算覆盖，时间 O(n)。</p></aside><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+    int n,a[10001],b[10001],x[10001],y[10001],xi,yi;
+    cin&gt;&gt;n;
+    for(int i=1;i&lt;=n;i++)
+    {
+		cin&gt;&gt;a[i]&gt;&gt;b[i]&gt;&gt;x[i]&gt;&gt;y[i];
+    }
+    cin&gt;&gt;xi&gt;&gt;yi;
+    for(int i=n;i&gt;0;i--)
+    {
+        if(a[i]&lt;=xi&amp;&amp;a[i]+x[i]&gt;=xi&amp;&amp;b[i]&lt;=yi&amp;&amp;b[i]+y[i]&gt;=yi)
+        {
+			cout&lt;&lt;i;return 0;
+		}
+    }
+    cout&lt;&lt;-1;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-13" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1787"><strong>黄学长的小号</strong><small><a href="#comment-1787">2015-03-16 13:13</a></small><p>如果要询问10^5次呢？</p><div class="old" id="comment-1788"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1788">2015-03-16 16:47</a></small><p>离线排序线段树吧</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

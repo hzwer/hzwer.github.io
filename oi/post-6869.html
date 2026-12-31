@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1478」Sgu282 Isomorphism · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6869.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1478」Sgu282 Isomorphism</h1><div class="muted">2015-04-25 · AI 补解 · <a href="/oi/tags/dfs.html">深度优先搜索</a> · <a href="/oi/tags/fast-power.html">快速幂</a> · <a href="/oi/tags/permutation.html">置换</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>给 定一个N 个结点的无向完全图（ 任意两个结点之间有一条边）， 现在你可以用 M 种颜色对这个图的每条边进行染色，每条边必须染一种颜色。 若两个已染色的图，其中一个图可以通过结点重新编号而与另一个图完全相同， 就称这两个染色方案相同。 现在问你有多少种本质不同的染色方法，输出结果 mod P。P 是一个大于N 的质数。</div>
+<div class="problem-label">Input</div>
+<div>仅一行包含三个数，N、M、P。</div>
+<div class="problem-label">Output</div>
+<div>仅一行，为染色方法数 mod P 的结果。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 4 97
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>20</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+数据范围：1≤N≤53，1≤M≤1000，N&lt;p≤10 9="" 。&lt;br=""&gt;
+
+</div></div></details><p>http://wenku.baidu.com/link?url=i2mtMxLrmZg9JfaCcDxbBYarmqaL4Puu102REwGaCVKysP1ou_df_YzTHQw7A1Ld7RR7_pOwtbqzcvznO3BqPLTYZiVmLElrZS0Ds274OQK</p><p>论文最后一道例题</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>由Burnside引理，答案为所有顶点置换的不动染色数的平均值。DFS枚举N的非增整数划分，表示置换的循环长度。长度为a的循环内部产生⌊a/2⌋个边轨道，长度为a、b的两个循环之间产生gcd(a,b)个边轨道。设轨道总数为c，长度为i的循环有k_i个，则该划分贡献为M^c/∏(i^{k_i}·k_i!)。累加即可，因P为大于N的质数，可用费马小定理求逆元。</p></aside><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int gcd(int a,int b)
+{
+	return b==0?a:gcd(b,a%b);
+}
+ll n,m,P,tot,ans;
+int l[60],K[60];
+ll fac[60];
+ll qpow(ll a,ll b)
+{
+	ll ans=1;
+	for(int i=b;i;i&gt;&gt;=1,a=a*a%P)
+		if(i&amp;1)ans=ans*a%P;
+	return ans;
+}
+void cal(int k)
+{
+	ll s=1;
+	for(int i=1;i&lt;=n;i++)K[i]=0;
+	for(int i=1;i&lt;=k;i++)K[l[i]]++;
+	for(int i=1;i&lt;=k;i++)s=s*l[i]%P;
+	for(int i=1;i&lt;=n;i++)s=s*fac[K[i]]%P;
+	int c=0;
+	for(int i=1;i&lt;=k;i++)
+	{
+		c+=l[i]/2;
+		for(int j=i+1;j&lt;=k;j++)
+			c+=gcd(l[i],l[j]);
+	}
+	ans=(ans+qpow(m,c)*fac[n]%P*qpow(s,P-2)%P)%P;
+}
+void dfs(int x,int k,int last)
+{
+	if(x==n+1)
+	{
+		cal(k-1);
+		return;
+	}
+	for(int i=1;i&lt;=last&amp;&amp;x+i&lt;=n+1;i++)
+	{
+		l[k]=i;
+		dfs(x+i,k+1,i);
+	}
+}
+int main()
+{
+	n=read();m=read();P=read();
+	fac[0]=1;for(int i=1;i&lt;60;i++)fac[i]=fac[i-1]*i%P;
+	dfs(1,1,n);
+	printf(&quot;%lld\n&quot;,ans*qpow(fac[n],P-2)%P);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6869" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2094"><strong>De℃,.: )</strong><small><a href="#comment-2094">2015-04-25 15:49</a></small><p>论文地址没有贴全？</p><div class="old" id="comment-2098"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2098">2015-04-25 21:34</a></small><p>有什么问题么。。</p><div class="old" id="comment-2107"><strong>De℃,.: )</strong><small><a href="#comment-2107">2015-04-26 22:45</a></small><p>http://wenku.baidu.com/link?url=i2mtMxLrmZg9JfaCcDxbBYarmqaL4Puu102REwGaCVKysP1ou_df_YzTHQw7A1Ld7RR7_pOwtbqzcvznO3BqPLTYZiVmLElrZS0Ds274OQK
+
+贴上了，只不过正文中没有显示全……</p></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

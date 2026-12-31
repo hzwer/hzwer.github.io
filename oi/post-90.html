@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2012同余方程 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-90.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2012同余方程</h1><div class="muted">2013-11-07 · AI 补解 · <a href="/oi/tags/extended-gcd.html">扩展欧几里得算法</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+求关于 x 的同余方程 ax ≡ 1 (mod b)的最小正整数解。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入文件为 mod.in。
+输入只有一行，包含两个正整数 a, b，用一个空格隔开。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出文件为 mod.out。
+输出只有一行，包含一个正整数 x0，即最小正整数解。输入数据保证一定有解。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>3 10</div>
+<div class="problem-label">样例输出</div>
+<div>7</div>
+<div class="problem-label">提示</div>
+<div>
+
+「数据范围」
+
+对于 40%的数据，2 ≤b≤ 1,000；
+
+对于 60%的数据，2 ≤b≤ 50,000,000；
+
+对于 100%的数据，2 ≤a, b≤ 2,000,000,000。
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将同余方程转化为不定方程ax+by=1。题目保证有解，因此a与b互质。用扩展欧几里得算法求一组整数解：当b为0时取x=1，y=0；否则递归求出b与a%b对应的系数，再利用余数关系回代。所有解的x相差b的整数倍，将x调整到1至b-1之间即可得到最小正整数解。原程序计算(x%b+b)%b时可能发生整型溢出，应将加法改为64位整数运算。时间复杂度为O(log min(a,b))。</p></aside><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define ll long long
+#define inf (1LL&lt;&lt;60)
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int a,b;
+void exgcd(int a,int b,int &amp;x,int &amp;y)
+{
+	if(b==0){x=1;y=0;return;}
+	exgcd(b,a%b,x,y);
+	int t=x;x=y,y=t-a/b*y;
+}
+int main()
+{
+	a=read();b=read();
+	int x,y;
+	exgcd(a,b,x,y);
+	x=(x%b+b)%b;
+	cout&lt;&lt;x&lt;&lt;endl;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-90" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4226"><strong>orzhzwer</strong><small><a href="#comment-4226">2016-06-07 17:27</a></small><p>黄学长高考加油！</p></div><div class="old" id="comment-2985"><strong>Geeking</strong><small><a href="#comment-2985">2015-09-18 17:16</a></small><p>谢  已懂 
+
+问一下
+Apache is functioning normally 
+是什么意思
+我的blog 显示的</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2010接水问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-40.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2010接水问题</h1><div class="muted">2013-11-06 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>学校里有一个水房，水房里一共装有m 个龙头可供同学们打开水，每个龙头每秒钟的供水量相等，均为1。</div>
+<div>现在有n名同学准备接水，他们的初始接水顺序已经确定。将这些同学按接水顺序从1到n 编号，i 号同学的接水量为wi。接水开始时，1 到m 号同学各占一个水龙头，并同时打开水龙头接水。当其中某名同学j 完成其接水量要求wj 后，下一名排队等候接水的同学k马上接替j 同学的位置开始接水。这个换人的过程是瞬间完成的，且没有任何水的浪费。即j同学第x 秒结束时完成接水，则k 同学第x+1 秒立刻开始接水。若当前接水人数n不足m，则只有n个龙头供水，其它m−n个龙头关闭。</div>
+<div>现在给出n 名同学的接水量，按照上述接水规则，问所有同学都接完水需要多少秒。</div>
+<div></div>
+<div>
+<div>「输入输出样例1」</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div><b>water.in</b></div></td>
+<td>
+<div><b>water.out</b></div></td>
+</tr>
+<tr>
+<td>
+<div>5 3</div>
+<div>4 4 1 2 1</div></td>
+<td>
+<div>4</div></td>
+</tr>
+</tbody>
+</table>
+<div>「输入输出样例 1 说明」</div>
+<div>第1 秒，3 人接水。第1 秒结束时，1、2、3 号同学每人的已接水量为1，3 号同学接完水，4 号同学接替3 号同学开始接水。</div>
+<div>第2 秒，3 人接水。第2 秒结束时，1、2 号同学每人的已接水量为2，4 号同学的已接水量为1。</div>
+<div>第3 秒，3 人接水。第3 秒结束时，1、2 号同学每人的已接水量为3，4 号同学的已接水量为2。4 号同学接完水，5 号同学接替4 号同学开始接水。</div>
+<div>第4 秒，3 人接水。第4 秒结束时，1、2 号同学每人的已接水量为4，5 号同学的已接水量为1。1、2、5 号同学接完水，即所有人完成接水。</div>
+<div>总接水时间为4 秒。</div>
+<div>「输入输出样例2」</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div><b>water.in</b></div></td>
+<td>
+<div><b>water.out</b></div></td>
+</tr>
+<tr>
+<td>
+<div>8 4</div>
+<div>23 71 87 32 70 93 80 76</div></td>
+<td>
+<div>163</div></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="problem-label">输入</div>
+<div>
+<div>输入文件名为water.in。</div>
+<div>第1 行2 个整数n 和m，用一个空格隔开，分别表示接水人数和龙头个数。</div>
+<div>第2 行n 个整数w1、w2、……、wn，每两个整数之间用一个空格隔开，wi 表示i 号同学的接水量。</div>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<div>输出文件名为water.out。</div>
+<div>输出只有一行，1 个整数，表示接水所需的总时间。</div>
+</div>
+<div class="problem-label">提示</div>
+<div>
+<div>1 ≤ n ≤ 10000，1 ≤m≤ 100 且m≤ n；1 ≤ wi ≤ 100。</div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用s[j]表示第j个水龙头上已安排的同学全部接完水的时刻，初始均为0。按排队顺序依次处理每名同学，遍历所有水龙头，找到最早空闲的一个，将当前同学的接水量加到该龙头的完成时刻上。若多个龙头同时空闲，选择编号最小的一个。最后所有龙头完成时刻的最大值就是总接水时间。时间复杂度为O(nm)，空间复杂度为O(n+m)。</p></aside><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;stdio.h&gt;
+using namespace std;
+int main()
+{
+    int n,m,mn,mx=0,q;
+    int s[101]={0};
+    int w[10001];
+    cin&gt;&gt;n&gt;&gt;m;
+    for(int i=1;i&lt;=n;i++)cin&gt;&gt;w[i];
+    for(int i=1;i&lt;=n;i++)
+    {
+		mn=999999;
+		for(int j=1;j&lt;=m;j++){
+			if(s[j]&lt;mn){q=j;mn=s[j];}
+        }
+        s[q]+=w[i];
+    }
+    for(int i=1;i&lt;=m;i++)
+		mx=max(s[i],mx);
+    cout&lt;&lt;mx;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-40" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

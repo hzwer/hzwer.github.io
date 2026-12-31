@@ -1,0 +1,160 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3611」[HEOI2014] 大工程 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6194.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3611」[HEOI2014] 大工程</h1><div class="muted">2015-01-20 · AI 补解 · <a href="/oi/tags/tree-dp.html">树形 DP</a> · <a href="/oi/tags/lca.html">最近公共祖先</a> · <a href="/oi/tags/dfs-order.html">DFS 序</a> · <a href="/oi/tags/virtual-tree.html">虚树</a></div>
+<div class="prose"><p>题面和题解见http://www.cnblogs.com/zyfzyf/p/4231356.html</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按原程序，每次询问求关键点两两距离的总和、最小值和最大值。预处理 DFS 序、深度和倍增祖先。按 DFS 序排列关键点，借助相邻点的最近公共祖先和栈建虚树，边权取深度差。自底向上合并子树，维护关键点个数、到根距离之和及最小、最大距离。合并两组时，每对跨组路径都经过当前点，分别组合两侧的最值；距离总和按一侧距离和乘另一侧点数，双向相加。每对点只在首次合并时统计。</p></aside><details class="code"><summary>展开代码 · 132 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define inf 2000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll tot;
+int bin[20];
+int n,K,top,cnt,q,ind,ans1,ans2;
+int last[1000005],last2[1000005],v[1000005];
+int mx[1000005],mn[1000005];
+int fa[1000005][20],deep[1000005],mark[1000005],st[1000005],h[1000005];
+ll size[1000005],f[1000005];
+struct edge{
+	int to,next,v;
+}e[2000005],ed[2000005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void insert2(int u,int v)
+{
+	if(u==v)return;
+	ed[++cnt].to=v;ed[cnt].next=last2[u];last2[u]=cnt;ed[cnt].v=deep[v]-deep[u];
+}
+void pre(int x)
+{
+	mark[x]=++ind;
+	for(int i=1;bin[i]&lt;=deep[x];i++)
+		fa[x][i]=fa[fa[x][i-1]][i-1];
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa[x][0])
+		{
+			deep[e[i].to]=deep[x]+1;
+			fa[e[i].to][0]=x;
+			pre(e[i].to);
+		}
+}
+int lca(int x,int y)
+{
+	if(deep[x]&lt;deep[y])swap(x,y);
+	int t=deep[x]-deep[y];
+	for(int i=0;bin[i]&lt;=t;i++)
+		if(bin[i]&amp;t)x=fa[x][i];
+	for(int i=19;i&gt;=0;i--)
+		if(fa[x][i]!=fa[y][i])
+			x=fa[x][i],y=fa[y][i];
+	if(x==y)return x;
+	return fa[x][0];
+}
+bool cmp(int a,int b)
+{
+	return mark[a]&lt;mark[b];
+}
+void dp(int x)
+{
+	int tmp=0;
+	size[x]=v[x];f[x]=0;
+	mn[x]=v[x]?0:inf;
+	mx[x]=v[x]?0:-inf;
+	for(int i=last2[x];i;i=ed[i].next)
+	{
+		int y=ed[i].to;		
+		dp(y);
+		tot+=(f[x]+size[x]*ed[i].v)*size[y]+f[y]*size[x];
+		size[x]+=size[y];
+		f[x]+=f[y]+ed[i].v*size[y];
+		ans1=min(ans1,mn[x]+mn[y]+ed[i].v);
+		ans2=max(ans2,mx[x]+mx[y]+ed[i].v);
+		mn[x]=min(mn[x],mn[y]+ed[i].v);
+		mx[x]=max(mx[x],mx[y]+ed[i].v);
+	}
+	last2[x]=0;
+}
+void solve()
+{
+	K=read();
+	for(int i=1;i&lt;=K;i++)h[i]=read();
+	for(int i=1;i&lt;=K;i++)v[h[i]]=1;
+	sort(h+1,h+K+1,cmp);
+	top=cnt=0;
+	int x,f;
+	st[++top]=1;
+	for(int i=1;i&lt;=K;i++)
+	{
+		x=h[i];f=lca(x,st[top]);
+		if(f==st[top]){st[++top]=x;continue;}
+		while(f==lca(x,st[top-1]))
+		{
+			insert2(st[top-1],st[top]);
+			top--;f=lca(x,st[top]);
+		}
+		insert2(f,st[top]);
+		st[top]=f;st[++top]=x;
+	}
+	while(--top)insert2(st[top],st[top+1]);
+	ans1=inf;ans2=-inf;tot=0;
+	dp(1);
+	printf(&quot;%lld %d %d\n&quot;,tot,ans1,ans2);
+	for(int i=1;i&lt;=K;i++)v[h[i]]=0;
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	pre(1);
+	q=read();
+	while(q--)solve();
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6194" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4415"><strong>zyt</strong><small><a href="#comment-4415">2016-07-23 16:34</a></small><p>黄学长dp中的f数组记录的是什么？</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

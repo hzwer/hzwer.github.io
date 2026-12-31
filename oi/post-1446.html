@@ -1,0 +1,166 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1022」覆盖 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1446.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS1022」覆盖</h1><div class="muted">2014-01-26 · AI 补解 · <a href="/oi/tags/min-cut.html">最小割</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>
+<p>有一个N×M的单位方格中，其中有些方格是水塘，其他方格是陆地。如果要用1×2的矩阵区覆盖（覆盖过程不容许有任何部分重叠）这个陆地，那么最多可以覆盖多少陆地面积。</p>
+<p></p>
+<span class="picture-note">〔旧稿仅存图片引用：1022.jpg〕</span></blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>
+<p>输入文件的第一行是两个整数<em>N</em><em>，</em><em>M</em>  (1&lt;=<em>N</em><em>，</em><em>M&lt;=</em>100)，第二行为一个整数K( K&lt;=50)，接下来的K行，每行两个整数X，Y表示K个水塘的行列位置。(1&lt;=<em>X</em>&lt;=<em>N</em><em>，</em>1&lt;=<em>Y&lt;=</em><em>M</em>)。</p>
+<p></p>
+</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>
+<p>输出所覆盖的最大面积块（1×2面积算一块）。</p>
+</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>
+<p>4 4</p>
+<p>6</p>
+<p>1 1</p>
+<p>1 4</p>
+<p>2 2</p>
+<p>4 1</p>
+<p>4 2</p>
+<p>4 4</p>
+</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>
+<p>4</p>
+</blockquote>
+</div><div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按行列编号之和的奇偶性将方格黑白染色，每块骨牌恰好覆盖两个相邻的异色陆地格，因此问题等价于二分图最大匹配。源点向黑格连边，白格向汇点连边，相邻的黑白陆地格之间由黑向白连边，容量均为1。用Dinic算法求最大流即为最多骨牌数。原程序的head、h及BFS队列应至少开到10002，以容纳所有方格和源汇点。</p></aside><details class="code"><summary>展开代码 · 93 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define INF 0x7fffffff
+using namespace std;
+int n,m,k,b,w,ans=0;
+bool del[101][101];
+int head[10001],mark[101][101],h[10001];
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+int ne=1;
+struct data{int next,to,v;}e[100001];
+void insert(int u,int v,int w){
+    ne++;e[ne].to=v;
+    e[ne].v=w;
+    e[ne].next=head[u];
+    head[u]=ne;
+    ne++;e[ne].to=u;
+    e[ne].next=head[v];
+    head[v]=ne;
+    }
+bool jud(int x,int y){if(x&lt;1||y&lt;1||x&gt;n||y&gt;m||del[x][y])return 0;return 1;}
+void INS(){
+     for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+           if((i+j)%2==0&amp;&amp;!del[i][j])
+           {
+              for(int k=0;k&lt;4;k++)
+              {
+                  if(jud(i+xx[k],j+yy[k])){insert(mark[i][j],mark[i+xx[k]][j+yy[k]],1);}
+                   }
+            }
+     }
+bool bfs()
+{
+     int q[10001],t=0,w=1,i,now;
+     memset(h,-1,sizeof(h));
+     q[0]=h[0]=0;
+     while(t&lt;w)
+     {
+            now=q[t];t++;
+            i=head[now];
+            while(i)
+            {
+                  if(e[i].v&amp;&amp;h[e[i].to]&lt;0){h[e[i].to]=h[now]+1;q[w++]=e[i].to;}
+                  i=e[i].next;
+             }
+     }
+     if(h[n*m+1]==-1)return 0;
+     return 1;
+     }
+int dfs(int x,int f)
+{
+    if(x==n*m+1)return f;
+    int i=head[x];
+    int w,used=0;
+    while(i)
+    {
+            if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+            {
+                w=f-used;
+                w=dfs(e[i].to,min(w,e[i].v));   
+                e[i].v-=w;
+                e[i^1].v+=w;
+                used+=w;
+                if(used==f)return f;                      
+                }
+                i=e[i].next;
+            }
+    if(!used)h[x]=-1;
+    return used;
+    }
+void dinic(){while(bfs())ans+=dfs(0,INF);}
+int main()
+{
+    scanf(&quot;%d%d%d&quot;,&amp;n,&amp;m,&amp;k);
+    for(int i=1;i&lt;=k;i++)
+    {
+            int x,y;
+            scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+            del[x][y]=1;
+            }
+    b=0,w=(n*m+1)/2;
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=m;j++)
+               if((i+j)%2==0){b++;mark[i][j]=b;}
+               else{w++;mark[i][j]=w;}
+    for(int i=1;i&lt;=b;i++)insert(0,i,1);
+    for(int i=b+1;i&lt;=n*m;i++)insert(i,n*m+1,1);
+    INS();
+    dinic();
+    printf(&quot;%d&quot;,ans);
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1446" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

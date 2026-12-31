@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1609」银翼の舞 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-693.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1609」银翼の舞</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">背景</div>
+<div>
+
+公元XXXX年X月X日，OIBH组织第1009号小兵在组织门口拾得卡片一张。
+
+“摇曳着竹影稀疏的月圆之夜，我将拜访阁下所在的传说中的OIBH组织，欣赏名传天下的潘多拉之泪。 かいとうKid”
+什么！怪盗基德！！
+OIBH组织第1009号小兵连忙将卡片交给上层，上层又交给上层的上层，上层的上层又交给……经过1009层传递，终于，卡片传到了OIBH组织最最令人orz的大牛面前。
+
+大牛看了卡片一眼，大怒，喝道：“还不赶快防备！”
+众小兵赶忙散去，喊着：“怪盗基德来了！防备，防备……”
+终于，来到了这一个疑影重重却又让人期待万分的月圆之夜。
+
+</div>
+</div>
+<div>
+<div class="problem-label">描述</div>
+<div>
+
+怪盗基德如约来到OIBH组织的大门，却发现OIBH组织的大门紧闭。而两旁两个小门则打开着。基德仔细观察之后发现了一些端倪：这两个小门门框上都装着红外线扫描器，能够对通过的物体作出反应。为了对付红外线扫描器，基德能够驱使他的滑翔翼高速飞行制造出N-1个幻影。但由于飞行时速度的不同，创造出的幻影速度也不同。两个幻影之间或幻影与基德之间若速度差距超过k，就会被红外线扫描器识别出来。因此这两个幻影（或幻影与基德）就不能从同一个门内进入。现在已知基德本身的速度和每个幻影的速度，请问基德能否带领所有幻影进入OIBH组织?
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第1行三个整数n,v,k。v为基德本身的速度。n,k意义如题目所述。
+
+第2行n-1个整数vi，表示n-1个幻影的速度。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+Yes或No，表示基德能否带领所有幻影进入OIBH组织。
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<div></div>
+<blockquote>
+<pre>4 2 3
+3 3 3</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<div></div>
+<blockquote>
+<pre>Yes</pre>
+</blockquote>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<div></div>
+<blockquote>
+<pre>4 2 1
+1 4 8</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<div></div>
+<blockquote>
+<pre>No</pre>
+</blockquote>
+</div>
+</div>
+<div>
+<div class="problem-label">提示</div>
+<div>
+
+对于100%的数据,1&lt;=k,n&lt;=1500
+所有的v均小于maxlongint。
+</div></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将基德和所有幻影的速度一起升序排序。同一个门内的速度极差不能超过k，因此让第一扇门接纳所有与最小速度相差不超过k的人。其余人不可能与最慢者同门，只能全部走第二扇门，检查其最大与最小速度之差是否不超过k即可。若第一扇门已容纳所有人，直接输出Yes。原程序的循环应增加i&lt;n的判断，并在i等于n时避免访问a[i]。时间复杂度O(n log n)。</p></aside><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int main()
+{
+	int n,k;
+	int a[1500];
+	cin&gt;&gt;n&gt;&gt;a[0]&gt;&gt;k;
+	for(int i=1;i&lt;n;i++)
+		cin&gt;&gt;a[i];
+    sort(a,a+n);
+    int i=1;
+    while(a[i]-a[0]&lt;=k)i++;
+    if(a[n-1]-a[i]&lt;=k)cout&lt;&lt;&quot;Yes&quot;;
+    else cout&lt;&lt;&quot;No&quot;;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-693" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

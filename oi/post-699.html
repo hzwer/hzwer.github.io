@@ -1,0 +1,138 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1212」Way Selection · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-699.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1212」Way Selection</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/bipartite-matching.html">二分图匹配</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">背景</div>
+<div>
+
+小杉家族遭遇了前所未有的大危机
+他想知道怎么逃生
+
+</div>
+</div>
+<div>
+<div class="problem-label">描述</div>
+<div>
+
+小杉家族r个人正在一片空地上散步，突然，外星人来了……
+留给小杉家族脱逃的时间只有t秒，每个小杉都有一个跑的速度v
+总共有a个传送点，小杉们必须在t秒内到达传送点才能脱逃
+另外一个小杉进入一个传送点以后，该传送点就会消失
+现在请你安排一种方案，使脱逃的小杉尽可能的多
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+每组测试数据的
+第一行有三个整数r和a和t(0&lt;a,r,t&lt;=1000)
+第二行有a对实数，第i对数表示第i个传送点的坐标，这些坐标绝对值均不超过1e6
+接下来r行，每行有三个实数x,y,v，表示第i个小杉的坐标和奔跑的速度
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+对每组测试数据输出一行
+仅有一个整数s
+表示最多有多少个小杉能成功脱逃
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<div></div>
+<blockquote>
+<pre>1 1 1
+1 1
+1 1 1</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<div></div>
+<blockquote>
+<pre>1</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将小杉和传送点分别作为二分图的左右两部，若两者的欧氏距离不超过 vt，就连接一条边。用匈牙利算法求最大匹配：依次为每个人寻找传送点，每次搜索前清空访问标记。若传送点空闲，或原来匹配的人能改去其他传送点，就更新匹配并返回成功。成功增广的次数即答案。若输入包含多组数据，原程序需改为循环读入，并在每组开始时清空邻接矩阵、匹配数组及答案。</p></aside><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+using namespace std;
+int r,a,t;
+double px[1001],py[1001];
+int lk[1001],y[1001],mp[1001][1001];
+int ans=0;
+bool pd(double x,double y,double v,int k)
+{
+	if(v*t&gt;=sqrt((x-px[k])*(x-px[k])+(y-py[k])*(y-py[k])))return 1;
+	return 0;
+}
+bool find(int v)
+{
+	for(int i=1;i&lt;=a;i++)
+	   if(mp[v][i]&amp;&amp;!y[i])
+	   {
+	   	   y[i]=1;
+	   	   if(!lk[i]||find(lk[i]))
+	   	     {
+			  lk[i]=v;
+	   	      return 1;
+	   	  }
+	   }
+	   return 0;
+}
+int main()
+{
+    double xx,yy,v;
+	cin&gt;&gt;r&gt;&gt;a&gt;&gt;t;
+	for(int i=1;i&lt;=a;i++)
+	   cin&gt;&gt;px[i]&gt;&gt;py[i];
+	for(int i=1;i&lt;=r;i++)
+	   {
+	   	  cin&gt;&gt;xx&gt;&gt;yy&gt;&gt;v;
+	   	  for(int j=1;j&lt;=a;j++)
+	   	  {
+	   	  	 if(pd(xx,yy,v,j))mp[i][j]=1;
+	   	  }
+	   }
+	for(int i=1;i&lt;=r;i++)
+	{
+		memset(y,0,sizeof(y));
+		if(find(i))ans++;
+	}
+	cout&lt;&lt;ans;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-699" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

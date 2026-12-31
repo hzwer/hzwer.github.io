@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>计算N！的值 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-411.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>计算N！的值</h1><div class="muted">2013-11-21 · AI 补解 · <a href="/oi/tags/big-integer.html">高精度</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+大家的都知道N！＝1*2*3*…*N。随着N的增大，N！的值增大更快。现在请您编写一程序，给定一个整数N，求1！+2！+3！+…+N！的值。这里N&lt;=50。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+一个整数N。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出答案。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>6</div>
+<div class="problem-label">样例输出</div>
+<div>873</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+本题的数据中，保证所有答案不会超过1000位。
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将阶乘和改写为 1+2×(1+3×(…×(1+N)…))。令高精度整数 f 初值为1，从 N 到2依次执行 f=f×i+1，循环结束即为所求。数组从低位到高位保存十进制数字，乘法时逐位处理进位，再将个位加1。原程序中个位加1后可能暂为10，下一轮乘法会处理该进位，最后一轮乘2后个位为偶数，加1不会溢出。</p></aside><details class="code"><summary>展开代码 · 30 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int main()
+{
+    int f[100];
+    memset(f,0,sizeof(f));
+    int n,c;
+    cin&gt;&gt;n;
+    f[0]=1;
+
+    for(int i=n;i&gt;=2;i--)
+    {
+        c=0;
+        for(int j=0;j&lt;=99;j++)
+        {
+        f[j]=f[j]*i+c;
+        c=f[j]/10;
+        f[j]=f[j]%10;
+        }
+        f[0]++;
+}
+
+for(int i=99,s=0;i&gt;=0;i--)
+{
+    if(f[i]!=0)s++;
+    if(s!=0)cout&lt;&lt;f[i];
+} 
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-411" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2006Jam的计数法 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-163.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2006Jam的计数法</h1><div class="muted">2013-11-11 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+ 
+<p><span><span><span>Jam</span></span></span><span>是个喜欢标新立异的科学怪人。他不使用阿拉伯数字计数，而是使用小写英文字母计数，他觉得这样做，会使世界更加丰富多彩。在他的计数法中，每个数字的位数都是相同的（使用相同个数的字母），英文字母按原先的顺序，排在前面的字母小于排在它后面的字母。我们把这样的“数字”称为</span><span><span><span>Jam</span></span></span><span>数字。在</span><span><span><span>Jam</span></span></span><span>数字中，每个字母互不相同，而且从左到右是严格递增的。每次，</span><span><span><span>Jam</span></span></span><span>还指定使用字母的范围，例如，从</span><span><span><span>2</span></span></span><span>到</span><span><span><span>10</span></span></span><span>，表示只能使用</span><span><span><span>{b,c,d,e,f,g,h,i,j}</span></span></span><span>这些字母。如果再规定位数为</span><span><span><span>5</span></span></span><span>，那么，紧接在</span><span><span><span>Jam</span></span></span><span>数字“</span><span><span><span>bdfij</span></span><span><span>”</span></span></span><span>之后的数字应该是“</span><span><span><span>bdghi</span></span><span><span>”</span></span></span><span>。（如果我们用</span><span><span><span>U</span></span></span><span>、</span><span><span><span>V</span></span></span><span>依次表示</span><span><span><span>Jam</span></span></span><span>数字“</span><span><span><span>bdfij</span></span><span><span>”</span></span></span><span>与“</span><span><span><span>bdghi</span></span><span><span>”</span></span></span><span>，则</span><span><span><span>U&lt;V&lt; span&gt;</span></span></span><span>，且不存在</span><span><span><span>Jam</span></span></span><span>数字</span><span><span><span>P</span></span></span><span>，使</span><span><span><span>U&lt;P&lt;V&lt; span&gt;</span></span></span><span>）。你的任务是：对于从文件读入的一个</span><span><span><span>Jam</span></span></span><span>数字，按顺序输出紧接在后面的</span><span><span><span>5</span></span></span><span>个</span><span><span><span>Jam</span></span></span><span>数字，如果后面没有那么多</span><span><span><span>Jam</span></span></span><span>数字，那么有几个就输出几个。</span></p>
+<p><span> </span></p>
+ 
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+ 
+<p><span>输入文件</span><span><span><span>counting.in </span></span></span><span>有</span><span><span><span>2</span></span></span><span>行，第</span><span><span><span>1</span></span></span><span>行为</span><span><span><span>3</span></span></span><span>个正整数，用一个空格隔开：</span></p>
+<p><span><span><span>s t w</span></span></span></p>
+<p><span><span>（其中</span></span><span><span><span><span>s</span></span></span></span><span><span>为所使用的最小的字母的序号，</span></span><span><span><span><span>t</span></span></span></span><span><span>为所使用的最大的字母的序号。</span></span><span><span><span><span>w</span></span></span></span><span><span>为数字的位数，这</span></span><span><span><span><span>3</span></span></span></span><span><span>个数满足：</span></span><span><span><span><span>1</span></span></span><span><span><span>≤</span></span></span><span><span><span>s&lt;T&lt; span&gt;</span></span></span><span><span><span>≤</span></span></span><span><span><span>26, 2</span></span></span><span><span><span>≤</span></span></span><span><span><span>w</span></span></span><span><span><span>≤</span></span></span><span><span><span>t-s </span></span></span></span><span><span>）</span></span></p>
+<p><span><span>第</span></span><span><span><span><span>2</span></span></span></span><span><span>行为具有</span></span><span><span><span><span>w</span></span></span></span><span><span>个小写字母的字符串，为一个符合要求的</span></span><span><span><span><span>Jam</span></span></span></span><span><span>数字。</span></span></p>
+<p><span><span>所给的数据都是正确的，不必验证。</span></span></p>
+ 
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+ 
+<p><span><span>输出文件</span></span><span><span><span><span>counting.out </span></span></span></span><span><span>最多为</span></span><span><span><span><span>5</span></span></span></span><span><span>行，为紧接在输入的</span></span><span><span><span><span>Jam</span></span></span></span><span><span>数字后面的</span></span><span><span><span><span>5</span></span></span></span><span><span>个</span></span><span><span><span><span>Jam</span></span></span></span><span><span>数字，如果后面没有那么多</span></span><span><span><span><span>Jam</span></span></span></span><span><span>数字，那么有几个就输出几个。每行只输出一个</span></span><span><span><span><span>Jam</span></span></span></span><span><span>数字，是由</span></span><span><span><span><span>w</span></span></span></span><span><span>个小写字母组成的字符串，不要有多余的空格。</span></span></p>
+ 
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>2 10 5 bdfij</div>
+<div class="problem-label">样例输出</div>
+<div>bdghi bdghj bdgij bdhij befgh</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按字典序依次求当前Jam数字的后继。设允许使用的最大字母为r，字符串下标从0开始，则第j位的上限为r+j+1-w，以便为后面的字母留出足够空间。从右向左找到第一个未达到上限的位置，将该位字母增加一，再把后面的各位依次设为前一位的下一个字母，即可得到比当前数字大的最小合法数字。重复最多5次，若所有位置均达到上限则提前结束。</p></aside><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int main()
+{
+    char ch[26],l,r;
+    int w,i,k,j;
+    cin&gt;&gt;i&gt;&gt;j&gt;&gt;w;
+    l=i+&#x27;a&#x27;-1; 
+    r=j+&#x27;a&#x27;-1;
+    cin&gt;&gt;ch;
+    for (i=1;i&lt;=5;i++)
+    {
+        j=w-1;
+        while (j&gt;=0&amp;&amp;ch[j]==r+j+1-w) j--;
+        if (j==-1) break;
+        ch[j]++;
+        for (k=j+1;k&lt;=w-1;k++){ch[k]=ch[k-1]+1;}
+        cout&lt;&lt;ch&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-163" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1524"><strong>shit damn it</strong><small><a href="#comment-1524">2015-02-04 11:28</a></small><p>那个貌似WA了</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

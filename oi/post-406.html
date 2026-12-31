@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高精度乘法 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-406.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>高精度乘法</h1><div class="muted">2013-11-21 · AI 补解 · <a href="/oi/tags/big-integer.html">高精度</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+请你用高精度算法求两个非负数的积，这两个数的最长位数为400位。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+有多组测试数据，每组数据占一行，分别为两个非负整数a和b，中间仅有一个空格隔开，输入以EOF结束。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+对应每行输入，输出对应的积。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>10000000000 10 1 100000000000000 99 99 123456789 987654321</div>
+<div class="problem-label">样例输出</div>
+<div>100000000000 100000000000000 9801 121932631112635269</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将两个整数的数字逆序存入数组，下标从1开始。模拟竖式乘法，a[i] 与 b[j] 的乘积应累加到 c[i+j-1]，同时加上本轮上一位的进位。当前位保留个位数字，其余部分进到下一位。内层循环结束后，将剩余进位写入 c[i+lb]。从两数长度之和开始去掉高位零，至少保留一位，最后逆序输出。</p></aside><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+#include&lt;cstdio&gt; 
+#include&lt;cstring&gt; 
+using namespace std; 
+int main() 
+{ 
+char a1[500],b1[500]; 
+int a[500],b[500],c[1000],la,lb,lc,x,i,j; 
+while ((scanf(&quot;%s&quot;,a1))!=EOF)
+{     
+scanf(&quot;%s&quot;,b1);   
+memset(a,0,sizeof(a)); 
+memset(b,0,sizeof(b)); 
+memset(c,0,sizeof(c)); 
+la=strlen(a1); 
+lb=strlen(b1); 
+for(i=0;i&lt;la;i++) a[la-i]=a1[i]-48; 
+for(i=0;i&lt;lb;i++) b[lb-i]=b1[i]-48; 
+for(i=1;i&lt;=la;i++)
+{
+x=0;
+for(j=1;j&lt;=lb;j++)
+{
+c[i+j-1]=a[i]*b[j]+x+c[i+j-1];
+x=c[i+j-1]/10;
+c[i+j-1]%=10;
+}
+c[i+lb]=x;
+}
+lc=la+lb;
+while(c[lc]==0&amp;&amp;lc&gt;1)lc--;
+for(i=lc;i&gt;=1;i--) 
+cout&lt;&lt;c[i];
+cout&lt;&lt;endl;                                                                             }  
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-406" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

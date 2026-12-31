@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「cogs754」[USACO Open09] 滑雪训练 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2405.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「cogs754」[USACO Open09] 滑雪训练</h1><div class="muted">2014-03-31 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">农夫约翰想带着他的奶牛Bessie去佛罗里达滑雪，可是，Bessie的滑雪技术真是太差了。
+
+她了解到滑雪学校全天提供滑雪课程，共有S(0 &lt;= S &lt;=100)个滑雪课程可供选择，课程i从时间M_i(1 &lt;= M_i &lt;= 10,000)开始，持续时间为L_i(1 &lt;= L_i &lt;= 10,000)，学完该课程滑雪水平将提升至A_i(1 &lt;= A_i &lt;= 100)，注意：滑雪水平的提升是绝对的，而不是累加的。
+
+此外Bessie还买了一张滑雪练习场的地图，从图中可以看到练习场每个斜坡的详细情况：从坡上滑下来所需的时间D_i(1 &lt;= D_i &lt;= 10,000)，以及滑这个坡所需要的水平等级C_i(1 &lt;= C_i &lt;= 100)，为安全起见，只有滑雪水平高于该坡所要求的等级，才可以从这个坡滑下。
+
+Bessie可以把她所有的时间都花在滑雪、上课上，当然她也可以去喝杯热可可，但前提是她必须得在滑雪学校待至时间T(1 &lt;= T &lt;= 10,000),这也意味着她的最后一趟滑坡行动不得超过这个时限。
+
+请确定在这个时间段内，Bessie最多可以滑多少趟斜坡，假定她当天的起始水平为1。
+
+输入格式：
+第1行，三个空格隔开的整数：T，S，N；
+第2～S+1行，第i+1行有三个空格隔开的整数M_i,L_i,A_i，描述了一个课程的情况；
+第S+2～S+N+1行，第S+i+1行为两个空格隔开的整数，C_i,D_i，描述了一个斜坡的情况。
+
+输出格式：
+一行，一个整数，即在时限内Bessie能完成的滑坡的最大次数。
+
+样例：
+ski.in
+10 1 2
+3 2 5
+4 1
+1 3
+
+ski.out
+6
+
+<strong>输出数据说明</strong>：
+先滑一次第2个斜坡，然后在时间3去上课，上课至时间5，然后在时间结束之前可以再滑五次第1个斜坡，所以共6次滑坡。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按样例，水平达到斜坡要求即可滑行。预处理 b[j] 为水平 j 能滑的斜坡中的最短耗时。设 f[i][j] 为时刻 i、水平 j 时最多完成的滑行次数，初始 f[0][1]=0，其余为负无穷。可等待一单位时间，或耗时 b[j] 滑行一次，或在课程开始时上课，结束后将水平设为对应的 A。所有转移不得超过 T，答案为 f[T][j] 的最大值。原程序的上课条件 i&gt;=m[k] 应改为 i==m[k]，并应避免在 i=T 时访问下一时刻。</p></aside><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+using namespace std;
+int t,s,n,ans;
+int m[101],l[101],a[101];
+int c[101],d[101],b[101];
+int f[10001][101];
+int main()
+{
+        memset(b,127/3,sizeof(b));
+	scanf(&quot;%d%d%d&quot;,&amp;t,&amp;s,&amp;n);
+	for(int i=1;i&lt;=s;i++)
+	    scanf(&quot;%d%d%d&quot;,&amp;m[i],&amp;l[i],&amp;a[i]);
+	for(int i=1;i&lt;=n;i++)
+	{
+	    scanf(&quot;%d%d&quot;,&amp;c[i],&amp;d[i]);
+	    b[c[i]]=min(b[c[i]],d[i]);
+	}
+	for(int i=1;i&lt;=100;i++)
+	   b[i]=min(b[i],b[i-1]);
+	for(int i=0;i&lt;t;i++)
+	   for(int j=1;j&lt;=100;j++)
+	      f[i][j]=-inf;
+	f[0][1]=0;
+	for(int i=0;i&lt;=t;i++)
+	   for(int j=1;j&lt;=100;j++)
+	   {
+	   	   if(f[i][j]==-inf)continue;
+	   	   if(f[i][j]&gt;f[i+1][j])f[i+1][j]=f[i][j];
+	   	   if(i+b[j]&lt;=t&amp;&amp;f[i][j]&gt;=f[i+b[j]][j])
+	   	         f[i+b[j]][j]=f[i][j]+1;
+	   	   for(int k=1;k&lt;=s;k++)
+	   	      if(i&gt;=m[k]&amp;&amp;i+l[k]&lt;=t&amp;&amp;f[i][j]&gt;f[i+l[k]][a[k]])
+				 f[i+l[k]][a[k]]=f[i][j];
+	   }
+	for(int i=1;i&lt;=100;i++)
+	   ans=max(ans,f[t][i]);
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2405" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

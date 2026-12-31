@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ289」破碎的项链 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-148.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「RQNOJ289」破碎的项链</h1><div class="muted">2013-11-11 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<span>你有一条由N个红色的，白色的，或蓝色的珠子组成的项链(3&lt;=N&lt;=350)，珠子是随意安排的。 这里是 n=29 的二个例子:
+<span class="picture-note">〔旧稿仅存图片引用〕</span></span>
+
+第一和第二个珠子在图片中已经被作记号。
+
+图片 A 中的项链可以用下面的字符串表示：
+
+brbrrrbbbrrrrrbrrbbrbbbbrrrrb .
+
+假如你要在一些点打破项链,展开成一条直线，然后从一端开始收集同颜色的珠子直到你遇到一个不同的颜色珠子，在另一端做同样的事。(颜色可能与在这之前收集的不同) 确定应该在哪里打破项链来收集到最大多数的数目的子。 Example 举例来说，在图片 A 中的项链，可以收集到8个珠子,在珠子 9 和珠子 10 或珠子 24 和珠子 25 之间打断项链。 在一些项链中，包括白色的珠子如图片 B 所示。 当收集珠子的时候，一个被遇到的白色珠子可以被当做红色也可以被当做蓝色。 表现项链的字符串将会包括三符号 r ， b 和 w 。 写一个程序来确定从一条被供应的项链最大可以被收集珠子数目。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+<span>第 1 行: N, 珠子的数目
+第 2 行: 一串度为N的字符串, 每个字符是 r ， b 或 w。 </span>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<span>单独的一行包含从被供应的项链可以被收集的珠子数目的最大值。</span>
+</div>
+<div class="problem-label">样例输入</div>
+<div>29 wwwbbrwrbrbrrbrbrwrwwrbwrwrrb</div>
+<div class="problem-label">样例输出</div>
+<div>11</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将项链复制一遍接在末尾，使跨越首尾的珠子也能连续扫描。用a、b记录前一段和当前段的长度，c记录当前段的非白颜色，w记录末尾连续白珠数。遇到白珠时将b和w各加一；遇到与c同色的珠子时将b加一并清零w。遇到新的非白颜色时，用a+b更新答案，再令a=b-w、b=w+1，将末尾白珠划入新段，更新c并清零w。扫描结束后再更新一次答案，最终取答案与n的较小值。</p></aside><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int main()
+{
+    char s[700],c=0;
+    int n,i,a=0,b=0,w=0,ans=0;
+    cin&gt;&gt;n&gt;&gt;s;
+    memcpy(s+n,s,n);
+    for (i=0;i&lt;n*2;i++)
+        if (s[i]==&#x27;w&#x27;)b++,w++;
+        else if (s[i]==c)b++,w=0;
+        else
+        {
+            ans=max(ans,a+b);
+            a=b-w;b=w+1;w=0;c=s[i];
+        }
+    ans=max(ans,a+b);
+    cout&lt;&lt;min(ans,n)&lt;&lt;endl;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-148" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">5</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-693"><strong>安雨洁</strong><small><a href="#comment-693">2014-10-11 23:00</a></small><p>假如原来是s{3}={1,2,3},memcpy(s+n,s,n);之后变成了s{6}={1,2,3,1,2,3} 是吗</p><div class="old" id="comment-694"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-694">2014-10-12 10:24</a></small><p>是</p><div class="old" id="comment-695"><strong>安雨洁</strong><small><a href="#comment-695">2014-10-12 22:28</a></small><p>谢谢！</p></div></div></div><div class="old" id="comment-691"><strong>安雨洁</strong><small><a href="#comment-691">2014-10-10 23:31</a></small><p>memcpy(s+n,s,n);什么意思</p><div class="old" id="comment-692"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-692">2014-10-11 13:19</a></small><p>把s复制一段在s后面</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

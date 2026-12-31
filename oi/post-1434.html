@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1到n素数环 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1434.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>1到n素数环</h1><div class="muted">2014-01-26 · AI 补解 · <a href="/oi/tags/dfs.html">深度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面</summary><div class="problem-body">由于此题以前代码丢失。。补写一下
+
+<strong>给出一个N(0&lt;N&lt;20)，在1~N的所有排列中，满足相邻两个数之和是素数（头尾相邻）的排列输出</strong>
+
+比如当N = 4时，满足条件的素数环有如下几种
+
+1 2 3 4
+1 4 3 2
+2 1 4 3
+2 3 4 1
+3 2 1 4
+3 4 1 2
+4 1 2 3
+4 3 2 1</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用深度优先搜索依次确定排列中的数字，记录每个数字是否已使用。第一位可以任选，其余位置只能选择未使用且与前一个数之和为素数的数字。填满后再检查首尾之和，满足条件就输出，随后回溯。题目将旋转后的排列视为不同答案，因此不能固定首位。N大于1且为奇数时，因相邻数字必须奇偶交替，必然无解，可直接结束。</p></aside><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,ans[21];
+bool used[21];
+void print()
+{
+     for(int i=1;i&lt;=n;i++)
+        printf(&quot;%d &quot;,ans[i]);
+     printf(&quot;\n&quot;);
+ }
+bool is_prime(int x)
+{
+	if(x==2||x==3||x==5||x==7||x==11||x==13||x==17||x==19||x==23||x==29||x==31||x==37||x==41)return 1;
+	return 0;
+}
+void search(int k)
+{
+     if(k==n+1&amp;&amp;is_prime(ans[1]+ans[k-1])){print();return;}
+     for(int i=1;i&lt;=n;i++)
+     {
+             if(used[i])continue;
+             if(k==1||is_prime(i+ans[k-1]))
+                {
+                     ans[k]=i;used[i]=1;
+                     search(k+1);
+                     used[i]=0;
+                }
+             }
+ }
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    search(1);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1434" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

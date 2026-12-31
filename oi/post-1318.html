@@ -1,0 +1,211 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1295」[SCOI2009] 最长距离 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1318.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1295」[SCOI2009] 最长距离</h1><div class="muted">2014-01-16 · AI 补解 · <a href="/oi/tags/spfa.html">SPFA</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>windy有一块矩形土地，被分为 N*M 块 1*1 的小格子。 有的格子含有障碍物。 如果从格子A可以走到格子B，那么两个格子的距离就为两个格子中心的欧几里德距离。 如果从格子A不可以走到格子B，就没有距离。 如果格子X和格子Y有公共边，并且X和Y均不含有障碍物，就可以从X走到Y。 如果windy可以移走T块障碍物，求所有格子间的最大距离。 保证移走T块障碍物以后，至少有一个格子不含有障碍物。</div>
+<div class="problem-label">Input</div>
+<div>输入文件maxlength.in第一行包含三个整数，N M T。 接下来有N行，每行一个长度为M的字符串，'0'表示空格子，'1'表示该格子含有障碍物。</div>
+<div class="problem-label">Output</div>
+<div>输出文件maxlength.out包含一个浮点数，保留6位小数。</div>
+<div class="problem-label">Sample Input</div>
+<div>「输入样例一」
+3 3 0
+001
+001
+110 
+
+「输入样例二」
+4 3 0
+001
+001
+011
+000
+
+「输入样例三」
+3 3 1
+001
+001
+001
+
+</div>
+<div class="problem-label">Sample Output</div>
+<div>「输出样例一」
+1.414214 
+
+「输出样例二」
+3.605551
+
+「输出样例三」
+2.828427
+
+</div>
+<div class="problem-label">HINT</div>
+<div>
+
+20%的数据，满足 1 &lt;= N,M &lt;= 30 ； 0 &lt;= T &lt;= 0 。
+40%的数据，满足 1 &lt;= N,M &lt;= 30 ； 0 &lt;= T &lt;= 2 。
+100%的数据，满足 1 &lt;= N,M &lt;= 30 ； 0 &lt;= T &lt;= 30 。
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>枚举每个格子作为起点，将进入空格的代价设为0、进入障碍格的代价设为1，起点距离初始化为自身是否有障碍。用双端队列进行0-1 BFS，求到各格子最少需移走的障碍数。对代价不超过T的终点，用两点欧氏距离的平方更新最大值，最后开方输出。第二份代码限制搜索不能进入起点上方的行，会遗漏需要向上绕行的路径，应取消该限制。总时间O(N²M²)。</p></aside><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,m,T;
+double ans=0;
+bool mp[31][31],inq[31][31];
+int dis[31][31];
+int dx[4]={1,-1,0,0};
+int dy[4]={0,0,-1,1};
+struct data{
+int x,y;
+}q[100000];
+void getans(int x,int y)
+{
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	      if(dis[i][j]&lt;=T&amp;&amp;sqrt((y-j)*(y-j)+(x-i)*(x-i))&gt;ans)
+	         ans=sqrt((y-j)*(y-j)+(x-i)*(x-i));
+}
+void search(int xx,int yy)
+{
+	int t=1,w=1;
+	q[1].x=xx;q[1].y=yy;
+	memset(inq,0,sizeof(inq));
+	memset(dis,127,sizeof(dis));
+	inq[xx][yy]=1;
+	dis[xx][yy]=mp[xx][yy];
+	while(t&lt;=w)
+	{
+		int x=q[t].x,y=q[t].y;t++;
+		inq[x][y]=0;
+		for(int i=0;i&lt;4;i++)
+		  if(x+dx[i]&amp;&amp;x+dx[i]&lt;=n&amp;&amp;y+dy[i]&lt;=m&amp;&amp;y+dy[i])
+			 if(mp[x+dx[i]][y+dy[i]]&amp;&amp;dis[x][y]+1&lt;dis[x+dx[i]][y+dy[i]])
+	            {
+				dis[x+dx[i]][y+dy[i]]=dis[x][y]+1;
+	            if(!inq[x+dx[i]][y+dy[i]])
+	            {
+	            	inq[x+dx[i]][y+dy[i]]=1;
+	            	q[++w].x=x+dx[i];
+	            	q[w].y=y+dy[i];
+	            }
+	        }
+	          else if(!mp[x+dx[i]][y+dy[i]]&amp;&amp;dis[x][y]&lt;dis[x+dx[i]][y+dy[i]])
+	            {
+				dis[x+dx[i]][y+dy[i]]=dis[x][y];
+	            if(!inq[x+dx[i]][y+dy[i]])
+	            {
+	            	inq[x+dx[i]][y+dy[i]]=1;
+	            	q[++w].x=x+dx[i];
+	            	q[w].y=y+dy[i];
+	            }
+	        }
+	}  
+	getans(xx,yy);
+}
+int main()
+{
+	scanf(&quot;%d%d%d&quot;,&amp;n,&amp;m,&amp;T);
+	string str;
+	for(int i=1;i&lt;=n;i++)
+	{
+		cin&gt;&gt;str;
+		for(int j=0;j&lt;m;j++)
+		mp[i][j+1]=str[j]-&#x27;0&#x27;;
+	}
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	      search(i,j);
+    printf(&quot;%.6lf&quot;,ans);
+	return 0;
+}</code></pre></details><p>再打了一遍。。</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,m,T;
+double ans=0;
+bool mp[31][31],inq[31][31],vis[31][31];
+int dis[31][31];
+int dx[4]={1,-1,0,0};
+int dy[4]={0,0,-1,1};
+struct data{
+int x,y;
+}q[100000];
+void getans(int x,int y)
+{
+	for(int i=x;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	      if(dis[i][j]&lt;=T&amp;&amp;(y-j)*(y-j)+(x-i)*(x-i)&gt;ans)
+	         ans=(y-j)*(y-j)+(x-i)*(x-i);
+}
+void search(int xx,int yy)
+{
+	int nowx,nowy,i,t=1,w=1,nx,ny;
+	q[1].x=xx;q[1].y=yy;
+	memset(inq,0,sizeof(inq));
+	memset(dis,127,sizeof(dis));
+	inq[xx][yy]=1;dis[xx][yy]=mp[xx][yy];
+	while(t&lt;=w)
+	{
+		nowx=q[t].x;nowy=q[t].y;
+		t++;
+		for(i=0;i&lt;4;i++)
+		{
+			nx=nowx+dx[i];ny=nowy+dy[i];
+			if(nx&gt;n||nx&lt;xx||ny&gt;m||ny&lt;1)continue;
+			if(dis[nowx][nowy]+mp[nx][ny]&lt;dis[nx][ny])
+			{
+			     dis[nx][ny]=dis[nowx][nowy]+mp[nx][ny];
+				 if(!inq[nx][ny])	
+				 {
+				 	q[++w].x=nx;q[w].y=ny;inq[nx][ny]=1;
+		         }		
+			}
+	    }
+	    inq[nowx][nowy]=0;
+    }
+	getans(xx,yy);
+}
+int main()
+{
+	scanf(&quot;%d%d%d&quot;,&amp;n,&amp;m,&amp;T);
+	char str[40];
+	for(int i=1;i&lt;=n;i++)
+	{
+        scanf(&quot;%s&quot;,str);
+		for(int j=0;j&lt;m;j++)
+		mp[i][j+1]=str[j]-&#x27;0&#x27;;
+	}
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	      {search(i,j);}
+    printf(&quot;%.6lf&quot;,sqrt(ans));
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1318" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3698"><strong>某果蝇</strong><small><a href="#comment-3698">2016-02-20 20:18</a></small><p>第36行为什么有一个nx&lt;xx跳过啊？不能往上走吗？</p><div class="old" id="comment-3699"><strong>某果蝇</strong><small><a href="#comment-3699">2016-02-20 20:18</a></small><p>重打的那个</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

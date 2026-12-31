@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高精度加法 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-402.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>高精度加法</h1><div class="muted">2013-11-21 · AI 补解 · <a href="/oi/tags/big-integer.html">高精度</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+请你用高精度算法求两个非负数a、b的和，这两个数的最长位数为400位。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入有多组测试数据，每组数据占一行，分别表示加数a和被加数b，a,b间用空格格开。a,b均为非负数。 输入以EOF结束。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出对应每行输入，输出对应的a,b值的和。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>99999999999999999999999999 99999999999999999999999999999999</div>
+<div>999999999999999999999999999 1</div>
+<div>999999999999999999999999999 8888888888888888888888888888888888</div>
+<div class="problem-label">样例输出</div>
+<div>100000099999999999999999999999998</div>
+<div>1000000000000000000000000000</div>
+<div>8888889888888888888888888888888887</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用字符串读入两个加数，将各位数字逆序存入数组，使下标 0 对应个位，较短的数在高位补零。先将对应数位相加，再从低位向高位处理进位，每位保留除以 10 的余数，商累加到下一位。若最高位仍有进位，则答案长度加一。逆序输出结果，每组数据重新清零数组；若输入含前导零，输出前还应去掉多余的前导零。</p></aside><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+char a1[500],b1[500];
+int a[500],b[500],c[500];
+int la,lb,lc;
+int main()
+{
+	while(scanf(&quot;%s%s&quot;,a1,b1)!=EOF)
+	{
+		memset(a,0,sizeof(a));
+		memset(b,0,sizeof(b));
+		memset(c,0,sizeof(c));
+		la=strlen(a1);lb=strlen(b1);
+		for(int i=0;i&lt;la;i++)a[la-i-1]=a1[i]-&#x27;0&#x27;;
+		for(int i=0;i&lt;lb;i++)b[lb-i-1]=b1[i]-&#x27;0&#x27;;
+		lc=max(la,lb);
+		for(int i=0;i&lt;lc;i++)
+		    c[i]=a[i]+b[i];
+      for(int i=0;i&lt;lc;i++)
+         {c[i+1]+=c[i]/10;c[i]%=10;}
+      if(c[lc]&gt;0)lc++;
+      for(int i=lc-1;i&gt;=0;i--)
+         printf(&quot;%d&quot;,c[i]);
+      printf(&quot;\n&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-402" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

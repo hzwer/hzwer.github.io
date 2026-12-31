@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奖金 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-354.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>奖金</h1><div class="muted">2013-11-20 · AI 补解 · <a href="/oi/tags/topological-sort.html">拓扑排序</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">「题目描述」
+由于无敌的凡凡在2005年世界英俊帅气男总决选中胜出，Yali Company总经理Mr.Z心情好，决定给每位员工发奖金。公司决定以每个人本年在公司的贡献为标准来计算他们得到奖金的多少。
+于是Mr.Z下令召开m方会谈。每位参加会谈的代表提出了自己的意见：“我认为员工a的奖金应该比b高！”Mr.Z决定要找出一种奖金方案，满足各位代表的意见，且同时使得总奖金数最少。每位员工奖金最少为100元。
+「输入」
+第一行两个整数n,m，表示员工总数和代表数；
+以下m行，每行2个整数a,b，表示某个代表认为第a号员工奖金应该比第b号员工高。
+「输出」
+若无法找到合法方案，则输出“-1”；否则输出一个数表示最少总奖金。
+输入输出样例
+reward.in
+2 1
+1 2
+reward.out
+201
+「数据范围」
+80％的数据满足n&lt;=1000，m&lt;=2000；
+100％的数据满足n&lt;=10000，m&lt;=20000。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>对每条意见 a、b 建边 b→a，表示 a 的奖金至少比 b 多 1 元。初始化所有人的奖金为 100，按拓扑序处理各点，对每条边 u→v，用 max(f[v],f[u]+1) 更新 f[v]。这样每个人恰好取得满足所有前驱要求的最小奖金。若处理的点数不足 n，说明存在环，输出 -1，否则输出奖金之和。原程序建边方向、邻接表下标及遍历次数均有误，无解输出也应修正。用动态邻接表可避免越界，时间复杂度为 O(n+m)。</p></aside><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+    int n,r[10001]={0},c[10001]={0},a[10001][301]={0};
+    int ans[10001];
+    int tot=0,m,i,j,x,y,money=0,t=0,k=0;;
+    cin&gt;&gt;n&gt;&gt;m;
+    for(i=1;i&lt;=m;i++)
+       {
+                     cin&gt;&gt;x&gt;&gt;y;
+                     c[x]++;
+                     r[y]++;
+                     a[i][c[x]]=y;
+                     }
+    while(tot&lt;n)
+    {
+        t=0;
+        for(i=1;i&lt;=n;i++)
+        {
+           if(r[i]==0)
+           {
+                      tot++;t++;money+=100;
+                      ans[t]=i;
+                      r[i]=9999999;
+                      }
+           }
+        if(!t){cout&lt;&lt;&quot;Poor Xed&quot;;return 0;}
+        money+=k*t;k++;
+        for(i=1;i&lt;=t;i++)
+            for(j=1;j&lt;=c[i];j++)r[a[ans[i]][j]]--;
+        }
+    cout&lt;&lt;money;
+    //system(&quot;pause&quot;);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-354" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">6</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2306"><strong>栀子花的四月</strong><small><a href="#comment-2306">2015-05-24 21:42</a></small><p>我说的应该对···因为我的代码AC了···</p></div><div class="old" id="comment-2305"><strong>栀子花的四月</strong><small><a href="#comment-2305">2015-05-24 21:35</a></small><p>为什么X和y变成了奇怪的形态 还只是有的变了···</p><div class="old" id="comment-2311"><strong>De℃,.: )</strong><small><a href="#comment-2311">2015-05-25 23:15</a></small><p>那是多说把[?]变了</p><div class="old" id="comment-2315"><strong>栀子花的四月</strong><small><a href="#comment-2315">2015-05-26 16:00</a></small><p>但是不该出现XY的地方也出现了X和y```</p></div></div></div><div class="old" id="comment-2304"><strong>栀子花的四月</strong><small><a href="#comment-2304">2015-05-24 21:34</a></small><p>黄学长您的程序无法运行···另外私以为程序有错误，关于这一段：
+                     cin&gt;&gt;x&gt;&gt;y;
+                     c [图片] ++;
+                     r [图片] ++;//这两句我认为反了，应该是这条边从y指向x
+                     a [图片] [c [图片] ]=y;//不明白为什么第一个下标是i,应该是x或y
+按我的理解应该是：
+                        r [图片] ++;
+			c [图片] ++;
+			a [图片] [c [图片] ]=x;
+如有错误还请指正</p><div class="old" id="comment-7894"><strong>Amessal</strong><small><a href="#comment-7894">2017-10-12 18:46</a></small><p>确实应该改为: c[y]++;r[x]++;a[y][c[y]]=x;
+因为下面计算money的时候是倒着加的</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

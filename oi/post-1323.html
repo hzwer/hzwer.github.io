@@ -1,0 +1,165 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1021」玛丽卡 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1323.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS1021」玛丽卡</h1><div class="muted">2014-01-16 · AI 补解 · <a href="/oi/tags/spfa.html">SPFA</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>麦克找了个新女朋友，玛丽卡对他非常恼火并伺机报复。
+
+因为她和他们不住在同一个城市，因此她开始准备她的长途旅行。
+
+在这个国家中每两个城市之间最多只有一条路相通，并且我们知道从一个城市到另一个城市路上所需花费的时间。
+
+麦克在车中无意中听到有一条路正在维修，并且那儿正堵车，但没听清楚到底是哪一条路。无论哪一条路正在维修，从玛丽卡所在的城市都能到达麦克所在的城市。
+
+玛丽卡将只从不堵车的路上通过，并且她将按最短路线行车。麦克希望知道在最糟糕的情况下玛丽卡到达他所在的城市需要多长时间，这样他就能保证他的女朋友离开该城市足够远。
+
+编写程序，帮助麦克找出玛丽卡按最短路线通过不堵车道路到达他所在城市所需的最长时间(用分钟表示)。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>第一行有两个用空格隔开的数N和M，分别表示城市的数量以及城市间道路的数量。1≤N≤1000，1≤M≤N*(N-1)/2。城市用数字1至N标识，麦克在城市1中，玛丽卡在城市N中。
+
+接下来的M行中每行包含三个用空格隔开的数A，B和V。其中1≤A，B≤N，1≤V≤1000。这些数字表示在A和城市B中间有一条双行道，并且在V分钟内是就能通过。
+
+ </blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>   输出文件的第一行中写出用分钟表示的最长时间，在这段时间中，无论哪条路在堵车，玛丽卡应该能够到达麦克处，如果少于这个时间的话，则必定存在一条路，该条路一旦堵车，玛丽卡就不能够赶到麦克处。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>5 7
+
+1 2 8
+
+1 4 10
+
+2 3 9
+
+2 4 10
+
+2 5 1
+
+3 4 7
+
+3 5 10</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>27</blockquote>
+</div><div>
+<div>
+</div></div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>先从1号城市运行一次SPFA，记录最短路上的前驱边。从N沿前驱回溯到1，依次禁用路径上的一条边，重新求最短路，恢复该边后继续枚举，取所有结果的最大值。删除这条路径以外的边不会使原最短路失效，因此无需枚举。为直接模拟双向道路维修，建议同时禁用该边及其反向边。</p></aside><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+struct data{
+	int from,to,next,v;
+}e[1000001];
+int n,m,ans;
+int ne;
+int head[1001];
+bool inq[1001],del[1000001];
+int q[1000001],dis[1001],father[1001];
+void insert(int u,int v,int w)
+{
+	ne++;
+	e[ne].from=u;
+	e[ne].to=v;
+	e[ne].v=w;
+	e[ne].next=head[u];
+	head[u]=ne;
+}
+void spfa(int k)
+{
+	memset(dis,127,sizeof(dis));
+	memset(inq,0,sizeof(inq));
+	int t=0,w=1,now;
+	q[t]=1;inq[1]=1;dis[1]=0;
+	while(t&lt;w)
+	{
+		int p=head[q[t]];
+		now=q[t];t++;
+		while(p)
+		{
+           if(!del[p]&amp;&amp;dis[now]+e[p].v&lt;dis[e[p].to])
+           {
+           	  dis[e[p].to]=dis[now]+e[p].v;
+           	  if(k==1)father[e[p].to]=p;
+           	  if(!inq[e[p].to])
+           	  {
+           	  	 inq[e[p].to]=1;
+           	  	 q[w++]=e[p].to;
+           	  }
+           }
+           p=e[p].next;
+		}
+		inq[now]=0;
+	}
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=m;i++)
+	{
+		int x,y,z;
+		scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;z);
+		insert(x,y,z);insert(y,x,z);
+	}
+	spfa(1);
+	ans=dis[n];
+	for(int i=n;i!=1;i=e[father[i]].from)
+	{
+		del[father[i]]=1;spfa(0);del[father[i]]=0;
+		ans=max(dis[n],ans);
+	}
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1323" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-7525"><strong>Leo_h</strong><small><a href="#comment-7525">2017-06-23 09:09</a></small><p>黄学长收下我的洛阳铲！
+这个数据生成出来您好像跑了30s+
+#include
+int n=1000;
+int m=n*(n-1)/2;
+int main()
+{
+	printf(&quot;%d %d\n&quot;,n,m);
+	for(int i=1;i&lt;n;i++)
+	{
+		printf(&quot;%d %d 1\n&quot;,i,i+1);
+		for(int j=i+2;j&lt;=n;j++)
+			printf(&quot;%d %d 1000\n&quot;,i,j);
+	}
+}</p></div><div class="old" id="comment-7224"><strong>Mogician</strong><small><a href="#comment-7224">2017-04-01 22:34</a></small><p>万能的黄学长啊...
+这题nm的复杂度不会GG吗...</p></div><div class="old" id="comment-823"><strong>安雨洁</strong><small><a href="#comment-823">2014-11-01 11:10</a></small><p>你怎么删除的双向边</p><div class="old" id="comment-824"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-824">2014-11-01 14:32</a></small><p>完全不记得了</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

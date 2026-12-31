@@ -1,0 +1,189 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS2645」Spore · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-874.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS2645」Spore</h1><div class="muted">2013-12-24 · AI 补解 · <a href="/oi/tags/shortest-path.html">最短路</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote> 某陈和某Y 最近对一个游戏着迷.那是Electronic Arts 今年发布的优秀的模拟经营类游戏,Spore. 在Spore 中,玩家将经历从单细胞生物到星系的统治者的进化过程,创造并守护你自己的文明. 而某陈在经历了几天*几十分钟/天的游戏后,也终于已经近乎通关了. 目前,某陈统治着银河系中标号1 到N 的星系,而他的帝国中心,在星系1 的某颗美丽的行星之上.如同所有银河系中的文 明一样,贸易,发展,结盟,扩张,抵抗Grox[银河系中心的庞大的强悍的恐怖的邪恶帝国]的侵略. 某陈有足够的力量,他的疆域蔓延几百个光年.可是Grox 异常强大,他们的飞船出现在某陈了解的任何地方,并时常攻击任 何位置的某陈和盟友的单位[飞船,建筑,星球,甚至星系].战争在所难免. 某陈将从帝国中心去标号为N 的星系,他疆域的边缘,去寻找一个可能存在的通向银河系中心的黑洞.他要计划一条合适的 路线. 从星系g1 到达g2,某陈需要花费c1 的代价[主要是燃料,另外还有与沿途Grox 的势力作战的花费],c1 小于0 则是因为 这样的星系旅行,会给某陈带来收益[来源于物流差价,以及一些殖民地的税收..].相应地,c2 则是代表从星系g2 到达g1 的代价.据某陈了解,共有M 条这样的星系间路径. 为了战备,他需要选择一条总代价最小的路线.</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote> 输入文件包括多组数据. 对于每一组数据,第一行有2 个整数n,m,如题目描述中的含义,1&lt;=n&lt;=1000,0&lt;=m&lt;=10000. 接下来的m 行,每行会有四个整数g1,g2,c1,c2,如题目描述中的含义.0&lt;=g1,g2&lt;=n.输入数据保证所有整数都在[- 10000..10000]的范围内. n=0,m=0 标识着输入数据的结束.每个输入文件包含不超过10 组数据.</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote> 对于每组输入数据,输出一行,为从星系1 到星系N 的最小代价的路线的代价. 如果这样的路线不存在,输出'No such path'.</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote> 3 2 1 2 2 -1 2 3 0 1 0 0</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote> 2</blockquote>
+</div><div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将每条路径拆成两条权值不同的有向边，用 SPFA 求从 1 出发的最短路。松弛成功时令 cnt[v]=cnt[u]+1，记录当前路径的边数；若达到图的顶点数，则存在可达负环。由于路径双向可通行，若终点可达，负环也能到达终点，此时或终点不可达时输出 No such path。原程序不能用松弛次数判负环，应在入队时判重，出队时清除标记，并改用动态队列、足够大的无穷值，删除未声明的 pd 相关语句。</p></aside><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+int n,m,flag;
+int dis[1001],fh[1001],d[100001];
+int et,head[20001],to[20001],c[20001],next[20001];
+void insert(int u,int v,int w)
+{
+	et++;
+	to[et]=v;
+	c[et]=w;
+	next[et]=head[u];
+	head[u]=et;
+}
+void spfa()
+{
+	int t=0,w=1,p;
+	dis[1]=0;
+	d[0]=1;
+	fh[1]++;
+	while(t&lt;w)
+	{
+		p=head[d[t]];
+		while(p!=0)
+		{
+			if(dis[d[t]]+c[p]&lt;dis[to[p]])
+			{
+			dis[to[p]]=dis[d[t]]+c[p];
+  	        d[w++]=to[p];
+			fh[to[p]]++;
+			if(fh[to[p]]&gt;n){printf(&quot;No such path&quot;);flag=1;return;}
+			} 
+			p=next[p];
+		}
+		t++;
+	}
+}
+int main()
+{
+	int x,y,a1,a2;
+	while(scanf(&quot;%d%d&quot;,&amp;n,&amp;m))
+	{
+		if(n==0&amp;&amp;m==0)break;
+		et=0,flag=0;
+		memset(fh,0,sizeof(fh));
+		memset(pd,0,sizeof(pd));
+		memset(next,0,sizeof(next));
+		memset(head,0,sizeof(head));
+        for(int i=1;i&lt;=m;i++)
+        {
+        	scanf(&quot;%d%d%d%d&quot;,&amp;x,&amp;y,&amp;a1,&amp;a2);
+        	insert(x,y,a1);insert(y,x,a2);
+        	pd[x][y]=pd[y][x]=1;
+        }
+        for(int i=1;i&lt;=n;i++)dis[i]=999999;
+		spfa();
+		if(!flag)
+		{
+		if(dis[n]==999999)printf(&quot;No such path&quot;);
+		else printf(&quot;%d&quot;,dis[n]);
+	}
+		printf(&quot;\n&quot;);
+}
+    return 0;
+	}</code></pre></details><p>入队判重</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+int n,m,flag;
+int dis[1001],fh[1001],d[100001];
+int et,head[20001],to[20001],c[20001],next[20001];
+bool dl[1001];
+void insert(int u,int v,int w)
+{
+	et++;
+	to[et]=v;
+	c[et]=w;
+	next[et]=head[u];
+	head[u]=et;
+}
+void spfa()
+{
+	int t=0,w=1,p;
+	dis[1]=0;
+	d[0]=dl[1]=1;
+	fh[1]++;
+	while(t&lt;w)
+	{
+		p=head[d[t]];
+		while(p!=0)
+		{
+			if(dis[d[t]]+c[p]&lt;dis[to[p]])
+			{
+			dis[to[p]]=dis[d[t]]+c[p];
+  	        fh[to[p]]++;
+			if(fh[to[p]]&gt;n){printf(&quot;No such path&quot;);flag=1;return;}
+		    	if(!dl[to[p]])
+		    	{
+		    		dl[to[p]]=1;
+			    	d[w++]=to[p];
+		    	}
+			} 
+			p=next[p];
+		}
+		dl[d[t]]=0;
+		t++;
+	}
+	return;
+}
+int main()
+{
+	int x,y,a1,a2;
+	while(scanf(&quot;%d%d&quot;,&amp;n,&amp;m))
+	{
+		if(n==0&amp;&amp;m==0)break;
+		et=0,flag=0;
+		memset(fh,0,sizeof(fh));
+		memset(pd,0,sizeof(pd));
+		memset(dl,0,sizeof(dl));
+		memset(next,0,sizeof(next));
+		memset(head,0,sizeof(head));
+        for(int i=1;i&lt;=m;i++)
+        {
+        	scanf(&quot;%d%d%d%d&quot;,&amp;x,&amp;y,&amp;a1,&amp;a2);
+        	insert(x,y,a1);insert(y,x,a2);
+        	pd[x][y]=pd[y][x]=1;
+        }
+        for(int i=1;i&lt;=n;i++)dis[i]=999999;
+		spfa();
+		if(!flag)
+		{
+		if(dis[n]==999999)printf(&quot;No such path&quot;);
+		else printf(&quot;%d&quot;,dis[n]);
+	}
+		printf(&quot;\n&quot;);
+}
+    return 0;
+	}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-874" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2273"><strong>栀子花的四月</strong><small><a href="#comment-2273">2015-05-19 16:42</a></small><p>虽然也很久远了，但是pd是什么···</p><div class="old" id="comment-2274"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2274">2015-05-19 17:32</a></small><p>似乎并没有什么用</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

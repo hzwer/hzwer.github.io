@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1601」[Usaco2008 Oct] 灌水 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1158.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1601」[Usaco2008 Oct] 灌水</h1><div class="muted">2014-01-05 · AI 补解 · <a href="/oi/tags/kruskal.html">Kruskal</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>Farmer John已经决定把水灌到他的n(1&lt;=n&lt;=300)块农田，农田被数字1到n标记。把一块土地进行灌水有两种方法，从其他农田饮水，或者这块土地建造水库。 建造一个水库需要花费wi(1&lt;=wi&lt;=100000),连接两块土地需要花费Pij(1&lt;=pij&lt;=100000,pij=pji,pii=0). 计算Farmer John所需的最少代价。</div>
+<div class="problem-label">Input</div>
+<div>*第一行：一个数n *第二行到第n+1行：第i+1行含有一个数wi *第n+2行到第2n+1行：第n+1+i行有n个被空格分开的数，第j个数代表pij。</div>
+<div class="problem-label">Output</div>
+<div>*第一行：一个单独的数代表最小代价.</div>
+<div class="problem-label">Sample Input</div>
+<div>4
+5
+4
+4
+3
+0 2 2 2
+2 0 3 3
+2 3 0 4
+2 3 4 0</div>
+<div class="problem-label">Sample Output</div>
+<div>9
+输出详解：
+Farmer John在第四块土地上建立水库，然后把其他的都连向那一个，这样就要花费3+2+2+2=9</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>增加一个虚拟水源0，将在农田i建水库视为连接0与i、费用为wi的边，农田之间的边权为连接费用。所有农田都能灌水等价于所有顶点与虚拟水源连通，因此只需求最小生成树。将边按权值升序排序，用并查集维护连通块，每次加入连接不同连通块的边并累加费用，选满n条边即可结束。对称矩阵中的重复边只需保留一份。</p></aside><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+struct data{int x,y,w;}e[100001];
+int n,father[301],ans,ne,t;
+inline bool cp(data a,data b){return a.w&lt;b.w;}
+int find(int x){return x==father[x]?x:father[x]=find(father[x]);}
+void insert(int x,int y,int w)
+{
+           ne++;
+           e[ne].x=x;e[ne].y=y;e[ne].w=w;
+           }
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+    {
+            father[i]=i;
+            scanf(&quot;%d&quot;,&amp;t);
+            insert(0,i,t);
+            }
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=n;j++)
+          {
+               scanf(&quot;%d&quot;,&amp;t);
+               if(i!=j)
+               insert(i,j,t);
+           }
+    sort(e+1,e+ne+1,cp);
+    for(int i=1;i&lt;=ne;i++)
+    {
+            if(find(e[i].x)!=find(e[i].y))
+            {
+                                          father[find(e[i].x)]=find(e[i].y);
+                                          ans+=e[i].w;
+                                          }
+            }
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1158" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2108"><strong>De℃,.: )</strong><small><a href="#comment-2108">2015-04-26 22:47</a></small><p>想问一下这个题为啥现在消失了……</p><div class="old" id="comment-2112"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2112">2015-04-27 17:01</a></small><p>会员题</p><div class="old" id="comment-2114"><strong>De℃,.: )</strong><small><a href="#comment-2114">2015-04-27 19:53</a></small><p>谢谢</p></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

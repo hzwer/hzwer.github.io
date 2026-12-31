@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2001数的计算 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-104.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2001数的计算</h1><div class="muted">2013-11-07 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>我们要求找出具有下列性质数的个数(包含输入的自然数n)。先输入一个自然数n(n&lt;=1000),然后对此自然数按照如下方法进行处理:</div>
+<div>1.          不作任何处理;</div>
+<div>2.          在它的左边加上一个自然数,但该自然数不能超过原数的一半;</div>
+<div>3.          加上数后,在新加上数的左边继续按此规则进行处理,直到不能再加自然数为止.</div>
+<div><b>例如</b>:  输入:  6</div>
+<div>           满足条件的数为  6 (此部分不必输出)</div>
+<div>                          16</div>
+<div>                          26</div>
+<div>                         126</div>
+<div>                          36</div>
+<div>                         136</div>
+<div>输出:  6</div>
+ 
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+只有一行一个整数，为自然数n（n&lt;=1000）。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出满足条件数的个数。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>6</div>
+<div class="problem-label">样例输出</div>
+<div>6</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设 a[s] 表示以自然数 s 为起点，按规则能够得到的数的个数。不添加任何数时有一种方案；若先在左边添加 i，则 1≤i≤⌊s/2⌋，此后包括停止添加在内共有 a[i] 种方案。因此 a[s]=1+∑a[i]，求和范围为 1 到 ⌊s/2⌋。初始化 a[1]=1，按 s 从 2 到 n 的顺序递推，最终输出 a[n]。</p></aside><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+int a[1001],n,i,s;
+a[1]=1;
+cin&gt;&gt;n;
+for(s=2;s&lt;=n;s++)
+{
+a[s]=0;
+    for(i=1;i&lt;=s/2;i++)
+{
+         a[s]+=a[i];
+}
+a[s]++;
+}
+cout&lt;&lt;a[n];
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-104" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

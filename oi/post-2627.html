@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ1654」Area · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2627.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ1654」Area</h1><div class="muted">2014-04-14 · AI 补解 · <a href="/oi/tags/geometry.html">几何</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body">Description
+<div>You are going to compute the area of a special kind of polygon. One vertex of the polygon is the origin of the orthogonal coordinate system. From this vertex, you may go step by step to the following vertexes of the polygon until back to the initial vertex. For each step you may go North, West, South or East with step length of 1 unit, or go Northwest, Northeast, Southwest or Southeast with step length of square root of 2.
+
+For example, this is a legal polygon to be computed and its area is 2.5:
+<span class="picture-note">〔旧稿仅存图片引用：1654_1.jpg〕</span></div>
+Input
+<div>The first line of input is an integer t (1 &lt;= t &lt;= 20), the number of the test polygons. Each of the following lines contains a string composed of digits 1-9 describing how the polygon is formed by walking from the origin. Here 8, 2, 6 and 4 represent North, South, East and West, while 9, 7, 3 and 1 denote Northeast, Northwest, Southeast and Southwest respectively. Number 5 only appears at the end of the sequence indicating the stop of walking. You may assume that the input polygon is valid which means that the endpoint is always the start point and the sides of the polygon are not cross to each other.Each line may contain up to 1000000 digits.</div>
+Output
+<div>For each polygon, print its area on a single line.</div>
+Sample Input
+<pre>4
+5
+825
+6725
+6244865</pre>
+Sample Output
+<pre>0
+0
+0.5
+2</pre></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>利用叉积计算多边形面积。按数字对应的方向更新坐标，设移动前后的位置分别为 (x,y)、(u,v)，每次累加 uy-vx。根据鞋带公式，累加和的绝对值就是面积的两倍。数字 5 对应零位移，不影响结果。原程序的坐标为 int，叉积中的乘法可能溢出，应在乘法前转为 long long。最终用整数除法输出，若余数为 1 则补上 .5。时间复杂度 O(L)，L 为串长。</p></aside><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define ll long long
+using namespace std;
+char ch[1000001];
+int xx[10]={1,1,1,0,0,0,-1,-1,-1};
+int yy[10]={-1,0,1,-1,0,1,-1,0,1};
+ll ans;
+struct point{int x,y;};
+int main()
+{
+	int t;scanf(&quot;%d&quot;,&amp;t);
+	while(t--)
+	{
+		ans=0;
+		scanf(&quot;%s&quot;,ch);int l=strlen(ch);
+		int nowx=0,nowy=0,x,y;
+		for(int i=0;i&lt;l;i++)
+		{
+			x=nowx+xx[ch[i]-&#x27;1&#x27;];
+			y=nowy+yy[ch[i]-&#x27;1&#x27;];
+			ans+=(x*nowy-y*nowx);
+			nowx=x;nowy=y;
+		}
+		if(ans&lt;0)ans=-ans;
+		printf(&quot;%lld&quot;,ans/2);
+		if(ans&amp;1)printf(&quot;.5&quot;);
+		printf(&quot;\n&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2627" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

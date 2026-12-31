@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最大最小差 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2340.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>最大最小差</h1><div class="muted">2014-03-29 · AI 补解 · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/heap.html">堆</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>现在有N个正整数，每一次去掉其中2个数a和b，然后加入一个数a*b+1，这样最后只剩下一个数p。要求求出最大的p记为maxp，最小的p记为minp，和他们的差K=maxp-minp。</div>
+<div>编程任务：对于给定的数列，编程计算出它的max,min和K。</div>
+<div></div>
+</div>
+<div class="problem-label">输入</div>
+<div>
+<div>输入（标准输入）：第一行是数列的长度N（不超过2000），以下N行，每行一个正整数（不超过9位）。</div>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<div>输出（标准输出）：输出一共三行，每行一个整数，依次为max,min,K。</div>
+</div>
+<div class="problem-label">样例输入</div>
+<div>2 1 1</div>
+<div class="problem-label">样例输出</div>
+<div>2 2 0</div></div></details><p>高精度懒得写了</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>记 a⊙b=ab+1。求最小值用大根堆取最大的两个合并：因 (a⊙b)⊙c=abc+c+1，外侧应较小，两棵非叶子树不可能同时满足，故最优树可排成从大到小的链。求最大值用小根堆。取最小两数 x,y，看其最近公共祖先。若一侧为单叶，用上式旋转使两者靠近；否则两侧去掉正比例因子后为 xu+A、yv+B，u,v 是各自的兄弟子树值。交换 u,y 或 x,v，乘积增量分别为 (u−y)(vA−xB)、(v−x)(uB−yA)。因 uv≥xy，至少一种不减，且使 x,y 配对。合并后递归。原代码应使用高精度整数。</p></aside><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define ll long long 
+using namespace std;
+ll mn,mx,hp[2001];
+int n,sz,a[2001];
+void put(ll x,bool f)//f=1大根堆,f=0小根堆
+{
+	hp[++sz]=x;
+	int now=sz;
+	while(now&gt;1)
+	{
+		if(f&amp;&amp;hp[now&gt;&gt;1]&gt;=hp[now])break;
+		if(!f&amp;&amp;hp[now&gt;&gt;1]&lt;=hp[now])break;
+		swap(hp[now],hp[now&gt;&gt;1]);
+		now&gt;&gt;=1;
+	}
+}
+ll get(int f)
+{
+	ll t=hp[1];hp[1]=hp[sz--];
+	int next,now=1;
+	while(now&lt;=(sz&gt;&gt;1))
+	{
+		next=(now&lt;&lt;1);
+		if(next&lt;sz)
+		{
+			if(f&amp;&amp;hp[next|1]&gt;hp[next])next++;
+			if(!f&amp;&amp;hp[next|1]&lt;hp[next])next++;
+		}
+		if(f&amp;&amp;hp[next]&lt;=hp[now])return t;
+		if(!f&amp;&amp;hp[next]&gt;=hp[now])return t;
+		swap(hp[next],hp[now]);
+		now=next;
+	}
+	return t;
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	    scanf(&quot;%d&quot;,&amp;a[i]);
+	int x,y;
+	for(int i=1;i&lt;=n;i++)
+	   put(a[i],0);
+	for(int i=1;i&lt;n;i++)  
+	{
+		x=get(0);y=get(0);
+		put(x*y+1,0);
+	}
+	mx=hp[1];sz=0;
+	for(int i=1;i&lt;=n;i++)
+	   put(a[i],1);
+	for(int i=1;i&lt;n;i++)  
+	{
+		x=get(1);y=get(1);
+		put(x*y+1,1);
+	}
+	mn=hp[1];
+	printf(&quot;%lld\n%lld\n%lld&quot;,mx,mn,mx-mn);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2340" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

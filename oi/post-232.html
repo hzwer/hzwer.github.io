@@ -1,0 +1,245 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小鱼系列简单题参考代码 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-232.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>小鱼系列简单题参考代码</h1><div class="muted">2013-11-15 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div><details class="contents"><summary>题目目录</summary><div><a href="#section-1">小鱼的航程</a><a href="#section-2">小鱼的安家计划</a><a href="#section-3">小鱼的游泳时间</a><a href="#section-4">小鱼眼中的其他鱼</a><a href="#section-5">小鱼会有危险吗</a><a href="#section-6">小鱼也会感冒咳嗽</a><a href="#section-7">小鱼的数字游戏</a><a href="#section-8">小鱼遇见怪兽</a><a href="#section-9">小鱼比可爱</a><a href="#section-10">小鱼吃虾米</a><a href="#section-11">小鱼听到的恐怖故事</a></div></details>
+<div class="prose"><h2 id="section-1">小鱼的航程</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼的航程</div>
+<div>
+<span>有一只小鱼，它上午游泳150公里，下午游泳100公里，晚上休息，每天都是如此，请问这样过了n天以后，一共累计游泳了多少公里呢？</span>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>小鱼每天上午游150公里，下午游100公里，晚上休息，因此每天共游250公里。将输入的天数n乘以250，即为累计游泳的公里数。</p></aside><details class="code"><summary>展开代码 · 8 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;stdio.h&gt;
+int main ()
+{
+int a;
+scanf(&quot;%d&quot;,&amp;a);
+printf(&quot;%d&quot;,a*250);  
+return 0;
+}</code></pre></details><h2 id="section-2">小鱼的安家计划</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼的安家计划</div>
+小鱼到达一个新的海域，它要感受下水温如何，如果水温低于15度，它会觉得太冷了(输出‘cold’)，如果水温高于25度，它会觉得太热了(输出‘hot’)，只有水温在15度和25度之间（包含15度、25度），小鱼才会觉得这是一个可以安家的地方（输出’home’）。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>读入水温，低于15度时输出cold，高于25度时输出hot，在15度至25度之间（含两个端点）时输出home。</p></aside><details class="code"><summary>展开代码 · 10 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;stdio.h&gt;
+int main ()
+{
+float a;
+scanf(&quot;%f&quot;,&amp;a);
+if(a&lt;15) printf(&quot;cold&quot;);
+if(a&gt;25) printf(&quot;hot&quot;);  
+if(a&gt;=15&amp;&amp;a&lt;=25) printf(&quot;home&quot;);
+return 0;  
+}</code></pre></details><h2 id="section-3">小鱼的游泳时间</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼的游泳时间</div>
+伦敦奥运会要到了，小鱼在拼命练习游泳准备参加游泳比赛，可怜的小鱼并不知道鱼类是不能参加人类的奥运会的。这一天，小鱼给自己的游泳时间做了精确的计时（本题中的计时都按24小时制计算），它发现自己从a时b分一直游泳到当天的c时d分，请你帮小鱼计算一下，它这天一共游了多少时间呢？小鱼游的好辛苦呀，你可不要算错了哦。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将开始和结束时刻分别换算成从当天零时起经过的分钟数，相减得到总游泳时间x=60c+d-60a-b。再用x除以60，所得整数商为小时数，余数为分钟数，依次输出即可。</p></aside><details class="code"><summary>展开代码 · 9 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;stdio.h&gt;
+int main ()
+{
+int a,b,c,d,x;
+scanf(&quot;%d%d%d%d&quot;,&amp;a,&amp;b,&amp;c,&amp;d);
+x=60*c+d-60*a-b;
+printf(&quot;%d %d&quot;,x/60,x%60);
+return 0;
+}</code></pre></details><h2 id="section-4">小鱼眼中的其他鱼</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼眼中的其他鱼</div>
+在水中游泳的时候，小鱼也在观察着其他鱼。它还记得自己一共看见了n条鱼的长度和宽度，在小鱼那小小的心目中，某些鱼长的实在太可怕了！在小鱼看来，只有那些长度与宽度相加不超过50的鱼，才是可爱的！小鱼现在观察到n条鱼游过，以及他们的长度和宽度，请问在小鱼看来，有几条算是可爱的鱼呢？</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用整数数组依次存储每条鱼的长度和宽度，从下标1开始，每次取相邻的两个数作为一条鱼的长和宽。若两数之和不超过50，就将计数器加1，最后输出计数结果。原程序应将数组元素类型由char改为int，使其与%d读入格式匹配，避免越界写入。</p></aside><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;stdio.h&gt;
+int main ()
+{
+int a,i,b=0;
+scanf(&quot;%d&quot;,&amp;a);
+char n[2*a+1];
+for(i=1;i&lt;=2*a;i++)
+   {
+   scanf(&quot;%d&quot;,&amp;n[i]);   
+   } 
+for(i=1;i&lt;=2*a;i+=2)  
+   {
+   if(n[i]+n[i+1]&lt;=50)b++;    
+   } 
+printf(&quot;%d&quot;,b);
+return 0;      
+}</code></pre></details><h2 id="section-5">小鱼会有危险吗</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼会有危险吗</div>
+有一次，小鱼要从A处沿直线往右边游，小鱼第一秒可以游7米，从第二秒开始每秒游的距离只有前一秒的98%。有个极其邪恶的猎人在距离A处右边s米的地方，安装了一个隐蔽的探测器，探测器左右x米之内是探测范围。一旦小鱼进入探测器的范围，探测器就开始把信号传递给那个猎人，猎人在一秒后就要对探测器范围内的水域进行抓捕，这时如果小鱼还在这范围内就危险了。也就是说小鱼一旦进入探测器范围，如果能在下1秒的时间内马上游出探测器的范围，还是安全的。现在给出s和x的数据，请你判断小鱼会不会有危险？如果有危险输出'y'，没有危险输出'n'。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设当前位置为0，下一秒游动距离为7。只要当前位置小于s-x，就将位置加上游动距离，再将距离乘以0.98。循环结束后，若当前位置加上下一秒的游动距离不超过s+x，则输出y，否则输出n。原程序应将循环终点由探测器中心改为探测范围左端，去掉循环后的额外衰减，并根据实际位置判断能否游出。</p></aside><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;stdio.h&gt;
+int main ()
+{
+float a,b=7,c=0,d;
+scanf(&quot;%f%f&quot;,&amp;a,&amp;d);
+while(c&lt;a)
+   {
+   c+=b;
+   b=0.98*b;
+   } 
+b=0.98*b;
+if(b&gt;2*d)
+printf(&quot;n&quot;); 
+else    
+printf(&quot;y&quot;); 
+return 0;
+}</code></pre></details><h2 id="section-6">小鱼也会感冒咳嗽</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼也会感冒咳嗽</div>
+小鱼要游经n（n&gt;=2）个水域，感受到了每个水域的温度，如果相邻经过的两个水域的温度差达到10或者10以上，小鱼就会受不了要咳嗽1次。如果出现连续咳嗽2次或者2次以上的情况，小鱼就处于感冒的状态。当然小鱼也具有一定的免疫力，只要到达下一个水域时没有咳嗽，小鱼的感冒马上就好了。请你计算小鱼总共经历了几次咳嗽、几次感冒？</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用整数数组保存各水域的温度，将咳嗽次数、感冒次数和连续咳嗽次数均初始化为0。从第二个水域开始，若与前一个水域的温度差的绝对值至少为10，则咳嗽次数和连续咳嗽次数各加1，否则将连续咳嗽次数清零。仅当连续咳嗽次数达到2时，感冒次数加1，避免重复统计同一次感冒。原程序应将数组类型改为int，并将z初始化为0。</p></aside><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;stdio.h&gt;
+int main ()
+{
+int a,x=0,y=0,z,i;
+scanf(&quot;%d&quot;,&amp;a);
+char n[a+1];
+for(i=1;i&lt;=a;i++)
+   {
+   scanf(&quot;%d&quot;,&amp;n[i]);
+   } 
+for(i=2;i&lt;=a;i++)
+   {
+   if(n[i]-n[i-1]&gt;=10||n[i]-n[i-1]&lt;=-10)
+   {
+   z++;
+   x++;
+}   
+   else z=0;
+   if (z==2)y++;
+   }    
+printf(&quot;%d %d&quot;,x,y);      
+return 0;
+}</code></pre></details><h2 id="section-7">小鱼的数字游戏</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼的数字游戏</div>
+小鱼最近被要求参加一个数字游戏，要求它把看到的一串数字（长度不一定，以0结束，最多不超过100个），记住了然后反着念出来(表示结束的数字0就不要念出来了)。这对小鱼的那点记忆力来说实在是太难了，你也不想想小鱼的整个脑袋才多大，其中一部分还是好吃的肉！所以请你帮小鱼编程解决这个问题。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>从下标1开始依次读入数字，遇到0时停止。设此时下标为i，让n从1递增到i-1，依次输出下标为i-n的元素，即可逆序输出所有非零数字，数字之间用空格分隔。若有100个非零数字，结束标志0将存入下标101，原程序应将数组容量由101增至102，避免越界。</p></aside><details class="code"><summary>展开代码 · 16 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;stdio.h&gt;
+int main()
+{
+int i=1,n=1;
+int s[101];
+for(;;i++)
+   {
+   scanf(&quot;%d&quot;,&amp;s[i]);
+   if(s[i]==0)break;
+   }  
+   for(;n&lt;i;n++) 
+     if (n!=i-1)
+     printf(&quot;%d &quot;,s[i-n]);
+     else printf(&quot;%d&quot;,s[i-n]);
+return 0;
+}</code></pre></details><h2 id="section-8">小鱼遇见怪兽</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼遇见怪兽</div>
+林子大了，什么鸟都有，海里深了，再奇怪的东西也都存在。某天小鱼就遇到了这样一群奇怪的鱼，他们有的有不只一个头，有的不只一个尾巴，这哪里算的上是鱼，这分明就是一群可怕的怪兽！小鱼在极度的惊吓中，仍然用颤抖的鱼鳍数了数，一共有A、B、C三类怪兽（每类怪兽都至少存在一只，每类怪兽的数目一定都是整数），每只A类怪兽有3个头，每只B类怪兽有4个头，每只C类怪兽有5个头，每只A类怪兽有1个尾巴，每只B类怪兽有2个尾巴，每只C类怪兽有4个尾巴，这实在是太可怕了！还没完，小鱼胆子越来越大，又数下了这群怪兽一共有m个头，n个尾巴，以及A类怪兽的数目是x，然后小鱼就实在受不了游回家去了。回到家之后，好奇的小鱼又突然想知道，B类怪兽和C类怪兽的数目分别是多少呢？请你帮忙计算一下。当然还有一种情况是小鱼在惊吓之中数错了，如果是这样你应该输出”No Answer”。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>从1开始枚举B类怪兽的数量i，直到2i不小于尾巴总数n。根据头的总数m，用整数除法计算C类怪兽的数量c=(m-3x-4i)/5。若x和c均为正，且3x+4i+5c=m、x+2i+4c=n同时成立，则输出i和c。若始终没有合法解，则输出No Answer。原程序应补充对x和c的正数检查。</p></aside><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;stdio.h&gt;  
+int main() 
+{ 
+int c,x,m,n,i,a=0; 
+scanf(&quot;%d%d%d&quot;,&amp;x,&amp;m,&amp;n); 
+for(i=1;2*i&lt;n;i++) 
+{ 
+c=(m-3*x-4*i)/5; 
+if(x+2*i+4*c==n&amp;&amp;x*3+i*4+5*c==m) 
+{ 
+printf(&quot;%d %d&quot;,i,c); 
+a=1; 
+} 
+} 
+if(a==0) 
+printf(&quot;No Answer&quot;); 
+return 0;
+}</code></pre></details><h2 id="section-9">小鱼比可爱</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼比可爱</div>
+<span>人比人，气死人；鱼比鱼，难死鱼。小鱼最近参加了一个“比可爱”比赛，比的是每只鱼的可爱程度。参赛的鱼被从左到右排成一排，头都朝向左边，然后每只鱼会得到一个整数数值，表示这只鱼的可爱程度，很显然整数越大，表示这只鱼越可爱，而且任意两只鱼的可爱程度都不一样。由于所有的鱼头都朝向左边，所以每只鱼只能看见在它左边的鱼的可爱程度，它们心里都在计算，在自己的眼力范围内有多少只鱼不如自己可爱呢。请你帮这些可爱但是鱼脑不够用的小鱼们计算一下。</span></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按从左到右的顺序将各条鱼的可爱程度存入数组。第一条鱼左边没有其他鱼，直接输出0。对于下标为i的鱼，从下标i向前遍历到0，每遇到一个严格小于当前值的元素，就将计数器加1。自身与自身相等，不会被计入。输出当前计数后清零，再处理下一条鱼。时间复杂度为O(n²)，空间复杂度为O(n)。</p></aside><details class="code"><summary>展开代码 · 22 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;stdio.h&gt;  
+int main() 
+{ 
+    int a,i=0,x,b=0; 
+    scanf(&quot;%d&quot;,&amp;a); 
+    int n[a]; 
+    for(;i&lt;a;i++) 
+    { 
+        scanf(&quot;%d&quot;,&amp;n[i]); 
+    }     
+        printf(&quot;0&quot;); 
+    for(i=1;i&lt;a;i++) 
+    { 
+        for(x=i;x&gt;=0;x--) 
+        { 
+            if(n[i]&gt;n[x])b++; 
+        }      
+        printf(&quot; %d&quot;,b); 
+        b=0;   
+    }   
+return 0;   
+}</code></pre></details><h2 id="section-10">小鱼吃虾米</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼吃虾米</div>
+<span>常言道，大鱼吃小鱼，小鱼吃虾米。这只小鱼某天游到了一个地方，发现这里有好多虾米，而且成群结队。小鱼仔细观察了下，一共有n*n堆虾米，小鱼决定从这堆虾米的左上方那堆开始，以逆时针的方向（即以向下、向右、向上、向左的顺序重复进行）将游经的虾米整堆吃掉。已知小鱼一共吃了k堆虾米以及每堆虾米数量，请计算小鱼一共吃了多少虾米。</span>
+
+图表示小鱼吃虾米的方向方法，请准确领会题意。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用二维数组存储虾米数量，另设标记数组，将矩阵外围一圈和已吃过的位置标为1。从左上角开始，初始方向向下，每次累加当前位置的虾米数量并标记，再沿当前方向前进一步。若继续前进会遇到标记，就按下、右、上、左的顺序循环转向。原程序应在吃完第k堆后立即结束，避免n=1时移动后的探测越界。</p></aside><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+#include&lt;cstring&gt; 
+using namespace std; 
+int main() 
+{ 
+    int n,k,s,b=0,i,j,g=0; 
+    cin&gt;&gt;n&gt;&gt;k; 
+    int a[n+2][n+2]; 
+    int x[n+2][n+2]; 
+
+    memset(x,0,sizeof(x)); 
+
+    for(i=1;i&lt;=n;i++) 
+       for(j=1;j&lt;=n;j++) 
+       { 
+          cin&gt;&gt;a[i][j]; 
+          if(i==0||i==n+1||j==0||j==n+1) x[i][j]=1; 
+    } 
+
+        for(i=0;i&lt;=n+1;i++) 
+       for(j=0;j&lt;=n+1;j++) 
+       { 
+          if(i==0||i==n+1||j==0||j==n+1) x[i][j]=1; 
+    } 
+
+    for(i=1,j=1,s=1;s&lt;=k;s++) 
+    { 
+        g+=a[i][j]; 
+        x[i][j]=1; 
+
+        if(b==0)i++; 
+        if(b==1)j++; 
+        if(b==2)i--; 
+        if(b==3)j--; 
+
+        if(b==0&amp;&amp;x[i+1][j]==1)b=1; 
+        else if(b==1&amp;&amp;x[i][j+1]==1)b=2; 
+        else if(b==2&amp;&amp;x[i-1][j]==1)b=3; 
+        else if(b==3&amp;&amp;x[i][j-1]==1)b=0; 
+    } 
+    cout&lt;&lt;g; 
+return 0;
+}</code></pre></details><h2 id="section-11">小鱼听到的恐怖故事</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小鱼听到的恐怖故事</div>
+<span>小鱼听到过这样一个恐怖的故事，某段海面遭遇人类的大肆捕捞，这段长度为L的海面上有一排鱼，每两只相邻的鱼之间间隔都是1米。可以把这段海面看成一个数轴，一端在数轴0的位置，另一端在L的位置；数轴上的每个整数点，即0，1，2，……，L，都有一只鱼。</span>
+
+人类要进行M次捕捞，每次捕捞的范围用它们在数轴上的起始点和终止点表示，每次捕捞范围内的鱼（包括区域端点处的两只鱼）都将被凶残的人类抓走。已知每次捕捞范围的起始点和终止点的坐标都是整数，每次捕捞范围可能有重合的部分。小鱼想知道，经过这M次捕捞，这段海面上还剩下多少只鱼。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用数组标记每个整数点上的鱼是否已被捕走，初始全部置为0。每次读入捕捞区间[x,y]，将从x到y的所有位置标为1，包括两个端点。重叠区域重复标记不会影响结果。最后遍历0到L这L+1个位置，统计仍为0的位置数，即为剩余的鱼数。</p></aside><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+using namespace std; 
+int main() 
+{ 
+    int l,m,i,x,y,j,s=0; 
+    cin&gt;&gt;l&gt;&gt;m; 
+    int a[l+1]; 
+    for(i=0;i&lt;=l;i++) 
+    { 
+    a[i]=0; 
+    } 
+    for(i=1;i&lt;=m;i++) 
+    { 
+    cin&gt;&gt;x&gt;&gt;y; 
+    for(j=x;j&lt;=y;j++) 
+    { 
+    a[j]=1; 
+                     } 
+
+                     } 
+    for(i=0;i&lt;=l;i++) 
+    { 
+    if(a[i]!=1)s++; 
+} 
+cout&lt;&lt;s; 
+return 0;
+      }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-232" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

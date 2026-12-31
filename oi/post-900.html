@@ -1,0 +1,140 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS3185 - 3187」队列练习1, 2, 3 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-900.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS3185 - 3187」队列练习1, 2, 3</h1><div class="muted">2013-12-26 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div><details class="contents"><summary>题目目录</summary><div><a href="#section-1">队列练习1</a><a href="#section-2">队列练习2</a><a href="#section-3">队列练习3</a></div></details>
+<div class="prose"><h2 id="section-1">队列练习1</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用数组的半开区间 [t,w) 代表队列。入队时把新数写到位置 w，再把 w 加一；出队时把 t 加一。最后若 t&lt;w，队首就是 d[t]，否则队列为空。原稿只用 t≠w 判断非空，依赖出队操作合法的前提。</p></aside><details class="code"><summary>展开代码 · 19 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int main()
+{
+      int n,t=0,w=0;
+      int d[1000];
+      scanf(&quot;%d&quot;,&amp;n);
+      for(int i=1;i&lt;=n;i++)
+      {
+              int x,y;
+              scanf(&quot;%d&quot;,&amp;x);
+              if(x==1){scanf(&quot;%d&quot;,&amp;y);d[w++]=y;}
+              else t++;
+              }
+      if(t!=w)printf(&quot;%d&quot;,d[t]);
+      else printf(&quot;impossible!&quot;);
+      return 0;
+}</code></pre></details><h2 id="section-2">队列练习2</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用 t 指向队首、w 指向下一个空位。每次入队后 w 加一，每次出队前先判空，不能从空队列取元素。最后只有 t&lt;w 才能输出 d[t]；原代码末尾用了 t≤w，当 t=w 时会读到队列之外的位置。</p></aside><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int main()
+{
+      int n,t=0,w=0;
+      int d[100000];
+      scanf(&quot;%d&quot;,&amp;n);
+      for(int i=1;i&lt;=n;i++)
+      {
+              int x,y;
+              scanf(&quot;%d&quot;,&amp;x);
+              if(x==1){scanf(&quot;%d&quot;,&amp;y);d[w++]=y;}
+              else t++;
+              if(t&gt;w){printf(&quot;impossible!&quot;);return 0;}
+              }
+      if(t&lt;=w)printf(&quot;%d&quot;,d[t]);
+      else printf(&quot;impossible!&quot;);
+      return 0;
+}</code></pre></details><h2 id="section-3">队列练习3</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>数组中 [t,w) 存放尚未出队的元素。操作 1 在队尾追加，操作 2 移动队首，操作 3 只读取当前队首，不移动指针。出队和读取之前都应检查 t&lt;w；原代码在读取时没有先判断空队列。每次操作 O(1)。</p></aside><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int main()
+{
+      int n,t=0,w=0;
+      int d[100000];
+      scanf(&quot;%d&quot;,&amp;n);
+      for(int i=1;i&lt;=n;i++)
+      {
+              int x,y;
+              scanf(&quot;%d&quot;,&amp;x);
+              if(x==1){scanf(&quot;%d&quot;,&amp;y);d[w++]=y;}
+              else if(x==2)t++;
+              else if(x==3)printf(&quot;%d\n&quot;,d[t]);
+              if(t&gt;w){printf(&quot;impossible!&quot;);return 0;}
+              }
+      if(t&gt;w)printf(&quot;impossible!&quot;);
+      return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-900" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">8</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-767"><strong>希望能脚踏实地</strong><small><a href="#comment-767">2014-10-28 17:07</a></small><p>hzwer神牛，能不能看下，我这拿错了.队列练习1
+感激不尽，跪大神。
+
+#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;queue&gt;
+using namespace std;
+queue&lt;int&gt;q;
+int main()
+{
+    int n;
+    cin&gt;&gt;n;
+    while(n--)
+    {
+        int a,b;
+        cin&gt;&gt;a;
+        if(a==1)
+        {
+            cin&gt;&gt;b;
+            q.push(b);
+        }
+        else if(a==2)
+        {
+            if(!q.empty())
+            cout&lt;&lt;q.back()&lt;&lt;endl;
+            else
+            cout&lt;&lt;&quot;impossible!&quot;&lt;&lt;endl;
+        }
+    }
+    return 0;
+}</p><div class="old" id="comment-768"><strong>希望能脚踏实地</strong><small><a href="#comment-768">2014-10-28 17:07</a></small><p>本人，大二渣渣......</p><div class="old" id="comment-769"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-769">2014-10-28 18:38</a></small><p>似乎您没有看清楚题目
+#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;queue&gt;
+using namespace std;
+queue&lt;int&gt;q;
+int main()
+{
+    int n;
+    cin&gt;&gt;n;
+    while(n--)
+    {
+	int a,b;
+	cin&gt;&gt;a;
+	if(a==1)
+	{
+	    cin&gt;&gt;b;
+	    q.push(b);
+	}
+	else if(a==2)
+	    q.pop();
+    }
+    if(q.empty())cout&lt;&lt;&quot;impossible!&quot;&lt;&lt;endl;
+    else cout&lt;&lt;q.front();
+    return 0;
+}</p><div class="old" id="comment-771"><strong>希望能脚踏实地</strong><small><a href="#comment-771">2014-10-28 18:51</a></small><p>多谢hzwer兄的答复！我知道了！</p></div><div class="old" id="comment-772"><strong>希望能脚踏实地</strong><small><a href="#comment-772">2014-10-28 19:52</a></small><p>hzwer小兄弟，第三题好像改了数据，你的代码 在wikioi上也过不了啊！！</p></div></div><div class="old" id="comment-773"><strong>希望能脚踏实地</strong><small><a href="#comment-773">2014-10-28 19:53</a></small><p>第一题少了一个int main()</p><div class="old" id="comment-775"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-775">2014-10-29 07:28</a></small><p>2333 不知道为什么。。。</p><div class="old" id="comment-776"><strong>希望能脚踏实地</strong><small><a href="#comment-776">2014-10-29 07:34</a></small><p>...... 第三题，提示错误的数据也就一个.....不知道 那个数据哪里错了.....</p></div></div></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

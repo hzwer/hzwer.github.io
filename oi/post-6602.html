@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「uoj35」后缀排序 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6602.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「uoj35」后缀排序</h1><div class="muted">2015-04-09 · AI 补解 · <a href="/oi/tags/suffix-array.html">后缀数组</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">这是一道模板题。
+
+读入一个长度为 <span><span><span><span>n</span></span></span></span> 的由小写英文字母组成的字符串，请把这个字符串的所有非空后缀按字典序从小到大排序，然后按顺序输出后缀的第一个字符在原串中的位置。位置编号为 <span><span><span><span>1</span></span></span></span> 到 <span><span><span><span>n</span></span></span></span>。
+
+除此之外为了进一步证明你确实有给后缀排序的超能力，请另外输出 <span><span><span><span>n</span><span>−</span><span>1</span></span></span></span> 个整数分别表示排序后相邻后缀的最长公共前缀的长度。
+<div class="problem-label">输入格式</div>
+一行一个长度为 <span><span><span><span>n</span></span></span></span> 的仅包含小写英文字母的字符串。
+<div class="problem-label">输出格式</div>
+第一行 <span><span><span><span>n</span></span></span></span> 个整数，第 <span><span><span><span>i</span></span></span></span> 个整数表示排名为 <span><span><span><span>i</span></span></span></span> 的后缀的第一个字符在原串中的位置。
+
+第二行 <span><span><span><span>n</span><span>−</span><span>1</span></span></span></span> 个整数，第 <span><span><span><span>i</span></span></span></span> 个整数表示排名为 <span><span><span><span>i</span></span></span></span> 和排名为 <span><span><span><span>i</span><span>+</span><span>1</span></span></span></span> 的后缀的最长公共前缀的长度。
+<div class="problem-label">样例一</div>
+<div class="problem-label">input</div>
+<pre>ababa
+
+</pre>
+<div class="problem-label">output</div>
+<pre>5 3 1 4 2
+1 3 0 2
+
+</pre>
+<div class="problem-label">explanation</div>
+排序后结果为：
+<ol>
+<li>a</li>
+<li>aba</li>
+<li>ababa</li>
+<li>ba</li>
+<li>baba</li>
+</ol>
+<div class="problem-label">限制与约定</div>
+<span><span><span><span>1</span><span>≤</span><span>n</span><span>≤</span><span><span>10</span><span>5</span></span></span></span></span></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>先按首字符桶排序得到初始排名，再用倍增法依次求长度为 2、4、8 等的前缀排名。每轮将已有的有序后缀起点减去 k，配合末尾不足 k 个字符的后缀，得到第二关键字的顺序，再按第一关键字稳定桶排序并更新排名。原程序比较 rk[i+k] 时可能越界，应将越过串尾的排名置为 0。按原串位置顺序计算各后缀与其排名前驱的最长公共前缀，复用上次匹配长度减一的下界。输出 sa 和 h[2..n]，总时间复杂度为 O(n log n)。</p></aside><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define N 100005
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int n,k,p,q=1;
+char ch[N];
+int a[N],v[N],h[N],sa[2][N],rk[2][N];
+void mul(int *sa,int *rk,int *SA,int *RK)
+{
+	for(int i=1;i&lt;=n;i++)v[rk[sa[i]]]=i;
+	for(int i=n;i;i--)
+		if(sa[i]&gt;k)
+			SA[v[rk[sa[i]-k]]--]=sa[i]-k;
+	for(int i=n-k+1;i&lt;=n;i++)
+		SA[v[rk[i]]--]=i;
+	for(int i=1;i&lt;=n;i++)
+		RK[SA[i]]=RK[SA[i-1]]+(rk[SA[i]]!=rk[SA[i-1]]||rk[SA[i]+k]!=rk[SA[i-1]+k]);
+}
+void presa()
+{
+	for(int i=1;i&lt;=n;i++)v[a[i]]++;
+	for(int i=1;i&lt;=30;i++)v[i]+=v[i-1];
+	for(int i=1;i&lt;=n;i++)
+		sa[p][v[a[i]]--]=i;
+	for(int i=1;i&lt;=n;i++)
+		rk[p][sa[p][i]]=rk[p][sa[p][i-1]]+(a[sa[p][i-1]]!=a[sa[p][i]]);
+	for(k=1;k&lt;n;k&lt;&lt;=1,swap(p,q))
+		mul(sa[p],rk[p],sa[q],rk[q]);
+	for(int i=1,k=0;i&lt;=n;i++)
+	{
+		int j=sa[p][rk[p][i]-1];
+		while(a[i+k]==a[j+k])k++;
+		h[rk[p][i]]=k;if(k&gt;0)k--;
+	}
+}
+int main()
+{
+	scanf(&quot;%s&quot;,ch+1);
+	n=strlen(ch+1);
+	for(int i=1;i&lt;=n;i++)a[i]=ch[i]-&#x27;a&#x27;+1;
+	presa();
+	for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,sa[p][i]);puts(&quot;&quot;);
+	for(int i=2;i&lt;=n;i++)printf(&quot;%d &quot;,h[i]);puts(&quot;&quot;);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6602" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-5720"><strong>周陶铸</strong><small><a href="#comment-5720">2016-12-03 08:25</a></small><p>求解释。。。</p></div><div class="old" id="comment-4864"><strong>彼得大帝</strong><small><a href="#comment-4864">2016-09-21 22:21</a></small><p>orz！orz！</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

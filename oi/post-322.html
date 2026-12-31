@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小龟系列简单题参考代码 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-322.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>小龟系列简单题参考代码</h1><div class="muted">2013-11-19 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div><details class="contents"><summary>题目目录</summary><div><a href="#section-1">小龟吃东西</a><a href="#section-2">小龟的心情</a><a href="#section-3">小龟爬呀爬</a><a href="#section-4">小龟的困扰</a><a href="#section-5">小龟的新家</a></div></details>
+<div class="prose"><h2 id="section-1">小龟吃东西</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小龟吃东西</div>
+<span>小龟要吃一日三餐，现在知道三餐它分别吃的东西多少，主人想知道，小龟平均一餐要吃多少东西呢？</span></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用浮点数读入小龟三餐分别吃的食物量，将三者相加后除以 3，得到平均每餐吃的食物量，输出时保留两位小数。</p></aside><details class="code"><summary>展开代码 · 10 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;stdio.h&gt; 
+#include&lt;iostream&gt;
+using namespace std;
+int main() 
+{
+	float a,b,c; 
+	cin&gt;&gt;a&gt;&gt;b&gt;&gt;c;
+	printf(&quot;%.2f&quot;,(a+b+c)/3);
+	return 0;
+}</code></pre></details><h2 id="section-2">小龟的心情</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小龟的心情</div>
+娇贵又可爱的小龟，对天气的变化很敏感，太冷（气温低于20度），小龟就要去睡觉了(sleeping)，太热（气温高于30度），小龟就会感到难过(sad)，如果气温在20度和30度之间，小龟就会感到一种愉悦(happy)。现在已经测量到气温，请你输出相应的小龟的状态，注意英文单词的拼写。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>读入气温，若低于 20 度则输出 sleeping，若高于 30 度则输出 sad，否则输出 happy。气温恰好为 20 度或 30 度时也输出 happy。</p></aside><details class="code"><summary>展开代码 · 12 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;stdio.h&gt; 
+#include&lt;iostream&gt;
+using namespace std;
+int main() 
+{ 
+	float a; 
+	cin&gt;&gt;a;
+	if(a&lt;20) cout&lt;&lt;&quot;sleeping&quot;;
+	else if(a&gt;30)cout&lt;&lt;&quot;sad&quot;;
+	else cout&lt;&lt;&quot;happy&quot;;
+	return 0;
+}</code></pre></details><h2 id="section-3">小龟爬呀爬</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小龟爬呀爬</div>
+虽然看起来比较稳重，其实小龟偶尔也做运动。 有爱的主人发现它的运动规律是这样的，它每次爬行，如果第一秒能爬n厘米，接下来每秒爬行的距离总是前一次的3/5，如果它在某一秒的爬行距离小于0.05厘米，那么可爱的小龟在下一秒就会睡着。
+
+现在主人观察到了小龟第一秒爬行的距离，请你告诉他，小龟会在第几秒睡着。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>按秒模拟小龟的爬行过程。用 a 表示当前这一秒的爬行距离，b 表示下一秒的编号，初始时 a 为第一秒的爬行距离，b 为 2。只要 a 不小于 0.05，就将 a 乘以 0.6，同时将 b 加 1。当 a 首次小于 0.05 时，小龟在下一秒睡着，因此输出 b。若第一秒的爬行距离就小于 0.05，则直接输出 2。</p></aside><details class="code"><summary>展开代码 · 14 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;stdio.h&gt; 
+int main()
+{
+	float a;
+	int b=2;
+	scanf(&quot;%f&quot;,&amp;a);
+	while(a&gt;=0.05)
+	{
+		a=a*0.6;
+		b++;
+	}
+	printf(&quot;%d&quot;,b);
+	return 0;
+}</code></pre></details><h2 id="section-4">小龟的困扰</h2><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">小龟的困扰</div>
+小龟的主人平日里一直很疼爱小龟，可是最近他对小龟冷落了。 是不是他有了其他的小龟呢？
+
+小龟经过观察，发现其实主人是被一道数学难题给难住了，所以没有心思跟自己玩耍了。
+
+这道难题是这样的，给定n，请你计算n+nn+nnn+nnnn+……+n……n（最后一项是n个n）。
+
+请你算出这个结果，帮小龟重新赢回主人的爱吧。</div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>当 n 为一位正整数时，用 b 表示当前项，初始为 n，累加和 c 初始为 0。每次将 b 加入 c，若还有下一项，就将 b 乘以 10 再加上 n，相当于在末尾添一个数字 n。累加 n 次后输出 c。原程序最后一次累加后仍会生成下一项，n 为 9 时会导致 32 位有符号整数溢出，应跳过最后一次更新。若允许多位数 n，则应将乘数 10 改为 10 的 n 的位数次方，并按结果范围使用高精度整数。</p></aside><details class="code"><summary>展开代码 · 14 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;stdio.h&gt; 
+int main()
+{
+	int n,a,b,c;
+	scanf(&quot;%d&quot;,&amp;n);
+	b=n;
+	for(a=0,c=0;a&lt;n;a++)
+	{
+		c+=b;
+		b=b*10+n;
+	}
+	printf(&quot;%d&quot;,c);
+	return 0;
+}</code></pre></details><h2 id="section-5">小龟的新家</h2><details class="statement"><summary>题面（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">小龟的新家</div>
+<div>
+<span>主人对小龟冷落后，小龟也生气了，小龟可是有脾气的哦。生气的小龟，经常乱爬，一不小心就迷路了。</span>
+
+主人看见了很心疼，决定给小龟做个新家。小龟可是个对住房要求很高的龟，它很快提出了对新家的面积要求。它要求新家的面积不小于s。
+
+主人的计划是这样的，他要去买一个长的塑料绳，然后把它围成一个闭合的形状，把小龟围在里面，这就是小龟温暖的新家了。如图。
+
+可是这条塑料绳子要买多长呢，主人不要买的太长浪费，又怕买的太短了不够用。
+
+现在有n条绳子，供主人挑选，请你帮主人做出判断，这些绳子，哪个可以满足小龟对住房面积的要求？ 主人可不想让小龟失望哦。
+<span class="picture-note">〔旧稿仅存图片引用〕</span>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>根据等周不等式，周长相同的平面闭合图形中，圆的面积最大。因此，要围出面积不小于 s 的区域，所需的最短绳长就是面积为 s 的圆的周长。由圆的面积公式可得半径为 √(s/π)，最短绳长为 2π√(s/π)。依次判断每条绳子的长度，若不小于最短绳长则输出 y，否则输出 n，各结果之间用空格隔开。</p></aside><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;math.h&gt;
+using namespace std;
+int main()
+{
+	int i,n;
+	float a;
+	cin&gt;&gt;a&gt;&gt;n;
+	a=2*sqrt(a/3.1415926535)*3.1415926535;
+	float b[n];
+	for(i=0;i&lt;n;i++)
+	{
+		cin&gt;&gt;b[i];
+	}
+	for(i=0;i&lt;n;i++)
+	{
+		if(b[i]&gt;=a) cout&lt;&lt;&#x27;y&#x27;;
+		else
+			cout&lt;&lt;&#x27;n&#x27;;
+		if(i&lt;n-1) 
+			cout&lt;&lt;&#x27; &#x27;;
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-322" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

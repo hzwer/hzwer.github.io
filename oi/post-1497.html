@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1307」联络员 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1497.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1307」联络员</h1><div class="muted">2014-01-29 · AI 补解 · <a href="/oi/tags/kruskal.html">Kruskal</a> · <a href="/oi/tags/mst.html">最小生成树</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">描述 Description
+<div>JoyOI已经一岁了，网站也由最初的几个用户增加到了上万个用户，随着JoyOI网站的逐步壮大，管理员的数目也越来越多，现在你身为JoyOI管理层的联络员，希望你找到一些通信渠道，使得管理员两两都可以联络（直接或者是间接都可以）。JoyOI是一个公益性的网站，没有过多的利润，所以你要尽可能的使费用少才可以。    目前你已经知道，JoyOI的通信渠道分为两大类，一类是必选通信渠道，无论价格多少，你都需要把所有的都选择上；还有一类是选择性的通信渠道，你可以从中挑选一些作为最终管理员联络的通信渠道。数据保证给出的通行渠道可以让所有的管理员联通。</div>
+<div>
+<div>
+<div>输入格式 InputFormat</div>
+<div>第一行n，m表示JoyOI一共有n个管理员，有m个通信渠道 第二行到m+1行，每行四个非负整数，p,u,v,w 当p=1时，表示这个通信渠道为必选通信渠道；当p=2时，表示这个通信渠道为选择性通信渠道；u,v,w表示本条信息描述的是u，v管理员之间的通信渠道，u可以收到v的信息，v也可以收到u的信息，w表示费用。</div>
+</div>
+<div> 输出格式 OutputFormat
+<div>最小的通信费用</div>
+<div>样例输入 SampleInput</div>
+<div>
+
+5 6 1 1 2 1 1 2 3 1 1 3 4 1 1 4 1 1 2 2 5 10 2 2 5 5
+
+样例输出 SampleOutput
+
+9
+<div>数据范围和注释 Hint</div>
+<div>样例解释： 1-2-3-4-1存在四个必选渠道，形成一个环，互相可以到达。需要让所有管理员联通，需要联通2和5号管理员，选择费用为5的渠道，所以总的费用为9
+注意： U,v之间可能存在多条通信渠道，你的程序应该累加所有u,v之间的必选通行渠道
+数据范围： 对于30%的数据，n&lt;=10   m&lt;=100 对于50%的数据, n&lt;=200  m&lt;=1000 对于100%的数据，n&lt;=2000  m&lt;=10000</div>
+ 
+
+</div>
+</div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>先用并查集合并所有必选通信渠道的两个端点，并将每条必选渠道的费用累加到答案中，即使形成环或存在重边也不能省略。此时可以把每个连通块视为一个新顶点。将可选渠道按费用从小到大排序，依次选择连接不同连通块的边，合并并累加费用，即为 Kruskal 算法。时间复杂度 O(m log m)，费用总和建议使用 long long。</p></aside><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+struct data{
+       int x,y,v;
+       }e[20001];
+int n,m,father[2001],cnt,ans;
+int find(int x){return x==father[x]? x:father[x]=find(father[x]);}
+inline bool cmp(data a,data b){return a.v&lt;b.v;}
+void un(int x,int y,int v)
+{
+     father[find(x)]=find(y);
+     ans+=v;
+ }
+void insert(int x,int y,int v)
+{
+     cnt++;
+     e[cnt].x=x;e[cnt].y=y;
+     e[cnt].v=v;
+ }
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)father[i]=i;
+    for(int i=1;i&lt;=m;i++)
+    {
+        int flag,x,y,v;
+        scanf(&quot;%d%d%d%d&quot;,&amp;flag,&amp;x,&amp;y,&amp;v);
+        if(flag==1)un(x,y,v);
+        else insert(x,y,v);
+            }
+    sort(e+1,e+cnt+1,cmp);
+    for(int i=1;i&lt;=cnt;i++)
+    {
+            int x=find(e[i].x),y=find(e[i].y);
+            if(father[x]!=father[y])un(x,y,e[i].v);
+      }
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1497" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

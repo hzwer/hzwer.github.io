@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ39」饮食问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-711.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「RQNOJ39」饮食问题</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述
+
+Bessie 正在减肥，所以她规定每天不能吃超过 C (10 &lt;= C &lt;= 35,000)卡路里的食物。农民 John 在戏弄她，在她面前放了B (1 &lt;= B &lt;= 21) 捅食物。每桶内都有某个单位卡路里(范围:1..35,000)的食物(不一定相同)。Bessie 没有自控能力，一旦她开始吃一个桶中的食物，她就一定把这桶食物全部吃完。
+
+Bessie 对于组合数学不大在行。请确定一个最优组合，使得可以得到最多的卡路里，并且总量不超过C。
+
+例如，总量上限是40卡路里， 6 桶食物分别含有7, 13, 17, 19, 29, 和 31卡路里的食物。Bessie可以吃7 + 31 = 38卡路里，但是可以获取得更多: 7 + 13 + 19 = 39卡路里。没有更好的组合了。
+<div>输入格式共两行。 
+
+第一行，两个用空格分开的整数: C 和 B
+
+第二行，B个用空格分开的整数，分别表示每桶中食物所含的卡路里。
+
+</div>
+<div>输出格式共一行，一个整数，表示Bessie能获得的最大卡路里，使她不违反减肥的规则。 
+
+</div>
+<div>样例输入</div>
+<div>
+
+40 6
+7 13 17 19 29 31
+
+样例输出
+
+39
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用布尔数组 f[v] 表示能否从已经考虑的食物桶中选出若干桶，使总热量恰好为 v。初始仅 f[0] 为真。对于热量为 a 的每桶食物，从 C 到 a 倒序枚举 v，若 f[v-a] 为真，就将 f[v] 置为真。倒序更新保证每桶至多使用一次。处理完所有食物后，从 C 向下寻找第一个可达的热量并输出，若均无法选择则输出 0。</p></aside><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int a[22];
+bool f[35001]={1};
+int main()
+{
+    int n,m;
+    cin&gt;&gt;m&gt;&gt;n;
+    for(int i=1;i&lt;=n;i++)
+       cin&gt;&gt;a[i];
+    for(int i=1;i&lt;=n;i++)
+       for(int v=m;v&gt;=a[i];v--)
+          if(f[v-a[i]])f[v]=1;
+    for(int i=m;i&gt;=0;i--)
+       if(f[i]){cout&lt;&lt;i;break;}
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-711" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

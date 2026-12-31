@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CODEVS天梯代码(通过初赛) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1587.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>CODEVS天梯代码(通过初赛)</h1><div class="muted">2014-02-13 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div><details class="contents"><summary>题目目录</summary><div><a href="#section-1">明明的随机数</a><a href="#section-2">排序</a><a href="#section-3">Cantor表</a></div></details>
+<div class="prose"><h2 id="section-1">明明的随机数</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用k记录已经保留的不同整数个数。每读入一个整数，就遍历数组前k项，若已出现则跳过，否则将它追加到数组末尾并使k加一。全部读入后，用sort将保留的整数升序排列，先输出k，再输出排序结果。最坏时间复杂度为O(n²)，空间复杂度为O(n)。</p></aside><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int main()
+{
+int n;
+cin&gt;&gt;n;
+int x,i,j,k,pd=0;
+int a[101]={0};
+for(i=1,k=0;i&lt;=n;i++)
+{
+cin&gt;&gt;x;
+for(j=0;j&lt;k;j++)
+{
+if(a[j]==x){pd=1;break;}
+}
+if(pd==0)
+{
+a[k]=x;
+k++;
+}
+else pd=0;
+}
+sort(a,a+k);
+cout&lt;&lt;k&lt;&lt;endl;
+for(i=0;i&lt;k;i++)
+{
+cout&lt;&lt;a[i];
+if(i!=k-1)cout&lt;&lt;&#x27; &#x27;;
+}
+return 0;
+}</code></pre></details><h2 id="section-2">排序</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将n个整数依次存入数组下标1到n的位置，调用sort(a+1,a+n+1)进行升序排序。由于sort使用左闭右开区间，右端点应指向最后一个元素的后一位。最后按下标顺序输出所有元素，重复元素也要保留。时间复杂度为O(n log n)。</p></aside><details class="code"><summary>展开代码 · 15 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int a[100001],n;
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%d&quot;,&amp;a[i]);
+    sort(a+1,a+n+1);
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%d &quot;,a[i]);
+    return 0;
+}</code></pre></details><h2 id="section-3">Cantor表</h2><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>Cantor表第i条斜线有i项，依次累加斜线长度，直到累计项数t首次不小于k。此时第k项位于第i条斜线上的第n=k-(t-i)个位置，令m=i-n+1。由于相邻斜线的枚举方向相反，i为偶数时输出n/m，为奇数时输出m/n。时间复杂度为O(√k)。</p></aside><details class="code"><summary>展开代码 · 14 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+   int k,t=0,m,n,i;
+   cin&gt;&gt;k;
+   for(i=1;t&lt;k;i++)t+=i;
+      i--;
+   n=k-(t-i);
+   m=i-n+1;
+   if(i%2==0)cout&lt;&lt;n&lt;&lt;&#x27;/&#x27;&lt;&lt;m;
+   else cout&lt;&lt;m&lt;&lt;&#x27;/&#x27;&lt;&lt;n;
+   return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1587" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3634"><strong>qaq</strong><small><a href="#comment-3634">2016-02-05 00:36</a></small><p>无力吐槽</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

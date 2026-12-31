@@ -1,0 +1,167 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「网络流24题」航空计划 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2454.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「网络流24题」航空计划</h1><div class="muted">2014-04-03 · AI 补解 · <a href="/oi/tags/min-cost-flow.html">费用流</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">«问题描述：
+给定一张航空图，图中顶点代表城市，边代表2城市间的直通航线。现要求找出一条满
+足下述限制条件的且途经城市最多的旅行路线。
+(1)从最西端城市出发，单向从西向东途经若干城市到达最东端城市，然后再单向从东
+向西飞回起点(可途经若干城市)。
+(2)除起点城市外，任何城市只能访问1次。
+«编程任务：
+对于给定的航空图，试设计一个算法找出一条满足要求的最佳航空旅行路线。
+«数据输入：
+由文件airl.in提供输入数据。文件第1 行有2个正整数N 和V，N 表示城市数，N&lt;100，
+V 表示直飞航线数。接下来的N行中每一行是一个城市名，可乘飞机访问这些城市。城市名
+出现的顺序是从西向东。也就是说，设i,j 是城市表列中城市出现的顺序，当i&gt;j 时，表示
+城市i 在城市j 的东边，而且不会有2 个城市在同一条经线上。城市名是一个长度不超过
+15 的字符串，串中的字符可以是字母或阿拉伯数字。例如，AGR34或BEL4。
+再接下来的V 行中，每行有2 个城市名，中间用空格隔开，如 city1 city2 表示city1
+到city2 有一条直通航线，从city2 到city1 也有一条直通航线。
+«结果输出:
+程序运行结束时，将最佳航空旅行路线输出到文件airl.out 中。文件第1 行是旅行路
+线中所访问的城市总数M。接下来的M＋1 行是旅行路线的城市名，每行写1 个城市名。首
+先是出发城市名，然后按访问顺序列出其它城市名。注意，最后1行（终点城市）的城市名
+必然是出发城市名。如果问题无解，则输出“No Solution!”。
+输入文件示例 输出文件示例
+airl.in
+8 9
+Vancouver
+Yellowknife
+Edmonton
+Calgary
+Winnipeg
+Toronto
+Montreal
+Halifax
+Vancouver Edmonton
+Vancouver Calgary
+Calgary Winnipeg
+Winnipeg Toronto
+Toronto Halifax
+Montreal Halifax
+Edmonton Montreal
+Edmonton Yellowknife
+
+Edmonton Calgary
+
+airl.out
+
+7
+Vancouver
+Edmonton
+Montreal
+Halifax
+Toronto
+Winnipeg
+Calgary
+Vancouver</div></details><p>方案懒得写</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>把返程反过来看，问题变成从最西端到最东端找两条内部点不相交的路径。每座城市拆成入点和出点，中间边容量为 1，起点、终点放宽到 2。航线从西往东连，费用为 1，求流量为 2 的最大费用流。两条路径的边数之和就是经过的不同城市数。若允许同一条直达航线往返，需单独处理。原代码没有输出方案；要输出时沿正向有流的边取出两条路径，第二条倒序拼回。</p></aside><details class="code"><summary>展开代码 · 86 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+using namespace std;
+string str[201];char ch[20];
+string ans1[201];
+int n,m,cnt=1,ans,num;
+int from[201],head[201],q[201],dis[201];
+bool inq[201];
+struct data{int to,from,next,v,c;}e[100001];
+void ins(int u,int v,int w,int c)
+{
+     e[++cnt].to=v;e[cnt].from=u;
+     e[cnt].next=head[u];head[u]=cnt;
+     e[cnt].v=w;e[cnt].c=c;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+bool spfa()
+{
+    memset(dis,-1,sizeof(dis));
+    int t=0,w=1,i,now;
+    dis[1]=0;inq[1]=1;q[0]=1;
+    while(t!=w)
+    {
+        now=q[t];t++;if(t==201)t=0;
+        for(i=head[now];i;i=e[i].next)
+        {
+                if(e[i].v&amp;&amp;e[i].c+dis[now]&gt;dis[e[i].to])
+                {
+                    dis[e[i].to]=e[i].c+dis[now];
+                    from[e[i].to]=i;
+                    if(!inq[e[i].to])
+                    {
+                        inq[e[i].to]=1;
+                        q[w++]=e[i].to;
+                        if(w==201)w=0; 
+                                     }
+                }
+        }
+        inq[now]=0;
+    }
+    if(dis[n+n]==-1)return 0;return 1;
+}
+void mcf()
+{
+    int x=inf;
+    for(int i=from[n+n];i;i=from[e[i].from])
+    {
+        x=min(e[i].v,x);
+    }
+    for(int i=from[n+n];i;i=from[e[i].from])
+    {
+        e[i].v-=x;e[i^1].v+=x;
+        ans+=x*e[i].c;
+    }
+}
+int find(char a[])
+{
+	for(int i=1;i&lt;=n;i++)
+	   if(str[i]==a)return i;
+}
+int main()
+{
+    //freopen(&quot;airl.in&quot;,&quot;r&quot;,stdin);
+    //freopen(&quot;airl.out&quot;,&quot;w&quot;,stdout);
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+    {
+    	scanf(&quot;%s&quot;,ch);str[i]=ch;
+    }
+    insert(1,1+n,2,0);insert(n,n+n,2,0);
+    for(int i=2;i&lt;n;i++)insert(i,i+n,1,0);
+    for(int i=1;i&lt;=n;i++)
+    {
+    	int x,y;
+    	scanf(&quot;%s&quot;,ch);x=find(ch);
+    	scanf(&quot;%s&quot;,ch);y=find(ch);
+    	insert(x+n,y,1,1);
+    }
+    while(spfa())mcf();
+    if(e[2].v||e[4].v){printf(&quot;No Solution!&quot;);return 0;}
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2454" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4115"><strong>%%%hzwer orz orz</strong><small><a href="#comment-4115">2016-05-03 16:15</a></small><p>感觉不对啊黄学长，难道不应该是双向的边嘛，而且spfa出现环怎么破</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

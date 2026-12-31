@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3210」花神的浇花集会 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6835.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3210」花神的浇花集会</h1><div class="muted">2015-04-23 · AI 补解 · <a href="/oi/tags/median.html">中位数</a> · <a href="/oi/tags/manhattan.html">曼哈顿距离</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+在花老师的指导下，每周4都有一个集会活动，俗称“浇水”活动。
+
+具体浇水活动详情请见BZOJ3153
+
+但这不是重点
+
+花神出了好多题，每道题都有两个参考系数：代码难度和算法难度
+
+花神为了准备浇花集会的题，必须找一道尽量适合所有人的题
+
+现在花神知道每个人的代码能力x和算法能力y，一道题（代码难度X算法难度Y）对这个人的不适合度为    Max ( abs ( X – x ) , abs ( Y – y ) )
+
+也就是说无论太难还是太简单都会导致题目不适合做（如果全按花神本人能力设题，绝对的全场爆0的节奏，太简单，则体现不出花神的实力）
+
+当然不是每次都如花神所愿，不一定有一道题适合所有人，所以要使所有人的不合适度总和尽可能低
+
+花神出了100001*100001道题，每道题的代码难度和算法难度都为0，1，2，3，……，100000
+<div class="problem-label">Input</div>
+第一行一个正整数N，表示花神有N个学生，花神要为这N个学生选一道题
+
+接下来N行，每行两个空格隔开的整数x[i],y[i]，表示这个学生的代码能力和算法能力
+<div class="problem-label">Output</div>
+一个整数，表示最小的不合适度总和
+<div class="problem-label">Sample Input</div>
+3
+1 2
+2 1
+3 3
+<div class="problem-label">Sample Output</div>
+3
+<div class="problem-label">HINT</div>
+对于100%的数据，n&lt;=100000,0&lt;=x[i],y[i]&lt;=100000</div></details><p>http://blog.sina.com.cn/s/blog_8d5d2f0401018o4y.html</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>令 u=x+y，v=x-y，则切比雪夫距离等于变换后曼哈顿距离的一半。分别排序求 u、v 的中位数，忽略整数限制时两维独立取中位数最优。由于目标点的 U、V 必须同奇偶，分别枚举两者在各自中位数上下 1 范围内的同奇偶组合，还原 X=(U+V)/2、Y=(U-V)/2，越界时截到合法区间，再计算原距离和取最小值。原程序应避免变换时提前截断，并用合法的长整型最大值初始化答案。时间复杂度 O(N log N)。</p></aside><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define mod 10000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int x[100005],y[100005];
+double a[100005],b[100005];
+ll mn=1e60;
+void solve(int kx,int ky)
+{
+	ll ans=0;
+	for(int i=1;i&lt;=n;i++)ans+=max(abs(a[i]-kx),abs(b[i]-ky));
+	mn=min(mn,ans);
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		a[i]=read();b[i]=read();
+		x[i]=a[i]*0.5+b[i]*0.5;y[i]=a[i]*0.5-b[i]*0.5;
+	}
+    sort(x+1,x+n+1);
+    sort(y+1,y+n+1);
+	int kx=x[n/2+1]+y[n/2+1],ky=x[n/2+1]-y[n/2+1];
+	for(int i=kx-1;i&lt;=kx+1;i++)
+		for(int j=ky-1;j&lt;=ky+1;j++)
+			solve(i,j);
+	printf(&quot;%lld\n&quot;,mn);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6835" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

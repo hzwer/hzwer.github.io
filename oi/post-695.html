@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1021」Victoria的舞会1 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-695.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1021」Victoria的舞会1</h1><div class="muted">2013-12-19 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+Victoria是一位颇有成就的艺术家，他因油画作品《我爱北京天安门》闻名于世界。现在，他为了报答帮助他的同行们，准备开一个舞会。
+
+Victoria准备邀请n个已经确定的人，可是问题来了：
+这n个人每一个人都有一个小花名册，名册里面写着他所愿意交流的人的名字。比如说在A的人名单里写了B，那么表示A愿意与B交流；而且如果A名单里面有B，那么B名单里面肯定有A，也就是说两个人如果一方愿意和另一方交流，那么另一方也肯定愿意和这一方交流。
+
+Victoria觉得需要在这n个人里面确定m个人，保证这m个人每一个人都能在舞会的n个人中找到至少k个人交流，并求出一种方案以确定m的最大值是多少。
+
+注意：自己的名单里面不会有自己的名字。
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行两个数n和k。接下来n行，每i+1行表示编号为i的人的小花名册名单，名单以0结束。1&lt;=n,k&lt;=200。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+一个数，m。
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<div></div>
+<blockquote>
+<pre>22 1
+4 5 10 11 20 21 0
+2 3 6 8 11 16 0
+2 3 5 8 12 15 16 18 0
+1 5 6 10 11 12 16 18 0
+1 3 4 16 20 0
+2 4 19 21 22 0
+8 9 13 19 20 0
+2 3 7 10 19 0
+7 10 14 16 19 0
+1 4 8 9 10 20 0
+1 2 4 18 19 20 21 0
+3 4 13 0
+7 12 15 16 18 19 21 22 0
+9 16 0
+3 13 21 0
+2 3 4 5 9 13 14 20 0
+18 22 0
+3 4 11 13 17 21 0
+6 7 8 9 11 13 19 21 22 0
+1 5 7 10 11 16 21 22 0
+1 6 11 13 15 18 19 20 0
+6 13 17 19 20 0</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<div></div>
+<blockquote>
+<pre>22</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>由于交流意愿是相互的，一个人的编号在所有名单中出现的次数就等于他愿意交流的人数。读入名单时，每遇到一个非零编号 x，就将 a[x] 加一。最后统计满足 a[i]≥k 的人数即可。题目要求交流对象来自全部 n 人，而非选出的 m 人，因此各人的资格互不影响，无须反复删除不合格者。</p></aside><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int a[201];
+int main()
+{
+    int n,k,ans=0;
+    cin&gt;&gt;n&gt;&gt;k;
+    for(int i=1;i&lt;=n;i++)
+    {
+            int x;
+            while(cin&gt;&gt;x)
+            {
+            if(x==0)break;
+            else a[x]++;
+            }
+}
+    for(int i=1;i&lt;=n;i++)
+       {
+            if(a[i]&gt;=k)ans++;
+        }
+    cout&lt;&lt;ans;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-695" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

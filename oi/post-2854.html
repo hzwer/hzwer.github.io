@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2748」[HAOI2012] 音量调节 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2854.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2748」[HAOI2012] 音量调节</h1><div class="muted">2014-04-30 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+一个吉他手准备参加一场演出。他不喜欢在演出时始终使用同一个音量，所以他决定每一首歌之前他都要改变一次音量。在演出开始之前，他已经做好了一个列表，里面写着在每首歌开始之前他想要改变的音量是多少。每一次改变音量，他可以选择调高也可以调低。
+音量用一个整数描述。输入文件中给定整数beginLevel，代表吉他刚开始的音量，以及整数maxLevel，代表吉他的最大音量。音量不能小于0也不能大于maxLevel。输入文件中还给定了n个整数c1,c2,c3…..cn，表示在第i首歌开始之前吉他手想要改变的音量是多少。
+吉他手想以最大的音量演奏最后一首歌，你的任务是找到这个最大音量是多少。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行依次为三个整数：n, beginLevel, maxlevel。
+第二行依次为n个整数：c1,c2,c3…..cn。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span>输出演奏最后一首歌的最大音量。如果吉他手无法避免音量低于0或者高于maxLevel，输出-1。
+</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 5 10
+5 3 7</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>10</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 
+<div>1&lt;=N&lt;=50,1&lt;=Ci&lt;=Maxlevel 1&lt;=maxlevel&lt;=1000
+
+0&lt;=beginlevel&lt;=maxlevel</div>
+ 
+
+</div></div></details><p>这也算省选题......简直了</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设f[i][j]表示完成前i次调节后能否达到音量j，初始仅f[0][beginLevel]为真。枚举每次调节后的音量j，若j+c[i]或j-c[i]在合法范围内且上一层对应状态可达，则f[i][j]为真。最后从最大音量向下扫描第n层，输出首个可达音量，若不存在则输出-1。时间复杂度为O(n×maxLevel)。</p></aside><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,x,m;
+int a[1001];
+bool f[51][1001];
+int main()
+{
+	scanf(&quot;%d%d%d&quot;,&amp;n,&amp;x,&amp;m);
+	for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+	f[0][x]=1;
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=0;j&lt;=m;j++)
+	   {
+	   	   if(j+a[i]&lt;=m)
+	   	   {
+	   	      if(f[i-1][j+a[i]])
+	   	         f[i][j]=1;
+	   	     }
+		   if(j-a[i]&gt;=0) 
+           {
+		      if(f[i-1][j-a[i]])
+		         f[i][j]=1;
+		     }
+	   } 
+    for(int i=m;i&gt;=0;i--)
+       if(f[n][i]){printf(&quot;%d&quot;,i);return 0;}
+    printf(&quot;-1&quot;);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2854" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

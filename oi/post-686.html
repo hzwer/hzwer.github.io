@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1074」武士风度的牛 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-686.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1074」武士风度的牛</h1><div class="muted">2013-12-07 · AI 补解 · <a href="/oi/tags/bfs.html">广度优先搜索</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+这头神奇的牛像其它牛一样喜欢吃草，给你一张地图，上面标注了The Knight的开始位置，树、灌木、石头以及其它障碍的位置，除此之外还有一捆草。现在你的任务是，确定The Knight要想吃到草，至少需要跳多少次。The Knight的位置用'K'来标记，障碍的位置用'*'来标记，草的位置用'H'来标记。
+
+这里有一个地图的例子：
+11 | . . . . . . . . . .
+10 | . . . . * . . . . .
+9 | . . . . . . . . . .
+8 | . . . * . * . . . .
+7 | . . . . . . . * . .
+6 | . . * . . * . . . H
+5 | * . . . . . . . . .
+4 | . . . * . . . * . .
+3 | . K . . . . . . . .
+2 | . . . * . . . . . *
+1 | . . * . . . . * . .
+0 ----------------------
+1
+0 1 2 3 4 5 6 7 8 9 0
+
+The Knight 可以按照下图中的A,B,C,D...这条路径用5次跳到草的地方（有可能其它路线的长度也是5）：
+11 | . . . . . . . . . .
+10 | . . . . * . . . . .
+9 | . . . . . . . . . .
+8 | . . . * . * . . . .
+7 | . . . . . . . * . .
+6 | . . * . . * . . . F&lt;
+5 | * . B . . . . . . .
+4 | . . . * C . . * E .
+3 | .&gt;A . . . . D . . .
+2 | . . . * . . . . . *
+1 | . . * . . . . * . .
+0 ----------------------
+1
+0 1 2 3 4 5 6 7 8 9 0
+<div class="problem-label">输入</div>
+<div>
+
+第一行：  两个数，表示农场的列数(&lt; =150)和行数(&lt; =150) 第二行..结尾:  如题目描述的图。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+一个数，表示跳跃的最小次数。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>10 11</div>
+<div>..........</div>
+<div>....*.....</div>
+<div>..........</div>
+<div>...*.*....</div>
+<div>.......*..</div>
+<div>..*..*...H</div>
+<div>*.........</div>
+<div>...*...*..</div>
+<div>.K........</div>
+<div>...*.....*</div>
+<div>..*....*..</div>
+<div class="problem-label">样例输出</div>
+<div>5</div>
+<div class="problem-label">提示</div>
+<div>
+
+Hint：这类问题可以用一个简单的先进先出表（队列）来解决。
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将每个可落脚的格子视为顶点，按骑士的八种跳法连接相邻顶点。从K开始进行广度优先搜索，起点步数为0，入队时标记已访问。每次取出队首，枚举八个落点，若未越界、不是障碍且未访问，则以当前步数加一入队。首次到达H时的步数即为答案，因为队列按步数递增分层搜索。原程序应先判断坐标范围再访问地图，并在初始化时标记起点。时间和空间复杂度均为O(mn)。</p></aside><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+struct data{
+       int x,y,step;
+       }dl[30000];
+int m,n;
+int bi,bj,ei,ej,t=0,w=1;
+bool mp[151][151];
+int xx[8]={1,1,-1,-1,2,-2,2,-2},yy[8]={2,-2,2,-2,1,1,-1,-1};
+bool pd(int i,int j)
+{
+     if(!mp[i][j]&amp;&amp;i&gt;0&amp;&amp;j&gt;0&amp;&amp;i&lt;=m&amp;&amp;j&lt;=n)return 1;
+     return 0;
+}
+void bfs()
+{
+     if(bi==ei&amp;&amp;bj==ej){cout&lt;&lt;dl[t].step;return;}
+     dl[t].x=bi;dl[t].y=bj;dl[t].step=0;
+     while(t&lt;w)
+     {
+         for(int i=0;i&lt;8;i++)
+         {
+                 int x=dl[t].x+xx[i];
+                 int y=dl[t].y+yy[i];
+                 if(pd(x,y))
+                 {
+                            mp[x][y]=1;
+                            dl[w].x=x;
+                            dl[w].y=y;
+                            dl[w].step=dl[t].step+1;
+                            if(dl[w].x==ei&amp;&amp;dl[w].y==ej){cout&lt;&lt;dl[w].step;return;}
+                            w++;
+                            }
+                 }
+         t++;
+     }
+}
+int main()
+{
+    cin&gt;&gt;n&gt;&gt;m;
+    for(int i=1;i&lt;=m;i++)
+       for(int j=1;j&lt;=n;j++)
+          {
+               char x;
+               cin&gt;&gt;x;
+               if(x==&#x27;*&#x27;)mp[i][j]=1;
+               if(x==&#x27;K&#x27;){bi=i;bj=j;}
+               if(x==&#x27;H&#x27;){ei=i;ej=j;}
+           }
+    bfs();
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-686" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

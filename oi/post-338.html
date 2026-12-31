@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ155」吞噬比赛 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-338.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「RQNOJ155」吞噬比赛</h1><div class="muted">2013-11-20 · AI 补解 · <a href="/oi/tags/dp.html">递推与动态规划</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述
+
+镇里举办贪吃比赛，一共比赛N天，规定：每次吃的必须比上次多，一天只能吃一次（撑死...），吃的天数最多的人将获得胜利，获得10000000000 mod 10 的奖金^_^
+
+现在，Sally要参加比赛，她邀请参加OI的你一起帮忙，胜利后七三分成^_^
+<div>输入格式第一行一个数N，表示吃的天数（N&lt;=10000) 
+
+第二行N个数，表示每天能吃的数量（数量最多10000）
+
+</div>
+<div>输出格式一个数，表示最多吃的天数 
+
+样例输入
+
+6
+1 2 3 1 5 6
+
+样例输出
+
+5
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>求最长严格递增子序列。第一种方法令 f[i] 表示以第 i 天结尾的最长长度，初值为 1，枚举 1≤j&lt;i，若 a[j]&lt;a[i]，则用 f[j]+1 更新 f[i]，答案取所有状态的最大值。原程序只给 f[n] 加一且访问了未初始化的 a[0]，需修正。第二种方法维护各长度递增子序列的最小末尾值，二分查找首个不小于当前值的位置并替换，若不存在则追加，时间复杂度为 O(n log n)。</p></aside><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+    int n,a[10001],f[10001]={0};
+    int mx=0;
+	cin&gt;&gt;n;
+	for(int i=1;i&lt;=n;i++)
+    {
+    	cin&gt;&gt;a[i];
+    }
+    f[n]++;
+    for(int i=1;i&lt;=n;i++)
+    {
+       for(int j=i;j&gt;=0;j--)
+       {
+          if(a[j]&lt;a[i]){f[i]=max(f[j]+1,f[i]);}
+      }
+      mx=max(f[i],mx);
+  }
+    cout&lt;&lt;mx;
+	return 0;
+}</code></pre></details><p>第二种方法</p><details class="code"><summary>展开代码 · 22 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int main()
+{
+	int n;
+	int a[100001],f[100001],ans=0;
+	cin&gt;&gt;n;
+	memset(f,127/3,sizeof(f));
+	for(int i=1;i&lt;=n;i++)
+	{
+		cin&gt;&gt;a[i];
+	}
+	f[0]=0;
+    for(int i=1;i&lt;=n;i++) 
+	   for(int j=ans;j&gt;=0;j--)
+  	  {
+	      	if(a[i]&gt;f[j]){f[j+1]=min(a[i],f[j+1]);ans=max(ans,j+1);break;}
+      }
+      cout&lt;&lt;ans;
+      return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-338" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

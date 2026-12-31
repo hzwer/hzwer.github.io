@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2743」[HEOI2012] 采花 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3017.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2743」[HEOI2012] 采花</h1><div class="muted">2014-05-14 · AI 补解 · <a href="/oi/tags/fenwick.html">树状数组</a> · <a href="/oi/tags/offline.html">离线处理</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>
+<div>萧芸斓是Z国的公主，平时的一大爱好是采花。</div>
+<div>今天天气晴朗，阳光明媚，公主清晨便去了皇宫中新建的花园采花。花园足够大，容纳了n朵花，花有c种颜色（用整数1-c表示），且花是排成一排的，以便于公主采花。公主每次采花后会统计采到的花的颜色数，颜色数越多她会越高兴！同时，她有一癖好，她不允许最后自己采到的花中，某一颜色的花只有一朵。为此，公主每采一朵花，要么此前已采到此颜色的花，要么有相当正确的直觉告诉她，她必能再次采到此颜色的花。由于时间关系，公主只能走过花园连续的一段进行采花，便让女仆福涵洁安排行程。福涵洁综合各种因素拟定了m个行程，然后一一向你询问公主能采到多少朵花（她知道你是编程高手，定能快速给出答案！），最后会选择令公主最高兴的行程（为了拿到更多奖金！）。</div>
+</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+ 
+<div> 第一行四个空格隔开的整数n、c以及m。接下来一行n个空格隔开的整数，每个数在[1, c]间，第i个数表示第i朵花的颜色。接下来m行每行两个空格隔开的整数l和r（l ≤ r），表示女仆安排的行程为公主经过第l到第r朵花进行采花。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div></div>
+<div>共m行，每行一个整数，第i个数表示公主在女仆的第i个行程中能采到的花的颜色数。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 3 5
+1 2 2 3 1
+1 5
+1 2
+2 2
+2 3
+3 5
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+0 0 1 0
+「样例说明」
+询问[1, 5]：公主采颜色为1和2的花，由于颜色3的花只有一朵，公主不采；询问[1, 2]：颜色1和颜色2的花均只有一朵，公主不采；
+询问[2, 2]：颜色2的花只有一朵，公主不采；
+询问[2, 3]：由于颜色2的花有两朵，公主采颜色2的花；
+询问[3, 5]：颜色1、2、3的花各一朵，公主不采。
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+「数据范围」
+
+对于100%的数据，1 ≤ n ≤    10^6，c ≤ n，m ≤10^6。
+
+</div></div></details><p>请参照sdoiHH的项链</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将询问按左端点升序离线处理，逆序预处理每朵花的下一个同色位置next。用树状数组在当前左端点开始的后缀中，为每种颜色第二次出现的位置标记1。左端点l右移时，撤销next[l]处的标记，并在next[next[l]]处加入标记，不存在的位置跳过。询问区间内的标记数即出现至少两次的颜色数，按原编号输出。时间复杂度为O(m log m+(n+m) log n)。</p></aside><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,c,m;
+int a[1000005],next[1000005],t[1000005],p[1000005],ans[1000005];
+struct data{int l,r,id;}q[1000005];
+bool cmp1(data a,data b)
+{return a.l&lt;b.l;}
+inline int lowbit(int x){return x&amp;(-x);}
+void update(int x,int v)
+{
+	for(int i=x;i&lt;=n;i+=lowbit(i))
+	    t[i]+=v;
+}
+int ask(int x)
+{
+	int tmp=0;
+	for(int i=x;i&gt;0;i-=lowbit(i))
+	    tmp+=t[i];
+	return tmp;
+}
+int main()
+{
+	n=read();c=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+	    a[i]=read();
+	for(int i=n;i&gt;0;i--)
+	    next[i]=p[a[i]],p[a[i]]=i;
+	for(int i=1;i&lt;=c;i++)
+		if(next[p[i]])update(next[p[i]],1);
+	for(int i=1;i&lt;=m;i++)
+	    q[i].l=read(),q[i].r=read(),q[i].id=i;
+	sort(q+1,q+m+1,cmp1);
+	int l=1;
+	for(int i=1;i&lt;=m;i++)
+	{
+		while(l&lt;q[i].l)
+		{
+			if(next[l])update(next[l],-1);
+			if(next[next[l]])update(next[next[l]],1);
+			l++;
+		}
+		ans[q[i].id]=ask(q[i].r)-ask(q[i].l-1);
+	}
+	for(int i=1;i&lt;=m;i++)
+	    printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3017" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

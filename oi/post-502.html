@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2013表达式求值 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-502.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2013表达式求值</h1><div class="muted">2013-11-26 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>给定一个只包含加法和乘法的算术表达式，请你编程计算表达式的值。</div>
+<div class="problem-label">输入</div>
+<div>
+<div>输入仅有一行，为需要你计算的表达式，表达式中只包含数字、加法运算符“+”和乘</div>
+<div>法运算符“*”，且没有括号，所有参与运算的数字均为 0 到 2^31-1 之间的整数。输入数据保证这一行只有 0~ 9、+、*这 12 种字符。</div>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<div>输出只有一行，包含一个整数， 表示这个表达式的值。 注意： 当答案长度多于 4 位时，</div>
+<div>请只输出最后 4 位，前导 0 不输出。</div>
+输入：1+1000000003*1
+
+输出：4
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>1+1*3+4</div>
+<div class="problem-label">样例输出</div>
+<div>8</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+NOIP2013普及
+
+ 
+
+</div></div></details><p>懒得用栈了，直接最2的方法搞</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将数字和运算符交替存储，先从右往左扫描，遇到乘号就把左右两数的乘积存入左侧，这样每段连续乘法的结果都集中在该段首项。再将第一个数与所有加号右侧的数相加。每次运算后对10000取模即可。原程序用%d读入long long类型的数字，应改用%lld，并避免将行末换行符当作运算符。</p></aside><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+long long a[1000001];
+char c[1000001];
+int main()
+{
+	int i=2;
+	cin&gt;&gt;a[1];
+	int ans=0;
+	while(scanf(&quot;%c&quot;,&amp;c[i++])!=EOF)
+		scanf(&quot;%d&quot;,&amp;a[i++]);
+	i-=2;
+	for(int j=i;j&gt;0;j--)
+	   if(c[j]==&#x27;*&#x27;){a[j-1]*=a[j+1];a[j-1]%=10000;}
+    for(int j=1;j&lt;=i;j++) 
+	   if(c[j]==&#x27;+&#x27;){ans+=a[j+1];ans%=10000;}
+    cout&lt;&lt;(ans+a[1])%10000;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-502" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

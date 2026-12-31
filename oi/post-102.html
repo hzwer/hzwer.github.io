@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2007统计数字 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-102.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2007统计数字</h1><div class="muted">2013-11-07 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<span>某次科研调查时得到了n个自然数，每个数均不超过1500000000（1.5*10^9）。已知不相同的数不超过10000个，现在需要统计这些自然数各自出现的次数，并按照自然数从小到大的顺序输出统计结果。</span>
+</div>
+<div class="problem-label">输入</div>
+<div>
+<span>输入文件count.in包含n+1行；
+第一行是整数n，表示自然数的个数；
+第2~n+1每行一个自然数。
+</span>
+</div>
+<div class="problem-label">输出</div>
+<div>
+<span>输出文件count.out包含m行（m为n个自然数中不相同数的个数），按照自然数从小到大的顺序输出。每行输出两个整数，分别是自然数和该数出现的次数，其间用一个空格隔开。</span>
+</div>
+<div class="problem-label">样例输入</div>
+<div>8 2 4 2 4 5 100 2 100</div>
+<div class="problem-label">样例输出</div>
+<div>2 3 4 2 5 1 100 2</div>
+<div class="problem-label">提示</div>
+<div>
+<span>40%的数据满足：1&lt;=n&lt;=1000</span>
+
+80%的数据满足：1&lt;=n&lt;=50000
+
+100%的数据满足：1&lt;=n&lt;=200000，每个数均不超过1500 000 000（1.5*10^9）
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将输入的 n 个自然数按从小到大的顺序排序，使相同的数连续出现。计数器初值为 1，依次扫描数组，若当前数与下一个数相同，则计数器加 1，否则输出当前数及其出现次数，并将计数器重置为 1。原程序应将排序范围改为 [a+1,a+n+1)，且仅在 i&lt;n 时比较 a[i] 与 a[i+1]，以免读取未初始化的元素。时间复杂度为 O(n log n)。</p></aside><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int main()
+{
+	int n;
+	int a[1500000],b,i,s=1;
+	cin&gt;&gt;n;
+	for(i=1;i&lt;=n;i++)
+	{
+		cin&gt;&gt;a[i];
+	}
+	sort(a,a+n+1);
+	for(i=1;i&lt;=n;i++)
+	{
+		if(a[i]==a[i+1]) s++;
+		else {cout&lt;&lt;a[i]&lt;&lt;&#x27; &#x27;&lt;&lt;s&lt;&lt;endl;s=1;}
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-102" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3711"><strong>水心果果</strong><small><a href="#comment-3711">2016-02-25 08:59</a></small><p>贡献一枚正确答案---
+#include
+#include
+using namespace std;
+int a[150000000],b,i,s=1;
+void qsort(int l,int r)
+{ 
+	int i,j,mid,p;
+    i=l;j=r; 
+    mid=a[(l+r)/2]; 
+    do
+    {
+      while(a[i]mid)j--; 
+      if(i&lt;=j) 
+      { 
+        p=a[i];a[i]=a[j];a[j]=p;
+        i++;j--; 
+      }
+    } 
+    while(i&lt;=j); 
+    if(l&lt;j)qsort(l,j); 
+    if(i&lt;r)qsort(i,r);
+}
+int main()
+{
+	int n;
+	scanf(&quot;%d&quot;,&amp;n);
+	for(i=1;i&lt;=n;i++)
+	{
+	   scanf(&quot;%d&quot;,&amp;a[i]);
+	}
+	qsort(1,n);
+	for(i=1;i&lt;=n;i++)
+	{
+	   if(a[i]==a[i+1]) s++;
+	   else {cout&lt;&lt;a[i]&lt;&lt;&#x27; &#x27;&lt;&lt;s&lt;&lt;endl;s=1;}
+	}
+	return 0;
+}</p></div><div class="old" id="comment-2614"><strong>123123</strong><small><a href="#comment-2614">2015-07-09 14:18</a></small><p>这个不对啊。。。。</p></div><div class="old" id="comment-1555"><strong>breast</strong><small><a href="#comment-1555">2015-02-06 12:43</a></small><p>没法运行啊啊啊啊啊啊啊</p><div class="old" id="comment-2295"><strong>希特勒</strong><small><a href="#comment-2295">2015-05-23 21:22</a></small><p>将定义数组的语句放在全局
+局部定义大小不能超过800000字节</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

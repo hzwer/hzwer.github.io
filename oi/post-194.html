@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2006金明的预算方案 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-194.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2006金明的预算方案</h1><div class="muted">2013-11-12 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+金明今天很开心，家里购置的新房就要领钥匙了，新房里有一间金明自己专用的很宽敞的房间。更让他高兴的是，妈妈昨天对他说：“你的房间需要购买哪些物品，怎么布置，你说了算，只要不超过N元钱就行”。今天一早，金明就开始做预算了，他把想买的物品分为两类：主件与附件，附件是从属于某个主件的，下表就是一些主件与附件的例子： 主件 附件 电脑 打印机，扫描仪 书柜 图书 书桌 台灯，文具 工作椅 无 如果要买归类为附件的物品，必须先买该附件所属的主件。每个主件可以有0个、1个或2个附件。附件不再有从属于自己的附件。金明想买的东西很多，肯定会超过妈妈限定的N元。于是，他把每件物品规定了一个重要度，分为5等：用整数1~5表示，第5等最重要。他还从因特网上查到了每件物品的价格（都是10元的整数倍）。他希望在不超过N元（可以等于N元）的前提下，使每件物品的价格与重要度的乘积的总和最大。 设第j件物品的价格为v[j]，重要度为w[j]，共选中了k件物品，编号依次为j1，j2，……，jk，则所求的总和为： v[j1]*w[j1]+v[j2]*w[j2]+  …+v[jk]*w[jk]。（其中*为乘号） 请你帮助金明设计一个满足要求的购物单。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入文件budget.in  的第1行，为两个正整数，用一个空格隔开： N  m （其中N（&lt; 32000）表示总钱数，m（&lt; 60）为希望购买物品的个数。） 从第2行到第m+1行，第j行给出了编号为j-1的物品的基本数据，每行有3个非负整数 v  p  q （其中v表示该物品的价格（v&lt; 10000），p表示该物品的重要度（1~5），q表示该物品是主件还是附件。如果q=0，表示该物品为主件，如果q&gt; 0，表示该物品为附件，q是所属主件的编号）
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+输出文件budget.out只有一个正整数，为不超过总钱数的物品的价格与重要度乘积的总和的最大值（&lt; 200000）。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>1000 5 800 2 0 400 5 1 300 5 1 400 3 0 500 2 0</div>
+<div class="problem-label">样例输出</div>
+<div>2200</div>
+<div class="problem-label">提示</div>
+<div>
+
+ 
+
+各个测试点1s
+
+ 
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将预算和物品价格都除以10，按主件及其附件分组做背包。设f[j]表示预算不超过j时的最大价值。每组可以不买，也可以只买主件、主件带第一个附件、主件带第二个附件或主件带两个附件。按预算从大到小枚举，对费用不超过j的方案，用剩余预算对应的最大价值加上该方案的价值更新f[j]，保证每组至多选择一种方案。最后将最大价值乘10还原。</p></aside><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int main()
+{
+    int a,b,mx=0;
+    int i,j;
+    int m,n,v[61]={0},p[61]={0},q;
+    int v1[61]={0},v2[61]={0},p1[61]={0},p2[61]={0};
+    int f[50001]={0};
+    cin&gt;&gt;m&gt;&gt;n;
+    m/=10;
+    for(i=1;i&lt;=n;i++)
+       {
+            cin&gt;&gt;a&gt;&gt;b&gt;&gt;q;
+            a/=10;
+            if(q!=0)
+            {
+                    if(v1[q]==0){v1[q]=a;p1[q]=b;}
+                    else {v2[q]=a;p2[q]=b;}
+            }
+            else {v[i]=a;p[i]=b;}
+            }
+    for(int i=1;i&lt;=n;i++)
+       for(int j=m;j&gt;=v[i];j--)
+          {
+               f[j]=max(f[j],f[j-v[i]]+v[i]*p[i]);
+               if(j-v1[i]-v[i]&gt;=0)f[j]=max(f[j],f[j-v1[i]-v[i]]+v1[i]*p1[i]+v[i]*p[i]);
+               if(j-v2[i]-v[i]&gt;=0)f[j]=max(f[j],f[j-v2[i]-v[i]]+v2[i]*p2[i]+v[i]*p[i]);
+               if(j-v1[i]-v2[i]-v[i]&gt;=0)f[j]=max(f[j],f[j-v1[i]-v2[i]-v[i]]+v1[i]*p1[i]+v2[i]*p2[i]+v[i]*p[i]);
+               mx=max(f[j],mx);
+          }
+          cout&lt;&lt;mx*10;
+    //system(&quot;pause&quot;);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-194" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-7652"><strong>deoplljj</strong><small><a href="#comment-7652">2017-08-06 15:18</a></small><p>不得不说 学长的代码很有灵性</p></div><div class="old" id="comment-751"><strong>安雨洁</strong><small><a href="#comment-751">2014-10-26 22:16</a></small><p>为什么只有q不等于0的时候才给v数组赋值，为什么不能每次都都给v数组赋值</p><div class="old" id="comment-752"><strong>安雨洁</strong><small><a href="#comment-752">2014-10-26 23:00</a></small><p>忽然间明白了。。</p></div></div><div class="old" id="comment-589"><strong>吴桐</strong><small><a href="#comment-589">2014-08-01 15:06</a></small><p>感觉学长的DP好精妙，为什么这道题用树形DP会TLE，复杂度应该是O（NM）的</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

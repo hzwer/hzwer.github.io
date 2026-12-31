@@ -1,0 +1,183 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS2822」爱在心中 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1431.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS2822」爱在心中</h1><div class="muted">2014-01-26 · AI 补解 · <a href="/oi/tags/connectivity.html">图的连通性</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>“每个人都拥有一个梦，即使彼此不相同，能够与你分享，无论失败成功都会感动。爱因为在心中，平凡而不平庸，世界就像迷宫，却又让我们此刻相逢Our Home。”
+
+在爱的国度里有N个人，在他们的心中都有着一个爱的名单，上面记载着他所爱的人（不会出现自爱的情况）。爱是具有传递性的，即如果A爱B，B爱C，则A也爱C。
+如果有这样一部分人，他们彼此都相爱，则他们就超越了一切的限制，用集体的爱化身成为一个爱心天使。
+现在，我们想知道在这个爱的国度里会出现多少爱心天使。而且，如果某个爱心天使被其他所有人或爱心天使所爱则请输出这个爱心天使是由哪些人构成的，否则输出-1。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>第1行，两个数N、M，代表爱的国度里有N个人，爱的关系有M条。
+第2到第M+1行，每行两个数A、B，代表A爱B。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>第1行，一个数，代表爱的国度里有多少爱心天使。
+第2行，如果某个爱心天使被其他所有人和爱心天使所爱则请输出这个爱心天使是由哪些人构成的（从小到大排序），否则输出-1。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>样例输入1：
+
+6 7
+1 2
+2 3
+3 2
+4 2
+4 5
+5 6
+6 4
+样例输入2：
+
+3 3
+1 2
+2 1
+2 3</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>样例输出1：
+
+2
+2 3
+
+样例输出2：
+
+1
+-1</blockquote>
+</div><div>
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将爱的关系建成有向图，用Tarjan算法求强连通分量，大小大于1的分量个数即为爱心天使数。缩点后得到有向无环图，若恰有一个出度为零的分量，则其他分量都能到达它。若该分量大小大于1，按编号递增输出其成员，否则输出-1；有多个零出度分量时也输出-1。原程序弹栈前未初始化now，应改用do-while循环，直到弹出当前分量的根。</p></aside><details class="code"><summary>展开代码 · 100 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+struct data{
+       int to,next;
+       }e[50001],d[50001];
+int n,m,cnt,top;
+int head[10001];
+int dfn[10001],low[10001],q[10001];
+int scc,h[10001],belong[10001],hav[10001];
+bool vis[10001],inq[10001];
+void dfs(int x)
+{
+	 int now;
+     vis[x]=inq[x]=1;
+     low[x]=dfn[x]=++cnt;
+     q[++top]=x;
+     int c=head[x];
+     while(c)
+     {
+             if(!vis[e[c].to])
+             {
+                              dfs(e[c].to);
+                              low[x]=min(low[x],low[e[c].to]);
+             }
+             else if(inq[e[c].to])low[x]=min(low[x],dfn[e[c].to]);
+             c=e[c].next;
+             }
+     if(low[x]==dfn[x])
+     {
+	    scc++;
+	    while(now!=x)
+        {
+            now=q[top--];
+            inq[now]=0;
+            belong[now]=scc;
+            ++hav[scc];
+        }
+	}
+ }
+void rebuild()
+{
+     cnt=0;
+     for(int i=1;i&lt;=n;i++)
+     {
+             int c=head[i];
+             while(c)
+             {
+                     if(belong[i]!=belong[e[c].to])
+                     {
+                           d[++cnt].to=belong[e[c].to];
+                           d[cnt].next=h[belong[i]];
+                           h[belong[i]]=cnt;
+                           }
+                     c=e[c].next;
+                     }
+             }
+ }
+void tarjan()
+{
+     for(int i=1;i&lt;=n;i++)if(!vis[i])dfs(i);
+     rebuild();
+ }
+void work()
+{
+     int ans=0;
+     for(int i=1;i&lt;=scc;i++)
+        if(hav[i]&gt;1)ans++;
+     printf(&quot;%d\n&quot;,ans);
+     ans=-1;
+     for(int i=1;i&lt;=scc;i++)
+         if(!h[i])
+         { 
+             if(ans!=-1||hav[i]==1)
+             {
+                    ans=-1;break;
+             }
+             else ans=i;
+          }
+     if(ans==-1)printf(&quot;%d\n&quot;,ans);
+     else for(int i=1;i&lt;=n;i++)
+     {
+             if(belong[i]==ans)printf(&quot;%d &quot;,i);
+     }
+ }
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {
+            int x,y;
+            scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+            e[i].to=y;
+            e[i].next=head[x];
+            head[x]=i;
+            }
+    tarjan();
+    work();
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1431" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

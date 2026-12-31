@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1606」[Usaco2008 Dec] Hay For Sale 购买干草 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2173.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1606」[Usaco2008 Dec] Hay For Sale 购买干草</h1><div class="muted">2014-03-24 · AI 补解 · <a href="/oi/tags/knapsack.html">背包 DP</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>    约翰遭受了重大的损失：蟑螂吃掉了他所有的干草，留下一群饥饿的牛．他乘着容量为C(1≤C≤50000)个单位的马车，去顿因家买一些干草．  顿因有H(1≤H≤5000)包干草，每一包都有它的体积Vi(l≤Vi≤C).约翰只能整包购买，</div>
+<div>他最多可以运回多少体积的干草呢？</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>    第1行输入C和H，之后H行一行输入一个Vi．</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div></div>
+<div>    最多的可买干草体积．</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div>7 3 //总体积为7,用3个物品来背包
+2
+6
+5
+
+
+The wagon holds 7 volumetric units; three bales are offered for sale with
+volumes of 2, 6, and 5 units, respectively.</div>
+<div class="problem-label">Sample Output</div>
+<div>7 //最大可以背出来的体积</div></div></details><p>...</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>将每包干草视为只能选一次的物品，设 f[j] 表示能否恰好凑出体积 j。初始仅 f[0] 为真。依次处理体积为 v 的干草，从 C 到 v 倒序枚举 j，若 f[j−v] 为真，则将 f[j] 置为真。倒序更新可以避免同一包干草被重复使用。最后从 C 向下找到第一个可达体积即为答案。时间复杂度为 O(CH)。</p></aside><details class="code"><summary>展开代码 · 15 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int c,h,a[5001];bool f[50001];
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;c,&amp;h);
+	for(int i=1;i&lt;=h;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+	f[0]=1;
+	for(int i=1;i&lt;=h;i++)
+	   for(int j=c;j&gt;=a[i];j--)
+          if(f[j-a[i]])f[j]=1;
+    for(int i=c;i&gt;=0;i--)if(f[i]){printf(&quot;%d&quot;,i);break;}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2173" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

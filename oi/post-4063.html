@@ -1,0 +1,126 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3629」[JLOI2014] 聪明的燕姿 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4063.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3629」[JLOI2014] 聪明的燕姿</h1><div class="muted">2014-08-14 · AI 补解 · <a href="/oi/tags/dfs.html">深度优先搜索</a> · <a href="/oi/tags/sieve.html">筛法</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>阴天傍晚车窗外</div>
+<div>未来有一个人在等待</div>
+<div>向左向右向前看</div>
+<div>爱要拐几个弯才来</div>
+<div>我遇见谁会有怎样的对白</div>
+<div>我等的人他在多远的未来</div>
+<div>我听见风来自地铁和人海</div>
+<div>我排着队拿着爱的号码牌</div>
+<div>城市中人们总是拿着号码牌，不停寻找，不断匹配，可是谁也不知道自己等的那个人是谁。可是燕姿不一样，燕姿知道自己等的人是谁，因为燕姿数学学得好！燕姿发现了一个神奇的算法：假设自己的号码牌上写着数字S，那么自己等的人手上的号码牌数字的所有正约数之和必定等于S。</div>
+<div>所以燕姿总是拿着号码牌在地铁和人海找数字（喂！这样真的靠谱吗）可是她忙着唱《绿光》，想拜托你写一个程序能够快速地找到所有自己等的人。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>输入包含k组数据（k&lt;=100）</div>
+<div>对于每组数据，输入包含一个号码牌S</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>对于每组数据，输出有两行，第一行包含一个整数m，表示有m个等的人，第二行包含相应的m个数，表示所有等的人的号码牌。注意：你输出的号码牌必须按照升序排列。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>42
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3
+20 26 41
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于100%的数据，有S&lt;=2*109
+
+</div></div></details><p>我们一起膜拜wulala吧</p><p>http://wulala.logdown.com/posts/207881-stefanie-jloi-2014-smart</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>利用约数和函数的积性，按质数递增顺序搜索答案的质因数分解。设tot为剩余约数和，sum为已选质数幂之积。枚举不超过√S的质数p及其幂pᵏ，若d=1+p+…+pᵏ整除tot，则递归至(tot/d,sum·pᵏ)。tot=1时记录sum。大于√S的质因数至多有一个且指数只能为1，因此若tot−1是这样的质数，直接记录sum·(tot−1)。最后排序输出，按题意无解时也应输出空的第二行。</p></aside><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define ll long long
+using namespace std;
+int s,sqrts,top,cnt;
+int ans[100000],p[50005];
+bool mark[50005];
+void getpri()
+{
+	for(int i=2;i&lt;=50000;i++)
+	{
+		if(!mark[i])p[++cnt]=i;
+		for(int j=1;p[j]*i&lt;=50000;j++)
+		{
+			mark[p[j]*i]=1;
+			if(i%p[j]==0)break;
+		}
+	}
+}
+bool jud(int x)
+{
+	if(x&lt;=50000)return (!mark[x]);
+	else 
+	{
+		int t=sqrt(x);
+		for(int i=1;p[i]&lt;=t;i++)
+			if(x%p[i]==0)return 0;
+		return 1;
+	}
+}
+void dfs(int last,ll tot,int sum)
+{
+	if(tot==1){ans[++top]=sum;return;}
+	if(tot-1&gt;sqrts&amp;&amp;jud(tot-1))ans[++top]=sum*(tot-1);
+	for(int i=last+1;p[i]&lt;=sqrts;i++)
+	{
+		ll tmp=1,t=p[i];
+		for(int j=1;tmp+t&lt;=tot;j++)
+		{
+			tmp+=t;
+			if(tot%tmp==0)
+				dfs(i,tot/tmp,sum*t);
+			t*=p[i];
+		}
+	}
+}
+int main()
+{
+	getpri();
+	while(scanf(&quot;%d&quot;,&amp;s)!=EOF)
+	{
+		top=0;sqrts=sqrt(s);
+		dfs(0,s,1);
+		printf(&quot;%d\n&quot;,top);
+		sort(ans+1,ans+top+1);
+		for(int i=1;i&lt;top;i++)
+			printf(&quot;%d &quot;,ans[i]);
+		if(top)printf(&quot;%d\n&quot;,ans[top]);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4063" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3930"><strong>张鑫</strong><small><a href="#comment-3930">2016-03-29 16:37</a></small><p>倒着枚举质数出奇迹 ORZ %%%</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

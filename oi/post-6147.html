@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3529」[SDOI2014] 数表 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6147.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3529」[SDOI2014] 数表</h1><div class="muted">2015-01-13 · AI 补解 · <a href="/oi/tags/mobius-inversion.html">莫比乌斯反演</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+    有一张N×m的数表，其第i行第j列（1 &lt; =i &lt; =礼，1 &lt; =j &lt; =m）的数值为
+能同时整除i和j的所有自然数之和。给定a，计算数表中不大于a的数之和。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span>    输入包含多组数据。
+输入的第一行一个整数Q表示测试点内的数据组数，接下来Q行，每行三个整数n，m，a(|a| &lt; =10^9)描述一组数据。
+</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span>    对每组数据，输出一行一个整数，表示答案模2^31的值。
+</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span> 2
+4 4 3
+10 10 5
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span> 20
+148</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+1 &lt; =N．m &lt; =10^5  ， 1 &lt; =Q &lt; =2×10^4
+
+</div></div></details><p>我们一起去膜拜popoQQQ</p><p>http://wenku.baidu.com/view/fbec9c63ba1aa8114431d9ac.html</p><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>设σ(d)为约数和，表中元素即σ(gcd(i,j))。令g(d)=σ(d)[σ(d)≤a]，莫比乌斯反演后答案为Σ⌊n/k⌋⌊m/k⌋F(k)，其中F(k)=Σ_{d|k}g(d)μ(k/d)。预处理μ和σ，将询问按a递增排序，每激活一个d，就向树状数组中所有倍数k加入σ(d)μ(k/d)。对两个整除商同时不变的区间分块查询F之和。原程序应改用无符号整数运算，最后保留低31位，避免有符号溢出。</p></aside><details class="code"><summary>展开代码 · 98 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int Q,mx,cnt;
+struct data{
+	int n,m,a,id;
+}q[40005];
+bool mark[100005];
+int pri[100005],mu[100005],t[100005];
+int ans[40005];
+pair&lt;int,int&gt; F[100005];
+bool operator&lt;(data a,data b)
+{
+	return a.a&lt;b.a;
+}
+void add(int x,int val)
+{
+	for(int i=x;i&lt;=mx;i+=i&amp;-i)t[i]+=val;
+}
+int query(int x)
+{
+	int tmp=0;
+	for(int i=x;i;i-=i&amp;-i)tmp+=t[i];
+	return tmp;
+}
+void pre()
+{
+	mu[1]=1;
+	for(int i=2;i&lt;=mx;i++)
+	{
+		if(!mark[i])pri[++cnt]=i,mu[i]=-1;
+		for(int j=1;j&lt;=cnt&amp;&amp;pri[j]*i&lt;=mx;j++)
+		{
+			mark[pri[j]*i]=1;
+			if(i%pri[j]==0){mu[pri[j]*i]=0;break;}
+			else mu[pri[j]*i]=-mu[i];
+		}
+	}
+	for(int i=1;i&lt;=mx;i++)
+		for(int j=i;j&lt;=mx;j+=i)
+			F[j].first+=i;
+	for(int i=1;i&lt;=mx;i++)F[i].second=i;
+}
+void solve(int x)
+{
+	int id=q[x].id,n=q[x].n,m=q[x].m;
+	for(int i=1,j;i&lt;=q[x].n;i=j+1)
+	{
+		j=min(n/(n/i),m/(m/i));
+		ans[id]+=(n/i)*(m/i)*(query(j)-query(i-1));
+	}
+}
+int main()
+{
+	Q=read();
+	for(int i=1;i&lt;=Q;i++)
+	{
+		q[i].n=read();q[i].m=read();q[i].a=read();q[i].id=i;
+		if(q[i].n&gt;q[i].m)swap(q[i].n,q[i].m);
+		mx=max(mx,q[i].n);
+	}
+	pre();
+	sort(q+1,q+Q+1);
+	sort(F+1,F+mx+1);
+	int now=0;
+	for(int i=1;i&lt;=Q;i++)
+	{
+		while(now+1&lt;=mx&amp;&amp;F[now+1].first&lt;=q[i].a)
+		{
+			now++;
+			for(int j=F[now].second;j&lt;=mx;j+=F[now].second)
+				add(j,F[now].first*mu[j/F[now].second]);
+		}
+		solve(i);
+	}
+	for(int i=1;i&lt;=Q;i++)
+		printf(&quot;%d\n&quot;,ans[i]&amp;0x7fffffff);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6147" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1375"><strong>邹雨恒</strong><small><a href="#comment-1375">2015-01-13 12:59</a></small><p>Orzorzorzorzorzorzorzorz</p><div class="old" id="comment-1376"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1376">2015-01-13 13:36</a></small><p>orzorzorzorzorzorzorzorzorz</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

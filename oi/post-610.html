@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2004花生采摘 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-610.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2004花生采摘</h1><div class="muted">2013-11-30 · AI 补解 · <a href="/oi/tags/simulation.html">模拟</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+ 
+
+鲁宾逊先生有一只宠物猴，名叫多多。这天，他们两个正沿着乡间小路散步，突然发现路边的告示牌上贴着一张小小的纸条：“欢迎免费品尝我种的花生！——熊字”。
+
+ 
+
+鲁宾逊先生和多多都很开心，因为花生正是他们的最爱。在告示牌背后，路边真的有一块花生田，花生植株整齐地排列成矩形网格（如图<span>1</span>）。有经验的多多一眼就能看出，每棵花生植株下的花生有多少。为了训练多多的算术，鲁宾逊先生说：“你先找出花生最多的植株，去采摘它的花生；然后再找出剩下的植株里花生最多的，去采摘它的花生；依此类推，不过你一定要在我限定的时间内回到路边。”
+
+ 
+
+ 
+
+我们假定多多在每个单位时间内，可以做下列四件事情中的一件：
+
+ 
+
+<span>1) </span>从路边跳到最靠近路边（即第一行）的某棵花生植株；
+
+ 
+
+<span>2) </span>从一棵植株跳到前后左右与之相邻的另一棵植株；
+
+ 
+
+<span>3) </span>采摘一棵植株下的花生；
+
+ 
+
+<span>4) </span>从最靠近路边（即第一行）的某棵花生植株跳回路边。
+
+ 
+
+现在给定一块花生田的大小和花生的分布，请问在限定时间内，多多最多可以采到多少个花生？注意可能只有部分植株下面长有花生，假设这些植株下的花生个数各不相同。
+
+ 
+
+例如在图<span>2</span>所示的花生田里，只有位于<span>(2, 5), (3, 7), (4, 2), (5, 4)</span>的植株下长有花生，个数分别为<span>13, 7, 15, 9</span>。沿着图示的路线，多多在<span>21</span>个单位时间内，最多可以采到<span>37</span>个花生。
+
+<span class="picture-note">〔旧稿仅存图片引用：P23.gif〕</span>
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+ 
+
+输入文件<span>peanuts.in</span>的第一行包括三个整数，<span>M, N</span>和<span>K</span>，用空格隔开；表示花生田的大小为<span>M * N</span>（<span>1 &lt;= M, N &lt;= 20</span>），多多采花生的限定时间为<span>K</span>（<span>0 &lt;= K &lt;= 1000</span>）个单位时间。接下来的<span>M</span>行，每行包括<span>N</span>个非负整数，也用空格隔开；第<span>i + 1</span>行的第<span>j</span>个整数<span>Pij</span>（<span>0 &lt;= Pij &lt;= 500</span>）表示花生田里植株<span>(i, j)</span>下花生的数目，<span>0</span>表示该植株下没有花生。
+
+ 
+
+ 
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+ 
+
+输出文件<span>peanuts.out</span>包括一行，这一行只包含一个整数，即在限定时间内，多多最多可以采到花生的个数。
+
+ 
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>6 7 21 0 0 0 0 0 0 0 0 0 0 0 13 0 0 0 0 0 0 0 0 7 0 15 0 0 0 0 0 0 0 0 9 0 0 0 0 0 0 0 0 0 0</div>
+<div class="problem-label">样例输出</div>
+<div>37</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>记录所有非零植株的坐标和花生数，按花生数降序排序。起点设在第0行、第一棵目标植株所在列，相邻目标间的移动时间为曼哈顿距离。每次检查已用时间加移动时间、采摘所需的1单位时间及目标行号是否超过K，行号即返回路边所需的时间。若超时则停止，否则累计花生数并更新用时。原程序的top指向下一空位，排序右端应为a+top，循环条件应为i&lt;top。</p></aside><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+struct data{
+	int x,y,v;
+}a[500];//每一棵有植株的花生的位置及个数
+int gz(const data &amp;a,const data &amp;b)
+{
+	if(a.v&gt;b.v)return 1;
+	else return 0;
+}
+int as(int x)
+{
+	if(x&gt;0)return x;
+	else return -x;
+}
+int work(int i)
+{
+	return as(a[i].x-a[i-1].x)+as(a[i].y-a[i-1].y);
+}
+int main()
+{
+	int n,m,k,v;
+	cin&gt;&gt;n&gt;&gt;m&gt;&gt;k;
+	int top=1;
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	   {
+	   	   cin&gt;&gt;v;
+	   	   if(v!=0)
+			  {
+	   	   	  a[top].x=i;
+	   	   	  a[top].y=j;
+	   	   	  a[top].v=v;
+	   	   	  top++;
+	   	   }
+	   }
+    sort(a+1,a+top+1,gz);//花生的个数从大到小排序
+    int t=0,ans=0;
+    a[0].y=a[1].y;//起点横坐标和第一棵植株相同
+    for(int i=1;i&lt;=top;i++)
+    {
+       if(t+work(i)+1+a[i].x&lt;=k)
+	   {
+	   ans+=a[i].v;
+	   t+=work(i)+1;
+       }
+       else break;
+    }
+    cout&lt;&lt;ans;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-610" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

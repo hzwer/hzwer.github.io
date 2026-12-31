@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ378」约会计划 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-335.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「RQNOJ378」约会计划</h1><div class="muted">2013-11-19 · AI 补解 · <a href="/oi/tags/union-find.html">并查集</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述
+
+cc是个超级帅哥，口才又好，rp极高（这句话似乎降rp），又非常的幽默，所以很多mm都跟他关系不错。然而，最关键的是，cc能够很好的调解各各妹妹间的关系。mm之间的关系及其复杂，cc必须严格掌握她们之间的朋友关系，好一起约她们出去，cc要是和不是朋友的两个mm出去玩，后果不堪设想……
+
+cc只掌握着一些mm之间的关系，但是cc比较聪明，他知道a和b是朋友，b和c 是朋友，那么a和c也是朋友。
+
+下面给出m对朋友关系, cc 定了p次约会，每次约会找两个mm，如果这两个mm是朋友，那么不会出乱子，输出‘safe’，要是不是朋友，那么cc必然会挨……，输出‘cc cry’（T_T）。
+
+「数据范围」
+
+0&lt;m&lt;=2008
+
+0&lt;p&lt;=2008
+<div>输入格式第一行为n，m，p。n为mm的数量，cc知道m对朋友关系，有p次约会。
+
+2到n+1 行，每行一个字符串，为第i个mm的名字。{字符串长度&lt;=11,且全大写}
+
+以下m行，每行两个字符串，用空格隔开 ，为有朋友关系的两个mm的名字。
+
+以下p行，每行为两个字符串，用空格隔开，为这p次约会中两个mm的名字。
+
+{保证数据不会出现没有出现过的名字}
+
+</div>
+<div>输出格式输出P行表示第i次约会的情况，输出‘safe’或者‘cc cry’
+
+</div>
+<div>样例输入</div>
+<div>
+
+3 1 1
+AAA
+BBB
+CCC
+AAA CCC
+AAA BBB
+
+样例输出
+
+cc cry
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>用并查集维护朋友关系。先给每个名字编号，初始化每个人的父节点为自己。读入一对朋友时，将两人所在集合的根节点合并。由于朋友关系具有传递性，同一集合中的人都是朋友。查询时用带路径压缩的查找函数判断两人的根节点是否相同，相同输出 safe，否则输出 cc cry。原程序的合并函数应改为 void 类型，名字查找也可用哈希表加速。</p></aside><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+string mm[2009];
+int n,m,p;
+int father[2009];
+int get(string a)
+{
+    for(int i=1;i&lt;=n;i++)
+    {
+            if(mm[i]==a)return i;
+            }
+}
+int find(int x)
+{
+    if(x!=father[x])father[x]=find(father[x]);
+    return father[x];
+}
+int un(int x,int y)
+{
+    father[x]=y;
+}
+int main()
+{
+    string a,b;
+    cin&gt;&gt;n&gt;&gt;m&gt;&gt;p;
+    for(int i=1;i&lt;=n;i++)
+    {
+       cin&gt;&gt;mm[i];
+       father[i]=i;
+    }
+    for(int i=1;i&lt;=m;i++)
+    {
+            cin&gt;&gt;a&gt;&gt;b;
+            un(find(get(a)),find(get(b)));
+            }
+    for(int i=1;i&lt;=p;i++)
+    {
+            cin&gt;&gt;a&gt;&gt;b;
+            if(find(get(a))==find(get(b)))cout&lt;&lt;&quot;safe&quot;&lt;&lt;endl;
+            else cout&lt;&lt;&quot;cc cry&quot;&lt;&lt;endl;
+            }
+    //system(&quot;pause&quot;);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-335" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

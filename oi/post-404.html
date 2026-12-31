@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>高精度减法 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-404.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/oi/statements.css"><link rel="stylesheet" href="/oi/supplement.css"></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>高精度减法</h1><div class="muted">2013-11-21 · AI 补解 · <a href="/oi/tags/big-integer.html">高精度</a></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+请你用高精度算法求两个非负数的差，这两个数的最长位数为400位。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+有多组测试数据，每组数据占一行，分别表示被减数a和减数b，a,b间用空格格开。a,b均为非负数。输入以EOF结束。
+
+样例输入：
+
+9 9
+90 990
+1900 900
+1900 1000
+999999999999999999999999999 1
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+对应每行输入，输出对应的a,b值的差。
+
+样例输出：
+
+0
+-900
+1000
+900
+999999999999999999999999998
+
+</div></div></details><aside class="ai-note" aria-label="AI 补充题解"><strong>AI 补充题解</strong><p>先去除两个数多余的前导零，再按长度和字典序比较大小。若被减数较小，则交换两数并输出负号。将数字逆序存入数组，从个位开始逐位相减，当前位不够减时加10，并将高一位减1。计算结束后去掉结果的高位零，至少保留一位，再从高位向低位输出。每组数据结束后清空数组。</p></aside><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+#include&lt;cstring&gt; 
+#include&lt;cstdio&gt; 
+using namespace std; 
+int main() 
+{ 
+    char n1[501],n2[501],n[501]; 
+    int a[501]={0},b[501]={0},c[501]={0},la,lb,lc,i; 
+while((scanf(&quot;%s&quot;,n1))!=EOF) 
+{ 
+    scanf(&quot;%s&quot;,n2); 
+    if(strlen(n1)&lt;strlen(n2)||strlen(n1)==strlen(n2)&amp;&amp;strcmp(n1,n2)&lt;0)  
+    { 
+    strcpy(n,n1); 
+    strcpy(n1,n2); 
+    strcpy(n2,n); 
+    cout&lt;&lt;&quot;-&quot;;  
+     } 
+la=strlen(n1); 
+lb=strlen(n2); 
+for(i=0;i&lt;la;i++)a[la-i]=int(n1[i]-&#x27;0&#x27;); 
+for(i=0;i&lt;lb;i++)b[lb-i]=int(n2[i]-&#x27;0&#x27;); 
+i=1; 
+while(i&lt;=la) 
+{ 
+if(a[i]&lt;b[i]) 
+{ 
+a[i]+=10; 
+a[i+1]--; 
+} 
+c[i]=a[i]-b[i]; 
+i++; 
+} 
+lc=i; 
+while((c[lc]==0)&amp;&amp;(lc&gt;1))lc--; 
+for(i=lc;i&gt;=1;i--)cout&lt;&lt;c[i]; 
+cout&lt;&lt;endl; 
+memset(a,0,sizeof(a)); 
+memset(b,0,sizeof(b)); 
+memset(c,0,sizeof(c)); 
+}}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-404" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
