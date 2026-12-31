@@ -4,6 +4,7 @@
 <meta name="author" content="Zhewei Huang">
 <title>Deep learning when GPUs cost more than researchers | Zhewei Huang</title>
 <link rel="canonical" href="https://hzwer.github.io/gpu-experiments.html">
+<script defer src="/views.js"></script>
 <style>
 body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
 a{color:#164e88;text-underline-offset:3px}
@@ -17,11 +18,29 @@ blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#
 .byline{margin-bottom:36px}
 nav{display:flex;gap:16px;flex-wrap:wrap}
 nav a:first-child{margin-right:auto}
+.contents{font:16px/1.55 Georgia,serif;border-block:1px solid #dce1e5;padding:13px 0;margin:0 0 32px}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:1320px){.contents{position:fixed;top:76px;left:calc(50% + 405px);width:min(270px,calc(50% - 430px));max-height:calc(100vh - 115px);overflow:auto}}
 </style></head><body>
 <nav><a href="/#writing">← hzwer’s blog</a><a href="projects.html">Projects</a><a href="about.html">About</a></nav>
 <article><h1>Deep learning when GPUs cost more than researchers</h1>
-<p class="byline">Zhewei Huang · Originally published <time datetime="2025-02-08">Feb 08, 2025</time> · AI-assisted English translation<br>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2025-02-08">Feb 08, 2025</time> · AI-assisted English translation<span data-visit hidden></span><br>
 <a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/22287171257">[大模型实践] 卡比人贵时代的深度学习经验</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2025-02-08%20%5B%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%9E%E8%B7%B5%5D%20%E5%8D%A1%E6%AF%94%E4%BA%BA%E8%B4%B5%E6%97%B6%E4%BB%A3%E7%9A%84%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%BB%8F%E9%AA%8C.md">Source on GitHub</a></p>
+<details class="contents" open><summary>Contents</summary><div role="navigation" aria-label="Table of contents"><div class="toc">
+<ul>
+<li><a href="#why-evaluation-matters">Why evaluation matters</a></li>
+<li><a href="#run-experiments-worth-the-cost">Run experiments worth the cost</a></li>
+<li><a href="#balancing-big-and-small-experiments">Balancing big and small experiments</a></li>
+<li><a href="#teamwork">Teamwork</a></li>
+</ul>
+</div>
+</div></details>
 <blockquote>
 <p>TL;DR: A few new approaches to experimenting with large models:<br />
 <strong>Pick the right metrics</strong> to guide the next iteration.<br />
@@ -37,7 +56,7 @@ nav a:first-child{margin-right:auto}
 <p>My earlier advice boiled down to standing on the shoulders of giants and making experiments reproducible, efficient and foolproof.</p>
 <p>I’d like to add a few things: (a) finding the key metrics, (b) finding the real bottleneck, (c) how big and small experiments fit together, and (d) teamwork.</p>
 <p>I’ve been in the field for just over seven years. These days I routinely train language models with 10B to 100B parameters, along with some small diffusion models and multimodal models. For anything larger, I only take part in some of the discussions.</p>
-<h2>Why evaluation matters</h2>
+<h2 id="why-evaluation-matters">Why evaluation matters</h2>
 <p>When a paper makes the case that a method works well, the quantitative section usually highlights improvements on key metrics, while the qualitative section emphasizes new phenomena and observations.</p>
 <p>In an experiment, the key metrics often aren’t the ones on which it’s easy to get close to the state of the art. They’re the ones that clearly distinguish the state of the art from the other methods.</p>
 <p>Pick the wrong metrics and you may spend your days making headlines about beating GPT-4 while forever playing catch-up with OpenAI.</p>
@@ -47,7 +66,7 @@ nav a:first-child{margin-right:auto}
 <p>Lately there have been rumors of trouble training models on the scale of GPT-5. Meanwhile, long chains of thought have taken off with o1 and R1. These are new developments worth observing. Fundamental improvements start with using experiments to dispel our own preconceptions, looking closely at what’s different about the way models behave, and putting those differences to use.</p>
 <p>Besides, if an experiment takes days to run, it makes sense to spend more time on evaluation to improve the odds of success.</p>
 <p>There’s a lot that automation can help with here. When we release a model internally, it gets evaluated automatically on dozens of benchmarks. The person who trained it may or may not look at the results. I really have made quite a few discoveries just by stumbling across the evaluation results of other people’s experiments.</p>
-<h2>Run experiments worth the cost</h2>
+<h2 id="run-experiments-worth-the-cost">Run experiments worth the cost</h2>
 <p>With the cost of an experiment up by several orders of magnitude, it matters all the more that we run meaningful ones.</p>
 <p>If you can only run one experiment a day, don’t launch a low-value run and then barely pay attention to it. You’re just lulling yourself into a false sense of productivity.</p>
 <p>I’d rather leave GPUs idle than mindlessly fill them up with junk experiments.</p>
@@ -56,16 +75,16 @@ nav a:first-child{margin-right:auto}
 <p>Making tiny perturbations to hyperparameters and model architecture, doing gradient descent by hand, is no way to experiment with large models.</p>
 <p>Of course performance will fluctuate if you fiddle with things at random. We don’t do research by staring at the fluctuations.</p>
 <p>Reading the literature and talking to colleagues can rule out a lot of tuning that isn’t worth doing. Between experience and theory, we can pick reasonable values for most hyperparameters. We should be using experiments to confirm or refute stronger hypotheses rather than grid-searching for the best parameters.</p>
-<h2>Balancing big and small experiments</h2>
+<h2 id="balancing-big-and-small-experiments">Balancing big and small experiments</h2>
 <p>In practice we’re often limited to small experiments. But it’s only when you actually get your hands on a large experiment that you find out which problems are worth working on.</p>
 <p>My suggestion: find problems in large experiments, use small experiments to weed out bad ideas, then take the promising ones back to a large experiment to verify them.</p>
 <p>Many problems with small models may simply disappear when you switch to a larger one, in which case the small-model experiment might not be necessary at all. Some tasks a model just can’t learn when you tune a small subset of parameters are easily solved with full fine-tuning. There’s less point in studying those problems.</p>
 <p>Be clear about which kind of experiment you’re running. Don’t try to have it both ways. Fast experiments inevitably give up some performance ceiling, and large experiments inevitably give you slower feedback than you’d like.</p>
-<h2>Teamwork</h2>
+<h2 id="teamwork">Teamwork</h2>
 <p>Experiments on large models have become so complicated that even a few people working together struggle to get the whole process running end to end. You need to understand your comparative advantage, where you fit into the team, and where the team stands in the wider community.</p>
 <p>For instance, if I don’t have time for detailed research but I do have GPUs, I might read papers for ideas and test them at a scale beyond what academic groups can manage.</p>
 <p>If I’m short on GPUs, I can do some simple preliminary tests of an idea and then actively seek out collaborators who have more compute.</p>
 <p>Within a team, you could even try persuading someone else to let you use their GPUs for your experiment so they can work on something they’re better suited to. Or take the initiative and hand off things you’re not good at.</p>
 <p>To work together better, we can also look for ways to observe experiments and keep records together, talk to each other more often, and so on.</p></article>
-<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/22287171257">Read in Chinese</a></footer>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/22287171257">Read in Chinese</a> · <a href="about.html#views">View counts</a></footer>
 </body></html>

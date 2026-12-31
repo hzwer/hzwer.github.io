@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>How would you teach segment trees to an elementary school student? | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/segment-trees.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{font:16px/1.55 Georgia,serif;border-block:1px solid #dce1e5;padding:13px 0;margin:0 0 32px}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:1320px){.contents{position:fixed;top:76px;left:calc(50% + 405px);width:min(270px,calc(50% - 430px));max-height:calc(100vh - 115px);overflow:auto}}
+</style></head><body>
+<nav><a href="/#writing">← hzwer’s blog</a><a href="projects.html">Projects</a><a href="about.html">About</a></nav>
+<article><h1>How would you teach segment trees to an elementary school student?</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2018-01-27">Jan 27, 2018</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://www.zhihu.com/answer/304936936">怎样用通俗易懂的语言让小学 OIer 理解并能初步运用线段树？</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/answers/2018-01-27%20%E6%80%8E%E6%A0%B7%E7%94%A8%E9%80%9A%E4%BF%97%E6%98%93%E6%87%82%E7%9A%84%E8%AF%AD%E8%A8%80%E8%AE%A9%E5%B0%8F%E5%AD%A6%20OIer%20%E7%90%86%E8%A7%A3%E5%B9%B6%E8%83%BD%E5%88%9D%E6%AD%A5%E8%BF%90%E7%94%A8%E7%BA%BF%E6%AE%B5%E6%A0%91%EF%BC%9F.md">Source on GitHub</a></p>
+
+<p><a href="https://www.zhihu.com/people/304be52eb88225ce541947af3337244f">@rsa</a>, hats off to you. Great answer. I’ll fill in a few prerequisites.</p>
+<p>One way to understand segment trees is to start with blocks.</p>
+<p>Suppose we have 32 numbers, a₁, a₂, a₃, a₄, …, a₃₂.</p>
+<p>We have a series of questions to answer. What’s the sum from a₃ through a₃₂? From a₄ through a₂₉?</p>
+<p>We could start by calculating the prefix sums (partial sums) s₁, s₂, s₃, …, s₃₂, where sᵢ is the sum of the first i numbers.</p>
+<p>Then the two answers are s₃₂ − s₂ and s₂₉ − s₃.</p>
+<p>But if we change a single number aᵢ, we have to change every prefix sum from sᵢ onward. That’s pretty brute-force.</p>
+<p>To speed things up, we’ll split the numbers into blocks.</p>
+<p>Group them in fours. Let s₁ = a₁ + a₂ + a₃ + a₄, s₂ = a₅ + a₆ + a₇ + a₈, …, s₈ = a₂₉ + a₃₀ + a₃₁ + a₃₂.</p>
+<p>Now let’s look at queries and updates again.</p>
+<p>Our two answers are a₃ + a₄ + (s₂ + s₃ + … + s₈) and a₄ + (s₂ + s₃ + … + s₇) + a₂₉.</p>
+<p>Updates are easy. Change a₉, for example, and the only block sum you have to update is s₃.</p>
+<p>A segment tree is what you get when you put the blocks on a binary tree!</p>
+<p>Level 1: s₁ = a₁ + … + a₃₂.</p>
+<p>Level 2: s₂ = a₁ + … + a₁₆, s₃ = a₁₇ + … + a₃₂.</p>
+<p>Level 3: s₄ = a₁ + … + a₈, s₅ = a₉ + … + a₁₆, s₆ = a₁₇ + … + a₂₄, s₇ = a₂₅ + … + a₃₂.</p>
+<p>Keep halving at each level until the last level consists of individual numbers.</p>
+<p>If the number of elements isn’t a power of two, just pad with zeros.</p>
+<p>For a query, find the intervals you need in the tree.</p>
+<p>For an update, start at the leaf and update all its ancestors, working your way up.</p>
+<p>If you’re interested in block decomposition, see <a href="http://hzwer.com/8053.html">An Introduction to Block Decomposition on Sequences, Problems 1–9, by hzwer</a>.</p>
+<p><em>Translation note: The third level in the original reads “24” where the sequence indicates a₂₄.</em></p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://www.zhihu.com/answer/304936936">Read in Chinese</a> · <a href="about.html#views">View counts</a></footer>
+</body></html>
