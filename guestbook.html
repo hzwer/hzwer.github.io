@@ -54,7 +54,7 @@ footer{margin-bottom:24px}
 <div class="heading"><h1>留言板</h1><button id="write" aria-expanded="false" aria-controls="compose" hidden>写留言</button></div>
 <p class="lede">欢迎来这里坐坐。<a href="https://github.com/hzwer/hzwer.github.io/discussions/1">在 GitHub 上留言或查看讨论 ↗</a></p>
 <section id="compose" aria-label="写留言" hidden>
-<p>用 GitHub 账号登录后即可留言。留言会立即公开在 GitHub，博主回复或点 ❤️ 后会同步到下方列表。请勿发布广告或私人联系方式。</p>
+<p>用 GitHub 账号登录即可留言，无需审核。留言会公开并自动同步到本站，内容可能保留在仓库历史中。请勿发布广告或私人联系方式。</p>
 <div class="giscus" id="giscus"><small>正在连接 GitHub 讨论区…</small></div>
 <p id="feedback" role="status"></p>
 </section>
@@ -1459,11 +1459,16 @@ function toggleWriter(open) {
 write.hidden = false
 write.onclick = () => toggleWriter(compose.hidden)
 let previousTotal
+let refreshTimer
 window.addEventListener('message',event=>{
   if(event.origin!=='https://giscus.app' || event.source!==document.querySelector('#giscus iframe')?.contentWindow) return
   const discussion=event.data?.giscus?.discussion
   if(discussion?.id!=='D_kwDOWo8moM4AszzJ') return
-  if(discussion.totalCommentCount>previousTotal) byId('feedback').textContent='讨论区有新留言。你可以在 GitHub 查看，本站列表将在审核后更新。'
+  if(discussion.totalCommentCount>previousTotal) {
+    byId('feedback').textContent='GitHub 讨论区已有新留言，正在同步…'
+    clearTimeout(refreshTimer)
+    refreshNotes(new Set(threads.map(thread=>thread.id)),0)
+  }
   previousTotal=discussion.totalCommentCount
 })
 if(new URLSearchParams(location.search).has('giscus') || location.hash==='#giscus') toggleWriter(true)
@@ -1473,6 +1478,7 @@ const entries = [...container.querySelectorAll('article')].map(element => ({
   text: (element.querySelector('strong').textContent + ' ' + element.querySelector('p,pre').textContent).toLowerCase(),
   thread: element.closest('#threads > article')
 }))
+const originalThreads=threads.length, originalEntries=entries.length
 const pageSize = 15
 let current = 0
 function show(index = 0) {
@@ -1562,12 +1568,28 @@ async function readNotes(url,timeout) {
     return data
   } finally { clearTimeout(timer) }
 }
-async function loadNew() {
-  const notes=await readNotes('https://raw.githubusercontent.com/hzwer/hzwer.github.io/main/guestbook-data.json',3500)
-    .catch(()=>readNotes('https://api.github.com/repos/hzwer/hzwer.github.io/contents/guestbook-data.json?ref=main',8000))
-  if(!notes.length) return
+function refreshNotes(known,attempt) {
+  const delays=[6000,10000,16000,25000,40000]
+  refreshTimer=setTimeout(async()=>{
+    const added=await loadNew(true).then(notes=>notes.find(note=>!known.has('github-'+note.id))).catch(()=>null)
+    if(added) {
+      const link=document.createElement('a')
+      link.href='#github-'+added.id
+      link.textContent='查看留言'
+      byId('feedback').replaceChildren('已同步。',link)
+    } else if(attempt+1<delays.length) refreshNotes(known,attempt+1)
+    else byId('feedback').textContent='同步稍有延迟，请稍后刷新或在 GitHub 查看。'
+  },delays[attempt])
+}
+async function loadNew(refresh=false) {
+  const api='https://api.github.com/repos/hzwer/hzwer.github.io/contents/guestbook-data.json?ref=main'
+  const notes=refresh || location.hash.startsWith('#github-')
+    ? await readNotes(api+'&t='+Date.now(),8000).catch(()=>readNotes('https://raw.githubusercontent.com/hzwer/hzwer.github.io/main/guestbook-data.json',3500))
+    : await readNotes('https://raw.githubusercontent.com/hzwer/hzwer.github.io/main/guestbook-data.json',3500).catch(()=>readNotes(api,8000))
   const additions=notes.map(note=>renderNote(note,null))
-  const years=new Set([...year.options].map(option=>option.value))
+  for(const thread of threads.splice(originalThreads)) thread.remove()
+  entries.length=originalEntries
+  const years=new Set(entries.map(entry=>entry.element.dataset.year))
   for(const thread of additions) {
     threads.push(thread)
     for(const element of [thread,...thread.querySelectorAll('article')]) {
@@ -1577,10 +1599,11 @@ async function loadNew() {
   }
   const selectedYear=year.value
   year.replaceChildren(new Option('全部年份',''),...[...years].filter(Boolean).sort().reverse().map(value=>new Option(value,value)))
-  year.value=selectedYear
+  year.value=years.has(selectedYear)?selectedYear:''
   container.append(...additions)
   show(current)
-  if(location.hash.startsWith('#github-') || location.hash.startsWith('#comment-')) reveal()
+  if(!refresh && (location.hash.startsWith('#github-') || location.hash.startsWith('#comment-'))) reveal()
+  return notes
 }
 document.querySelector('.controls').hidden = false
 byId('prev').onclick = () => turn(-1)

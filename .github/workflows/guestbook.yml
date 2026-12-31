@@ -1,4 +1,4 @@
-name: Sync approved guestbook messages
+name: Sync public guestbook messages
 on:
   discussion_comment:
     types: [created, edited, deleted]
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.ref == 'refs/heads/main' && (github.event_name != 'discussion_comment' || (github.event.discussion.number == 1 && (github.actor == 'hzwer' || github.event.action != 'created')))
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'discussion_comment' || github.event.discussion.number == 1)
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:

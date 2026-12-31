@@ -8,9 +8,8 @@ import sys
 OWNER = "MDQ6VXNlcjEwMTAzODU2"
 DISCUSSION = "D_kwDOWo8moM4AszzJ"
 API = "repos/hzwer/hzwer.github.io/contents/guestbook-data.json"
-FIELDS = """id databaseId createdAt lastEditedAt bodyText isMinimized deletedAt
-author { login ... on User { id } }
-reactions(first:100, content:HEART) { nodes { createdAt user { id } } }"""
+FIELDS = """id databaseId createdAt bodyText isMinimized deletedAt
+author { login ... on User { id } }"""
 
 
 def github(endpoint, method, **data):
@@ -42,17 +41,9 @@ def owner(note):
     return (note.get("author") or {}).get("id") == OWNER
 
 
-def approved(note, replies=()):
-    if not note.get("author") or note["deletedAt"] or note["isMinimized"] or not note["bodyText"].strip():
-        return False
-    if owner(note):
-        return True
-    since = note["lastEditedAt"] or note["createdAt"]
-    if any((heart["user"] or {}).get("id") == OWNER and heart["createdAt"] >= since
-           for heart in note["reactions"]["nodes"]):
-        return True
-    return any(owner(reply) and not reply["isMinimized"] and not reply["deletedAt"]
-               and reply["createdAt"] >= since for reply in replies)
+def visible(note):
+    return bool(note.get("author") and not note["deletedAt"] and not note["isMinimized"]
+                and note["bodyText"].strip())
 
 
 def public_note(note):
@@ -66,11 +57,11 @@ def public_note(note):
 def snapshot():
     threads = []
     for note in pages(DISCUSSION, "comments", "Discussion"):
-        replies = list(pages(note["id"], "replies", "DiscussionComment")) if note["replies"]["totalCount"] else []
-        if not approved(note, replies):
+        if not visible(note):
             continue
+        replies = pages(note["id"], "replies", "DiscussionComment") if note["replies"]["totalCount"] else []
         item = public_note(note)
-        item["replies"] = sorted([public_note(reply) for reply in replies if approved(reply)],
+        item["replies"] = sorted([public_note(reply) for reply in replies if visible(reply)],
                                  key=lambda reply: reply["date"])
         threads.append(item)
     return sorted(threads, key=lambda note: note["date"])
@@ -78,10 +69,10 @@ def snapshot():
 
 if __name__ == "__main__":
     threads = snapshot()
-    print("Approved threads:", len(threads))
+    print("Public threads:", len(threads))
     if sys.argv[1:] == ["--publish"]:
         previous = github(API, "GET")
         if json.loads(base64.b64decode(previous["content"])) != threads:
             payload = json.dumps(threads, ensure_ascii=False, indent=2).encode()
             github(API, "PUT", branch="main", sha=previous["sha"],
-                   message="Sync moderated guestbook", content=base64.b64encode(payload).decode())
+                   message="Sync public guestbook", content=base64.b64encode(payload).decode())
