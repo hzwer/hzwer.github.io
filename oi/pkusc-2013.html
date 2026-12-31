@@ -1,0 +1,606 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PKUSC 2013 训练记录 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/pkusc-2013.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>PKUSC 2013 训练记录</h1><div class="muted">2015-05-14 · 训练 · spfa · 二分法 · 博弈论 · 哈希表</div><details class="contents" open><summary>训练目录</summary><div><a href="#entry-7043">PKUSC 2013 #1</a><a href="#entry-7151">PKUSC 2013 #2</a></div></details>
+<div class="prose"><h2 id="entry-7043">PKUSC 2013 #1</h2><small>2015-05-14</small><h3>poj2245.Lotto</h3><p>裸搜索</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long 
+#define inf 100000000
+#define mod 1000000007
+#define eps 1e-10
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[25],ans[25];
+void dfs(int x,int k)
+{
+	if(k==7)
+	{
+		for(int i=1;i&lt;=6;i++)printf(&quot;%d &quot;,ans[i]);
+		puts(&quot;&quot;);
+		return;
+	}
+	if(x==n+1)return;
+	ans[k]=a[x];
+	dfs(x+1,k+1);
+	dfs(x+1,k);
+}
+int main()
+{
+	while(scanf(&quot;%d&quot;,&amp;n))
+	{
+		if(!n)break;
+		for(int i=1;i&lt;=n;i++)a[i]=read();
+		dfs(1,1);
+		puts(&quot;&quot;);
+	}
+	return 0;
+}</code></pre></details><h3>poj2601.Simple calculations</h3><p>推公式麻烦。。直接二分</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long 
+#define inf 100000000
+#define mod 1000000007
+#define eps 1e-10
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+double c[3005],a[3005],s[3005];
+double ans,t;
+void cal()
+{
+	for(int i=2;i&lt;=n+1;i++)
+		a[i]=2*a[i-1]-a[i-2]+2*c[i-1];
+}
+int main()
+{
+	n=read();
+	scanf(&quot;%lf&quot;,&amp;a[0]);
+	scanf(&quot;%lf&quot;,&amp;t);
+	for(int i=1;i&lt;=n;i++)
+		scanf(&quot;%lf&quot;,&amp;c[i]);
+	double l=-1000,r=1000;
+	for(int i=1;i&lt;=100;i++)
+	{
+		double mid=(l+r)/2.0;
+		a[1]=mid;
+		cal();
+		if(a[n+1]&lt;=t)l=mid;
+		else r=mid;
+	}
+	printf(&quot;%.2lf&quot;,l);
+	return 0;
+}</code></pre></details><h3>poj1635.Subway tree systems</h3><p>树的同构，哈希</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;complex&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define eps 1e-8
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,l;
+string a,b;
+vector&lt;int&gt;e[3005];
+unsigned ll H[3005];
+int fa[3005];
+bool cmp(int a,int b)
+{
+	return H[a]&gt;H[b];
+}
+void dfs(int x)
+{
+	H[x]=19;
+	for(int i=0;i&lt;e[x].size();i++)
+		dfs(e[x][i]);
+	sort(e[x].begin(),e[x].end(),cmp);
+	for(int i=0;i&lt;e[x].size();i++)
+		H[x]=H[x]*9875321+H[e[x][i]]*197;
+}
+unsigned ll cal(string a)
+{
+	l=a.length();
+	int now=1,cnt=1;
+	for(int i=0;i&lt;l;i++)
+		if(a[i]==&#x27;0&#x27;)
+		{
+			e[now].push_back(++cnt);
+			fa[cnt]=now;now=cnt;
+		}
+		else now=fa[now];
+	dfs(1);
+	for(int i=1;i&lt;=cnt;i++)e[i].clear();
+	return H[1];
+}
+int main()
+{
+	n=read();
+	while(n--)
+	{
+		cin&gt;&gt;a;cin&gt;&gt;b;
+		if(cal(a)==cal(b))puts(&quot;same&quot;);
+		else puts(&quot;different&quot;);
+	}
+	return 0;
+}</code></pre></details><h3>poj2419.Forests</h3><p>暴力即可</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define ll long long 
+#define inf 100000000
+#define mod 1000000007
+#define eps 1e-10
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int fa[105];
+int q[105][1005],top[105];
+int find(int x)
+{
+	return x==fa[x]?x:fa[x]=find(fa[x]);
+}
+bool check(int a,int b)
+{
+	if(top[a]!=top[b])return 0;
+	for(int i=1;i&lt;=top[a];i++)
+		if(q[a][i]!=q[b][i])return 0;
+	return 1;
+}
+int main()
+{
+	n=read();m=read();
+	int a,b;
+	while(scanf(&quot;%d%d&quot;,&amp;a,&amp;b)!=EOF)
+		q[a][++top[a]]=b;
+	for(int i=1;i&lt;=n;i++)fa[i]=i;
+	for(int i=1;i&lt;=n;i++)
+		sort(q[i]+1,q[i]+top[i]+1);
+	for(int i=1;i&lt;=n;i++)
+		top[i]=unique(q[i]+1,q[i]+top[i]+1)-q[i]-1;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=i+1;j&lt;=n;j++)
+			if(check(i,j))
+				fa[find(i)]=find(j);
+	int ans=0;
+	for(int i=1;i&lt;=n;i++)if(i==find(i))ans++;
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><h3>poj1717.Dominoes</h3><p>dp水题</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define ll long long 
+#define inf 100000000
+#define mod 1000000007
+#define eps 1e-10
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[1005][2];
+int f[1005][10005];
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)a[i][0]=read(),a[i][1]=read();
+	memset(f,127,sizeof(f));
+	f[0][5000]=0;
+	for(int i=0;i&lt;n;i++)
+		for(int j=0;j&lt;=10000;j++)
+			if(f[i][j]&lt;inf)
+			{
+				int t1=a[i+1][0],t2=a[i+1][1];
+				f[i+1][j+t1-t2]=min(f[i][j],f[i+1][j+t1-t2]);
+				f[i+1][j+t2-t1]=min(f[i][j]+1,f[i+1][j+t2-t1]);
+			}
+	for(int i=0;i&lt;=5000;i++)
+		if(f[n][5000+i]&lt;inf||f[n][5000-i]&lt;inf)
+		{
+			printf(&quot;%d\n&quot;,min(f[n][5000+i],f[n][5000-i]));
+			break;
+		}
+	return 0;
+}</code></pre></details><h3>poj2949.Word Rings</h3><p>建图+分数规划</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;complex&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define eps 1e-8
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool flag;
+int n,m=676,cnt,last[1005];
+double dis[1005],mid;
+bool vis[1005];
+char a[1005];
+struct edge{
+	int to,next;double v;
+}e[100005];
+void insert(int u,int v,int w)
+{
+	e[++cnt]=(edge){v,last[u],w};last[u]=cnt;
+}
+int cal(char a,char b)
+{
+	return (a-&#x27;a&#x27;)*26+b-&#x27;a&#x27;+1;
+}
+void dfs(int x)
+{
+	vis[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(dis[x]+e[i].v-mid&gt;dis[e[i].to])
+		{
+			if(vis[e[i].to]){flag=1;return;}
+			else 
+			{
+				dis[e[i].to]=dis[x]+e[i].v-mid;
+				dfs(e[i].to);
+			}
+		}
+	vis[x]=0;
+}
+bool check()
+{
+	memset(dis,0,sizeof(dis));
+	memset(vis,0,sizeof(vis));
+	flag=0;
+	for(int i=1;i&lt;=m;i++)
+	{
+		dfs(i);
+		if(flag)return 1;
+	}
+	return 0;
+}
+int main()
+{
+	while(scanf(&quot;%d&quot;,&amp;n))
+	{
+		if(n==0)break;
+		cnt=0;
+		memset(last,0,sizeof(last));
+		for(int i=1;i&lt;=n;i++)
+		{
+			scanf(&quot;%s&quot;,a+1);
+			int l=strlen(a+1);
+			insert(cal(a[1],a[2]),cal(a[l-1],a[l]),l);
+		}
+		double l=0,r=1000;
+		bool f=0;
+		for(int i=1;i&lt;=60;i++)
+		{
+			mid=(l+r)/2;
+			if(check())f=1,l=mid;
+			else r=mid;
+		}
+		if(!f)puts(&quot;No solution.&quot;);
+		else printf(&quot;%.2f\n&quot;,l);
+	}
+	return 0;
+}</code></pre></details><h2 id="entry-7151">PKUSC 2013 #2</h2><small>2015-05-22</small><h3>A:The Settlers of Catan</h3><p>枚举起点dfs</p><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,ans,cnt;
+int last[30];
+bool mark[105];
+struct edge{
+    int to,next;       
+}e[105];
+void dfs(int x,int tot)
+{
+    ans=max(ans,tot);
+    for(int i=last[x];i;i=e[i].next)
+        if(!mark[i]&amp;&amp;!mark[i^1])
+        {
+             mark[i]=1;
+             dfs(e[i].to,tot+1);
+             mark[i]=0;
+        }
+}
+void insert(int u,int v)
+{
+    e[++cnt]=(edge){v,last[u]};last[u]=cnt;
+    e[++cnt]=(edge){u,last[v]};last[v]=cnt;
+} 
+int main()
+{
+    while(scanf(&quot;%d%d&quot;,&amp;n,&amp;m))
+    {
+        if(!n)return 0;
+        cnt=1;ans=0;memset(last,0,sizeof(last));
+        for(int i=1;i&lt;=m;i++)
+        {
+            int u=read(),v=read();
+            insert(u,v);
+        }
+        for(int i=1;i&lt;=n;i++)dfs(i,0);    
+        printf(&quot;%d\n&quot;,ans); 
+    }  
+    return 0;
+}</code></pre></details><h3>B:Nim</h3><p>傻逼记忆化搜索我竟然清空错数组QAQ</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,S,m[25];
+int f[25][10005];
+int dp(int x,int y)
+{
+    if(x&gt;2*n)x=1;
+    if(y==0)return 1;
+    int &amp;t=f[x][y];
+    if(t!=-1)return t;
+    for(int i=1;i&lt;=m[x];i++)
+        if(y-i&gt;=0)
+            if(!dp(x+1,y-i))return t=1;
+    return t=0;
+}
+int main()
+{
+    while(1)
+    {
+        n=read();if(!n)return 0;
+        S=read();for(int i=1;i&lt;=2*n;i++)m[i]=read();
+        for(int i=1;i&lt;=2*n;i++)
+            for(int j=1;j&lt;=S;j++)
+                    f[i][j]=-1;
+        printf(&quot;%d\n&quot;,dp(1,S));
+    }
+    return 0;
+}</code></pre></details><h3>C:Traditional BINGO</h3><p>纯阅读题</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+int a[10][10],b[100];
+bool mark[10][10];
+bool add(int x)
+{
+    bool flag=0;
+    for(int i=1;i&lt;=5;i++)
+        for(int j=1;j&lt;=5;j++)
+            if(a[i][j]==x){mark[i][j]=1;flag=1;}
+    if(!flag)mark[3][3]=1;
+    for(int i=1;i&lt;=5;i++)
+    {
+        flag=0;
+        for(int j=1;j&lt;=5;j++)if(!mark[i][j])flag=1;
+        if(!flag)return 1;
+    }
+    for(int i=1;i&lt;=5;i++)
+    {
+        flag=0;
+        for(int j=1;j&lt;=5;j++)if(!mark[j][i])flag=1;
+        if(!flag)return 1;
+    }
+    flag=0;for(int i=1;i&lt;=5;i++)if(!mark[i][i])flag=1;
+    if(!flag)return 1;
+    flag=0;for(int i=1;i&lt;=5;i++)if(!mark[i][5-i+1])flag=1;
+    if(!flag)return 1;
+    return 0;
+}
+int main()
+{
+    T=read();
+    while(T--)
+    {
+        memset(mark,0,sizeof(mark));
+        for(int i=1;i&lt;=5;i++)
+            for(int j=1;j&lt;=5;j++)
+                if(i!=3||j!=3)
+                    a[i][j]=read();
+        for(int i=1;i&lt;=75;i++)b[i]=read();
+        for(int i=1;i&lt;=75;i++)
+            if(add(b[i]))
+            {
+                printf(&quot;BINGO after %d numbers announced\n&quot;,i);
+                break;
+            }
+    }
+    return 0;
+}</code></pre></details><h3>D:Traditional BINGO</h3><p>排序后广搜</p><p>更新每个点能到达的最高点。。。一通乱搞</p><p>感觉并查集也可以就是很麻烦？</p><details class="code"><summary>展开代码 · 90 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int xx[4]={1,-1,0,0},yy[4]={0,0,1,-1};
+int T,n,m,d,tot,ans,head,tail;
+int a[505][505],p[505][505];
+int qx[250005],qy[250005],mx[505][505];
+bool mark[505][505];
+struct data{
+   int x,y,val;    
+}b[250005];
+bool operator&lt;(data a,data b)
+{
+    return a.val&gt;b.val;
+}
+int bfs(int p,int q)
+{
+    int tmp;
+    head=0,tail=1;
+    qx[0]=p;qy[0]=q;
+    mark[p][q]=1;
+    tmp=mx[p][q]=a[p][q];
+    while(head!=tail)
+    {
+        int x=qx[head],y=qy[head];head++;
+        for(int k=0;k&lt;4;k++)
+        {
+            int tx=x+xx[k],ty=y+yy[k];
+            
+            if(ty&lt;1||tx&lt;1||tx&gt;n||ty&gt;m)continue;
+            
+            if(mx[tx][ty]!=-1)tmp=max(tmp,mx[tx][ty]);
+            else if(a[tx][ty]&gt;a[p][q]-d&amp;&amp;!mark[tx][ty])
+            {
+                qx[tail]=tx;qy[tail]=ty;
+                mark[tx][ty]=1;
+                tail++;
+            }
+        }
+    }
+    return tmp;
+}
+int main()
+{
+    T=read();
+    while(T--)
+    {
+        n=read();m=read();d=read();
+        tot=ans=0;
+        for(int i=1;i&lt;=n;i++)
+            for(int j=1;j&lt;=m;j++)
+                mx[i][j]=-1,mark[i][j]=0;
+        for(int i=1;i&lt;=n;i++)
+            for(int j=1;j&lt;=m;j++)
+            {
+                a[i][j]=read();
+                b[++tot]=(data){i,j,a[i][j]};
+            }
+        sort(b+1,b+tot+1);
+        for(int i=1;i&lt;=tot;i++)
+        {
+            if(!mark[b[i].x][b[i].y])
+            {
+                int tmp=bfs(b[i].x,b[i].y);
+                if(tmp==a[b[i].x][b[i].y])ans++;
+                for(int j=0;j&lt;head;j++)
+                    mx[qx[j]][qy[j]]=tmp;
+            }
+            else if(mx[b[i].x][b[i].y]==a[b[i].x][b[i].y])ans++;
+        }
+        printf(&quot;%d\n&quot;,ans);
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / pkusc-2013" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
