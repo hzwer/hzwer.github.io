@@ -1,0 +1,174 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1787」[Ahoi2008] Meet 紧急集合 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2938.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1787」[Ahoi2008] Meet 紧急集合</h1><div class="muted">2014-05-07 · 题解 · 最近公共祖先</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>忘记换行搞半天我擦咧</p><p>求三个结点到一个结点距离之和最小的结点以及距离和</p><p>求出两两lca，其中有两个相同，答案则为另一个，画画图就可以理解</p><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+using namespace std;
+inline int read()
+{
+    char ch=getchar();
+    int f=1,x=0;
+    while(!(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;)){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+(ch-&#x27;0&#x27;);ch=getchar();}
+    return x*f;
+}
+int n,q,cnt;
+int deep[500001],head[500001],fa[500001][20];
+bool vis[500001];
+struct data{int to,next;}e[1000001];
+void ins(int u,int v)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;}
+void insert(int u,int v)
+{ins(u,v);ins(v,u);}
+void dfs(int x)
+{
+    vis[x]=1;
+    for(int i=1;i&lt;=18;i++)
+    {
+        if(deep[x]&lt;(1&lt;&lt;i))break;
+        fa[x][i]=fa[fa[x][i-1]][i-1];
+    }
+    for(int i=head[x];i;i=e[i].next)
+    {
+        if(vis[e[i].to])continue;
+        deep[e[i].to]=deep[x]+1;
+        fa[e[i].to][0]=x;
+        dfs(e[i].to);
+    }
+}
+int lca(int x,int y)
+{
+    if(deep[x]&lt;deep[y])swap(x,y);
+    int d=deep[x]-deep[y];
+    for(int i=0;i&lt;=18;i++)
+       if((1&lt;&lt;i)&amp;d)x=fa[x][i];
+    for(int i=18;i&gt;=0;i--)
+       if(fa[x][i]!=fa[y][i]) 
+          {x=fa[x][i];y=fa[y][i];}
+    if(x==y)return x;
+    else return fa[x][0];
+}
+int dis(int x,int y){int t=lca(x,y);return deep[x]+deep[y]-2*deep[t];}
+int cal(int x,int y,int z)
+{
+	int p1=lca(x,y),p2=lca(x,z),p3=lca(y,z),t;
+	if(p1==p2)t=p3;
+	else if(p2==p3)t=p1;
+	else t=p2;
+	int ans;
+	ans=dis(x,t)+dis(y,t)+dis(z,t);
+	printf(&quot;%d %d\n&quot;,t,ans);
+}
+int main()
+{
+    n=read();q=read();
+    for(int i=1;i&lt;n;i++)
+    {
+        int u,v,w;
+        u=read();v=read();
+        insert(u,v);
+    }
+    dfs(1);
+    for(int i=1;i&lt;=q;i++)
+    {
+        int x,y,z;
+        x=read();y=read();z=read();
+        cal(x,y,z);
+    }
+    return 0;
+}</code></pre></details><p>或者将三个lca分别计算取最优</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#define inf 0x7fffffff
+using namespace std;
+inline int read()
+{
+    char ch=getchar();
+    int f=1,x=0;
+    while(!(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;)){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+(ch-&#x27;0&#x27;);ch=getchar();}
+    return x*f;
+}
+int n,q,cnt;
+int deep[500001],head[500001],fa[500001][20];
+bool vis[500001];
+struct data{int to,next;}e[1000001];
+void ins(int u,int v)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;}
+void insert(int u,int v)
+{ins(u,v);ins(v,u);}
+void dfs(int x)
+{
+    vis[x]=1;
+    for(int i=1;i&lt;=18;i++)
+    {
+        if(deep[x]&lt;(1&lt;&lt;i))break;
+        fa[x][i]=fa[fa[x][i-1]][i-1];
+    }
+    for(int i=head[x];i;i=e[i].next)
+    {
+        if(vis[e[i].to])continue;
+        deep[e[i].to]=deep[x]+1;
+        fa[e[i].to][0]=x;
+        dfs(e[i].to);
+    }
+}
+int lca(int x,int y)
+{
+    if(deep[x]&lt;deep[y])swap(x,y);
+    int t=deep[x]-deep[y];
+    for(int i=0;i&lt;=18;i++)
+       if(t&amp;(1&lt;&lt;i))x=fa[x][i];
+    for(int i=18;i&gt;=0;i--)
+       if(fa[x][i]!=fa[y][i])
+       {x=fa[x][i];y=fa[y][i];}
+    if(x==y)return x;
+    return fa[x][0];
+}
+int cal(int x,int y,int z)
+{
+	int p1=lca(x,y),p2=lca(x,z),p3=lca(y,z),ans=inf,tmp,t;
+	int q1=lca(p1,z),q2=lca(p2,y),q3=lca(p3,x);
+	tmp=deep[x]+deep[y]-deep[p1]+deep[z]-2*deep[q1];
+	if(tmp&lt;ans){ans=tmp;t=p1;}
+	tmp=deep[x]+deep[z]-deep[p2]+deep[y]-2*deep[q2];
+	if(tmp&lt;ans){ans=tmp;t=p2;}
+	tmp=deep[y]+deep[z]-deep[p3]+deep[x]-2*deep[q3];
+	if(tmp&lt;ans){ans=tmp;t=p3;}
+	printf(&quot;%d %d\n&quot;,t,ans);
+}
+int main()
+{
+    n=read();q=read();
+    for(int i=1;i&lt;n;i++)
+    {
+        int u,v;
+        u=read();v=read();
+        insert(u,v);
+    }
+    dfs(1);
+    for(int i=1;i&lt;=q;i++)
+    {
+        int x,y,z;
+        x=read();y=read();z=read();
+        cal(x,y,z);
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-3508"><strong>Ccccy!</strong>
+<small>2016-01-16 09:44</small><p>黄学长，第一个方法画图是明白了的确如此，但是为什么就是另外一个呢？</p><div class="old" id="comment-3513"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-01-16 14:16</small><p>就几种情况，都考虑一下就能得出结论？</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2938" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

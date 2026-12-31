@@ -1,0 +1,240 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF471 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-471.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF471</h1><div class="muted">2014-09-27 · Codeforces · KMP · 模拟 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/471">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a></div>
+<div class="prose"><h2 id="a">A. MUH and Sticks <a class="problem" href="https://codeforces.com/contest/471/problem/A">原题 ↗</a></h2><small>2014-09-27 · 模拟</small><p>模拟。。统计个数讨论。。</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int a[7];
+int x,y,z;
+int nx,ny,nz;
+int main()
+{
+    for(int i=1;i&lt;=6;i++)a[i]=read();
+    x=a[1];
+    for(int i=1;i&lt;=6;i++)if(a[i]!=x)y=a[i];
+    for(int i=1;i&lt;=6;i++)if(a[i]!=x&amp;&amp;a[i]!=y)z=a[i];
+    for(int i=1;i&lt;=6;i++)
+        if(a[i]==x)nx++;
+        else if(a[i]==y)ny++;
+        else if(a[i]==z)nz++;
+    if(nx+ny+nz!=6||(nx&lt;=3&amp;&amp;ny&lt;=3&amp;&amp;nz&lt;=3))puts(&quot;Alien&quot;);
+    else if(nx==6||ny==6||nz==6)puts(&quot;Elephant&quot;);
+    else if((nx==4||ny==4||nz==4)&amp;&amp;(nx*ny*nz==0))puts(&quot;Elephant&quot;);
+    else puts(&quot;Bear&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. MUH and Important Things <a class="problem" href="https://codeforces.com/contest/471/problem/B">原题 ↗</a></h2><small>2014-09-27 · 贪心</small><p>问是否存在三种不同的不降排列</p><p>排序后贪心</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,tot;
+struct data{int v,pos;}a[2005];
+bool operator&lt;(data a,data b)
+{
+    return a.v&lt;b.v;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i].v=read();
+    for(int i=1;i&lt;=n;i++)a[i].pos=i;
+    sort(a+1,a+n+1);
+    for(int i=1;i&lt;=n;i++)if(a[i].v==a[i-1].v)tot++;
+    if(tot&lt;2)puts(&quot;NO&quot;);
+    else 
+    {
+        puts(&quot;YES&quot;);
+        for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,a[i].pos);puts(&quot;&quot;);
+        for(int i=1;i&lt;=n;i++)
+            if(a[i].v==a[i-1].v)
+            {
+                swap(a[i],a[i-1]);break;
+            }
+        for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,a[i].pos);puts(&quot;&quot;);
+        for(int i=n;i;i--)
+            if(a[i].v==a[i-1].v)
+            {
+                swap(a[i],a[i-1]);break;
+            }
+        for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,a[i].pos);puts(&quot;&quot;);
+    }
+    return 0;
+}</code></pre></details><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,ans;
+int next[200005];
+int a[200005],b[200005];
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+		a[i]=read();
+	for(int i=1;i&lt;=m;i++)
+		b[i]=read();
+	for(int i=1;i&lt;n;i++)a[i]=a[i+1]-a[i];
+	for(int i=1;i&lt;m;i++)b[i]=b[i+1]-b[i];
+	int j=0;
+	for(int i=2;i&lt;n;i++)
+	{
+		while(j&gt;0&amp;&amp;a[j+1]!=a[i])j=next[j];
+		if(a[j+1]==a[i])j++;
+		next[i]=j;
+	}
+	j=0;
+	for(int i=2;i&lt;n;i++)
+	{
+		while(j&gt;0&amp;&amp;a[j+1]!=b[i])j=next[j];
+		if(a[j+1]==b[i])j++;
+		if(j==m-1)ans++;
+	}
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details><h2 id="c">C. MUH and House of Cards <a class="problem" href="https://codeforces.com/contest/471/problem/C">原题 ↗</a></h2><small>2014-09-27 · </small><p>i层高至少需要(3*i+1)*i/2;</p><p>显然n张card只需要枚举到根号n</p><p>如果n-(3*i+1)*i/2可以被三整除，ans++</p><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll n;
+int ans;
+int main()
+{
+    n=read();
+    for(ll i=1;i&lt;=sqrt(n);i++)
+    {
+        ll t=(3*i+1)*i/2;
+        if(n&lt;t)break;
+        if((n-t)%3==0)ans++;
+    }
+    if(ans&gt;0)printf(&quot;%d&quot;,ans);
+    else puts(&quot;0&quot;);
+    return 0;
+}</code></pre></details><h2 id="d">D. MUH and Cube Walls <a class="problem" href="https://codeforces.com/contest/471/problem/D">原题 ↗</a></h2><small>2014-09-27 · KMP</small><p>差分后kmp。。。</p><p>我怎么这么逗</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,ans;
+int next[200005];
+int x[200005],y[200005];
+int a[200005],b[200005];
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+		x[i]=read();
+	for(int i=1;i&lt;=m;i++)
+		y[i]=read();
+	if(m==1)
+	{
+		printf(&quot;%d&quot;,n);
+		return 0;
+	}
+	for(int i=1;i&lt;n;i++)a[i]=x[i+1]-x[i];
+	for(int i=1;i&lt;m;i++)b[i]=y[i+1]-y[i];
+	int j=0;
+	for(int i=2;i&lt;m;i++)
+	{
+		while(j&gt;0&amp;&amp;b[j+1]!=b[i])j=next[j];
+		if(b[j+1]==b[i])j++;
+		next[i]=j;
+	}
+	j=0;
+	for(int i=1;i&lt;n;i++)
+	{
+		while(j&gt;0&amp;&amp;b[j+1]!=a[i])j=next[j];
+		if(b[j+1]==a[i])j++;
+		if(j==m-1)j=next[j],ans++;
+	}
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-471" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

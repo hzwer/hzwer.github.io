@@ -1,0 +1,213 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF500 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-500.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF500</h1><div class="muted">2014-12-31 · Codeforces · 并查集 · 排列组合 · 树形动规 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/500">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#b">B</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="b">B. New Year Permutation <a class="problem" href="https://codeforces.com/contest/500/problem/B">原题 ↗</a></h2><small>2014-12-31 · 贪心 / 并查集</small><p>用并查集维护连通性，从左往右从连通块中每次取出最小的</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-6
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n;
+int p[305],fa[305];
+int find(int x)
+{
+    return x==fa[x]?x:fa[x]=find(fa[x]);
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)p[i]=read();
+    for(int i=1;i&lt;=n;i++)fa[i]=i;
+    char ch[305];
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf(&quot;%s&quot;,ch+1);
+        for(int j=1;j&lt;=n;j++)
+            if(ch[j]==&#x27;1&#x27;)
+            {
+                int p=find(i),q=find(j);
+                if(p!=q)fa[p]=q;
+            }
+    }
+    for(int i=1;i&lt;=n;i++)
+    {
+        int t=i;
+        for(int j=i+1;j&lt;=n;j++)
+            if(find(j)==find(i)&amp;&amp;p[j]&lt;p[t])t=j;
+        swap(p[i],p[t]);
+    }
+    for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,p[i]);
+    return 0;</code></pre></details><h2 id="d">D. New Year Santa Network <a class="problem" href="https://codeforces.com/contest/500/problem/D">原题 ↗</a></h2><small>2015-01-04 · 树形动规 / 排列组合</small><p>树形dp得出每条边对答案的贡献次数</p><p>选取的三个点，有两个在这条边的一边，一个在另一边的方案数</p><details class="code"><summary>展开代码 · 75 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;iomanip&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-6
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+ll n,m,cnt=1;
+double ans,tot;
+struct edge{
+    int from,to,next;
+    ll v,T;
+}e[200005];
+ll size[100005],last[100005],deep[100005];
+void insert(int u,int v,int w)
+{
+    e[++cnt].to=v;e[cnt].from=u;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+    e[++cnt].to=u;e[cnt].from=v;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void dfs(int x,int fa)
+{
+    size[x]=1;
+    for(int i=last[x];i;i=e[i].next)
+        if(e[i].to!=fa)
+        {
+            deep[e[i].to]=deep[x]+1;
+            dfs(e[i].to,x);
+            size[x]+=size[e[i].to];
+        }
+}
+int main()
+{
+    n=read();tot=n*(n-1)*(n-2)/6.0;
+    for (int i=1;i&lt;n;i++)
+    {
+        int u=read(),v=read(),w=read();
+        insert(u,v,w);
+    }
+    dfs(1,0);
+    for (int i=2;i&lt;=cnt;i+=2)
+    {
+        int now=i/2,x=e[i].from,y=e[i].to;
+        if(deep[x]&gt;deep[y])swap(x,y);
+        ll s1=n-size[y],s2=size[y];
+        e[i].T+=s1*s2*(s2+s1-2);
+        ans+=e[i].T*e[i].v;
+    }
+    m=read();
+    for (int i=1;i&lt;=m;i++)
+    {
+        int x=read(),y=read();
+        ll now=x*2;
+        ans-=(e[now].v-y)*e[now].T;
+        e[now].v=y;
+        printf(&quot;%.9lf\n&quot;,(double)ans/tot);
+    }
+    return 0;
+}</code></pre></details><h2 id="e">E. New Year Domino <a class="problem" href="https://codeforces.com/contest/500/problem/E">原题 ↗</a></h2><small>2014-12-31 · 并查集</small><p>唉比赛结束一会才过了样例</p><p>这题等于是求一段区间内有多少长度没被覆盖</p><p>把多米诺骨牌看成区间，按照倒序处理每个区间，看成是每次这个区间与后面的一些区间并成连通块，处理x为当前区间的查询，这需要知道y属于哪个连通块，用栈+并查集维护，然后再维护一个未覆盖长度的后缀和，就可以O1来回答询问，并成连通块的时候顺便更新这个后缀和。。。额我手残写了什么deque</p><p>数组开小了也会wa7。。。</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;iomanip&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-6
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m;
+struct data{
+    int l,r,id;
+}a[200005];
+vector&lt;int&gt; b[200005];
+deque&lt;int&gt; q;
+int l[200005],r[200005];
+ll sum[200005],ans[200005];
+int x[200005],y[200005],fa[200005],pos[200005];
+int find(int x)
+{
+    return x==fa[x]?x:fa[x]=find(fa[x]);
+}
+void solve(int x,int id)
+{
+    int tmp=y[id];
+    ans[id]=sum[x]-sum[find(tmp)];
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)fa[i]=i;
+    for(int i=1;i&lt;=n;i++)
+        a[i].l=read(),a[i].r=a[i].l+read();
+    m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        x[i]=read();y[i]=read();
+        b[x[i]].push_back(i);
+    }
+    for(int i=n;i;i--)
+    {
+        l[i]=a[i].l,r[i]=a[i].r;    
+        while(!q.empty()&amp;&amp;l[q.front()]&lt;=r[i])
+        {
+            r[i]=max(r[i],r[q.front()]);
+            fa[find(q.front())]=i;
+            q.pop_front();
+        }
+        if(!q.empty())sum[i]=sum[q.front()]+l[q.front()]-r[i];
+        else sum[i]=0;
+        q.push_front(i);
+        for(int j=0;j&lt;b[i].size();j++)
+            solve(i,b[i][j]);
+    }
+    for(int i=1;i&lt;=m;i++)
+        cout&lt;&lt;ans[i]&lt;&lt;endl;
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-500" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,240 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #308 (Div. 2) · CF552 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-552.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #308 (Div. 2) · CF552</h1><div class="muted">2015-06-20 · Codeforces · 几何 · 模拟</div><p class="muted"><a href="https://codeforces.com/contest/552">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Vanya and Table <a class="problem" href="https://codeforces.com/contest/552/problem/A">原题 ↗</a></h2><p>模拟计算面积和</p><details class="code"><summary>展开代码 · 30 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x1=read(),y1=read(),x2=read(),y2=read();
+        ans+=(y2-y1+1)*(x2-x1+1);
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="b">B. Vanya and Books <a class="problem" href="https://codeforces.com/contest/552/problem/B">原题 ↗</a></h2><p>枚举位数长度计算一下</p><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll n,ans;
+int main()
+{
+    n=read();
+    ll t=9;
+    for(int i=1;i&lt;=10;i++)
+    {
+        ll x=min(t,n);
+        n-=x;
+        ans+=x*i;
+        t=t*10;
+    }
+    cout&lt;&lt;ans;
+    return 0;
+}</code></pre></details><h2 id="c">C. Vanya and Scales <a class="problem" href="https://codeforces.com/contest/552/problem/C">原题 ↗</a></h2><p>对于w^k，系数只能取-1，0，1</p><p>于是不断取模w什么的乱搞一下</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int w,m;
+int main()
+{
+    w=read();m=read();
+    while(m)
+    {
+        if(m%w==1)m--;
+        if(m%w==w-1)m++;
+        if(m%w==0)m/=w;
+        else 
+        {
+            puts(&quot;NO&quot;);
+            return 0;
+        }
+    }
+    puts(&quot;YES&quot;);
+    return 0;
+}</code></pre></details><h2 id="d">D. Vanya and Triangles <a class="problem" href="https://codeforces.com/contest/552/problem/D">原题 ↗</a></h2><p>所有情况减去三点共线</p><p>按照每个点为基点排序一下扫一遍计算共线</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+struct P{
+    int x,y;
+    double an;
+    friend P operator-(P a,P b){
+        return (P){a.x-b.x,a.y-b.y};
+    }
+    friend double getan(P a){
+        return atan2(a.y,a.x);
+    }
+}a[2005],b[2005];
+bool operator&lt;(P x,P y)
+{
+    if(fabs(x.an-y.an)&lt;1e-6)return x.x&lt;y.x;
+    return x.an&lt;y.an;
+}
+ll ans;
+void solve(int x)
+{
+    for(int i=1;i&lt;=n;i++)a[i]=b[i];
+    swap(a[1],a[x]);
+    for(int i=2;i&lt;=n;i++)
+        a[i].an=getan(a[i]-a[1]);
+    sort(a+2,a+n+1);
+    for(int i=2,j;i&lt;=n;i=j)
+    {
+        for(j=i+1;j&lt;=n;j++)
+        {
+            if(fabs(getan(a[i]-a[1])-getan(a[j]-a[1]))&gt;1e-6)break;
+        }
+        ans-=(j-i)*(j-i-1)/2;
+    }
+}
+int main()
+{
+    n=read();
+    if(n&lt;=2)
+    {
+        puts(&quot;0&quot;);
+        return 0;
+    }
+    for(int i=1;i&lt;=n;i++)
+    {
+        a[i].x=read(),a[i].y=read();
+        b[i]=a[i];
+    }
+    ans=(ll)n*(n-1)*(n-2)/3;
+    for(int i=1;i&lt;=n;i++)
+        solve(i);
+    cout&lt;&lt;ans/2&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="e">E. Vanya and Brackets <a class="problem" href="https://codeforces.com/contest/552/problem/E">原题 ↗</a></h2><p>发现左括号前面，右括号一定是乘号or字符串开头/末尾</p><p>然后就可以模拟啦QAQ</p><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+string a;
+ll ans,T;
+ll solve(int l,int r,ll t)
+{
+    ll ans=0;
+    for(int i=r;i&gt;=l;i--)
+        if(a[i]==&#x27;+&#x27;)ans+=t,t=0;
+        else if(a[i]&gt;=&#x27;0&#x27;&amp;&amp;a[i]&lt;=&#x27;9&#x27;)
+        {
+            if(a[i+1]==&#x27;+&#x27;)t+=a[i]-&#x27;0&#x27;;
+            else t*=a[i]-&#x27;0&#x27;;
+        }
+    T=t;
+    return ans;
+}
+int main()
+{
+    cin&gt;&gt;a;
+    a.push_back(&#x27;+&#x27;);
+    ans=solve(0,a.size()-1,0)+T;
+    for(int i=0;i&lt;a.size()-1;i++)
+        if(a[i]==&#x27;*&#x27;)
+        {
+            ll t=solve(i+1,a.size()-1,0),p=T;
+            ans=max(ans,(solve(0,i-1,1)+T)*p+t);
+            t=solve(i+1,a.size()-1,0);
+            ans=max(ans,solve(0,i-1,T+t)+T);
+        }
+    for(int i=0;i&lt;a.size()-1;i++)
+        for(int j=i+1;j&lt;a.size()-1;j++)
+            if(a[i]==&#x27;*&#x27;&amp;&amp;a[j]==&#x27;*&#x27;)
+            {
+                ll t=solve(j+1,a.size()-1,0),p=T,t3=t;
+                t=(solve(i+1,j-1,1)+T)*p;
+                t=(solve(0,i-1,t)+T);
+                ans=max(ans,t+t3);
+            }
+    cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 4</summary><div class="old" id="comment-3033"><strong>GEOTCBRL</strong>
+<small>2015-09-23 21:57</small><p>黄学长我喜欢你！</p><div class="old" id="comment-3034"><strong>欣欣</strong>
+<small>2015-09-24 16:15</small><p>我们家阿脂比黄学长牛逼，我是欣欣，宗开我中意你！</p></div><div class="old" id="comment-3035"><strong>欣欣</strong>
+<small>2015-09-24 16:15</small><p>我们家阿脂比黄学长牛逼，我是欣欣，宗开我中意你！</p></div><div class="old" id="comment-3036"><strong>ORZHYY</strong>
+<small>2015-09-24 19:12</small><p>黄学长是我的！</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-552" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

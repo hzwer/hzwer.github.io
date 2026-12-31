@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「SPOJ7258」Lexicographical Substring Search · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4492.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「SPOJ7258」Lexicographical Substring Search</h1><div class="muted">2014-09-23 · 题解 · 后缀自动机</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>lazycal：</p><p>给一个长度不超过90000的串S，每次询问它的所有不同子串中，字典序第K小的，询问不超过500个。</p><p>搞出后缀自动机</p><p>dp处理出每个点往下走能够走出多少个串。</p><p>f[i]=sigma(f[ch[i][c])+1</p><p>这个可以按Max排序之后倒着推就好了。</p><p>询问的时候看一下走下去个数是否&lt;=k，是的话就走下去，然后--k；否则就找下一条边。</p><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define N 180005
+#define inf 1000000000
+using namespace std;
+char ch[N];
+int Q,p,q,np,nq;
+int cnt=1,last=1,n;
+int fa[N],to[N][26],l[N],s[N];
+int f[N],v[N];
+void extend(int c)
+{
+	p=last;np=last=++cnt;l[np]=++n;
+	for(;p&amp;&amp;!to[p][c];p=fa[p])to[p][c]=np;
+	if(!p)fa[np]=1;
+	else 
+	{
+		int q=to[p][c];
+		if(l[p]+1==l[q])fa[np]=q;
+		else 
+		{
+			nq=++cnt;l[nq]=l[p]+1;
+			memcpy(to[nq],to[q],sizeof(to[q]));
+			fa[nq]=fa[q];
+			fa[q]=fa[np]=nq;
+			for(;to[p][c]==q;p=fa[p])to[p][c]=nq;
+		}
+	}
+}
+void build()
+{
+	scanf(&quot;%s&quot;,ch);
+	for(char *c=ch;*c;c++)extend(*c-&#x27;a&#x27;);	
+}
+void pre()
+{
+	for(int i=1;i&lt;=cnt;i++)v[l[i]]++;
+	for(int i=1;i&lt;=n;i++)v[i]+=v[i-1];
+	for(int i=1;i&lt;=cnt;i++)s[v[l[i]]--]=i;
+	for(int i=cnt;i;i--)
+	{
+		f[s[i]]=1;
+		for(int j=0;j&lt;26;j++)
+			f[s[i]]+=f[to[s[i]][j]];
+	}
+}
+void query()
+{
+	p=1;int x;
+	scanf(&quot;%d&quot;,&amp;x);
+	while(x)
+	{
+		for(int i=0;i&lt;26;i++)
+			if(to[p][i])
+			{
+				if(f[to[p][i]]&gt;=x)
+				{
+					putchar(&#x27;a&#x27;+i);
+					p=to[p][i];
+					--x;break;
+				}
+				else x-=f[to[p][i]];
+			}
+	}
+	printf(&quot;\n&quot;);
+}
+int main()
+{
+	build();
+	pre();
+    scanf(&quot;%d&quot;,&amp;Q);
+	while(Q--)
+		query();
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4492" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

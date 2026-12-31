@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「网络流24题」运输问题  · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1875.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「网络流24题」运输问题 </h1><div class="muted">2014-03-07 · 题解 · 费用流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>1、从S向每个Xi连一条容量为仓库中货物数量ai，费用为0的有向边。</p><p>2、从每个Yi向T连一条容量为商店所需货物数量bi，费用为0的有向边。</p><p>3、从每个Xi向每个Yj连接一条容量为无穷大，费用为cij的有向边。</p><p>求最小费用最大流，最小费用流就是最少运费，求最大费用最大流，最大费用流就是最多运费。</p><details class="code"><summary>展开代码 · 88 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define T 2001
+using namespace std;
+int m,n,head[2005],q[2005],dis[2005],from[2005],a[2005],b[2005],cnt,ans;
+int c[2005][2005];
+bool inq[2005];
+struct data{int from,to,next,v,c;}e[1000001];
+void ins(int u,int v,int w,int c)
+{
+    cnt++;
+    e[cnt].from=u;e[cnt].to=v;
+    e[cnt].v=w;e[cnt].c=c;
+    e[cnt].next=head[u];head[u]=cnt;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+void build(int k)
+{
+     cnt=1;memset(head,0,sizeof(head)); 
+     for(int i=1;i&lt;=m;i++)insert(0,i,a[i],0);
+     for(int i=1;i&lt;=n;i++)insert(m+i,T,b[i],0);
+     for(int i=1;i&lt;=m;i++)
+        for(int j=1;j&lt;=n;j++)
+           insert(i,m+j,inf,k*c[i][j]);
+     }
+bool spfa()
+{
+    for(int i=0;i&lt;=T;i++)dis[i]=inf;
+    int t=0,w=1,i,now;
+    dis[0]=q[0]=0;inq[0]=1;
+    while(t!=w)
+    {
+        now=q[t];t++;if(t==200)t=0;
+        for(int i=head[now];i;i=e[i].next)
+        {
+            if(e[i].v&amp;&amp;dis[e[i].to]&gt;dis[now]+e[i].c)
+            {
+                from[e[i].to]=i;
+                dis[e[i].to]=dis[now]+e[i].c;
+                if(!inq[e[i].to])
+                {
+                    inq[e[i].to]=1;
+                    q[w++]=e[i].to;
+                    if(w==200)w=0;
+                }
+            }
+        }
+        inq[now]=0;
+    }
+    if(dis[T]==inf)return 0;return 1;
+}
+void mcf()
+{
+    int i,x=inf;
+    i=from[T];
+    while(i)
+    {
+        x=min(e[i].v,x);
+        i=from[e[i].from];
+    }
+    i=from[T];
+    while(i)
+    {
+        e[i].v-=x;
+        e[i^1].v+=x;
+        ans+=x*e[i].c;
+        i=from[e[i].from];
+    }
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;m,&amp;n);
+    for(int i=1;i&lt;=m;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;b[i]);
+    for(int i=1;i&lt;=m;i++)
+       for(int j=1;j&lt;=n;j++)
+          scanf(&quot;%d&quot;,&amp;c[i][j]);
+    build(1);
+    while(spfa())mcf();
+    printf(&quot;%d\n&quot;,ans);ans=0;
+    build(-1); 
+    while(spfa())mcf();
+    printf(&quot;%d\n&quot;,-ans);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1875" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

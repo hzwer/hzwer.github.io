@@ -1,0 +1,283 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1036」[ZJOI2008] 树的统计Count · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2543.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1036」[ZJOI2008] 树的统计Count</h1><div class="muted">2014-04-06 · 题解 · link cut tree · 树链剖分 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>2014.4.6 树链剖分。。。</p><p>参照了蒋一瑶神犇模板</p><p>树链剖分就是把树拆成一系列链，然后用数据结构对链进行维护。</p><p>通常的剖分方法是轻重链剖分，所谓轻重链就是对于节点u的所有子结点v，size[v]最大的v与u的边是重边，其它边是轻边，其中size[v]是以v为根的子树的节点个数，全部由重边组成的路径是重路径，根据论文上的证明，任意一点到根的路径上存在不超过logn条轻边和logn条重路径。</p><p>这样我们考虑用数据结构来维护重路径上的查询，轻边直接查询。</p><p>通常用来维护的数据结构是线段树，splay较少见。</p><p>具体步骤</p><p>预处理</p><p>第一遍dfs求出树每个结点的深度deep[x]，其为根的子树大小size[x]</p><p>以及祖先的信息fa[x][i]表示x往上距离为2^i的祖先</p><p>第二遍dfs</p><p>根节点为起点，向下拓展构建重链</p><p>选择最大的一个子树的根继承当前重链</p><p>其余节点，都以该节点为起点向下重新拉一条重链</p><p>给每个结点分配一个位置编号，每条重链就相当于一段区间，用数据结构去维护。</p><p>把所有的重链首尾相接，放到同一个数据结构上，然后维护这一个整体即可</p><p>修改操作</p><p>1、单独修改一个点的权值</p><p>根据其编号直接在数据结构中修改就行了。</p><p>2、修改点u和点v的路径上的权值</p><p>（1）若u和v在同一条重链上</p><p>直接用数据结构修改pos[u]至pos[v]间的值。</p><p>（2）若u和v不在同一条重链上</p><p>一边进行修改，一边将u和v往同一条重链上靠，然后就变成了情况（1）。</p><p>查询操作</p><p>查询操作的分析过程同修改操作</p><p>题目不同，选用不同的数据结构来维护值，通常有线段树和splay</p><details class="code"><summary>展开代码 · 143 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#define inf 0x7fffffff
+#define N 30005 
+#define M 60005
+using namespace std;
+int n,q,cnt,sz;
+int v[N],dep[N],size[N],head[N],fa[N];
+int pos[N],bl[N];
+struct data{int to,next;}e[M];
+struct seg{int l,r,mx,sum;}t[100005];
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=head[v];head[v]=cnt;
+}
+void ini()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;n;i++)
+    {
+		int x,y;
+		scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+		insert(x,y);
+	}
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;v[i]);
+}
+void dfs1(int x)
+{
+    size[x]=1;
+    for(int i=head[x];i;i=e[i].next)
+    {
+        if(e[i].to==fa[x])continue;
+        dep[e[i].to]=dep[x]+1;
+        fa[e[i].to]=x;
+        dfs1(e[i].to);
+        size[x]+=size[e[i].to];
+    }
+}
+void dfs2(int x,int chain)
+{
+    int k=0;sz++;
+    pos[x]=sz;//分配x结点在线段树中的编号
+	bl[x]=chain;
+    for(int i=head[x];i;i=e[i].next)
+        if(dep[e[i].to]&gt;dep[x]&amp;&amp;size[e[i].to]&gt;size[k])
+            k=e[i].to;//选择子树最大的儿子继承重链
+    if(k==0)return;
+    dfs2(k,chain);
+    for(int i=head[x];i;i=e[i].next)
+        if(dep[e[i].to]&gt;dep[x]&amp;&amp;k!=e[i].to)
+            dfs2(e[i].to,e[i].to);//其余儿子新开重链
+}
+void build(int k,int l,int r)//建线段树
+{
+    t[k].l=l;t[k].r=r;
+    if(l==r)return;
+    int mid=(l+r)&gt;&gt;1;
+    build(k&lt;&lt;1,l,mid);
+    build(k&lt;&lt;1|1,mid+1,r);
+}
+void change(int k,int x,int y)//线段树单点修改
+{
+    int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+    if(l==r){t[k].sum=t[k].mx=y;return;}
+    if(x&lt;=mid)change(k&lt;&lt;1,x,y);
+    else change(k&lt;&lt;1|1,x,y);
+    t[k].sum=t[k&lt;&lt;1].sum+t[k&lt;&lt;1|1].sum;
+    t[k].mx=max(t[k&lt;&lt;1].mx,t[k&lt;&lt;1|1].mx);
+}
+int querysum(int k,int x,int y)//线段树区间求和
+{
+    int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+    if(l==x&amp;&amp;y==r)return t[k].sum;
+    if(y&lt;=mid)return querysum(k&lt;&lt;1,x,y);
+    else if(x&gt;mid)return querysum(k&lt;&lt;1|1,x,y);
+    else {return querysum(k&lt;&lt;1,x,mid)+querysum(k&lt;&lt;1|1,mid+1,y);}
+}
+int querymx(int k,int x,int y)//线段树区间求最大值
+{
+	
+    int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+    if(l==x&amp;&amp;y==r)return t[k].mx;
+    if(y&lt;=mid)return querymx(k&lt;&lt;1,x,y);
+    else if(x&gt;mid)return querymx(k&lt;&lt;1|1,x,y);
+    else {return max(querymx(k&lt;&lt;1,x,mid),querymx(k&lt;&lt;1|1,mid+1,y));}
+}
+int solvesum(int x,int y)
+{
+	int sum=0;
+    while(bl[x]!=bl[y])
+    {
+		if(dep[bl[x]]&lt;dep[bl[y]])swap(x,y);
+		sum+=querysum(1,pos[bl[x]],pos[x]);
+		x=fa[bl[x]];
+	}
+	if(pos[x]&gt;pos[y])swap(x,y);
+	sum+=querysum(1,pos[x],pos[y]);
+    return sum;
+}
+int solvemx(int x,int y)
+{
+	int mx=-inf;
+    while(bl[x]!=bl[y])
+    {
+		if(dep[bl[x]]&lt;dep[bl[y]])swap(x,y);
+		mx=max(mx,querymx(1,pos[bl[x]],pos[x]));
+		x=fa[bl[x]];
+	}
+	if(pos[x]&gt;pos[y])swap(x,y);
+	mx=max(mx,querymx(1,pos[x],pos[y]));
+    return mx;
+}
+void solve()
+{
+    build(1,1,n);
+    for(int i=1;i&lt;=n;i++)
+        change(1,pos[i],v[i]);
+    scanf(&quot;%d&quot;,&amp;q);
+	char ch[10];
+    for(int i=1;i&lt;=q;i++) 
+    {
+        int x,y;scanf(&quot;%s%d%d&quot;,ch,&amp;x,&amp;y);
+        if(ch[0]==&#x27;C&#x27;){v[x]=y;change(1,pos[x],y);}
+        else
+        {
+            if(ch[1]==&#x27;M&#x27;)
+               printf(&quot;%d\n&quot;,solvemx(x,y));
+            else
+                printf(&quot;%d\n&quot;,solvesum(x,y));
+        }
+    }
+}
+int main()
+{
+    ini();
+    dfs1(1);
+    dfs2(1,1);
+	solve();
+    return 0;
+}</code></pre></details><p>2014.8.7 *1</p><p>2015.2.5 *1</p><p>link cut tree 也很短啊</p><p>而且十分优美</p><p>动态树可以维护一个动态的森林，支持树的合并（两棵合并成一棵），分离（把某个点和它父亲点分开），动态LCA，树上的点权和边权维护、查询（单点或者树上的一条路径），换根。</p><p>推荐杨哲的集训队作业：</p><p>《动态树的基本操作介绍以及相关证明》</p><details class="code"><summary>展开代码 · 120 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;complex&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,top;
+int fa[30005],c[30005][2],u[30005],v[30005],q[30005];
+ll w[30005],sum[30005],mx[30005];
+bool rev[30005];
+bool isroot(int x)
+{
+	return c[fa[x]][0]!=x&amp;&amp;c[fa[x]][1]!=x;
+}
+void update(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	sum[x]=sum[l]+sum[r]+w[x];
+	mx[x]=max(w[x],max(mx[l],mx[r]));
+}
+void pushdown(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	if(rev[x])
+	{
+		rev[x]^=1;rev[l]^=1;rev[r]^=1;
+		swap(c[x][0],c[x][1]);
+	}
+}
+void rotate(int x)
+{
+	int y=fa[x],z=fa[y],l,r;
+	l=(c[y][1]==x);r=l^1;
+	if(!isroot(y))c[z][c[z][1]==y]=x;
+	fa[c[x][r]]=y;fa[y]=x;fa[x]=z;
+	c[y][l]=c[x][r];c[x][r]=y;
+	update(y);update(x);
+}
+void splay(int x)
+{
+	q[++top]=x;
+	for(int i=x;!isroot(i);i=fa[i])
+		q[++top]=fa[i];
+	while(top)pushdown(q[top--]);
+	while(!isroot(x))
+	{
+		int y=fa[x],z=fa[y];
+		if(!isroot(y))
+		{
+			if(c[y][0]==x^c[z][0]==y)rotate(x);
+			else rotate(y);
+		}
+		rotate(x);
+	}
+}
+void access(int x)
+{
+	for(int t=0;x;t=x,x=fa[x])
+		splay(x),c[x][1]=t,update(x);
+}
+void makeroot(int x)
+{
+	access(x);splay(x);rev[x]^=1;
+}
+void link(int x,int y)
+{
+	makeroot(x);fa[x]=y;
+}
+void split(int x,int y)
+{
+	makeroot(x);access(y);splay(y);
+}
+int main()
+{
+	n=read();mx[0]=-inf;
+	for(int i=1;i&lt;n;i++)
+		u[i]=read(),v[i]=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		w[i]=read();
+		sum[i]=mx[i]=w[i];
+	}
+	for(int i=1;i&lt;n;i++)
+		link(u[i],v[i]);
+	m=read();
+	char ch[10];
+	int u,v;
+	while(m--)
+	{
+		scanf(&quot;%s&quot;,ch);
+		u=read();v=read();
+		if(ch[1]==&#x27;H&#x27;)
+		{
+			splay(u);
+			w[u]=v;
+			update(u);
+		}
+		if(ch[1]==&#x27;M&#x27;)
+			split(u,v),printf(&quot;%lld\n&quot;,mx[v]);
+		if(ch[1]==&#x27;S&#x27;)
+			split(u,v),printf(&quot;%lld\n&quot;,sum[v]);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 8</summary><div class="old" id="comment-7585"><strong>iamgqr</strong>
+<small>2017-07-13 13:05</small><p>活捉Menci大佬</p></div><div class="old" id="comment-4459"><strong>某</strong>
+<small>2016-08-04 20:29</small><p>学长第一个程序的t数组为啥开100000呢？开60000可以吗？。。。表示自己写了个开60000RE，开100000才过的</p><div class="old" id="comment-4462"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-08-05 16:58</small><p>线段树3倍以上比较稳妥</p></div></div><div class="old" id="comment-4087"><strong>ZLY</strong>
+<small>2016-04-29 10:43</small><p>黄学长，你第一个程序中这句话里的chain是什么意思void dfs2(int x,int chain)</p><div class="old" id="comment-4104"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-05-01 23:24</small><p>重链的链首标号</p><div class="old" id="comment-4109"><strong>ZLY</strong>
+<small>2016-05-02 14:18</small><p>谢谢黄学长</p></div></div></div><div class="old" id="comment-160"><strong>Nfluqpz</strong>
+<small>2014-04-08 02:03</small><p>学长教我树链剖分吧  T_T</p><div class="old" id="comment-162"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2014-04-08 10:40</small><p>哪个神犇卖萌</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2543" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

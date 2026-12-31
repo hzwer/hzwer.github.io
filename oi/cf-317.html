@@ -1,0 +1,362 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #188 (Div. 1) · CF317 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-317.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #188 (Div. 1) · CF317</h1><div class="muted">2015-06-22 · Codeforces · 博弈论 · 构造 · 深度搜索 · 状压动规</div><p class="muted"><a href="https://codeforces.com/contest/317">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Perfect Pair <a class="problem" href="https://codeforces.com/contest/317/problem/A">原题 ↗</a></h2><p>每次把小的那个变成两个的和，注意考虑负数</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll x,y,m,ans;
+int main()
+{
+    x=read();y=read();m=read();
+    while(1)
+    {
+        if(x&gt;=m||y&gt;=m)break;
+        if(x&lt;=0&amp;&amp;y&lt;=0){puts(&quot;-1&quot;);return 0;}        
+        if(x&gt;y)swap(x,y);
+        ll K=max(1LL,min(m-x,0-x)/y);
+        x+=y*K;
+        ans+=K;
+    }
+    cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="b">B. Ants <a class="problem" href="https://codeforces.com/contest/317/problem/B">原题 ↗</a></h2><p>蚂蚁的活动范围不太大，所以依然是暴力QAQ</p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,t;
+int mp[205][205];
+void dfs(int x,int y)
+{
+    int t=mp[x][y]/4;mp[x][y]%=4;
+    if(t==0)return;
+    mp[x+1][y]+=t;dfs(x+1,y);
+    mp[x-1][y]+=t;dfs(x-1,y);
+    mp[x][y+1]+=t;dfs(x,y+1);
+    mp[x][y-1]+=t;dfs(x,y-1);
+}
+int main()
+{
+    mp[70][70]=read();t=read();
+    dfs(70,70);
+    for(int i=1;i&lt;=t;i++)
+    {
+        int x=read(),y=read();
+        if(x&lt;-70||y&lt;-70||x&gt;70||y&gt;70)puts(&quot;0&quot;);
+        else printf(&quot;%d\n&quot;,mp[x+70][y+70]);
+    }
+    return 0;
+}</code></pre></details><h2 id="c">C. Balance <a class="problem" href="https://codeforces.com/contest/317/problem/C">原题 ↗</a></h2><p>每次从缺水的地方出发，找一条能送水过来的路径a-&gt;b，要保证a是路径上符合要求的第一个容器</p><p>运送量<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo>&#x0003D;</mo><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false">&#x00028;</mo><msub><mi>b</mi><mi>b</mi></msub><mo>&#x02212;</mo><msub><mi>a</mi><mi>b</mi></msub><mo>&#x0002C;</mo><msub><mi>a</mi><mi>a</mi></msub><mo>&#x02212;</mo><msub><mi>b</mi><mi>a</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math>，找n次</p><p>若没有容量限制，每次从b到a扫，找当前水量超过d的往b方向运</p><p>由于有容量限制，把d拆成d/2和d-d/2分两次运</p><p>运送次数2nL</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,v,m,top;
+int a[305],b[305];
+vector&lt;int&gt;e[305],q;
+struct edge{
+    int u,v,w;
+}ans[200005];
+bool vis[305];
+int findpath(int x)
+{
+    if(!vis[x])vis[x]=1;
+    else return 0;
+    q.push_back(x);
+    if(a[x]&gt;b[x])return 1;
+    for(int i=0;i&lt;e[x].size();i++)
+        if(findpath(e[x][i]))
+            return 1;
+    q.pop_back();
+    return 0;
+}
+int main()
+{
+    n=read();v=read();m=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;=n;i++)b[i]=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read();
+        e[u].push_back(v);
+        e[v].push_back(u);
+    }
+    for(int i=1;i&lt;=n;i++)
+        while(a[i]&lt;b[i])
+        {
+            memset(vis,0,sizeof(vis));
+            q.clear();
+            findpath(i);
+            if(q.empty()){puts(&quot;NO&quot;);return 0;}
+            int ed=q.back(),d=min(b[i]-a[i],a[ed]-b[ed]);
+            bool t[305]={},flag=1;
+            int d1=d/2,d2=d-d1;
+            while(flag&amp;&amp;d1)
+            {
+                flag=0;
+                for(int j=1;j&lt;q.size();j++)
+                    if(!t[q[j]]&amp;&amp;a[q[j]]&gt;=d1)
+                    {
+                        a[q[j]]-=d1,a[q[j-1]]+=d1;
+                        ans[++top]=(edge){q[j],q[j-1],d1};
+                        t[q[j]]=1;flag=1;
+                    }
+            }
+            flag=1;memset(t,0,sizeof(t));
+            while(flag)
+            {
+                flag=0;
+                for(int j=1;j&lt;q.size();j++)
+                    if(!t[q[j]]&amp;&amp;a[q[j]]&gt;=d2)
+                    {
+                        a[q[j]]-=d2,a[q[j-1]]+=d2;
+                        ans[++top]=(edge){q[j],q[j-1],d2};
+                        t[q[j]]=1;flag=1;
+                    }
+            }
+        }
+    for(int i=1;i&lt;=n;i++)
+        if(a[i]!=b[i])
+        {
+            puts(&quot;NO&quot;);return 0;
+        }
+    printf(&quot;%d\n&quot;,top);
+    for(int i=1;i&lt;=top;i++)
+        printf(&quot;%d %d %d\n&quot;,ans[i].u,ans[i].v,ans[i].w);
+    return 0;
+}</code></pre></details><h2 id="d">D. Game with Powers <a class="problem" href="https://codeforces.com/contest/317/problem/D">原题 ↗</a></h2><p>状压+爆搜得出个数为1-30的sg值</p><p>然后把不同底数的sg值异或一下</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,K,ans;
+bool mark[100005];
+int sg[]={0,1,2,1,4,3,2,1,5,6,2,1,8,7,5,9,8,7,3,4,7,4,2,1,10,9,3,6,11,12};
+//map&lt;int,int&gt;sg;
+/*int pre(int x)
+{
+    if(sg[x])return sg[x]-1;
+    bool mark[15];for(int i=0;i&lt;13;i++)mark[i]=0;
+    for(int i=1;(1&lt;&lt;(i-1))&lt;=x;i++)
+        if(x&amp;(1&lt;&lt;(i-1)))
+        {
+            int t=x;
+            for(int k=i;k&lt;30;k+=i)
+                if((1&lt;&lt;(k-1))&amp;t)t^=(1&lt;&lt;(k-1));
+            mark[pre(t)]=1;
+        }
+    for(int i=0;i&lt;13;i++)
+        if(!mark[i])
+        {
+            sg[x]=i+1;
+            return i;
+        }
+    return 14;
+    }
+*/
+int main()
+{
+    //for(int i=0;i&lt;30;i++)cout&lt;&lt;pre((1&lt;&lt;i)-1)&lt;&lt;&#x27; &#x27;;
+    n=read();m=(int)sqrt(n);K=n;
+    for(int i=2;i&lt;=m;i++)
+        if(!mark[i])
+        {
+            ll k=i,t=0;
+            while(k&lt;=n)
+            {
+                K--;t++;
+                if(k&lt;=m)mark[k]=1;
+                k*=i;
+            }
+            ans^=sg[t];
+        }
+    if(K&amp;1)ans^=1;
+    if(ans)puts(&quot;Vasya&quot;);
+    else puts(&quot;Petya&quot;);
+    return 0;
+}</code></pre></details><h2 id="e">E. Princess and Her Shadow <a class="problem" href="https://codeforces.com/contest/317/problem/E">原题 ↗</a></h2><p>拉出小树林再找一棵边界上的树把影子卡住</p><p>说起来简单QAQ</p><p>第一步不断走到影子的最短路，后面的就分类讨论</p><details class="code"><summary>展开代码 · 122 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 100000000
+#define ll long long
+#define in(x,y) (0&lt;=x&amp;&amp;x&lt;=300&amp;&amp;0&lt;=y&amp;&amp;y&lt;=300)
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int sx,sy,tx,ty,n;
+int xx[]={1,0,0,-1},yy[]={0,1,-1,0};
+char c[]={&#x27;R&#x27;,&#x27;U&#x27;,&#x27;D&#x27;,&#x27;L&#x27;};
+struct data{
+    int x,y;
+}a[405],P[4],L,R,U,D,q[100005];
+int dir[100005],from[100005];
+vector&lt;int&gt;p;
+bool vis[305][305],mp[305][305];
+bool bfs()
+{
+    int head=0,tail=1;
+    q[0]=(data){sx,sy};vis[sx][sy]=1;
+    while(head!=tail)
+    {
+        int x=q[head].x,y=q[head].y;
+        for(int k=0;k&lt;4;k++)
+        {
+            int nx=x+xx[k],ny=y+yy[k];
+            if(in(nx,ny)&amp;&amp;!vis[nx][ny])
+            {
+                q[tail]=(data){nx,ny};vis[nx][ny]=1;
+                dir[tail]=k;from[tail]=head;
+                if(nx==tx&amp;&amp;ny==ty)
+                {
+                    p.clear();
+                    for(;tail;tail=from[tail])
+                        p.push_back(dir[tail]);
+                    reverse(p.begin(),p.end());
+                    return 1;
+                }
+                tail++;
+            }
+        }
+        head++;
+    }
+    return 0;
+}
+bool move(int k)
+{
+    sx+=xx[k];sy+=yy[k];
+    tx+=xx[k];ty+=yy[k];
+    putchar(c[k]);
+    if(in(tx,ty)&amp;&amp;mp[tx][ty])
+    {
+        tx-=xx[k];ty-=yy[k];
+        return 0;
+    }
+    return 1;
+}
+void pre()
+{
+    while((0&lt;=sx&amp;&amp;sx&lt;=300)||(0&lt;=tx&amp;&amp;tx&lt;=300))move(0);
+    while((0&lt;=sy&amp;&amp;sy&lt;=300)||(0&lt;=ty&amp;&amp;ty&lt;=300))move(1);
+}
+void ud(int d)
+{
+    pre();
+    while((d==2&amp;&amp;0&lt;=ty)||(d==1&amp;&amp;ty&lt;=300))move(d);
+    while(tx!=P[d].x)move(tx&lt;P[d].x?0:3);
+    while(sy!=ty)move(3-d);
+}
+void lr(int d)
+{
+    pre();
+    while((d==3&amp;&amp;0&lt;=tx)||(d==0&amp;&amp;tx&lt;=300))move(d);
+    while(ty!=P[d].y)move(ty&lt;P[d].y?1:2);
+    while(sx!=tx)move(3-d);
+}
+void solve()
+{
+    if(!n||!bfs()){puts(&quot;-1&quot;);return;}
+    for(int i=0;i&lt;p.size();i++)
+    {
+        if(move(p[i]))p.push_back(p[i]);
+        if(sx==tx&amp;&amp;sy==ty)return;
+        if(!in(sx,sy))break;
+    }
+    if(sy&lt;ty)ud(2);
+    if(sy&gt;ty)ud(1);
+    if(sx&lt;tx)lr(3);
+    if(sx&gt;tx)lr(0);
+}
+int main()
+{
+    sx=read();sy=read();tx=read();ty=read();n=read();
+    sx+=150;sy+=150;tx+=150;ty+=150;
+    int x,y;
+    L.x=D.y=inf;R.x=U.y=-inf;
+    for(int i=1;i&lt;=n;i++)
+    {
+        x=read()+150;y=read()+150;
+        if(x&lt;L.x)L=(data){x,y};
+        if(x&gt;R.x)R=(data){x,y};
+        if(y&lt;D.y)D=(data){x,y};
+        if(y&gt;U.y)U=(data){x,y};
+        mp[x][y]=vis[x][y]=1;
+    }
+    P[0]=R;P[1]=U;P[2]=D;P[3]=L;
+    solve();
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-317" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

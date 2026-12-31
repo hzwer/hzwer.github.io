@@ -1,0 +1,185 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2333」[SCOI2011] 棘手的操作 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5780.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2333」[SCOI2011] 棘手的操作</h1><div class="muted">2014-12-23 · 题解 · STL · 可并堆</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>离线+线段树。。。？？</p><p>不我怎么弱当然只会直接模拟。。。</p><p>给连通块增加一个值以及合并连通块，维护最大值</p><p>我们需要一个手写的可并堆，斜堆极好。。。</p><p>然后还要维护全局最大值，支持修改结点。。。</p><p>唔再来个可并堆也行，因为我比较偷懒，所以用了个set</p><p>其实用pb_ds的配对堆似乎更优越</p><p>U 找到x，y所在堆的堆顶，较小的从set中删除，合并两个堆</p><p>A1 处理x祖先的标记，把x所在堆顶删出set，把x从堆中取出，加完v再放进去，堆顶放入set</p><p>A2 x所在堆顶删出set，堆顶打标记，改权值后放回set</p><p>A3 开个变量存起来TAT</p><p>F1 处理x祖先的标记，输出</p><p>F2 输出x所在堆顶</p><p>F3 输出set中最大值</p><p>嘴巴上AC果然简单。。。</p><p>嫌我写的太sb的话大家还是看pyc神犇的blog吧</p><p>我会告诉你我对拍半天的错误数据是。。。？如下</p><p>input</p><p>2</p><p>0 0</p><p>3</p><p>U 1 2</p><p>A1 1 -8</p><p>F3</p><p>output</p><p>0</p><p>。。。我负数乱做。。。跪烂了</p><p>顺便附sb的数据生成器</p><p>数据生成器</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+using namespace std;
+int read()
+{
+	int f=1,x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+string s1[4]={&quot;U&quot;,&quot;A1&quot;,&quot;A2&quot;,&quot;A3&quot;};
+string s2[3]={&quot;F1&quot;,&quot;F2&quot;,&quot;F3&quot;};
+int main()
+{
+	srand(time(0));
+	int n=10,m=5;
+	cout&lt;&lt;n&lt;&lt;endl;
+	for(int i=1;i&lt;=n;i++)cout&lt;&lt;0&lt;&lt;&#x27; &#x27;;cout&lt;&lt;endl;
+	cout&lt;&lt;5*m&lt;&lt;endl;
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=rand()%n+1,v=rand()%n+1;
+		string s=s1[rand()%4];
+		cout&lt;&lt;s&lt;&lt;&#x27; &#x27;;
+		if(s==&quot;U&quot;)cout&lt;&lt;u&lt;&lt;&#x27; &#x27;&lt;&lt;v;
+		else if(s!=&quot;A3&quot;)cout&lt;&lt;u&lt;&lt;&#x27; &#x27;&lt;&lt;-v;
+		else cout&lt;&lt;u;
+		cout&lt;&lt;endl;
+	}
+	for(int i=1;i&lt;=4*m;i++)
+	{
+		int u=rand()%n+1,v=rand()%n+1;
+		string s=s2[rand()%3];
+		cout&lt;&lt;s&lt;&lt;&#x27; &#x27;;
+		if(s!=&quot;F3&quot;)cout&lt;&lt;u;
+		cout&lt;&lt;endl;
+	}
+	return 0;
+}</code></pre></details><p>代码。。。</p><details class="code"><summary>展开代码 · 122 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define inf 1000000000
+using namespace std;
+int read()
+{
+	int f=1,x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,Q,overadd;
+int a[300005];
+multiset&lt;int&gt; st;
+void erase(int x)
+{
+	st.erase(st.find(x));
+}
+void insert(int x)
+{
+	st.insert(x);
+}
+struct Sheap{
+	int ls[300005],rs[300005],fa[300005];
+	int tag[300005],v[300005],q[300005];
+	int tot;
+	int find(int x){
+		while(fa[x])x=fa[x];
+		return x;
+	}
+	void pushdown(int k){
+		if(!tag[k])return;
+		int t=tag[k],l=ls[k],r=rs[k];
+		tag[k]=0;
+		if(l)tag[l]+=t,v[l]+=t;
+		if(r)tag[r]+=t,v[r]+=t;
+	}
+	void solvetag(int x){
+		while(x)q[++tot]=x,x=fa[x]; 
+		while(tot)pushdown(q[tot--]);
+	}
+	int top(int x){
+		return v[find(x)];
+	}
+	int merge(int x,int y){
+		if(!x||!y)return x+y;
+		if(v[x]&lt;v[y])swap(x,y);
+		pushdown(x);
+		rs[x]=merge(rs[x],y);
+		fa[rs[x]]=x;
+		swap(ls[x],rs[x]);
+		return x;
+	}
+    int del(int x){
+		solvetag(x);
+		int t=merge(ls[x],rs[x]),f=fa[x];
+		ls[x]=rs[x]=fa[x]=0;
+		if(x==ls[f])ls[f]=t;
+		else rs[f]=t;
+		fa[t]=f;
+		return find(t);
+	}
+	void add(int x,int val){
+	    solvetag(x);
+		erase(v[find(x)]);
+		v[x]+=val;
+		insert(v[merge(x,del(x))]);
+	}
+	void heap_add(int x,int val){
+		int p=find(x);
+		tag[p]+=val;v[p]+=val;
+		erase(v[p]-val);insert(v[p]);
+	}
+	void addedge(int x,int y){
+		int t1=find(x),t2=find(y);
+		if(t1!=t2)
+		{
+			if(merge(t1,t2)==t1)st.erase(st.find(v[t2]));
+			else st.erase(st.find(v[t1]));
+		}
+	}
+}q;
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=n;i++)q.v[i]=a[i];
+	for(int i=1;i&lt;=n;i++)st.insert(a[i]);
+	Q=read();
+	char ch[3];int x,v;
+	while(Q--)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		if(ch[1]==&#x27;A&#x27;){
+			if(ch[2]==&#x27;1&#x27;)
+				x=read(),v=read(),q.add(x,v);
+			if(ch[2]==&#x27;2&#x27;)
+				x=read(),v=read(),q.heap_add(x,v);
+			if(ch[2]==&#x27;3&#x27;)
+				x=read(),overadd+=x;
+		}		
+		else if(ch[1]==&#x27;F&#x27;){
+			if(ch[2]==&#x27;1&#x27;)
+			{
+				x=read();q.solvetag(x);
+				printf(&quot;%d\n&quot;,q.v[x]+overadd);
+			}
+			if(ch[2]==&#x27;2&#x27;)
+				x=read(),printf(&quot;%d\n&quot;,q.top(x)+overadd);
+			if(ch[2]==&#x27;3&#x27;)
+				printf(&quot;%d\n&quot;,*--st.find(inf)+overadd);
+		}
+		else x=read(),v=read(),q.addedge(x,v);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 7</summary><div class="old" id="comment-4208"><strong>wjyi</strong>
+<small>2016-05-31 17:56</small><p>这个左偏树为什么不记录深度啊，代码里直接交换了左右子树</p><div class="old" id="comment-4209"><strong>AliceWang</strong>
+<small>2016-05-31 18:48</small><p>这个并不是左偏树，而是斜堆</p><div class="old" id="comment-4210"><strong>wjyi</strong>
+<small>2016-05-31 20:34</small><p>(⊙v⊙)嗯，谢谢</p></div></div></div><div class="old" id="comment-3709"><strong>czk</strong>
+<small>2016-02-24 14:14</small><p>左偏树这样一直网上找根复杂度不会爆炸吗？</p><div class="old" id="comment-3768"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-03-06 00:42</small><p>左偏树可以认为一直保持着不错的平衡，那么深度就是logn的</p><div class="old" id="comment-4618"><strong>mektpoy</strong>
+<small>2016-08-31 19:02</small><p>左偏树和斜堆的深度都是最坏O(n)的</p></div></div></div><div class="old" id="comment-2143"><strong>LYK</strong>
+<small>2015-04-30 13:17</small><p>实测61行是没有必要的(然而时间并没有快多少）</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5780" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

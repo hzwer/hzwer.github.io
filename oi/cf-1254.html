@@ -1,0 +1,237 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #601 (Div. 1) · CF1254 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-1254.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #601 (Div. 1) · CF1254</h1><div class="muted">2019-11-20 · Codeforces · 几何 · 构造 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/1254">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b2">B2</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. Feeding Chicken <a class="problem" href="https://codeforces.com/contest/1254/problem/A">原题 ↗</a></h2><p>记 R 的数量是 tot 个，则有 tot % k 只鸡的地盘是 tot / k + 1, 其它是 tot / k，蛇形对方格进行染色，把连续的若干个 R 以及它们之间的方格染成一个颜色</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+int n, m, k;
+char ch[105][105];
+int ans[105][105];
+int num[105];
+char t[105];
+int main()
+{
+    for(int i = 1; i &lt;= 26; i++)
+        t[i + 10] = (i - 1) + &#x27;a&#x27;;
+    for(int i = 1; i &lt;= 26; i++)
+        t[i + 36] = (i - 1) + &#x27;A&#x27;;
+    for(int i = 1; i &lt;= 10; i++)
+        t[i] = &#x27;0&#x27; + i - 1;
+    T = read();
+    while(T--)
+    {
+        n = read(); m = read(); k = read();
+        int tot = 0;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            scanf(&quot;%s&quot;, ch[i] + 1);
+            for(int j = 1; j &lt;= m; j++)
+                if(ch[i][j] == &#x27;R&#x27;)
+                    tot++;
+        }
+        int p = tot / k, q = tot % k;
+        for(int i = 1; i &lt;= k; i++)
+            if(i &lt;= q)
+                num[i] = p + 1;
+            else num[i] = p;
+        int now = 1;
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= m; j++)
+            {
+                int k = j;
+                if(i &amp; 1)
+                    k = m - j + 1;
+                if(ch[i][k] == &#x27;R&#x27;)
+                {
+                    if(num[now] == 0)
+                        now++;
+                    num[now]--;
+                }
+                ans[i][k] = now;
+            }
+        for(int i = 1; i &lt;= n; i++)
+        {
+            for(int j = 1; j &lt;= m; j++)
+                cout &lt;&lt; t[ans[i][j]];
+            cout &lt;&lt; endl;
+        }        
+    }
+    return 0;
+}</code></pre></details><h2 id="b2">B2. Send Boxes to Alice (Hard Version) <a class="problem" href="https://codeforces.com/contest/1254/problem/B2">原题 ↗</a></h2><p>求和，枚举和的所有质因子 p，从左到右依次贪心，每个箱子里的巧克力数调整为最近的一个 p 的倍数，差的部分从下一个箱子拿</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 9000000000000000000LL
+#define mod 1000000007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+ll tot, mn;
+ll a[1000005], b[1000005];
+bool mark[1000005];
+void cal(ll x)
+{
+    if(x == 1)return;
+    ll ans = 0;
+    for(int i = 1; i &lt;= n; i++)
+        b[i] = a[i];
+    for(int i = 1; i &lt;= n; i++)
+    {
+        ll t = b[i] % x;
+        if(t &gt; abs(t - x))
+            t = t - x;
+        b[i + 1] += t;
+        ans += abs(t);
+    }
+    if(ans &gt;= mn)
+        return;
+    mn = min(mn, ans);
+}
+int main()
+{
+    mn = inf;
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+    {
+        a[i] = read();
+        tot += a[i];
+    }
+    if(tot == 1)
+    {
+        puts(&quot;-1&quot;);
+        return 0;
+    }
+    for(int i = 2; i &lt;= sqrt(tot); i++)
+        if(tot % i == 0)
+        {
+            cal(i);
+            while(tot % i ==0)
+                tot /= i;
+        }
+    cal(tot);        
+    cout &lt;&lt; mn &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="c">C. Point Ordering <a class="problem" href="https://codeforces.com/contest/1254/problem/C">原题 ↗</a></h2><p>难得见到计算几何题。把 1 看作原点，先找出 1 逆时针方向的下一个点，做法是先选一个弦，通过询问 2，不断找出弦逆时针方向的点 y，把 1，y 看作新的弦。</p><p>接下来以 1，y 为底边，询问以其它所有点为第三个顶点的三角形面积，逆时针看，这些三角形的面积是先递增后递减的。面积最大的那个三角形顶点向 1 连边，再次用询问 2，判断其它所有点在这个弦的哪个方向。分开这两部分的点后，各自按面积排序，就能找出所有的点顺序。</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 9000000000000000000LL
+#define mod 1000000007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+ll s[1005];
+vector&lt;int&gt;v1, v2;
+bool cmp1(int x, int y)
+{
+    return s[x] &lt; s[y];
+}
+bool cmp2(int x, int y)
+{
+    return s[x] &gt; s[y];
+}
+int main()
+{
+    n = read();
+    int x = 1, y = 2;
+    for(int i = 3; i &lt;= n; i++)
+    {
+        cout &lt;&lt; 2 &lt;&lt;&#x27; &#x27;&lt;&lt; x &lt;&lt;&#x27; &#x27;&lt;&lt; y &lt;&lt;&#x27; &#x27;&lt;&lt; i &lt;&lt;endl;
+        fflush(stdout);
+        ll ans = read();
+        if(ans &lt; 0)
+            y = i;
+    }
+    // cout &lt;&lt; &#x27;y&#x27; &lt;&lt;&#x27; &#x27;&lt;&lt; y &lt;&lt; endl;
+    int mx = 0;
+    for(int i = 2; i &lt;= n; i++)
+        if(i != y)
+        {
+            cout &lt;&lt; 1 &lt;&lt;&#x27; &#x27;&lt;&lt;x&lt;&lt;&#x27; &#x27;&lt;&lt;y&lt;&lt;&#x27; &#x27;&lt;&lt;i&lt;&lt;endl;
+            fflush(stdout);
+            s[i] = read();
+            if(s[i] &gt; s[mx])
+                mx = i;
+        }
+    // cout &lt;&lt; &quot;mx&quot; &lt;&lt;&#x27; &#x27;&lt;&lt; mx &lt;&lt; endl;
+    for(int i = 2; i &lt;= n; i++)
+        if(i != mx)
+        {
+            cout &lt;&lt; 2 &lt;&lt;&#x27; &#x27;&lt;&lt;x&lt;&lt;&#x27; &#x27;&lt;&lt;mx&lt;&lt;&#x27; &#x27;&lt;&lt;i&lt;&lt;endl;
+            fflush(stdout);
+            ll ans = read();
+            if(ans &gt;= 0)
+                v2.push_back(i);
+            else v1.push_back(i);
+        }
+    cout &lt;&lt; 0 &lt;&lt;&#x27; &#x27;&lt;&lt;1 &lt;&lt;&#x27; &#x27;;
+    sort(v1.begin(), v1.end(), cmp1);
+    sort(v2.begin(), v2.end(), cmp2);
+    for(int i = 0; i &lt; v1.size(); i++)
+        cout &lt;&lt; v1[i] &lt;&lt;&#x27; &#x27;;
+    cout &lt;&lt; mx &lt;&lt;&#x27; &#x27;;
+    for(int i = 0; i &lt; v2.size(); i++)
+        cout &lt;&lt; v2[i] &lt;&lt;&#x27; &#x27;;
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-1254" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,251 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #599 (Div. 1) · CF1242 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-1242.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #599 (Div. 1) · CF1242</h1><div class="muted">2019-11-08 · Codeforces · 广度搜索 · 最大公约数与最小公倍数 · 状压动规</div><p class="muted"><a href="https://codeforces.com/contest/1242">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. Tile Painting <a class="problem" href="https://codeforces.com/contest/1242/problem/A">原题 ↗</a></h2><p>对 n 做因式分解，如果 n 有超过一个质因数 t，则答案是 1，否则答案是 t。</p><p>因为两个质因数求 gcd 以后是 1，则 ax + by 可以把所有格子染上。</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll n, t = -1;
+int main()
+{
+    n = read();
+    if(n == 1)
+    {
+        cout &lt;&lt; 1 &lt;&lt; endl;
+        return 0;
+    }
+    ll ans = n;
+    for(int i = 2; i &lt;= 1000000; i++)
+        if(n % i == 0)
+        {
+            while(n % i == 0)
+                n /= i;
+            t = i;
+            break;
+        }
+    if(n != 1)
+    {
+        if(t == -1)
+            cout &lt;&lt; n &lt;&lt; endl;
+        else cout &lt;&lt; 1 &lt;&lt; endl;
+    }
+    else
+        cout &lt;&lt; t &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="b">B. 0-1 MST <a class="problem" href="https://codeforces.com/contest/1242/problem/B">原题 ↗</a></h2><p>求补图的联通块个数，BZOJ 1098 原题。</p><p>维护一个 1 - n 的链表，表示有哪些点还没确定所在连通块。</p><p>从 1 - n 枚举点 x，用 bfs 把与 x 同一连通块的点找出来，每次 bfs 只需要考虑还在链表里的点，这样每一条边要不然在原图中，要不然不在原图中使得某个点的连通块确定，则复杂度不超过 n + m。</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,ans,cnt;
+struct edge{int to,nxt;}e[200005];
+int q[100005];
+int pre[100005],nxt[100005],last[100005];
+int belong[100005];
+bool vis[100005],t[100005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].nxt=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].nxt=last[v];last[v]=cnt;
+}
+void del(int x)
+{
+	int t=pre[x];
+	nxt[t]=nxt[x];
+	pre[nxt[x]]=t;
+}
+void bfs(int x)
+{
+	int head=0,tail=1;
+	q[0]=x;
+	while(head!=tail)
+    {
+        int now=q[head];head++;
+        for(int i=last[now];i;i=e[i].nxt)t[e[i].to]=1;
+        for(int i=nxt[0];i&lt;=n;i=nxt[i])
+            if(!t[i])
+                del(i),q[tail++]=i;
+        for(int i=last[now];i;i=e[i].nxt)t[e[i].to]=0;
+    }
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=0;i&lt;=n;i++)nxt[i]=i+1;
+	for(int i=1;i&lt;=n+1;i++)pre[i]=i-1;
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	for(int i=nxt[0];i&lt;=n;i=nxt[0])
+		del(i),ans++,bfs(i);
+	printf(&quot;%d\n&quot;,ans - 1);
+	return 0;
+}</code></pre></details><h2 id="c">C. Sum Balance <a class="problem" href="https://codeforces.com/contest/1242/problem/C">原题 ↗</a></h2><p>所有数字互不相同这一性质，保证每个数字都确定了一个所在的箱子。</p><p>如果我们从第一个箱子里拿出一个数，为了达到目标总和，需要补一个差值，把它从某个箱子里拿过来，接着就要考虑被拿出数的箱子，这样会形成一个置换的环。</p><p>即拿出某个数字，会推导出一个一些箱子的环。现在的问题是，能不能选若干个环，使得某个箱子恰好在一个环上。</p><p>考虑 n &lt;= 15，第二步就用状压 dp 来解决，预处理是 O(n * k^2) 的，枚举子集 O(3^k)</p><details class="code"><summary>展开代码 · 120 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int k;
+int n[5005], a[20][5005];
+ll sum[20], S, tmp[20];
+bool f[100005], g[100005];
+int ansc[100005][20], ansp[100005][20];
+int c[20], p[20];
+int first;
+bool mark[20], flag;
+map&lt;int, int&gt; mp;
+int pre[100005];
+void dfs(int x)
+{
+    int m = S - tmp[x];
+    int t = mp[m];
+    c[t] = m;
+    p[t] = x;
+    if(m == first)
+    {
+        flag = 1;
+        mark[t] = 1;
+        return;        
+    }
+    if(!t || mark[t])return;
+    mark[t] = 1;
+    tmp[t] -= m;
+    dfs(t);
+}
+int main()
+{
+    k = read();
+    for(int i = 1; i &lt;= k; i++)
+    {
+        n[i] = read();
+        for(int j = 1; j &lt;= n[i]; j++)
+        {
+            a[i][j] = read();
+            sum[i] += a[i][j];
+            mp[a[i][j]] = i;
+        }
+        S += sum[i];
+    }
+    S /= k;
+    g[0] = 1;
+    for(int i = 1; i &lt;= k; i++)
+        for(int j = 1; j &lt;= n[i]; j++)
+        {
+            for(int p = 1; p &lt;= k; p++)
+                tmp[p] = sum[p];            
+            memset(mark, 0, sizeof(mark));
+            memset(p, 0, sizeof(p));
+            memset(c, 0, sizeof(c));
+            flag = 0;
+            first = a[i][j];
+            tmp[i] -= a[i][j];
+            dfs(i);
+            if(!flag)continue;                
+            int st = 0;
+            for(int l = 1; l &lt;= k; l++)
+                if(mark[l])st += (1 &lt;&lt; (l - 1));
+            for(int l = 1; l &lt;= k; l++)
+                ansc[st][l] = c[l], ansp[st][l] = p[l];
+            f[st] = 1;
+        }
+    for(int i = 1; i &lt; (1 &lt;&lt; k); i++)
+        for(int x = i; x; x = (x - 1) &amp; i)
+        {
+            if(f[x] &amp;&amp; g[i - x])
+            {
+                g[i] = 1;
+                pre[i] = i - x;
+                break;
+            }
+        }
+    if(!g[(1 &lt;&lt; k) - 1])
+    {
+        puts(&quot;No&quot;);
+        return 0;
+    }
+    else
+    {
+        memset(c, 0, sizeof(c));
+        memset(p ,0, sizeof(p));
+        puts(&quot;Yes&quot;);
+        int now = (1 &lt;&lt; k) - 1;
+        while(now)
+        {
+            int t = now - pre[now];
+            for(int i = 1; i &lt;= k; i++)
+                if(ansp[t][i])
+                    p[i] = ansp[t][i], c[i] = ansc[t][i];
+            now = pre[now];
+        }
+        for(int i = 1; i &lt;= k; i++)
+            cout &lt;&lt; c[i] &lt;&lt;&#x27; &#x27;&lt;&lt;p[i] &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-1242" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

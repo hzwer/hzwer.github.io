@@ -1,0 +1,198 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2548」[Ctsc2002] 灭鼠行动 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4013.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2548」[Ctsc2002] 灭鼠行动</h1><div class="muted">2014-08-06 · 题解 · 模拟</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>此题最大的难点在于。。。网络上下的数据第7个点数据有误，答案似乎是22</p><p>妈蛋坑我多久!</p><p>而且要非常机智的先处理炸弹，再处理繁殖，因为有可能某时刻出生的小老鼠被变性了</p><p>其余没什么坑点吧。。注意一下眩晕的老鼠不能开始繁殖，两只繁殖完的老鼠如果一次移</p><p>动后仍然在一起且这个格子没有其他老鼠就可以繁殖，而不是两只在原地不停繁殖</p><p>这题似乎比杀蚂蚁还水点？</p><details class="code"><summary>展开代码 · 185 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;cstring&gt;
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int bin[4]={1,2,4,8};
+int T,cur;
+int L,R,M,n;
+int tot,P,limit;
+int c[55][55],num[55][55];
+bool mark[55][55];
+int xx[4]={-1,0,1,0},yy[4]={0,1,0,-1};
+struct bomb
+{
+	int type,x,y,t;
+}b[105];int nowb;
+bool operator&lt;(bomb a,bomb b)
+{return a.t&lt;b.t;}
+struct mouse
+{
+	int x,y,dir,grow;
+	int breed,stu;
+	bool sex,dead,time;
+}m[105];
+inline int sqr(int x){return x*x;}
+void bomb1(bomb t)
+{
+	memset(mark,0,sizeof(mark));
+	for(int i=0;i&lt;4;i++)
+	{
+		int nx=t.x,ny=t.y,l=0;
+		mark[nx][ny]=1;
+		while(c[nx][ny]&amp;bin[i])
+		{
+			nx=nx+xx[i],ny=ny+yy[i];
+			l++;
+			if(l&gt;L)break;
+		    mark[nx][ny]=1;
+		}
+	}
+	for(int i=1;i&lt;=tot;i++)
+		if(mark[m[i].x][m[i].y])m[i].dead=1;
+}
+void bomb2(bomb t)
+{
+	for(int i=1;i&lt;=tot;i++)
+		if(sqr(m[i].x-t.x)+sqr(m[i].y-t.y)&lt;=R)
+		{
+			m[i].stu+=3;
+			if(m[i].breed&gt;cur)m[i].breed+=3;
+		}
+}
+void bomb3(bomb t)
+{
+    for(int i=1;i&lt;=tot;i++)
+		if(m[i].x==t.x&amp;&amp;m[i].y==t.y)
+			m[i].dead=1;
+}
+void bomb4(bomb t)
+{
+	for(int i=1;i&lt;=tot;i++)
+		if(m[i].x==t.x&amp;&amp;m[i].y==t.y)
+			m[i].sex^=1;
+}
+void expose()
+{
+	bomb t=b[nowb+1];
+	while(t.t==cur)
+	{
+		nowb++;
+		if(t.type==1)bomb1(t);
+		if(t.type==2)bomb2(t);
+		if(t.type==3)bomb3(t);
+		if(t.type==4)bomb4(t);
+		t=b[nowb+1];
+	}
+}
+void act(mouse &amp;t)
+{
+	t.breed=-1;
+	int d=t.dir,now=c[t.x][t.y];
+	if(now&amp;bin[d])
+	{
+		t.x+=xx[d];t.y+=yy[d];
+		return;
+	}
+    int l=(d+3)%4,r=(d+1)%4,b=(d+2)%4;
+	if(now&amp;bin[b])now-=bin[b];
+	if(now==bin[l])t.dir=l;
+	else if(now==bin[l]+bin[r])
+	{
+		t.time^=1;
+		if(t.time)t.dir=l;
+		else t.dir=r;
+	}
+	else t.dir=r;
+}
+void breed()
+{
+	int top=0;
+	for(int i=1;i&lt;=tot;i++)
+		if(!m[i].dead)m[++top]=m[i];
+	tot=top;
+	memset(num,0,sizeof(num));
+	for(int i=1;i&lt;=tot;i++)
+	{
+		num[m[i].x][m[i].y]++;
+	}
+	for(int i=1;i&lt;=tot;i++)
+		if(!m[i].stu&amp;&amp;m[i].breed==-1&amp;&amp;num[m[i].x][m[i].y]==2&amp;&amp;!m[i].sex&amp;&amp;!m[i].grow)
+			for(int j=1;j&lt;=tot;j++)
+			    if(!m[j].stu&amp;&amp;m[i].x==m[j].x&amp;&amp;m[i].y==m[j].y&amp;&amp;m[j].sex&amp;&amp;!m[j].grow)
+				{
+					m[i].stu+=3;m[j].stu+=3;
+					m[i].breed=cur+2;m[j].breed=cur+2;
+					break;
+				}
+	for(int i=1;i&lt;=tot;i++)
+		if(m[i].breed==cur&amp;&amp;m[i].sex)
+			for(int k=0;k&lt;4;k++)
+				if(bin[k]&amp;c[m[i].x][m[i].y])
+				{
+					tot++;
+					m[tot].x=m[i].x;m[tot].y=m[i].y;
+					m[tot].dead=m[tot].time=0;
+					m[tot].dir=k;
+					m[tot].stu=0;m[tot].breed=-1;m[tot].grow=5;
+					if(k==0||k==2)m[tot].sex=0;
+					else m[tot].sex=1;
+				}
+}
+int main()
+{
+	char ch[5];
+	L=read();R=read();M=read();n=read();R=R*R;
+	for(int i=1;i&lt;=M;i++)
+		for(int j=1;j&lt;=n;j++)
+			c[i][j]=read();
+	tot=read();
+	for(int i=1;i&lt;=tot;i++)
+	{
+		m[i].x=read(),m[i].y=read();
+		scanf(&quot;%s&quot;,ch);
+		if(ch[0]==&#x27;N&#x27;)m[i].dir=0;if(ch[0]==&#x27;E&#x27;)m[i].dir=1;
+		if(ch[0]==&#x27;S&#x27;)m[i].dir=2;if(ch[0]==&#x27;W&#x27;)m[i].dir=3;
+		scanf(&quot;%s&quot;,ch);
+		if(ch[0]==&#x27;Y&#x27;)m[i].sex=1;
+		m[i].breed=-1;
+	}
+	P=read();limit=read();
+	for(int i=1;i&lt;=P;i++)
+	{
+		b[i].type=read();b[i].t=read();b[i].x=read();b[i].y=read();
+		if(b[i].type==3)b[i].t+=3;
+	}
+	sort(b+1,b+P+1);
+	T=read();
+	for(cur=0;cur&lt;=T;cur++)
+	{
+		expose();
+		breed();
+		if(tot&gt;limit){puts(&quot;-1&quot;);return 0;}
+		if(cur!=T)
+			for(int i=1;i&lt;=tot;i++)
+			{
+				if(m[i].stu)m[i].stu--;
+				else 
+				{
+					act(m[i]);
+					if(!m[i].stu&amp;&amp;m[i].grow)
+						m[i].grow--;
+				}
+			}
+	}
+	printf(&quot;%d\n&quot;,tot);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4013" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

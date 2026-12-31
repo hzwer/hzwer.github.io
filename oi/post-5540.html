@@ -1,0 +1,199 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「hdu5002」Tree · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5540.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「hdu5002」Tree</h1><div class="muted">2014-12-13 · 题解 · link cut tree</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>1：删边加边</p><p>2：路径修改</p><p>3：路径加</p><p>4：询问路径次大值及其个数</p><p>为了实现4操作，对每个节点维护最大值与次大值及个数，记为mx1,mx2,c1,c2，设x的值为v</p><p>比如往节点x加入c个值为val的数，用 solve(x,val,c) 处理</p><p>则应分四种情况维护x的信息</p><p>if(val&gt;mx1[x])mx2[x]=mx1[x],mx1[x]=val,c2[x]=c1[x],c1[x]=c;</p><p>else if(val==mx1[x])c1[x]+=c;</p><p>else if(val&gt;mx2[x])mx2[x]=val,c2[x]=c;</p><p>else if(val==mx2[x])c2[x]+=c;</p><p>设其左右儿子为l，r在update时只需要</p><p>清空x的信息</p><p>solve(x,v[x],1);</p><p>solve(x,mx1[l],c1[l]),solve(x,mx2[l],c2[l]);</p><p>solve(x,mx1[r],c1[r]),solve(x,mx2[r],c2[r]);</p><p>这样写应该会比较清楚</p><details class="code"><summary>展开代码 · 186 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 2000000000
+#define ll long long 
+#define N 100005
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+int n,m,top;
+int q[N];
+int c[N][2],fa[N],v[N];
+int mx1[N],mx2[N],c1[N],c2[N],size[N];
+int ta[N],tc[N];
+bool rev[N];
+void solve(int x,int val,int c)
+{
+	if(val&gt;mx1[x])mx2[x]=mx1[x],mx1[x]=val,c2[x]=c1[x],c1[x]=c;
+	else if(val==mx1[x])c1[x]+=c;
+	else if(val&gt;mx2[x])mx2[x]=val,c2[x]=c;
+	else if(val==mx2[x])c2[x]+=c;
+}
+void update(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	mx1[x]=mx2[x]=-inf;c1[x]=c2[x]=0;
+    solve(x,v[x],1);
+	if(l)solve(x,mx1[l],c1[l]),solve(x,mx2[l],c2[l]);
+	if(r)solve(x,mx1[r],c1[r]),solve(x,mx2[r],c2[r]);
+	size[x]=size[l]+size[r]+1;
+}
+void add(int y,int val)
+{
+	mx1[y]+=val;v[y]+=val;
+	if(mx2[y]!=-inf)mx2[y]+=val;
+	ta[y]+=val;
+}
+void change(int y,int val)
+{
+	mx1[y]=val;v[y]=val;c1[y]=size[y];
+	mx2[y]=-inf;c2[y]=0;
+    tc[y]=val;
+	if(ta[y])ta[y]=0;
+}
+void pushdown(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	if(rev[x])
+	{
+		rev[x]^=1;rev[l]^=1;rev[r]^=1;
+		swap(c[x][0],c[x][1]);
+	}
+	if(tc[x]!=-inf)
+	{
+		if(l)change(l,tc[x]);
+		if(r)change(r,tc[x]);
+		tc[x]=-inf;
+	}
+	if(ta[x])
+	{
+		if(l)add(l,ta[x]);
+		if(r)add(r,ta[x]);
+		ta[x]=0;
+	}
+}
+bool isroot(int x)
+{
+	return c[fa[x]][0]!=x&amp;&amp;c[fa[x]][1]!=x;
+}
+void rotate(int x)
+{
+	int y=fa[x],z=fa[y],l,r;
+	if(c[y][0]==x)l=0;else l=1;r=l^1;
+	if(!isroot(y))
+	{
+		if(c[z][0]==y)c[z][0]=x;else c[z][1]=x;
+	}
+	fa[x]=z;fa[y]=x;fa[c[x][r]]=y;
+	c[y][l]=c[x][r];c[x][r]=y;
+	update(y);update(x);
+}
+void splay(int x)
+{
+	top=0;q[++top]=x;
+	for(int i=x;!isroot(i);i=fa[i])
+		q[++top]=fa[i];
+	while(top)pushdown(q[top--]);
+	while(!isroot(x))
+	{
+		int y=fa[x],z=fa[y];
+		if(!isroot(y))
+		{
+			if(c[y][0]==x^c[z][0]==y)rotate(x);
+			else rotate(y);
+		}
+		rotate(x);
+	}
+}
+void access(int x)
+{
+	for(int t=0;x;t=x,x=fa[x])
+		splay(x),c[x][1]=t,update(x);
+}
+void makeroot(int x)
+{
+	access(x);splay(x);rev[x]^=1;
+}
+void link(int x,int y)
+{
+	makeroot(x);fa[x]=y;
+}
+void cut(int x,int y)
+{
+	makeroot(x);access(y);splay(y);
+	c[y][0]=fa[x]=0;update(y);
+}
+void query(int x,int y)
+{
+   makeroot(x);access(y);splay(y);
+	if(c1[y]==size[y])puts(&quot;ALL SAME&quot;);
+	else printf(&quot;%d %d\n&quot;,mx2[y],c2[y]);
+}
+int main()
+{
+	T=read();
+	for(int cas=1;cas&lt;=T;cas++)
+	{
+		printf(&quot;Case #%d:\n&quot;,cas);
+		n=read();m=read();
+		for(int i=1;i&lt;=n;i++)
+			v[i]=read();
+		for(int i=1;i&lt;=n;i++)
+		{
+			mx1[i]=v[i],c1[i]=1;
+			mx2[i]=-inf,c2[i]=0;
+			size[i]=1;
+		}
+		for(int i=1;i&lt;=n;i++)
+		{
+			fa[i]=c[i][0]=c[i][1]=0;
+			ta[i]=rev[i]=0;tc[i]=-inf;
+		}
+		for(int i=1;i&lt;n;i++)
+		{
+			int u=read(),v=read();
+			link(u,v);
+		}
+		int opt,x,y,a,b,d;
+	    while(m--)
+		{
+		    opt=read();
+			if(opt==1)
+			{
+				x=read();y=read();a=read();b=read();
+				cut(x,y);link(a,b);
+			}
+			else if(opt==2)
+			{
+				a=read();b=read();x=read();
+				makeroot(a);access(b);splay(b);
+				change(b,x);
+			}
+			else if(opt==3)
+			{
+				a=read();b=read();d=read();
+				makeroot(a);access(b);splay(b);
+				add(b,d);
+			}
+			else 
+			{
+				a=read();b=read();
+				query(a,b);
+			}
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5540" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

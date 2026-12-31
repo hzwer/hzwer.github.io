@@ -1,0 +1,391 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bayan 2012 - 2013 Elimination Round(ACM ICPC Rules, English statements) · CF241 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-241.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Bayan 2012 - 2013 Elimination Round(ACM ICPC Rules, English statements) · CF241</h1><div class="muted">2015-06-19 · Codeforces · 差分约束 · 模拟 · 深度搜索</div><p class="muted"><a href="https://codeforces.com/contest/241">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a><a href="#f">F</a></div>
+<div class="prose"><h2 id="a">A. Old Peykan <a class="problem" href="https://codeforces.com/contest/241/problem/A">原题 ↗</a></h2><p>贪心，如果到某个城市油不够的话，说明一定要在之前的某个城市加油，当然是选它们之中c最大的啦</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,K,ans;
+int c[1005],d[1005];
+int main()
+{
+    n=read();K=read();
+    for(int i=1;i&lt;=n;i++)d[i]=read();
+    for(int i=1;i&lt;=n;i++)c[i]=read();
+    int mx=0,now=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+        mx=max(mx,c[i]);
+        now+=c[i];
+        while(now&lt;d[i])now+=mx,ans+=K;
+        ans+=d[i];now-=d[i];
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="b">B. Friends <a class="problem" href="https://codeforces.com/contest/241/problem/B">原题 ↗</a></h2><p>这种问题显然按位考虑，排序+乱搞。。。</p><p>考虑到每一位时，对于前缀二进制相同的一段可以找到匹配的另一段，然后求两段之内两两xor和什么的</p><p>看了半天卓神代码似懂非懂。。。</p><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,D;
+int a[50005];
+ll ans,m,num[35][2];
+map&lt;int,int&gt;mp;
+ll cal(int l1,int r1,int l2,int r2)
+{
+    ll sum=0;
+    memset(num,0,sizeof(num));
+    for(int i=l1;i&lt;=r1;i++)
+    {
+        for(int d=0;d&lt;=30;d++)
+            num[d][(a[i]&amp;(1&lt;&lt;d))&gt;0]++;
+    }
+    for(int i=l2;i&lt;=r2;i++)
+    {
+        for(int d=0;d&lt;=30;d++)
+            sum+=(num[d][((a[i]&amp;(1&lt;&lt;d))&gt;0)^1]&lt;&lt;d)%mod;
+    }
+    return sum%mod;
+}
+bool cmp(int a,int b)
+{
+    return (a&gt;&gt;D)&lt;(b&gt;&gt;D);
+}
+void solve()
+{
+    int now=0;
+    for(int d=30;d&gt;=0;d--)
+    {
+        mp.clear();
+        for(int i=1;i&lt;=n;i++)
+            mp[(a[i]&gt;&gt;d)&lt;&lt;d]++;
+        ll sum=0;
+        now|=1&lt;&lt;d;
+        for(map&lt;int,int&gt;::iterator i=mp.begin();i!=mp.end();i++)
+            sum+=(ll)i-&gt;second*mp[i-&gt;first^now];
+        sum/=2;
+        if(sum&lt;=m)
+        {
+            if(sum)
+            {
+                m-=sum;
+                ll tmp=0;
+                for(map&lt;int,int&gt;::iterator i=mp.begin();i!=mp.end();i++)
+                {
+                    D=d;
+                    pair&lt;int*,int*&gt;t1,t2;
+                    t1=equal_range(a+1,a+n+1,i-&gt;first,cmp);
+                    t2=equal_range(a+1,a+n+1,i-&gt;first^now,cmp);
+                    tmp=(tmp+cal(t1.first-a,t1.second-a-1,t2.first-a,t2.second-a-1))%mod;
+                }
+                tmp%=mod;
+                ans=(ans+tmp*(mod+1)/2)%mod;
+            }
+            now^=1&lt;&lt;d;
+        }
+    }
+    cout&lt;&lt;(ans+now*m)%mod&lt;&lt;endl;
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    sort(a+1,a+n+1);
+    solve();
+    return 0;
+}</code></pre></details><h2 id="c">C. Mirror Box <a class="problem" href="https://codeforces.com/contest/241/problem/C">原题 ↗</a></h2><p>枚举碰撞次数之后模拟</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int h1,h2,n,ans;
+int l[105],r[105],w[105];
+bool vis[105],typ[105];
+void swap()
+{
+    for(int i=1;i&lt;=n;i++)typ[i]^=1;
+    h1=100-h1;h2=100-h2;
+}
+void solve(int T)
+{
+    memset(vis,0,sizeof(vis));
+    int x=100000,y=(T-1)*100+h1;
+    if(T&amp;1)y+=h2;else y+=100-h2;
+    int tot=0,f=1;
+    double t=(double)x/y,nx=0;
+    for(int i=1;i&lt;=T;i++)
+    {
+        if(i==1)nx+=t*h1;
+        else nx+=100*t;
+        bool flag=0;
+        for(int j=1;j&lt;=n;j++)
+            if(typ[j]==f&amp;&amp;l[j]&lt;=nx&amp;&amp;nx&lt;=r[j])
+            {
+                if(vis[j])return;
+                vis[j]=1;tot+=w[j];
+                flag=1;break;
+            }
+        f^=1;if(!flag)return;
+    }
+    ans=max(ans,tot);
+}
+int main()
+{
+    h1=read();h2=read();n=read();
+    char c[2];
+    for(int i=1;i&lt;=n;i++)
+    {
+        w[i]=read();
+        scanf(&quot;%s&quot;,c+1);
+        l[i]=read();r[i]=read();
+        typ[i]=(c[1]==&#x27;F&#x27;);
+    }
+    for(int i=1;i&lt;=n;i++)solve(i);
+    swap();
+    for(int i=1;i&lt;=n;i++)solve(i);
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="d">D. Numbers <a class="problem" href="https://codeforces.com/contest/241/problem/D">原题 ↗</a></h2><p>卓神传授的神做法</p><p>zld：&lt;=25的数构成的序列有2^25种，每种序列满足条件的概率大概是6.25*10^-7，因此在这里面找，找不到的概率大概是7.8*10^-10</p><p>0.0</p><p>爆搜</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool flag;
+int n,p,tot;
+int a[30],pos[30];
+bool mark[30];
+void dfs(int x,int k,int xo,int mo)
+{
+	if(flag)return;
+	if(x==tot+1)
+	{
+		if(xo==0&amp;&amp;mo==0&amp;&amp;k!=1)
+		{
+			puts(&quot;Yes&quot;);
+			flag=1;
+			printf(&quot;%d\n&quot;,k-1);
+			for(int i=1;i&lt;=tot;i++)
+				if(mark[i])printf(&quot;%d &quot;,pos[i]);
+		}		
+		return;
+	}
+	dfs(x+1,k,xo,mo);
+	if(a[x]&lt;10)mo=mo*10+a[x];
+	else mo=mo*100+a[x];
+	mo%=p;
+	mark[x]=1;dfs(x+1,k+1,xo^a[x],mo);mark[x]=0;
+}
+int main()
+{
+	n=read();p=read();
+	int x;
+	for(int i=1;i&lt;=n;i++)
+	{
+		x=read();
+		if(x&lt;=25)a[++tot]=x,pos[tot]=i;
+	}
+	dfs(1,1,0,0);
+	if(!flag)puts(&quot;No&quot;);
+	return 0;
+}</code></pre></details><h2 id="e">E. Flights <a class="problem" href="https://codeforces.com/contest/241/problem/E">原题 ↗</a></h2><p>去掉不能到达n的点后差分约束</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt;
+int last[1005],dis[1005],T[1005];
+int u[5005],v[5005];
+bool mark[1005],vis[1005];
+struct edge{
+    int to,next,v;
+}e[10005];
+void insert(int u,int v,int w)
+{
+    e[++cnt]=(edge){v,last[u],w};last[u]=cnt;
+}
+void dfs(int x)
+{
+    vis[x]=1;
+    if(x==n)
+    {
+        mark[x]=1;return;
+    }
+    for(int i=last[x];i;i=e[i].next)
+        if(e[i].v&gt;0)
+        {
+            if(!vis[e[i].to])dfs(e[i].to);
+            if(mark[e[i].to])mark[x]=1;
+        }
+}
+void spfa()
+{
+    queue&lt;int&gt;q;
+    q.push(1);
+    memset(vis,0,sizeof(vis));vis[1]=0;
+    memset(dis,127,sizeof(dis));dis[1]=0;
+    while(!q.empty())
+    {
+        int x=q.front();q.pop();vis[x]=0;
+        for(int i=last[x];i;i=e[i].next)
+            if(dis[x]+e[i].v&lt;dis[e[i].to]&amp;&amp;mark[e[i].to])
+            {
+                dis[e[i].to]=dis[x]+e[i].v;
+                if(!vis[e[i].to])
+                {
+                    q.push(e[i].to);
+                    T[e[i].to]++;
+                    if(T[e[i].to]&gt;n){puts(&quot;No&quot;);return;}                    
+                }
+                vis[e[i].to]=1;
+            }
+    }
+    puts(&quot;Yes&quot;);
+    for(int i=1;i&lt;=m;i++)
+        if(dis[u[i]]-dis[v[i]]==-1)puts(&quot;1&quot;);
+        else puts(&quot;2&quot;);
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        u[i]=read();v[i]=read();
+        insert(u[i],v[i],2);insert(v[i],u[i],-1);       
+    } 
+    dfs(1);
+    spfa();
+    return 0;
+}</code></pre></details><h2 id="f">F. Race <a class="problem" href="https://codeforces.com/contest/241/problem/F">原题 ↗</a></h2><p>这是模拟题吧。。。这是模拟题吧。。。这是模拟题吧。。。</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,K,X,Y;
+int x[30],y[30],b[105][105];
+int nx[1005],ny[1005];
+char a[105][105],ch[1005];
+int main()
+{
+    n=read();m=read();K=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf(&quot;%s&quot;,a[i]+1);
+        for(int j=1;j&lt;=m;j++)
+            if(a[i][j]&gt;=&#x27;a&#x27;&amp;&amp;a[i][j]&lt;=&#x27;z&#x27;)
+                x[a[i][j]-&#x27;a&#x27;]=i,y[a[i][j]-&#x27;a&#x27;]=j,b[i][j]=1;
+            else b[i][j]=a[i][j]-&#x27;0&#x27;;
+    }
+    X=read();Y=read();
+    scanf(&quot;%s&quot;,ch+1);
+    int l=strlen(ch+1);
+    for(int i=1;i&lt;=l;i++)
+        nx[i]=x[ch[i]-&#x27;a&#x27;],ny[i]=y[ch[i]-&#x27;a&#x27;];
+    nx[++l]=read();ny[l]=read();
+    for(int i=1;i&lt;=l&amp;&amp;K&gt;0;i++)
+        while(X!=nx[i]||Y!=ny[i])
+        {
+            K-=b[X][Y];
+            if(K&lt;0)break;
+            if(X&gt;nx[i])X--;
+            if(X&lt;nx[i])X++;
+            if(Y&gt;ny[i])Y--;
+            if(Y&lt;ny[i])Y++;
+        }
+    printf(&quot;%d %d\n&quot;,X,Y);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-241" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1485」[HNOI2009] 有趣的数列 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5769.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1485」[HNOI2009] 有趣的数列</h1><div class="muted">2014-12-23 · 题解 · 卡特兰数 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>如果确定了奇数项，那么数列要么不合法，要么唯一确定</p><p>继续观察后发现奇数项只要满足ai&lt;2i即可</p><p>可以容易得到一个n^2的dp。。。</p><p>f[i][j]表示前i位填到数字j的方案，即第i位用的是j，用前缀和加速转移</p><p>输出前几项，发现是个卡特兰数列TAT</p><p>然后我就不会求了。。。百度个公式 F(n)=C(2*n,n)/(n+1)</p><p>分解质因数求即可</p><p>至于为什么是卡特兰数列。。。其实就是从左往右扫每个数，把放在奇数项看作入栈，偶数看作出栈</p><p>50分dp</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#define ll long long
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 100000000
+using namespace std;
+int read()
+{
+	int x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x;
+}
+int n,P;
+int f[1005][2005],s[1005][2005];
+int main()
+{
+	n=read();P=read();
+	f[0][0]=1;
+	for(int i=0;i&lt;=2*n;i++)s[0][i]=1;
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=1;j&lt;=2*i-1;j++)
+		{
+			f[i][j]=s[i-1][j-1]%P;
+		}
+		for(int j=1;j&lt;=2*n;j++)
+			s[i][j]=(s[i][j-1]+f[i][j])%P;
+	}
+	printf(&quot;%d&quot;,s[n][2*n]);
+	return 0;
+}</code></pre></details><p>100分</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#define ll long long
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 100000000
+using namespace std;
+int read()
+{
+	int x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x;
+}
+ll ans=1;
+int n,P,cnt;
+int pri[1000005],mn[2000005],num[2000005];
+bool del[2000005];
+void getpri()
+{
+	for(int i=2;i&lt;=2*n;i++)
+	{
+		if(!del[i])pri[++cnt]=i,mn[i]=cnt;
+		for(int j=1;pri[j]*i&lt;=2*n&amp;&amp;j&lt;=cnt;j++)
+		{
+			del[pri[j]*i]=1;mn[pri[j]*i]=j;
+			if(i%pri[j]==0)break;
+		}
+	}
+}
+void add(int x,int f)
+{
+	while(x!=1)
+	{
+		num[mn[x]]+=f;
+		x/=pri[mn[x]];
+	}
+}
+int main()
+{
+	n=read();P=read();
+	getpri();
+	for(int i=2*n;i&gt;n;i--)add(i,1);
+	for(int i=1;i&lt;=n;i++)add(i,-1);
+	add(n+1,-1);
+	for(int i=1;i&lt;=cnt;i++)
+		while(num[i]--)ans=(ans*pri[i])%P;
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5769" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF478 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-478.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF478</h1><div class="muted">2014-10-17 · Codeforces · 贪心 · 递推与动规</div><p class="muted"><a href="https://codeforces.com/contest/478">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#c">C</a><a href="#d">D</a></div>
+<div class="prose"><h2 id="c">C. Table Decorations <a class="problem" href="https://codeforces.com/contest/478/problem/C">原题 ↗</a></h2><small>2014-10-17 · 贪心</small><p>此题乱搞的话很容易FST</p><p>赛后对着数据乱搞才过的。。。</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int a[5];
+int ans;
+int main()
+{
+    for(int i=1;i&lt;=3;i++)a[i]=read();
+    sort(a+1,a+4);
+
+    int t=min(a[1],(a[3]-a[2])/2);
+    a[1]-=t;a[3]-=t*2;ans+=t;
+
+    ans+=a[1];a[2]-=a[1];a[3]-=a[1];
+
+    t=min(a[2],a[3]-a[2]);
+    a[2]-=t;a[3]-=t*2;ans+=t;
+    if(a[2]&gt;a[3])swap(a[2],a[3]);
+    
+    t=a[2]/3;ans+=t*2;
+    a[2]-=t*3;a[3]-=t*3;
+    if(a[2]*a[3]&gt;=2)ans++;
+    
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><p>当最大的气球数量的一半小于另外两种颜色的数量之和，可以组成全部颜色数量之和/3,否则全部组成为2+1，2为最多数量的颜色</p><details class="code"><summary>展开代码 · 15 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;stdio.h&gt;
+#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;algorithm&gt;
+#include &lt;cmath&gt;
+using namespace std;
+long long i,j,t,n,m,l,r,k,z,y,x;
+long long g,b,ans;
+int main()
+{
+	 scanf(&quot;%I64d%I64d%I64d&quot;,&amp;r,&amp;g,&amp;b);
+	 ans=min(min(min((r+g+b)/3,r+g),r+b),b+g);
+	 printf(&quot;%I64d\n&quot;,ans);
+	 return 0;
+}</code></pre></details><h2 id="d">D. Red - Green Towers <a class="problem" href="https://codeforces.com/contest/478/problem/D">原题 ↗</a></h2><small>2014-10-17 · 递推与动规</small><p>由于高度最多是根号n</p><p>那么只要dp+滚动数组就能水过了</p><p>f[i][j]表示高度为i而第一种颜色用了j的方案数</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long
+#define mod 1000000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int a,b,mx;
+ll f[2][200005],sum[1005];
+int main()
+{
+    a=read();b=read();
+    f[0][0]=1;
+    int t=sqrt(2*(a+b));
+    for(int i=1;i&lt;=t;i++)
+    {
+        int mx=min(a,i*(i+1)/2);
+        for(int j=0;j&lt;=mx;j++)
+        {
+            if(j&gt;=i)f[i&amp;1][j]+=f[(i-1)&amp;1][j-i];
+            if(i*(i+1)/2-j&lt;=b)f[i&amp;1][j]+=f[(i-1)&amp;1][j];
+            f[i&amp;1][j]%=mod;
+            sum[i]=(sum[i]+f[i&amp;1][j])%mod;
+        }
+        for(int j=0;j&lt;=mx;j++)f[(i-1)&amp;1][j]=0;
+    }
+    for(int i=t;i;i--)
+        if(sum[i])
+        {
+            printf(&quot;%d\n&quot;,sum[i]);
+            break;
+        }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-478" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

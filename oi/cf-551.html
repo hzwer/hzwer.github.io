@@ -1,0 +1,322 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #307 (Div. 2) · CF551 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-551.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #307 (Div. 2) · CF551</h1><div class="muted">2015-06-17 · Codeforces · 二分法 · 分块 · 快速幂 · 模拟</div><p class="muted"><a href="https://codeforces.com/contest/551">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. GukiZ and Contest <a class="problem" href="https://codeforces.com/contest/551/problem/A">原题 ↗</a></h2><p>排序</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int ans[2005];
+struct data{
+    int v,id;
+}a[2005];
+bool operator&lt;(data a,data b)
+{
+    return a.v&gt;b.v;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        a[i].v=read(),a[i].id=i;
+    sort(a+1,a+n+1);
+    int last,now=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(a[i].v!=a[i-1].v)last=now+1;
+        ans[a[i].id]=last;
+        now++;
+    }
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%d &quot;,ans[i]);
+    return 0;
+}</code></pre></details><h2 id="b">B. ZgukistringZ <a class="problem" href="https://codeforces.com/contest/551/problem/B">原题 ↗</a></h2><p>统计每个串每个字母的使用次数，枚举串b出现次数，计算c最大出现次数，更新答案</p><p>我不知道为什么写太挫还能T</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+char c[3][100005];
+int t[3][27];
+int mx,my;
+bool cal(int x)
+{
+    int y=inf;
+    for(int i=0;i&lt;26;i++)
+    {
+        if(t[0][i]&lt;x*t[1][i])return 0;
+        if(t[2][i])y=min(y,(t[0][i]-x*t[1][i])/t[2][i]);
+    }
+    if(y==inf)y=0;
+    if(x+y&gt;mx+my)mx=x,my=y;
+    return 1;
+}
+int main()
+{
+    scanf(&quot;%s&quot;,c[0]+1);
+    scanf(&quot;%s&quot;,c[1]+1);
+    scanf(&quot;%s&quot;,c[2]+1);
+    for(int i=0;i&lt;3;i++)
+    {
+        int len=strlen(c[i]+1);
+        for(int j=1;j&lt;=len;j++)
+            t[i][c[i][j]-&#x27;a&#x27;]++;
+    }
+    for(int i=0;;i++)if(!cal(i))break;
+    for(int i=1;i&lt;=mx;i++)printf(&quot;%s&quot;,c[1]+1);
+    for(int i=1;i&lt;=my;i++)printf(&quot;%s&quot;,c[2]+1);
+    for(int i=0;i&lt;26;i++)
+        for(int j=1;j&lt;=t[0][i]-mx*t[1][i]-my*t[2][i];j++)
+            printf(&quot;%c&quot;,(char)(i+&#x27;a&#x27;));
+    puts(&quot;&quot;);
+    return 0;
+}</code></pre></details><h2 id="c">C. GukiZ hates Boxes <a class="problem" href="https://codeforces.com/contest/551/problem/C">原题 ↗</a></h2><p>感受一下可以发现，比较远的箱子堆去的人越少越好</p><p>所以二分答案后，从后往前贪心check即可</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int a[100005];
+bool check(ll mid)
+{
+    ll stu=m,re=0;
+    for(int i=n;i&gt;=1;i--)
+    {
+        int x=a[i];
+        if(re&gt;=x){re-=x;continue;}
+        else x-=re,re=0;
+        if(x&gt;0&amp;&amp;mid&lt;i)return 0;
+        ll t=x/(mid-i+1);
+        if(x%(mid-i+1))t++;
+        if(t&gt;stu)return 0;
+        stu-=t;re+=t*(mid-i+1)-x;
+    }
+    return 1;
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    ll l=1,r=1000000000000000LL;
+    while(l&lt;=r)
+    {
+        ll mid=(l+r)&gt;&gt;1;
+        if(check(mid))r=mid-1;
+        else l=mid+1;
+    }
+    cout&lt;&lt;l+1&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="d">D. GukiZ and Binary Operations <a class="problem" href="https://codeforces.com/contest/551/problem/D">原题 ↗</a></h2><p>按位考虑，给定K以后，每一位是 0 or 1 就确定了</p><p>0的话就是求长为n的01传，不能有2个1相邻的方案，显然是斐波那契数列n+1项</p><p>1的话用总方案数减去0的即可</p><p>所有位的方案乘起来</p><p>n比较大所以用上矩阵乘法和快速幂</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll bin[65];
+ll n,K,l,mod;
+ll qpow(ll a,ll b)
+{
+    ll ans=1;
+    for(ll i=b;i;i&gt;&gt;=1,a=a*a%mod)
+        if(i&amp;1)ans=ans*a%mod;
+    return ans;
+}
+struct M{
+    ll v[2][2];
+    M(){
+        memset(v,0,sizeof(v));
+    }
+    friend M operator*(M a,M b){
+        M c;
+        for(int i=0;i&lt;2;i++)
+            for(int j=0;j&lt;2;j++)
+                for(int k=0;k&lt;2;k++)
+                    c.v[i][j]=(c.v[i][j]+a.v[i][k]*b.v[k][j])%mod;
+        return c;
+    }
+    friend M operator^(M a,ll b){
+        M ans;
+        ans.v[0][0]=ans.v[1][1]=1;
+        for(ll i=b;i;i&gt;&gt;=1,a=a*a)
+            if(i&amp;1)ans=ans*a;
+        return ans;
+    }
+}b;
+int main()
+{
+    bin[0]=1;for(int i=1;i&lt;64;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    b.v[0][0]=b.v[0][1]=b.v[1][0]=1;
+    n=read();K=read();l=read();mod=read();
+    if(K&gt;=bin[min(60LL,l)]){puts(&quot;0&quot;);return 0;}
+    ll ans=1;
+    for(int i=l-1;i&gt;=0;i--)
+    {
+        ll t=(b^(n+1)).v[0][0];
+        if(K&amp;bin[i]&amp;&amp;i&lt;=60)
+            ans=ans*(qpow(2,n)-t+mod)%mod;
+        else ans=ans*t%mod;
+    }
+    cout&lt;&lt;ans%mod&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="e">E. GukiZ and GukiZiana <a class="problem" href="https://codeforces.com/contest/551/problem/E">原题 ↗</a></h2><p>分块。入门？</p><p>每一块内维护有序的数列，每次二分QAQ</p><p>感觉没什么好说的注意爆int</p><details class="code"><summary>展开代码 · 91 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m=1000,c,q,mn,mx;
+ll a[500005],tag[505];
+int pos[500005],lp[505],rp[505];
+vector&lt;pair&lt;ll,int&gt; &gt;b[505];
+void rebuild(int x)
+{
+    b[x].clear();
+    for(int i=lp[x];i&lt;=rp[x];i++)
+    {
+        a[i]+=tag[x];
+        b[x].push_back(make_pair(a[i],i));
+    }
+    sort(b[x].begin(),b[x].end());
+    tag[x]=0;
+}
+void query(int x,ll val)
+{
+    val-=tag[x];
+    pair&lt;ll,int&gt;t1,t2;
+    if(lower_bound(b[x].begin(),b[x].end(),make_pair(val,0))!=b[x].end())
+    {
+        t1=*lower_bound(b[x].begin(),b[x].end(),make_pair(val,0));
+        if(t1.first==val)
+            mn=min(mn,t1.second);
+    }
+    if(lower_bound(b[x].begin(),b[x].end(),make_pair(val+1,0))!=b[x].begin())
+    {
+        t2=*--lower_bound(b[x].begin(),b[x].end(),make_pair(val+1,0));
+        if(t2.first==val)
+            mx=max(mx,t2.second);
+    }
+}
+void add()
+{
+    int l=read(),r=read(),x=read(),L=pos[l],R=pos[r];
+    if(L==R)
+        for(int i=l;i&lt;=r;i++)a[i]+=x;
+    else 
+    {
+        for(int i=l;i&lt;=rp[L];i++)a[i]+=x;
+        for(int i=lp[R];i&lt;=r;i++)a[i]+=x;
+        for(int i=L+1;i&lt;R;i++)tag[i]+=x;
+    }
+    rebuild(L);
+    if(L!=R)rebuild(R);
+}
+void query()
+{
+    int x=read();
+    mx=-inf;mn=inf;
+    for(int i=1;i&lt;=c;i++)query(i,x);
+    if(mn==inf)puts(&quot;-1&quot;);
+    else printf(&quot;%d\n&quot;,mx-mn);
+}
+int main()
+{
+    n=read();q=read();c=n/1000+(n%1000!=0);
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;=n;i++)pos[i]=(i-1)/1000+1;
+    lp[1]=1;rp[1]=1000;
+    for(int i=2;i&lt;=c;i++)lp[i]=lp[i-1]+1000,rp[i]=rp[i-1]+1000;
+    rp[c]=n;
+    for(int i=1;i&lt;=c;i++)rebuild(i);
+    while(q--)
+    {
+        int f=read();
+        if(f==1)add();
+        else query();
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-551" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,150 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF480 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-480.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF480</h1><div class="muted">2014-10-20 · Codeforces · STL · 贪心 · 递推与动规</div><p class="muted"><a href="https://codeforces.com/contest/480">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. Exams <a class="problem" href="https://codeforces.com/contest/480/problem/A">原题 ↗</a></h2><small>2014-10-20 · 贪心</small><p>按照a排序后贪心</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+struct data{int a,b;}a[5005];
+bool operator&lt;(data a,data b)
+{
+    return a.a&lt;b.a||(a.a==b.a&amp;&amp;a.b&lt;b.b);
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        a[i].a=read();
+        a[i].b=read();
+    }
+    sort(a+1,a+n+1);
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(ans&gt;a[i].b)ans=a[i].a;
+        else ans=a[i].b;
+    }
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="b">B. Long Jumps <a class="problem" href="https://codeforces.com/contest/480/problem/B">原题 ↗</a></h2><small>2014-10-20 · STL</small><p>把所有元素放到map中，考虑已有元素能否通过减法得到x,y</p><p>只能得到一个则添加另一个即可</p><p>若都不能得到，考虑能否只添加1个元素</p><p>对于任意的a[i]，只要还存在a[i]-x-y,a[i]-(x-y),a[i]+(x-y)中的一个即可</p><p>否则添加x，y两个元素</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int t1,t2;
+int n,l,x,y;
+int a[100005];
+map&lt;int,int&gt; b;
+int main()
+{
+    n=read();l=read();x=read();y=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read(),b[a[i]]=1;
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(b[a[i]-x])t1=1;
+        if(b[a[i]-y])t2=1;
+    }
+    if(t1&amp;&amp;t2){puts(&quot;0&quot;);return 0;}
+    if(t1){printf(&quot;1\n%d\n&quot;,y);return 0;}
+    if(t2){printf(&quot;1\n%d\n&quot;,x);return 0;}
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(b[a[i]-x-y])
+        {printf(&quot;1\n%d\n&quot;,a[i]-x);return 0;}
+        if(b[a[i]-(y-x)]&amp;&amp;a[i]+x&lt;=l)
+        {printf(&quot;1\n%d\n&quot;,a[i]+x);return 0;}
+        if(b[a[i]+(y-x)]&amp;&amp;a[i]-x&gt;=0)
+        {printf(&quot;1\n%d\n&quot;,a[i]-x);return 0;}
+    }
+    printf(&quot;2\n%d %d\n&quot;,x,y);
+    return 0;
+}</code></pre></details><h2 id="c">C. Riding in a Lift <a class="problem" href="https://codeforces.com/contest/480/problem/C">原题 ↗</a></h2><small>2014-10-20 · 递推与动规</small><p>f[i][j]表示第i步走到j的方案数</p><p>然后用个前缀和dp一下。。。我开了5000w的longlong发现爆内存。。。</p><p>其实直接改int就行了，我还搞了个滚动数组 T T</p><p>傻逼题搞了半天太悲伤</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,a,b,K;
+ll f[2][5005],s[2][5005];
+int main()
+{
+    n=read();a=read();b=read();K=read();
+    f[0][a]=1;
+    for(int i=a;i&lt;=n;i++)s[0][i]=1;
+    for(int i=1;i&lt;=K;i++)
+    {
+        for(int j=1;j&lt;=n;j++)
+            if(j!=b)
+            {
+                if(j&lt;b)
+                    f[i&amp;1][j]=s[(i-1)&amp;1][(b+j-1)&gt;&gt;1]-f[(i-1)&amp;1][j];
+                else f[i&amp;1][j]=s[(i-1)&amp;1][n]-s[(i-1)&amp;1][(b+j)&gt;&gt;1]-f[(i-1)&amp;1][j];
+                f[i&amp;1][j]%=mod;
+            }
+        for(int j=1;j&lt;=n;j++)
+        {
+            s[i&amp;1][j]=s[i&amp;1][j-1]+f[i&amp;1][j];
+            s[i&amp;1][j]%=mod;
+        }
+        memset(s[(i-1)&amp;1],0,sizeof(s[(i-1)&amp;1]));
+        memset(f[(i-1)&amp;1],0,sizeof(f[(i-1)&amp;1]));
+    }
+    printf(&quot;%d&quot;,(s[K&amp;1][n]%mod+mod)%mod);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-480" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF399 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-399.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF399</h1><div class="muted">2014-03-02 · Codeforces · 模拟</div><p class="muted"><a href="https://codeforces.com/contest/399">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a></div>
+<div class="prose"><h2 id="a">A. Pages <a class="problem" href="https://codeforces.com/contest/399/problem/A">原题 ↗</a></h2><small>2014-03-02 · 模拟</small><p>这个没什么技术含量吧。几分钟水过</p><details class="code"><summary>展开代码 · 22 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,p,k;
+bool l,r;
+int main()
+{
+    scanf(&quot;%d%d%d&quot;,&amp;n,&amp;p,&amp;k);
+    if(p-k&lt;=1)l=1;
+    if(p+k&gt;=n)r=1;
+    if(!l)printf(&quot;&lt;&lt; &quot;);
+    for(int i=max(p-k,1);i&lt;=min(n,p+k);i++)
+    {
+            if(i==p)printf(&quot;(%d) &quot;,i);
+            else printf(&quot;%d &quot;,i);
+            }
+    if(!r)printf(&quot;&gt;&gt;&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. Red and Blue Balls <a class="problem" href="https://codeforces.com/contest/399/problem/B">原题 ↗</a></h2><small>2014-03-02 · 模拟</small><p>看完就开始打模拟，数据范围这么小是吧。。然后果断T了</p><p>原来是找规律啊。。</p><p>把第n个蓝球变成红球要2^n次操作。。然后累加起来，开个longlong</p><p>模拟</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,st[51],top;char a[51];
+bool work()
+{
+     while(st[top]==1&amp;&amp;top&gt;0)top--;
+     if(top==0)return 0;
+     if(st[top]==2)st[top]=1;
+     for(int i=top+1;i&lt;=n;i++)st[i]=2;
+     return 1;
+ }
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    scanf(&quot;%s&quot;,a);
+    for(int i=1;i&lt;=n;i++)
+       if(a[i-1]==&#x27;R&#x27;)st[n-i+1]=1;
+       else st[n-i+1]=2;  
+    for(int i=1;;i++)
+        {top=n;if(!work()){printf(&quot;%d&quot;,i-1);break;}}
+    return 0;
+}</code></pre></details><p>正解</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,st[51];char a[51];
+long long ans;
+long long pow(int x)
+{
+     long long s=1;
+     for(int i=1;i&lt;x;i++)
+         s*=2;
+     return s;
+ }
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    scanf(&quot;%s&quot;,a);
+    for(int i=1;i&lt;=n;i++)
+       if(a[i-1]==&#x27;R&#x27;)st[i]=1;
+       else st[i]=2;  
+    for(int i=1;i&lt;=n;i++)if(st[i]==2)ans+=pow(i);
+    printf(&quot;%lld&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-399" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

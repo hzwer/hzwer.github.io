@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2010导弹拦截 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-44.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2010导弹拦截</h1><div class="muted">2013-11-06 · 题解 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>设拦截系统为 a ， b</p><p>按照导弹到其中一个拦截系统 a 的距离排序，将离 a 最近的 i 个导弹都交给 a ，其余给 b</p><p>倒序枚举断点，每次更新答案</p><p>需要用到结构体及其排序</p><p>结构体的定义</p><p>struct data{</p><p>//data 是结构体的名称</p><p>int x,y,s1,s2; // 定义元素</p><p>}</p><p>data a; //声明一个结构体a</p><p>data b[10]; //声明结构体组</p><p>每个结构体中有几个元素，这几个元素打包在一起，比如本题，一个导弹有其坐标和到两个系统的距离，我们按照一个元素排序时，整个结构体是一起移动位置的</p><p>b[0].x = 1; //赋值b[0]的元素 x 为1</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n;
+int x1,x2,y1,y2;
+int mn=inf;
+struct data{
+    //data 是结构体的名称
+    int x,y,s1,s2;
+}a[100005];
+bool cmp(data a,data b)
+{
+    return a.s1&lt;b.s1;
+    //结构体比较函数，可以理解为定义小于号
+    //即a.s1&lt;b.s1时return 1 否则return 0
+}
+int main()
+{
+    scanf(&quot;%d%d%d%d&quot;,&amp;x1,&amp;y1,&amp;x2,&amp;y2);
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf(&quot;%d%d&quot;,&amp;a[i].x,&amp;a[i].y);
+        a[i].s1=(a[i].x-x1)*(a[i].x-x1)+(a[i].y-y1)*(a[i].y-y1);
+        a[i].s2=(a[i].x-x2)*(a[i].x-x2)+(a[i].y-y2)*(a[i].y-y2);
+        //计算距离
+    }
+    sort(a+1,a+n+1,cmp);
+    int rb=0;
+    for(int i=n;i;i--)//从离a最远的导弹开始枚举
+    {
+        rb=max(a[i+1].s2,rb);//将i+1号导弹交给系统b，更新系统b的半径
+        mn=min(mn,a[i].s1+rb);//更新答案
+    }
+    printf(&quot;%d&quot;,mn);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-44" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

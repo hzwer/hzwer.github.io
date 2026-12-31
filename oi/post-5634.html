@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3261」最大异或和 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5634.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3261」最大异或和</h1><div class="muted">2014-12-16 · 题解 · 可持久化字典树 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>可持久化trie树。。。</p><p>由于逗比错误wa了N发</p><p>记b[i]为1到i的a的异或和</p><p>则求max(b[p]^b[n]^x) (l-1&lt;=p&lt;=r-1)</p><p>每次加点将trie树的这条链的权都+1</p><p>修改当然是新建一个结点（类可持久化线段树）</p><p>然后查询的时候判断一个结点存在，只要做区间减法判权是否非0</p><p>即若sum[r]-sum[l-1]=0则该结点不存在</p><p>查询的贪心策略略。。。</p><p>实现的时候数列开始加入一个数0会比较好处理</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define ll long long 
+#define N 600005
+#define inf 2000000000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[30];
+int n,m;
+int a[N],b[N],root[N];
+struct trie{
+	int cnt;
+	int ch[N*24][2],sum[N*24];
+	int insert(int x,int val){
+		int tmp,y;tmp=y=++cnt;
+		for(int i=23;i&gt;=0;i--)
+		{
+			ch[y][0]=ch[x][0];ch[y][1]=ch[x][1];
+			sum[y]=sum[x]+1;
+			int t=val&amp;bin[i];t&gt;&gt;=i;
+			x=ch[x][t];
+			ch[y][t]=++cnt;
+			y=ch[y][t];
+		}
+		sum[y]=sum[x]+1;
+		return tmp;
+	}
+	int query(int l,int r,int val){
+		int tmp=0;
+		for(int i=23;i&gt;=0;i--)
+		{
+			int t=val&amp;bin[i];t&gt;&gt;=i;
+			if(sum[ch[r][t^1]]-sum[ch[l][t^1]])
+				tmp+=bin[i],r=ch[r][t^1],l=ch[l][t^1];
+			else r=ch[r][t],l=ch[l][t];
+		}
+		return tmp;
+	}
+}trie;
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;30;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read();m=read();
+	n++;
+	for(int i=2;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=n;i++)b[i]=b[i-1]^a[i];
+	for(int i=1;i&lt;=n;i++)
+		root[i]=trie.insert(root[i-1],b[i]);
+	char ch[5];
+	int l,r,x;
+	while(m--)
+	{
+		scanf(&quot;%s&quot;,ch);
+		if(ch[0]==&#x27;A&#x27;)
+		{
+			n++;
+			a[n]=read();b[n]=b[n-1]^a[n];
+			root[n]=trie.insert(root[n-1],b[n]);
+		}
+		else 
+		{
+			l=read();r=read();x=read();
+			printf(&quot;%d\n&quot;,trie.query(root[l-1],root[r],b[n]^x));
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 5</summary><div class="old" id="comment-2053"><strong>yz23</strong>
+<small>2015-04-19 18:11</small><p>请问黄学长，如果对于insert进去的第i位，x没有1而y是1（或x没有0而y是0），那么x的孩子就会指向根节点，不会导致sum赋值的错乱吗？</p><div class="old" id="comment-2055"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-04-19 20:35</small><p>为什么会指向根节点</p></div></div><div class="old" id="comment-1754"><strong>sunzeyu</strong>
+<small>2015-03-08 12:37</small><p>学长可以解释一下开得几个数组是什么意思吗？谢谢</p></div><div class="old" id="comment-1485"><strong>KeyID</strong>
+<small>2015-01-30 14:25</small><p>每个数都会更新0~23位，同时为了处理方便最前面又加了一位，所以数组应该开到N*25而不是24？</p><div class="old" id="comment-1492"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-01-30 21:52</small><p>这么说是有道理的。。。但是字典树无所谓啦</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5634" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

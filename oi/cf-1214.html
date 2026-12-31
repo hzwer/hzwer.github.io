@@ -1,0 +1,278 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #583 · CF1214 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-1214.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #583 · CF1214</h1><div class="muted">2019-09-13 · Codeforces · 构造 · 贪心 · 递推与动规</div><p class="muted"><a href="https://codeforces.com/contest/1214">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Optimal Currency Exchange <a class="problem" href="https://codeforces.com/contest/1214/problem/A">原题 ↗</a></h2><p>只有 1 美元和 5 欧元是有用的，直接枚举美元数即可通过</p><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, d, e;
+int main()   
+{
+    n = read();
+    d = read();
+    e = read();
+    e = e * 5;
+    int ans = n;
+    for(int i = 0; i &lt;= n / 100 + 1; i++)
+        if(n - i * e &gt;= 0)
+            ans = min(ans, (n - i * e) % d);
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="b">B. Badges <a class="problem" href="https://codeforces.com/contest/1214/problem/B">原题 ↗</a></h2><p>枚举一下蓝色校徽的个数，并得出红色校徽的个数，这时判断一下有没有超过男女生人数</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, g, b;
+int main()
+{
+    g = read();
+    b = read();
+    n = read();
+    int ans = n + 1;
+    for(int i = 0; i &lt;= n; i++)
+        if(i &lt; n - g || i &gt; b)
+            ans--;
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="c">C. Bad Sequence <a class="problem" href="https://codeforces.com/contest/1214/problem/C">原题 ↗</a></h2><p>我把这一题想复杂了。合法的括号序列判断方法是，把左括号看作 +1，右括号看作 -1，只要前缀和都大等于 0 就可以。</p><p>当不合法的括号序列使得前缀和为 -1 时，只要把这个右括号扔到最后去就行。</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+char ch[200005];
+bool check()
+{
+    int sum = 0;
+    bool flag = 0;
+    for(int i = 0; i &lt; n; i++)
+    {
+        if(ch[i] == &#x27;(&#x27;)
+            sum++;
+        else if(ch[i] == &#x27;)&#x27;)
+            sum--;
+        if(sum &lt; 0)
+        {
+            if(flag)
+                return 0;
+            flag = 1;
+            bool tmp = 0;
+            for(int j = n - 1; j &gt;= i; j--)
+                if(ch[j] == &#x27;(&#x27;)
+                {
+                    ch[j] = &#x27;0&#x27;;
+                    sum = 0;
+                    tmp = 1;
+                    break;
+                }
+            if(!tmp)
+                return 0;
+        }
+    }
+    return sum==0;
+}
+int main()
+{
+    n = read();
+    scanf(&quot;%s&quot;, ch);
+    if(check())
+        puts(&quot;Yes&quot;);
+    else
+        puts(&quot;No&quot;);
+    return 0;
+}</code></pre></details><h2 id="d">D. Treasure Island <a class="problem" href="https://codeforces.com/contest/1214/problem/D">原题 ↗</a></h2><p>题意看起来很像一个网络流问题，分析性质后发现：</p><p>首先答案是 1 或 2，因为可以把起点直接堵上。斜着看成一个分层图，如果某一层只有一个结点和起点终点连通，答案就是 1，否则答案是 2。</p><p>这个判断只要从起点和终点各做一次 dp 就可以。</p><p>比赛的时候偷懒用 map，TLE#101</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, m;
+string s[1000005];
+vector&lt;int&gt; f[1000005], g[1000005];
+int cnt[2000005];
+int main()
+{
+    n = read();
+    m = read();
+    for(int i = 0; i &lt; n; i++)        
+        cin &gt;&gt; s[i];
+    for(int i = 0; i &lt; n; i++)
+        f[i] = vector&lt;int&gt;(m), g[i] = vector&lt;int&gt;(m);   
+    f[0][0] = 1;
+    for(int i = 0; i &lt; n; i++)
+        for(int j = 0; j &lt; m; j++)
+            if(f[i][j] &amp;&amp; s[i][j] != &#x27;#&#x27;)
+            {
+                if(i + 1 != n)
+                    f[i + 1][j] = 1;
+                if(j + 1 != m)
+                    f[i][j + 1] = 1;
+            }
+    g[n-1][m-1] = 1;
+    for(int i = n-1; i &gt;= 0; i--)
+        for(int j = m-1; j &gt;= 0; j--)
+            if(g[i][j] &amp;&amp; s[i][j] != &#x27;#&#x27;)
+            {
+                if(i - 1 &gt;= 0)
+                    g[i - 1][j] = 1;
+                if(j - 1 &gt;= 0)
+                    g[i][j - 1] = 1;
+            }
+    if(!f[n - 1][m - 1])
+    {
+        puts(&quot;0&quot;);
+        return 0;
+    }
+    for(int i = 0; i &lt; n; i++)
+        for(int j = 0; j &lt; m; j++)
+            if(f[i][j] &amp;&amp; g[i][j] &amp;&amp; s[i][j] != &#x27;#&#x27;)
+                cnt[i + j]++;
+    for(int i = 1; i &lt; n + m - 2; i++)
+        if(cnt[i] == 1)
+        {
+            puts(&quot;1&quot;);
+            return 0;
+        }
+    puts(&quot;2&quot;);
+    return 0;
+}
+}</code></pre></details><h2 id="e">E. Petya and Construction Set <a class="problem" href="https://codeforces.com/contest/1214/problem/E">原题 ↗</a></h2><p>这个构造很有趣。</p><p>考虑按深度从大到小排序依次满足每对结点，先把每对结点的前一个排成一条链，按照距离计算一下另一个结点在哪就行。</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+pair&lt;int, int&gt; d[100005];
+int a[200005];
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+    {
+        int x = read();
+        d[i] = make_pair(x, i);
+    }    
+    sort(d + 1, d + n + 1, greater&lt;pair&lt;int, int&gt; &gt;());
+    int m = d[1].first;
+    a[0] = d[1].second * 2;
+    a[m] = d[1].second * 2 - 1;
+    for(int i = 1; i &lt;= m - 1; i++)
+        a[i] = d[i + 1].second * 2;
+    for(int i = 2; i &lt;= n; i++)
+    {
+        int x = 2 * d[i].second, D = d[i].first;
+        if(i &lt;= d[1].first)
+        {
+            if(i + D - 2 == m)
+            {
+                m++;
+                a[m] = x - 1;
+            }
+            else
+                cout &lt;&lt; x - 1 &lt;&lt; &#x27; &#x27; &lt;&lt; a[i + D - 2] &lt;&lt; endl;
+        }
+        else
+        {
+            cout &lt;&lt; a[0] &lt;&lt; &#x27; &#x27; &lt;&lt; x &lt;&lt; endl;
+            if(D == 1)
+                cout &lt;&lt; x &lt;&lt; &#x27; &#x27; &lt;&lt; x - 1 &lt;&lt; endl;
+            else
+                cout &lt;&lt; x - 1 &lt;&lt; &#x27; &#x27; &lt;&lt; a[D - 2] &lt;&lt; endl;
+        }
+    }
+    for(int i = 0; i &lt; m; i++)
+        cout &lt;&lt; a[i] &lt;&lt; &#x27; &#x27; &lt;&lt; a[i + 1] &lt;&lt; endl;
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-1214" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

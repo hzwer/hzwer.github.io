@@ -1,0 +1,364 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #300 · CF538 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-538.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #300 · CF538</h1><div class="muted">2015-04-27 · Codeforces · 主席树 · 模拟 · 调和级数 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/538">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a><a href="#f">F</a></div>
+<div class="prose"><h2 id="a">A. Cutting Banner <a class="problem" href="https://codeforces.com/contest/538/problem/A">原题 ↗</a></h2><p>枚举切掉中间部分匹配</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define linf 9000000000000000000LL
+#define mp(a,b) make_pair(a,b)
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,K;
+char a[105];
+string b=&quot;CODEFORCES&quot;;
+bool check(int l,int r)
+{
+    m=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(l&lt;=i&amp;&amp;i&lt;=r)continue;
+        if(b[m]!=a[i])return 0;
+        m++;
+    }
+    return 1;
+}
+int main()
+{
+    scanf(&quot;%s&quot;,a+1);
+    n=strlen(a+1);
+    if(n&lt;10)
+    {
+        puts(&quot;NO&quot;);
+        return 0;
+    }
+    for(int i=1;i&lt;=n;i++)
+        if(check(i,(n-10+i-1)))
+        {
+            puts(&quot;YES&quot;);
+            return 0;
+        }
+    puts(&quot;NO&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. Quasi Binary <a class="problem" href="https://codeforces.com/contest/538/problem/B">原题 ↗</a></h2><p>用最少的只包含01的数凑出n</p><p>每次贪心在非0位上取1</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define linf 9000000000000000000LL
+#define mp(a,b) make_pair(a,b)
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,K;
+char a[105],b[105];
+int main()
+{
+    scanf(&quot;%s&quot;,a+1);
+    n=strlen(a+1);
+    for(int i=1;i&lt;=n;i++)
+        m=max(m,a[i]-&#x27;0&#x27;);
+    printf(&quot;%d\n&quot;,m);
+    for(int i=1;i&lt;=m;i++)
+    {
+        for(int j=1;j&lt;=n;j++)
+            if(a[j]-&#x27;0&#x27;!=0)
+            {
+                b[j]=&#x27;1&#x27;;a[j]--;
+            }
+            else b[j]=&#x27;0&#x27;;
+        bool flag=0;
+        for(int j=1;j&lt;=n;j++)
+            if(b[j]-&#x27;0&#x27;!=0)
+            {
+                flag=1;printf(&quot;%c&quot;,b[j]);
+            }
+            else if(flag)printf(&quot;%c&quot;,b[j]);
+        printf(&quot; &quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="c">C. Tourist&#x27;s Notes <a class="problem" href="https://codeforces.com/contest/538/problem/C">原题 ↗</a></h2><p>根据每俩个的时间及高度差可计算答案</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define linf 9000000000000000000LL
+#define mp(a,b) make_pair(a,b)
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,K;
+int a[100005],b[100005],ans;
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        a[i]=read();b[i]=read();
+        ans=max(b[i],ans);
+    }
+    for(int i=2;i&lt;=m;i++)
+        if(a[i]-a[i-1]&lt;abs(b[i]-b[i-1]))
+        {
+            puts(&quot;IMPOSSIBLE&quot;);
+            return 0;
+        }
+        else 
+        {
+            int d=a[i]-a[i-1]-abs(b[i]-b[i-1]);
+            ans=max(ans,max(b[i],b[i-1])+d/2);
+        }
+    ans=max(ans,max(b[1]+a[1]-1,b[m]+n-a[m]));
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="d">D. Weird Chess <a class="problem" href="https://codeforces.com/contest/538/problem/D">原题 ↗</a></h2><p>暴力暴力暴力</p><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define linf 9000000000000000000LL
+#define mp(a,b) make_pair(a,b)
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+char a[105][105],b[105][105],c[105][105];
+int sta(int x,int y)
+{
+    if(x&lt;1||y&lt;1||x&gt;n||y&gt;n)return -1;
+    if(a[x][y]==&#x27;.&#x27;)return 0;
+    if(a[x][y]==&#x27;o&#x27;)return 1;
+    return 2;
+}
+bool check(int x,int y)
+{
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=n;j++)
+            if(sta(i,j)==1)
+            {
+                c[i][j]=&#x27;o&#x27;;
+                if(sta(i+x,j+y)==0)return 0;
+            }
+    return 1;
+}
+void add(int x,int y)
+{
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=n;j++)
+            if(sta(i,j)==1&amp;&amp;sta(i+x,j+y)!=-1)
+                c[i+x][j+y]=&#x27;x&#x27;;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%s&quot;,a[i]+1);
+    for(int i=1;i&lt;=2*n-1;i++)
+    {
+        for(int j=1;j&lt;=2*n-1;j++)
+            if(i==n&amp;&amp;j==n)b[i][j]=&#x27;o&#x27;;
+            else if(check(i-n,j-n))
+            {
+                b[i][j]=&#x27;x&#x27;;
+                add(i-n,j-n);
+            }
+            else b[i][j]=&#x27;.&#x27;;
+    }
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=n;j++)
+            if(a[i][j]==&#x27;x&#x27;&amp;&amp;a[i][j]!=c[i][j])
+            {
+                puts(&quot;NO&quot;);return 0;
+            }
+    puts(&quot;YES&quot;);
+    for(int i=1;i&lt;=2*n-1;i++)printf(&quot;%s\n&quot;,b[i]+1);
+    return 0;
+}</code></pre></details><h2 id="e">E. Demiurges Play Again <a class="problem" href="https://codeforces.com/contest/538/problem/E">原题 ↗</a></h2><p>考虑进入某个根，最终会取得子树第几小的叶子</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define linf 9000000000000000000LL
+#define mp(a,b) make_pair(a,b)
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt;
+int last[200005];
+struct edge{
+	int to,next;
+}e[400005];
+void insert(int u,int v)
+{
+	e[++cnt]=(edge){v,last[u]};last[u]=cnt;
+}
+int dfs(int x,bool f)
+{
+	if(!last[x])return 1;
+	int t1=inf,t2=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(f)t2+=dfs(e[i].to,!f);
+		else t1=min(t1,dfs(e[i].to,!f));
+	return f?t2:t1;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	for(int i=1;i&lt;=n;i++)if(!last[i])m++;
+	printf(&quot;%d %d\n&quot;,m+1-dfs(1,0),dfs(1,1));
+	return 0;
+}</code></pre></details><h2 id="f">F. A Heap of Heaps <a class="problem" href="https://codeforces.com/contest/538/problem/F">原题 ↗</a></h2><p>每个结点的儿子是一个区间，要查询区间比一个数小的数的个数，主席树可以完成</p><p>调和级数保证复杂度</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define linf 9000000000000000000LL
+#define mp(a,b) make_pair(a,b)
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,cnt;
+int a[200005],rt[200005];
+int c[8000005][2],sum[8000005];
+int insert(int x,int val)
+{
+    int l=-inf,r=inf;
+    int y=++cnt,tmp=y;
+    sum[y]=sum[x]+1;
+    while(l!=r)
+    {
+        int mid=(l+r)&gt;&gt;1,t=0;
+        if(val&lt;=mid)r=mid;
+        else l=mid+1,t^=1;
+        c[y][t]=++cnt;c[y][t^1]=c[x][t^1];
+        x=c[x][t];y=c[y][t];
+        sum[y]=sum[x]+1;
+    }
+    return tmp;
+}
+int query(int x,int y,int val)
+{
+    int l=-inf,r=inf,ans=0;
+    while(l!=r)
+    {
+        int mid=(l+r)&gt;&gt;1,t=0;
+        if(val&lt;=mid)r=mid;
+        else ans+=sum[c[y][0]]-sum[c[x][0]],l=mid+1,t^=1;
+        x=c[x][t];y=c[y][t];
+    }
+    return ans;
+}
+int Q(int l,int r,int val)
+{
+    if(r&gt;n)r=n;
+    return query(rt[l-1],rt[r],val);
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;=n;i++)rt[i]=insert(rt[i-1],a[i]);
+    for(int k=1;k&lt;n;k++)
+    {
+        ll ans=0;
+        for(int i=1,j=1;j&lt;=n;i++,j+=k)
+            ans+=Q(j+1,j+k,a[i]);
+        printf(&quot;%lld &quot;,ans);
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-538" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

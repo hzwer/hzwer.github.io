@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3306」树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5484.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3306」树</h1><div class="muted">2014-12-11 · 题解 · dfs序 · 树上倍增 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>摘自zyf的blog</p><p>我们先以1为根dfs并建立倍增数组，然后如果根换成了rt，然后要查询x子树内的最小值。我们分情况讨论：</p><p>1）若x==rt，则直接输出整棵树的最小值</p><p>2）若lca（x，rt）既不等于x那么直接输出x的子树内的最小值</p><p>3）若lca（x，rt）==x那么我们发现整棵树除了x向下走可以到达rt的子树之外全部成了x在rt为根下的子树，那我们把这棵子树中最接近x的节点y求出，在整个区间中踢掉y在1根下子树的范围即可。</p><details class="code"><summary>展开代码 · 112 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long
+#define inf 1000000000 
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int bin[20];
+int n,Q,ind,root,cnt;
+int val[100005],l[100005],r[100005],q[100005],deep[100005];
+int fa[100005][20];
+struct edge{
+	int to,next;
+}e[100005];int last[100005];
+struct seg{
+	int l,r,mn;
+}t[400005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void update(int k)
+{
+	t[k].mn=min(t[k&lt;&lt;1].mn,t[k&lt;&lt;1|1].mn);
+}
+void build(int k,int l,int r)
+{
+	t[k].l=l;t[k].r=r;
+	if(l==r){t[k].mn=val[q[l]];return;}
+	int mid=(l+r)&gt;&gt;1;
+	build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+	update(k);
+}
+void modify(int k,int pos,int val)
+{
+	int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+	if(l==r)
+	{
+		t[k].mn=val;return;
+	}
+	if(pos&lt;=mid)modify(k&lt;&lt;1,pos,val);
+	else modify(k&lt;&lt;1|1,pos,val);
+	update(k);
+}
+int query(int k,int x,int y)
+{
+	if(x&gt;y)return inf;
+	int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+	if(l==x&amp;&amp;y==r)return t[k].mn;
+	if(y&lt;=mid)return query(k&lt;&lt;1,x,y);
+	else if(x&gt;mid)return query(k&lt;&lt;1|1,x,y);
+	return min(query(k&lt;&lt;1,x,mid),query(k&lt;&lt;1|1,mid+1,y));
+}
+void dfs(int x)
+{
+	l[x]=++ind;q[ind]=x;
+	for(int i=1;i&lt;=16;i++)
+		if(bin[i]&lt;=deep[x])fa[x][i]=fa[fa[x][i-1]][i-1];
+		else break;
+	for(int i=last[x];i;i=e[i].next)
+	{
+		fa[e[i].to][0]=x;
+		deep[e[i].to]=deep[x]+1;
+		dfs(e[i].to);
+	}
+	r[x]=ind;
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read(),Q=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int f=read();val[i]=read();
+		if(f)insert(f,i);
+	}
+	dfs(root=1);
+	build(1,1,n);
+	char ch[5];int x;
+	for(int i=1;i&lt;=Q;i++)
+	{
+		scanf(&quot;%s&quot;,ch);x=read();
+		if(ch[0]==&#x27;V&#x27;)
+		{
+			int val=read();
+			modify(1,l[x],val);
+		}
+		else if(ch[0]==&#x27;E&#x27;)root=x;
+		else
+		{
+			if(root==x)printf(&quot;%d\n&quot;,t[1].mn);
+			else if(l[x]&lt;=l[root]&amp;&amp;r[x]&gt;=r[root])
+			{
+				int y=root,d=deep[y]-deep[x]-1;
+				for(int i=0;i&lt;=16;i++)
+					if(bin[i]&amp;d)y=fa[y][i];
+				printf(&quot;%d\n&quot;,min(query(1,1,l[y]-1),query(1,r[y]+1,n)));
+			}
+			else 
+				printf(&quot;%d\n&quot;,query(1,l[x],r[x]));
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5484" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

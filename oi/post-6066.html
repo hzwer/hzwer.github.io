@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2738」矩阵乘法 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6066.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2738」矩阵乘法</h1><div class="muted">2015-01-07 · 题解 · 二分法 · 树状数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>整体二分+二维树状数组</p><p>二分询问的答案mid，将数值小等mid的全部插入二维树状数组</p><p>然后查询每个矩阵内的元素个数，若数量&gt;K-1则放左边，否则放右边</p><p>继续向下分治，左边二分l-mid，右边mid-r</p><details class="code"><summary>展开代码 · 100 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt,T;
+int t[505][505],ans[60005];
+int id[60005],tmp[60005];
+bool mark[60005];
+struct que{
+	int x1,x2,y1,y2,K;
+}q[60005];
+struct data{
+	int x,y,val;
+}a[250005];
+bool operator&lt;(data a,data b)
+{
+	return a.val&lt;b.val;
+}
+void add(int x,int y,int val)
+{
+	for(int i=x;i&lt;=n;i+=i&amp;-i)
+		for(int j=y;j&lt;=n;j+=j&amp;-j)
+			t[i][j]+=val;
+}
+int query(int x,int y)
+{
+	int tmp=0;
+	for(int i=x;i;i-=i&amp;-i)
+		for(int j=y;j;j-=j&amp;-j)
+			tmp+=t[i][j];
+	return tmp;
+}
+int query(int k)
+{
+	int x1=q[k].x1,y1=q[k].y1,x2=q[k].x2,y2=q[k].y2;
+return query(x2,y2)+query(x1-1,y1-1)-query(x1-1,y2)-query(x2,y1-1);
+}
+void solve(int l,int r,int L,int R)
+{
+	if(l&gt;r)return;
+	if(L==R)
+		return;
+	int mid=(L+R)&gt;&gt;1;
+	while(a[T+1].val&lt;=mid&amp;&amp;T&lt;cnt){add(a[T+1].x,a[T+1].y,1);T++;}
+	while(a[T].val&gt;mid){add(a[T].x,a[T].y,-1);T--;}
+	int cnt=0;
+	for(int i=l;i&lt;=r;i++)
+	{
+		if(query(id[i])&gt;q[id[i]].K-1)
+		{
+			mark[i]=1;ans[id[i]]=mid;cnt++;
+		}
+		else mark[i]=0;
+	}
+	int l1=l,l2=l+cnt;
+	for(int i=l;i&lt;=r;i++)
+		if(mark[i])tmp[l1++]=id[i];
+		else tmp[l2++]=id[i];
+	for(int i=l;i&lt;=r;i++)id[i]=tmp[i];
+	solve(l,l1-1,L,mid);solve(l1,l2-1,mid+1,R);
+}
+int main()
+{
+	n=read();m=read();
+	int mx=0;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+		{
+			a[++cnt].x=i,a[cnt].y=j,a[cnt].val=read();
+			mx=max(a[cnt].val,mx);
+		}
+	sort(a+1,a+cnt+1);
+	for(int i=1;i&lt;=m;i++)
+	{
+		q[i].x1=read(),q[i].y1=read(),q[i].x2=read(),q[i].y2=read(),q[i].K=read();
+	}
+	for(int i=1;i&lt;=m;i++)id[i]=i;
+	solve(1,m,0,mx+1);
+	for(int i=1;i&lt;=m;i++)
+		printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6066" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

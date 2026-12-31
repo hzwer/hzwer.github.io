@@ -1,0 +1,124 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1469」飘飘乎数独 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1826.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1469」飘飘乎数独</h1><div class="muted">2014-03-04 · 题解 · 深度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>暴力三十分非常高兴</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define searchnext(x,y) y==m? search(x+1,1):search(x,y+1)
+using namespace std;
+int n,m,ans;
+int a[8][8],b[8][8],used[8][8];
+int getans(int t[8][8])
+{
+	int s=0;
+	for(int i=1;i&lt;=m;i++)
+       for(int j=1;j&lt;=n;j++)
+          s+=(t[j][i]*i); 
+    return s;
+}
+bool jud(int x,int y){if((x-y==1||y-x==1)&amp;&amp;(x*y!=0))return 0;return 1;}
+bool judge(int x,int y,int k)
+{
+	if(used[x][k])return 0;
+	if(x&gt;1&amp;&amp;!jud(a[x-1][y],k))return 0;
+	if(x&lt;n&amp;&amp;!jud(a[x+1][y],k))return 0;
+	if(y&gt;1&amp;&amp;!jud(a[x][y-1],k))return 0;
+	if(y&lt;m&amp;&amp;!jud(a[x][y+1],k))return 0;
+	return 1;
+}
+void search(int x,int y)
+{
+	if(x==n+1){ans=max(ans,getans(b));return;}
+	if(a[x][y]){b[x][y]=a[x][y];searchnext(x,y);}
+	else 
+	{
+		for(int i=1;i&lt;=m;i++)
+		{
+			if(judge(x,y,i))
+			{
+				b[x][y]=i;used[x][i]=1;
+				searchnext(x,y);
+				b[x][y]=0;used[x][i]=0;
+			}
+		}
+	}
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	   {
+	   	  int x;scanf(&quot;%d&quot;,&amp;x);
+	      a[i][j]=x;
+	      used[i][x]=1;
+	   }
+    search(1,1);
+    printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details><p>加个剪枝90分。。</p><p>f[i]表示不考虑冲突从第i行开始后的所有行能获得的最大分值</p><p>如果搜到第i行得分s，且s+f[i]&lt;=ans，就return</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#define searchnext(x,y,s) y==m? search(x+1,1,s):search(x,y+1,s)
+using namespace std;
+int n,m,ans;
+int a[10][10],used[10][10],f[10];
+bool jud(int x,int y){if((x-y==1||y-x==1)&amp;&amp;x!=0)return 0;return 1;}
+bool judge(int x,int y,int k)
+{
+	if(used[x][k])return 0;
+	if(x&gt;1&amp;&amp;!jud(a[x-1][y],k))return 0;
+	if(x&lt;n&amp;&amp;!jud(a[x+1][y],k))return 0;
+	if(y&gt;1&amp;&amp;!jud(a[x][y-1],k))return 0;
+	if(y&lt;m&amp;&amp;!jud(a[x][y+1],k))return 0;
+	return 1;
+}
+void search(int x,int y,int s)
+{
+	if(x==n+1){ans=max(ans,s);return;}
+	if(y==1&amp;&amp;s+f[x]&lt;=ans)return;
+	if(a[x][y]){searchnext(x,y,s+a[x][y]*y);return;}
+	for(int i=1;i&lt;=m;i++)
+	{
+	    if(judge(x,y,i))
+	    {
+			a[x][y]=i;used[x][i]=1;
+			searchnext(x,y,s+i*y);
+			a[x][y]=0;used[x][i]=0;
+	    }
+	}
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	   {
+	   	  scanf(&quot;%d&quot;,&amp;a[i][j]);
+	      used[i][a[i][j]]=1;
+	   }
+    bool t[10];
+    for(int i=n;i&gt;0;i--)
+    {
+       f[i]=f[i+1];memset(t,0,sizeof(t));
+       for(int j=m,k=m;j&gt;0;j--)
+           if(a[i][j])f[i]+=a[i][j]*j;
+           else
+           {
+               for(;k&gt;0;k--)
+               if(!t[k]&amp;&amp;!used[i][k]){f[i]+=k*j;t[k]=1;break;}
+               }
+       }
+    search(1,1,0);
+    printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details><p>正解状压以后写</p></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1826" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

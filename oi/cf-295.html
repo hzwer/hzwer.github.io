@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF295 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-295.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF295</h1><div class="muted">2014-02-14 · Codeforces · floyd · 离线处理</div><p class="muted"><a href="https://codeforces.com/contest/295">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#b">B</a></div>
+<div class="prose"><h2 id="b">B. Greg and Graph <a class="problem" href="https://codeforces.com/contest/295/problem/B">原题 ↗</a></h2><small>2014-02-14 · floyd / 离线处理</small><p>大意是n点有边权有向图，第i次操作删除图中的a[i]号节点以及其入边和出边，询问每次删除操作后剩余的点对间的最短路的权值的和。</p><p>n=500,明显floyd</p><p>因为最后一个点也没有，离线后倒序处理操作</p><p>不断往图中加入点，并更新最短路</p><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,dis[501][501],a[501];
+long long ans[501];
+bool put[501];
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=n;j++)
+	      scanf(&quot;%d&quot;,&amp;dis[i][j]);
+	for(int i=1;i&lt;=n;i++)
+	   scanf(&quot;%d&quot;,&amp;a[i]);
+	for(int i=n;i&gt;0;i--)
+	{
+		put[a[i]]=1;
+		for(int j=1;j&lt;=n;j++)
+		      for(int k=1;k&lt;=n;k++)
+		      {   
+					dis[j][k]=min(dis[j][a[i]]+dis[a[i]][k],dis[j][k]);
+			        if(put[j]&amp;&amp;put[k])ans[i]+=dis[j][k];
+			} 
+	}
+	for(int i=1;i&lt;=n;i++)
+	   printf(&quot;%lld &quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-295" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

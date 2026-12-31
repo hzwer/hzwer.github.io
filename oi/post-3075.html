@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1827」[Usaco2010 Mar] gather 奶牛大集会 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3075.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1827」[Usaco2010 Mar] gather 奶牛大集会</h1><div class="muted">2014-05-19 · 题解 · 树形动规 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>先递推预处理出size[x]与dis[x]，表示子树x的大小，树根到x的距离，tot表示整颗树的大小</p><p>一开始假设集会的点在根，先得到一个ans</p><p>若把集会的地点从x移动到它的儿子y，设经过的边为i，权为wi，则</p><p>\[ ans&#x27; = ans - size_y * w_i + （tot - size_y） * w_i \]</p><p>即</p><p>\[ ans&#x27; = ans + （tot - 2 * size_y）* w_i \]</p><p>即<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>（</mi><mi>t</mi><mi>o</mi><mi>t</mi><mo>&#x02212;</mo><mn>2</mn><mo>&#x0002A;</mo><mi>s</mi><mi>i</mi><mi>z</mi><mi>e</mi><mo stretchy="false">[</mo><mi>y</mi><mo stretchy="false">]</mo><mi>）</mi><mo>&#x0003C;</mo><mn>0</mn></mrow></math> 时ans’比ans更优，显然每次符合条件的儿子只可能有一个</p><p>于是就可以预处理后贪心得到最优解</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 998244353
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+ll ans;
+ll c[100005],dis[100005],size[100005];
+vector&lt;int&gt; e[100005],w[100005];
+ll dfs(int x,int fa)
+{
+	ll ans=dis[x]*c[x];
+	size[x]=c[x];
+	for(int i=0;i&lt;e[x].size();i++)
+	{
+		int y=e[x][i],v=w[x][i];
+		if(y==fa)continue;
+		dis[y]=dis[x]+v;
+		ans+=dfs(y,x);
+		size[x]+=size[y];
+	}
+	return ans;
+}
+void move(int x,int fa)
+{
+	for(int i=0;i&lt;e[x].size();i++)
+	{
+		int y=e[x][i],v=w[x][i];
+		if(y==fa)continue;
+		if(size[1]-2*size[y]&lt;0)
+		{
+			ans=ans+(size[1]-2*size[y])*v;
+			move(y,x);
+		}
+	}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+		c[i]=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read(),x=read();
+		e[u].push_back(v);
+		e[v].push_back(u);
+		w[u].push_back(x);
+		w[v].push_back(x);
+	}
+	ans=dfs(1,0);
+	move(1,0);
+	cout&lt;&lt;ans&lt;&lt;endl;
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3075" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「hdu3949」XOR · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5491.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「hdu3949」XOR</h1><div class="muted">2014-12-11 · 题解 · 高斯消元</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>话说我不会高斯消元T T</p><p>高斯消元求线性基，将k二进制拆分。。。</p><p>线性基好像2014集训队论文有</p><p>大概也可以这样理解</p><p>高斯消元会消出这样一个01矩阵，右边是最低位</p><p>1 0 0 0 0 0</p><p>0 1 0 0 0 0</p><p>0 0 1 0 0 0</p><p>0 0 0 1 0 0</p><p>0 0 0 0 1 0</p><p>0 0 0 0 0 1</p><p>（这样答案很显然）</p><p>或者可能是这样的</p><p>1 0 0 1 0 0 --- 36</p><p>0 1 0 0 0 0 --- 16</p><p>0 0 1 1 0 0 --- 12</p><p>0 0 0 0 0 0 --- 0</p><p>0 0 0 0 1 0 --- 2</p><p>0 0 0 0 0 1 --- 1</p><p>（当然这不是很准确。。只是为了美观）</p><p>第四列出现了若干1，在这些1前面必然有1。。。</p><p>如果我们只看前三行的前三列，那么可以得到大小确定的 7 个数</p><p>8 16 24 32 40 48 56</p><p>考虑下第四列，则这7个数可能有一些这一位异或完得到1，一些是0，差别是2^2</p><p>考虑第四位之后变为</p><p>8+4 16 22+4 32+4 40 48+4 56</p><p>不影响这7个数的相对大小关系</p><p>而第四行以后的，五六两行的数取否不影响前面确定的二进制位，也不影响大小关系</p><p>即每个数x都可以有x,x+1,x+2,x+3</p><p>反正无视第四位就好了</p><p>我是语文渣。。。</p><p>0要特判一下能否取到</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long
+#define inf 1000000000 
+using namespace std;
+inline ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+bool zero;
+int T,n,m,tot;
+ll bin[65],a[10005];
+void gauss()
+{
+	tot=zero=0;
+	for(ll i=bin[60];i;i&gt;&gt;=1)
+	{
+		int j=tot+1;
+		while(!(i&amp;a[j])&amp;&amp;j&lt;=n)j++;
+		if(j==n+1)continue;
+		tot++;
+		swap(a[tot],a[j]);
+		for(int k=1;k&lt;=n;k++)
+			if(k!=tot&amp;&amp;(a[k]&amp;i))
+				a[k]^=a[tot];
+	}
+	if(tot!=n)zero=1;
+}
+ll query(ll x)
+{
+	ll ans=0;
+	x-=zero;
+	if(!x)return 0;
+	if(x&gt;=bin[tot])return -1;
+    for(int i=1;i&lt;=tot;i++)
+		if(x&amp;bin[tot-i])ans^=a[i];
+	return ans;
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;=60;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	T=read();
+	for(int cas=1;cas&lt;=T;cas++)
+	{
+		memset(a,0,sizeof(a));
+		printf(&quot;Case #%d:\n&quot;,cas);
+		n=read();
+		for(int i=1;i&lt;=n;i++)
+			a[i]=read();
+		gauss();
+		m=read();
+		while(m--)
+		{
+			int x=read();
+			printf(&quot;%lld\n&quot;,query(x));
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5491" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF477 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-477.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF477</h1><div class="muted">2014-10-13 · Codeforces · 构造 · 递推与动规</div><p class="muted"><a href="https://codeforces.com/contest/477">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. Dreamoon and Sums <a class="problem" href="https://codeforces.com/contest/477/problem/A">原题 ↗</a></h2><small>2014-10-13 · </small><p>求 ∑ x （div ( x , b) / mod ( x , b ) = k &amp;&amp; 1&lt;=k&lt;=a）</p><p>设 m = mod ( x , b ) 则 x = m * k * b + m</p><p>1 &lt;= m &lt;= b - 1</p><p>则 ∑ x = ( k * b + 1 ) * b * ( b - 1 ) / 2 ，k可以直接枚举。。。</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long
+#define mod 1000000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll a,b,ans;
+int main()
+{
+	a=read();b=read();
+	for(ll i=1;i&lt;=a;i++)
+		ans=(ans+(i*b+1)%mod*(b*(b-1)/2%mod))%mod;
+	printf(&quot;%I64d&quot;,ans);
+	return 0;
+}</code></pre></details><h2 id="b">B. Dreamoon and Sets <a class="problem" href="https://codeforces.com/contest/477/problem/B">原题 ↗</a></h2><small>2014-10-13 · 构造</small><p>本质就是求n个集合，元素互不相同，每个集合4个互质的数，要求最大值最小</p><p>公约数k即所有元素都乘上k即可</p><p>每个集合显然只能有一个偶数，而且发现每三个奇数都是互质的。。。</p><p>然后偶数也要跟这些奇数互质。。</p><p>那么只要</p><p>2 1 3 5</p><p>8 7 9 11</p><p>14 13 15 17</p><p>这样构造就可以了</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long
+#define mod 1000000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,k,tot;
+int ans[10005][5];
+int main()
+{
+    n=read();k=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        int k=i*6-4;
+        ans[i][1]=k;ans[i][2]=k-1;
+        ans[i][3]=k+1;ans[i][4]=k+3;
+    }
+    tot=(n*6-4)+3;
+    printf(&quot;%d\n&quot;,tot*k);
+    for(int i=1;i&lt;=n;i++)
+    {
+        for(int j=1;j&lt;=4;j++)
+            printf(&quot;%d &quot;,ans[i][j]*k);
+        printf(&quot;\n&quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="c">C. Dreamoon and Strings <a class="problem" href="https://codeforces.com/contest/477/problem/C">原题 ↗</a></h2><small>2014-10-13 · 递推与动规</small><p>f[i][j]表示前i个删j个可以匹配的最大次数</p><p>f[i][j]=max(f[i-1][j],f[i-len(p)-cal()][j-cal()]+1)</p><p>cal()表示从第i位往前，使得s的末尾与p匹配最少要删多少个</p><p>因为f[i][j]&gt;=f[i-1][j-1]所以多删没有意义</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long
+#define mod 1000000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,len;
+char s[2005],ch[2005];
+int f[2005][2005];
+int cal(int x)
+{
+    if(x&lt;len)return inf;
+    int ans=0,p=len,q=x;
+    while(p&amp;&amp;q)
+    {
+        if(s[q]==ch[p])p--,q--;
+        else ans++,q--;
+    }
+    if(p==0)return ans;
+    return inf;
+}
+int main()
+{
+    scanf(&quot;%s%s&quot;,s+1,ch+1);
+    n=strlen(s+1),len=strlen(ch+1);
+    for(int i=0;i&lt;=n;i++)
+        for(int j=0;j&lt;=n;j++)
+            if(i&lt;j)f[i][j]=-inf;
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x=cal(i);
+        for(int j=0;j&lt;=n;j++)
+        {
+            f[i][j]=max(f[i][j],f[i-1][j]);
+            if(j-x&gt;=0)f[i][j]=max(f[i][j],f[i-len-x][j-x]+1);
+        }
+    }
+    for(int i=0;i&lt;=n;i++)
+        printf(&quot;%d &quot;,f[n][i]);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-477" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

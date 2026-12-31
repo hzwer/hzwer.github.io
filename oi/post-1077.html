@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1473」校门外的树3 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1077.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1473」校门外的树3</h1><div class="muted">2013-12-30 · 题解 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>将[a,b]种上一种树</p><p>这个修改操作影响的询问满足，询问区间与[a,b]有交，转化为统计总修改数-与某询问交为空集的修改数</p><p>对于一个修改操作[l,r]，与它为空集的询问[a,b]满足a∈[1,l-1]或者b∈[r+1,n]</p><p>用两棵线段树维护</p><p>修改[l,r]，将第一棵的[1,l-1]区间+1，第二棵[r+1,n]区间+1</p><p>询问[a,b]，答案为之前的修改数-（第一棵单点询问b+第二棵单点询问a）</p><p>代码中线段树结点的l，r其实就是两棵线段树。。。</p><p>标记永久化</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int n,m;
+struct data{
+	int l,r;
+	int left,right;
+}tr[200001];
+void build(int k,int s,int t)
+{
+	tr[k].left=s;tr[k].right=t;
+	if(s==t)return;
+	int mid=(s+t)&gt;&gt;1;
+	build(k&lt;&lt;1,s,mid);
+	build(k&lt;&lt;1|1,mid+1,t);
+}
+void insertl(int k,int x,int y)
+{
+	int l=tr[k].left,r=tr[k].right;
+	if(l==x&amp;&amp;y==r){tr[k].l++;return;}
+	int mid=(l+r)&gt;&gt;1;
+	if(y&lt;=mid)insertl(k&lt;&lt;1,x,y);
+	else if(x&gt;mid)insertl(k&lt;&lt;1|1,x,y);
+	else {
+		insertl(k&lt;&lt;1,x,mid);
+		insertl(k&lt;&lt;1|1,mid+1,y);
+	}
+}
+void insertr(int k,int x,int y)
+{
+	int l=tr[k].left,r=tr[k].right;
+	if(l==x&amp;&amp;y==r){tr[k].r++;return;}
+	int mid=(l+r)&gt;&gt;1;
+	if(y&lt;=mid)insertr(k&lt;&lt;1,x,y);
+	else if(x&gt;mid)insertr(k&lt;&lt;1|1,x,y);
+	else {
+		insertr(k&lt;&lt;1,x,mid);
+		insertr(k&lt;&lt;1|1,mid+1,y);
+	}
+}
+int askl(int k,int x)
+{
+	int l=tr[k].left,r=tr[k].right;
+	if(l==r)return tr[k].l;
+	int mid=(l+r)&gt;&gt;1;
+	if(x&lt;=mid)return tr[k].l+askl(k&lt;&lt;1,x);
+	else return tr[k].l+askl(k&lt;&lt;1|1,x);
+}
+int askr(int k,int x)
+{
+	int l=tr[k].left,r=tr[k].right;
+	if(l==r)return tr[k].r;
+	int mid=(l+r)&gt;&gt;1;
+	if(x&lt;=mid)return tr[k].r+askr(k&lt;&lt;1,x);
+	else return tr[k].r+askr(k&lt;&lt;1|1,x);
+}
+int main()
+{
+	int total=0,ans;
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	build(1,0,n);
+	for(int i=1;i&lt;=m;i++)
+	   {
+	   	   int t,a,b;
+	   	   scanf(&quot;%d%d%d&quot;,&amp;t,&amp;a,&amp;b);
+	   	   if(t==1){
+			  insertl(1,0,a-1);
+			  insertr(1,b+1,n);
+			  total++;
+			  }
+	   	   else
+	   	   {
+	   	   	  ans=askr(1,a)+askl(1,b);
+	   	   	  printf(&quot;%d\n&quot;,total-ans);
+	   	   }
+	   }
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-8161"><strong>Hello_BABY_OvO</strong>
+<small>2017-12-25 07:43</small><p>黄学长，建立插入的补集时右端不是应该建立到（b+1,n+1）吗？？？如果这样，插入到n中，b+1&amp;gt;n就会爆炸。。。虽说没这个数据。。。</p></div><div class="old" id="comment-2944"><strong>kyeremalprime</strong>
+<small>2015-09-08 15:40</small><p>黄学长..答案应该是 [之前的修改数 - (第一棵单点询问b + 第二棵单点询问a)] 吧..
+就是在左树中找右端点,右树中找左端点吧..</p><div class="old" id="comment-2959"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-09-13 19:08</small><p>是的。。。</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1077" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

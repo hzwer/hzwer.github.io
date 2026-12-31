@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1004」四子连棋 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-848.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS1004」四子连棋</h1><div class="muted">2016-06-12 · 题解 · 哈希表 · 广度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>这显然是一道搜索相关的题目，每次找到空白的格子，将其与四周的棋子进行交换</p><p>这类求最小步数的题目往往迭代深搜可以秒杀</p><p>如果使用广度搜索，由于总局面数达到4 * 10^7，我们需要对局面进行判重，剪除重复搜索的分枝</p><p>这就需要用到哈希表，将局面看做16位的三进制数，转换十进制后取模作为key</p><p>据说迭代深搜可以秒杀</p><p>本题代码不考虑哈希表冲突的情况，不过由于最少步数的情况较多，得到错解的可能性比较低</p><p>valid函数用于与空白格交换的格子的合法性</p><p>equal用于判断四个字符是否相等</p><p>check用于判断是否为最终局面</p><p>gethash用于计算局面的哈希值</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define inf 1000000000
+#define ll long long
+#define mod 9875321
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int head,tail=2,ans=-1;
+bool mp[10000005],last[1000005];
+int xx[4]={0,0,1,-1},yy[4]={-1,1,0,0};
+char a[5][5];
+char q[1000005][5][5];
+int step[1000005];
+bool valid(int x,int y,int t)
+{
+    if(x&gt;4||y&gt;4||x&lt;1||y&lt;1||a[x][y]==&#x27;O&#x27;)return 0;
+    if(a[x][y]==&#x27;B&#x27;&amp;&amp;t==0)return 0;
+    if(a[x][y]==&#x27;W&#x27;&amp;&amp;t==1)return 0;
+    return 1;
+}
+bool equal(char a,char b,char c,char d)
+{
+    if(a!=b||b!=c||c!=d)return 0;
+    return 1;
+}
+bool check(char a[5][5])
+{
+    for(int i=1;i&lt;=4;i++)
+    {
+        if(equal(a[i][1],a[i][2],a[i][3],a[i][4]))return 1;
+        if(equal(a[1][i],a[2][i],a[3][i],a[4][i]))return 1;
+    }
+    if(equal(a[1][1],a[2][2],a[3][3],a[4][4]))return 1;
+    if(equal(a[1][4],a[2][3],a[3][2],a[4][1]))return 1;
+    return 0;
+}
+int gethash(char a[5][5])
+{
+    int t=0,key=0;
+    for(int i=1;i&lt;=4;i++)
+        for(int j=1;j&lt;=4;j++)
+        {
+            if(a[i][j]==&#x27;O&#x27;)t=0;
+            if(a[i][j]==&#x27;W&#x27;)t=1;
+            if(a[i][j]==&#x27;B&#x27;)t=2;
+            key=(key*3+t)%mod;
+        }
+    return key;
+}
+void move(int x,int y)
+{
+    for(int k=0;k&lt;4;k++)
+    {
+        int tx=x+xx[k],ty=y+yy[k];
+        if(!valid(tx,ty,last[head]))continue;
+        for(int i=1;i&lt;=4;i++)
+            for(int j=1;j&lt;=4;j++)
+                a[i][j]=q[head][i][j];
+        swap(a[x][y],a[tx][ty]);
+        if(mp[gethash(a)])continue;
+        mp[gethash(a)]=1;
+        tail++;
+        for(int i=1;i&lt;=4;i++)
+            for(int j=1;j&lt;=4;j++)
+                q[tail][i][j]=a[i][j];
+        step[tail]=step[head]+1;
+        last[tail]=last[head]^1;
+        if(check(a))ans=step[tail];
+    }
+}
+void bfs()
+{
+    while(head!=tail)
+    {
+        for(int i=1;i&lt;=4;i++)
+            for(int j=1;j&lt;=4;j++)
+                if(q[head][i][j]==&#x27;O&#x27;)
+                    move(i,j);
+        if(ans!=-1)return;
+        head++;
+    }
+}
+int main()
+{
+    for(int i=1;i&lt;=4;i++)
+        scanf(&quot;%s&quot;,a[i]+1);
+    for(int i=1;i&lt;=4;i++)
+        for(int j=1;j&lt;=4;j++)
+            q[0][i][j]=q[1][i][j]=a[i][j];
+    last[0]=0;last[1]=1;
+    bfs();
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-848" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

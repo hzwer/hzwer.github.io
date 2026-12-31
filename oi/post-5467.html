@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2165」大楼 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5467.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2165」大楼</h1><div class="muted">2014-12-09 · 题解 · 矩阵乘法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>f[i][j][p]表示从i到j坐了p次电梯的最大上升高度</p><p>f[i][j][p]=max{f[i][k][p/2]+f[k][j][p/2]}</p><p>这样就能用矩阵从f1=w得出f2,f4,f8...</p><p>直到第一行出现&gt;=m的数停止</p><p>问题转化为求fp，p-&gt;max，使得第一行都小于m，用二进制拆分的思想从大到小累加</p><p>某神犇提出了初始矩阵的设置问题</p><p>可以把初始矩阵改成对角线0，其余-INF TAT</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long 
+#define inf 1e18
+using namespace std;
+ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int T;
+int n,cnt,ans;
+ll m;
+struct M{
+	ll v[105][105];
+	M(){
+		memset(v,0,sizeof(v));
+	}
+}f[100];
+bool jud(M x)
+{
+	for(int i=1;i&lt;=n;i++)
+		if(x.v[1][i]&gt;=m)return 1;
+	return 0;
+}
+M operator*(M a,M b)
+{
+	M c;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+		{
+			c.v[i][j]=-1e18;
+			for(int k=1;k&lt;=n;k++)
+				c.v[i][j]=max(c.v[i][j],a.v[i][k]+b.v[k][j]);
+			if(c.v[i][j]&gt;m)c.v[i][j]=m;
+		}
+	return c;
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();m=read();
+		for(int i=1;i&lt;=n;i++)
+			for(int j=1;j&lt;=n;j++)
+			{
+				f[1].v[i][j]=read();
+				if(!f[1].v[i][j])f[1].v[i][j]=-1e18;
+			}
+		for(cnt=1;;cnt++)
+		{
+			f[cnt+1]=f[cnt]*f[cnt];
+			if(jud(f[cnt+1]))break;
+		}
+		M t=f[1];
+		ll ans=1;
+		for(int i=cnt;i;i--)
+		{
+			M x=t*f[i];
+			if(!jud(x))
+			{
+				for(int j=1;j&lt;=n;j++)
+					for(int k=1;k&lt;=n;k++)
+						t.v[j][k]=x.v[j][k];
+				ans+=1LL&lt;&lt;(i-1);
+			}
+		}
+		printf(&quot;%lld\n&quot;,ans+1);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5467" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

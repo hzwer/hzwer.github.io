@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1711」[Usaco2007 Open] Dingin吃饭 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3090.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1711」[Usaco2007 Open] Dingin吃饭</h1><div class="muted">2014-05-20 · 题解 · 最大流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>传说中的三分图匹配么23333</p><p>每头牛拆成x和x&#x27;，相互连1的边</p><p>源向食物连1的边，饮料向汇连1的边</p><p>然后牛和可以吃的饮料/食物互相连边</p><p>最大流为答案</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define N 505
+#define T 501
+#define inf 0x7fffffff
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,cnt=1,f,d,ans;
+int head[N],h[N],cur[N],q[N];
+struct data{int to,next,v;}e[100005];
+void ins(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;e[cnt].v=w;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,0);}
+bool bfs()
+{
+    for(int i=0;i&lt;=T;i++)h[i]=-1;
+    int t=0,w=1;q[0]=0;h[0]=0;
+    while(t!=w)
+    {
+        int now=q[t];t++;
+        for(int i=head[now];i;i=e[i].next)
+            if(e[i].v&amp;&amp;h[e[i].to]==-1)
+                {h[e[i].to]=h[now]+1;q[w++]=e[i].to;}
+    }
+    return h[T]!=-1;
+}
+int dfs(int x,int f)
+{
+    if(x==T)return f;
+    int w,used=0;
+    for(int i=cur[x];i;i=e[i].next)
+        if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+        {
+            w=f-used;w=dfs(e[i].to,min(e[i].v,w));
+            e[i].v-=w;if(e[i].v)cur[x]=i;e[i^1].v+=w;
+            used+=w;if(used==f)return f;
+        }
+    if(!used)h[x]=-1;
+    return used;
+}
+void dinic()
+{while(bfs()){for(int i=0;i&lt;=T;i++)cur[i]=head[i];ans+=dfs(0,inf);}}
+int main()
+{
+    n=read();f=read();d=read();
+    for(int i=1;i&lt;=n;i++)
+        insert(i,i+n,1);
+    for(int i=1;i&lt;=f;i++)
+        insert(0,2*n+i,1);
+    for(int i=1;i&lt;=d;i++)
+        insert(2*n+f+i,T,1);
+    int x,y,z;
+    for(int i=1;i&lt;=n;i++)
+    {
+        x=read();y=read();
+        for(int j=1;j&lt;=x;j++)
+            z=read(),insert(2*n+z,i,1);
+        for(int j=1;j&lt;=y;j++)
+            z=read(),insert(n+i,2*n+f+z,1);
+    }
+    dinic();
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3090" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3770」疯狂的限制 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5442.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3770」疯狂的限制</h1><div class="muted">2014-12-08 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>枚举区间左端点l，则对于每个限制，满足该限制的区间右端点r是一个区间s-t。。。</p><p>处理每个限制的r的s-t，以及每个位置x作为右端点满足的限制个数cnt[x]</p><p>若L&lt;=cnt[x]&lt;=R，左端点为l的答案ans[l]++</p><p>ans=∑ ans[i]</p><p>这个算什么算法。。。</p><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+	int x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x;
+}
+ll ans;
+char ch[100005];
+int K,L,R,n,now;
+int sum[26][100005],cnt[100005];
+int c[505],x[505],y[505];
+int l[505],r[505];
+void solve(int p)
+{
+	for(int i=1;i&lt;=K;i++)
+    {
+		while((r[i]&lt;n&amp;&amp;sum[c[i]][r[i]+1]-sum[c[i]][p-1]&lt;=y[i])||r[i]&lt;p)
+		{
+			r[i]++;
+            if(sum[c[i]][r[i]]-sum[c[i]][p-1]&lt;=y[i])
+            {
+                cnt[r[i]]++;            
+                if(cnt[r[i]]==R+1)now--;
+                if(cnt[r[i]]==L)now++;
+            }
+		}
+		while((l[i]&lt;=n&amp;&amp;sum[c[i]][l[i]]-sum[c[i]][p-1]&lt;x[i])||l[i]&lt;p)
+		{
+            if(l[i]&amp;&amp;sum[c[i]][l[i]]-sum[c[i]][p-1]&lt;x[i])
+                {
+                    cnt[l[i]]--;
+                    if(cnt[l[i]]==L-1)now--;
+                    if(cnt[l[i]]==R)now++;
+                }
+			l[i]++;
+		}
+	}
+}
+int main()
+{
+	scanf(&quot;%s&quot;,ch+1);
+	K=read();L=read();R=read();
+	char t[5];
+	for(int i=1;i&lt;=K;i++)
+	{
+		scanf(&quot;%s&quot;,t);
+		c[i]=t[0]-&#x27;a&#x27;;
+		x[i]=read(),y[i]=read();
+	}
+	n=strlen(ch+1);
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=0;j&lt;26;j++)
+			sum[j][i]=sum[j][i-1];
+		sum[ch[i]-&#x27;a&#x27;][i]++;
+	}
+	if(L==0)now=n;
+	solve(1);
+	for(int i=1;i&lt;=n;i++)
+	{
+		ans+=now;
+		if(i+1&lt;=n)solve(i+1);
+		if(cnt[i]&lt;=R&amp;&amp;cnt[i]&gt;=L)now--;
+	}
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5442" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

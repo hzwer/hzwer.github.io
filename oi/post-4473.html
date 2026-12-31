@@ -1,0 +1,180 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS3160」最长公共子串 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4473.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS3160」最长公共子串</h1><div class="muted">2015-02-06 · 题解 · 后缀数组 · 后缀自动机</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>算法1：后缀数组</p><p>同poj2774</p><p>bzoj挂了没事干。。。</p><p>2014.9.21 *1</p><p>2015.2.6 *1</p><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int n,p,q,k,ans,mid;
+int v[200005],a[200005],h[200005];
+int sa[2][200005],rk[2][200005];
+char ch[200005];
+void calsa(int *sa,int *rk,int *SA,int *RK)
+{
+	for(int i=1;i&lt;=n;i++)
+		v[rk[sa[i]]]=i;
+	for(int i=n;i;i--)
+		if(sa[i]&gt;k)
+			SA[v[rk[sa[i]-k]]--]=sa[i]-k;
+	for(int i=n-k+1;i&lt;=n;i++)
+		SA[v[rk[i]]--]=i;
+	for(int i=1;i&lt;=n;i++)
+		RK[SA[i]]=RK[SA[i-1]]+(rk[SA[i]]!=rk[SA[i-1]]||rk[SA[i]+k]!=rk[SA[i-1]+k]);
+}
+void getsa()
+{
+	p=0,q=1;
+	for(int i=1;i&lt;=n;i++)v[a[i]]++;
+	for(int i=1;i&lt;=30;i++)v[i]+=v[i-1];
+	for(int i=1;i&lt;=n;i++)
+		sa[p][v[a[i]]--]=i;
+	for(int i=1;i&lt;=n;i++)
+		rk[p][sa[p][i]]=rk[p][sa[p][i-1]]+(a[sa[p][i]]!=a[sa[p][i-1]]);
+	for(k=1;k&lt;n;k&lt;&lt;=1,swap(p,q))
+		calsa(sa[p],rk[p],sa[q],rk[q]);
+}
+void geth()
+{
+	k=0;
+	for(int i=1;i&lt;=n;i++)
+		if(rk[p][i]==1)h[rk[p][i]]=0;
+		else 
+		{
+			int j=sa[p][rk[p][i]-1];
+			while(a[i+k]==a[j+k])k++;
+			h[rk[p][i]]=k;if(k&gt;0)k--;
+		}
+}
+bool jud(int x)
+{
+	int mn,mx;
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(h[i]&lt;x)mn=inf,mx=0;
+		mn=min(mn,sa[p][i]);
+		mx=max(mx,sa[p][i]);
+		if(mn&lt;mid&amp;&amp;mx&gt;mid)return 1;
+	}
+	return 0;
+}
+int main()
+{
+	scanf(&quot;%s&quot;,ch+1);
+	mid=strlen(ch+1);
+	ch[++mid]=&#x27;z&#x27;+1;
+	scanf(&quot;%s&quot;,ch+mid+1);
+	n=strlen(ch+1);
+	for(int i=1;i&lt;=n;i++)a[i]=ch[i]-&#x27;a&#x27;+1;
+	getsa();
+	geth();
+	int l=0,r=100000;
+	while(l&lt;=r)
+	{
+		int x=(l+r)&gt;&gt;1;
+		if(jud(x))ans=x,l=x+1;
+		else r=x-1;
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><p>算法2：后缀自动机</p><p>将第一个串建sam后第二个串在上面匹配QAQ</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-6
+#define inf 1000000000
+#define mod 1000000007
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int ans;
+char ch[100005];
+struct sam{
+	int p,q,np,nq;
+	int cnt,last;
+	int a[200005][26],l[200005],fa[200005];
+	sam(){
+		last=++cnt;
+	}
+	void extend(int c){
+		p=last;np=last=++cnt;l[np]=l[p]+1;
+		while(!a[p][c]&amp;&amp;p)a[p][c]=np,p=fa[p];
+		if(!p)fa[np]=1;
+		else 
+		{
+			q=a[p][c];
+			if(l[p]+1==l[q])fa[np]=q;
+			else
+			{
+				nq=++cnt;l[nq]=l[p]+1;
+				memcpy(a[nq],a[q],sizeof(a[q]));
+				fa[nq]=fa[q];
+				fa[np]=fa[q]=nq;
+				while(a[p][c]==q)a[p][c]=nq,p=fa[p];
+			}
+		}
+	}
+	void build(){
+		scanf(&quot;%s&quot;,ch+1);
+		int len=strlen(ch+1);
+		for(int i=1;i&lt;=len;i++)
+			extend(ch[i]-&#x27;a&#x27;);
+	}
+	void solve(){
+		scanf(&quot;%s&quot;,ch+1);
+		int len=strlen(ch+1),now=1,tmp=0;
+		for(int i=1;i&lt;=len;i++)
+		{
+			int c=ch[i]-&#x27;a&#x27;;
+			if(a[p][c])p=a[p][c],tmp++;
+			else 
+			{
+				while(p&amp;&amp;!a[p][c])p=fa[p];
+				if(!p)p=1,tmp=0;
+				else tmp=l[p]+1,p=a[p][c];
+			}
+			ans=max(ans,tmp);
+		}
+		printf(&quot;%d\n&quot;,ans);
+	}
+}sam;
+int main()
+{
+	sam.build();
+	sam.solve();
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4473" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

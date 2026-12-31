@@ -1,0 +1,319 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #146 (Div. 1) · CF235 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-235.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #146 (Div. 1) · CF235</h1><div class="muted">2015-06-15 · Codeforces · 后缀自动机 · 广度搜索 · 概率与期望 · 深度搜索</div><p class="muted"><a href="https://codeforces.com/contest/235">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. LCM Challenge <a class="problem" href="https://codeforces.com/contest/235/problem/A">原题 ↗</a></h2><p>显然是在接近n数内找三个两两互质的，由于懒得推公式所以可以小范围暴力一下</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n;
+ll ans;
+ll gcd(ll a,ll b)
+{
+    return b==0?a:gcd(b,a%b);
+}
+int main()
+{
+    n=read();
+    int m=max(1,n-100);
+    ans=n;
+    for(int i=m;i&lt;=n;i++)
+        for(int j=i+1;j&lt;=n;j++)
+            if(gcd(i,j)==1)
+            for(int k=j+1;k&lt;=n;k++)
+                if(gcd(k,i)==1&amp;&amp;gcd(k,j)==1)
+                    ans=max(ans,(ll)i*j*k);
+    cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="b">B. Let&#x27;s Play Osu! <a class="problem" href="https://codeforces.com/contest/235/problem/B">原题 ↗</a></h2><p>计算出到每个位置的期望连续长度</p><p>就可以得到如果该位置正确的期望得分，就可以dp辣</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n;
+double d,ans;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        double x;scanf(&quot;%lf&quot;,&amp;x);
+        ans+=(2*d+1)*x;
+        d=(d+1)*x;
+    }
+
+    printf(&quot;%.10lf&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="c">C. Cyclical Quest <a class="problem" href="https://codeforces.com/contest/235/problem/C">原题 ↗</a></h2><p>一道很正经的后缀自动机</p><p>建出s串的后缀自动机</p><p>把xi复制一遍接在后面，然后在s串上匹配，就可以得出后缀自动机上贡献答案的结点</p><details class="code"><summary>展开代码 · 98 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll tot;
+int n,l;
+char ch[2000005];
+int v[2000005],q[2000005];
+vector&lt;int&gt;ans;
+bool flag[2000005];
+struct sam{
+    int last,cnt;
+    int mx[2000005],fa[2000005],num[2000005],a[2000005][26];
+    sam(){
+        last=++cnt;
+    }
+    void extend(int c){
+        int p=last,np=last=++cnt;mx[np]=mx[p]+1;    
+        num[np]=1;
+        while(p&amp;&amp;!a[p][c])a[p][c]=np,p=fa[p];
+        if(!p)fa[np]=1;
+        else 
+        {
+            int q=a[p][c];
+            if(mx[q]==mx[p]+1)fa[np]=q;
+            else 
+            {
+                int nq=++cnt;mx[nq]=mx[p]+1;
+                memcpy(a[nq],a[q],sizeof(a[q]));
+                fa[nq]=fa[q];
+                fa[np]=fa[q]=nq;
+                while(a[p][c]==q)a[p][c]=nq,p=fa[p];
+            }
+        }
+    }
+    void ini(){
+        for(int i=1;i&lt;=cnt;i++)v[mx[i]]++;
+        for(int i=1;i&lt;=cnt;i++)v[i]+=v[i-1];
+        for(int i=cnt;i;i--)q[v[mx[i]]--]=i;
+        for(int i=cnt;i;i--)
+        {
+            int t=q[i];
+            num[fa[t]]+=num[t];
+        }
+    }
+    void solve(){
+        int p=1,tmp=0;
+        for(int i=1;i&lt;=2*l-1;i++)
+        {
+            int c=ch[i]-&#x27;a&#x27;;
+            while(p&amp;&amp;!a[p][c])p=fa[p];
+            if(!p)p=1,tmp=0;
+            else 
+            {
+                tmp=min(mx[p],tmp)+1;
+                p=a[p][c];
+            }
+            while(mx[fa[p]]&gt;=l)p=fa[p],tmp=mx[p];
+            if(!flag[p]&amp;&amp;tmp&gt;=l)ans.push_back(p),flag[p]=1;
+        }
+        for(int i=0;i&lt;ans.size();i++)flag[ans[i]]=0;
+        for(int i=0;i&lt;ans.size();i++)tot+=num[ans[i]];
+        ans.clear();
+    }
+}sam;
+int main()
+{
+    scanf(&quot;%s&quot;,ch+1);
+    l=strlen(ch+1);
+    for(int i=1;i&lt;=l;i++)
+        sam.extend(ch[i]-&#x27;a&#x27;);
+    sam.ini();
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf(&quot;%s&quot;,ch+1);
+        l=strlen(ch+1);
+        for(int i=1;i&lt;l;i++)
+            ch[i+l]=ch[i];
+        tot=0;sam.solve();
+        printf(&quot;%I64d\n&quot;,tot);
+    }
+    return 0;
+}</code></pre></details><h2 id="d">D. Graph Game <a class="problem" href="https://codeforces.com/contest/235/problem/D">原题 ↗</a></h2><p>不经过环的路径x，y贡献是1/dis(x,y)</p><p>经过环的要扣除两段路径并的贡献</p><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+double ans;
+int n,cnt,C;
+int head,tail;
+int q[3005],d[3005],d2[3005];
+bool vis[3005];
+vector&lt;int&gt;e[3005];
+void dfs(int x)
+{
+    vis[x]=1;
+    for(int i=0;i&lt;e[x].size();i++)
+        if(!vis[e[x][i]])
+        {
+            d2[e[x][i]]=d2[x]+1;
+            if(!d[e[x][i]])
+            {
+                d[e[x][i]]=d[x]+1;
+                ans+=1.0/d[e[x][i]];
+            }
+            else ans=ans+1.0/d2[e[x][i]]-2.0/(d[e[x][i]]+d2[e[x][i]]+C-2);
+            dfs(e[x][i]);
+        }
+    vis[x]=0;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        int u=read(),v=read();
+        u++;v++;
+        e[u].push_back(v);
+        e[v].push_back(u);
+        d[u]++;d[v]++;
+    }
+    for(int i=1;i&lt;=n;i++)
+        if(d[i]==1)q[tail++]=i;
+    while(head!=tail)
+    {
+        int now=q[head];head++;
+        for(int i=0;i&lt;e[now].size();i++)
+        {
+            d[e[now][i]]--;
+            if(d[e[now][i]]==1)q[tail++]=e[now][i];
+        }
+    }
+    C=n-tail;
+    for(int i=1;i&lt;=n;i++)
+    {
+        memset(d,0,sizeof(d));
+        memset(d2,0,sizeof(d2));
+        d[i]=d2[i]=1;
+        dfs(i);
+    }
+    printf(&quot;%.10lf\n&quot;,ans+n);
+    return 0;
+}</code></pre></details><h2 id="e">E. Number Challenge <a class="problem" href="https://codeforces.com/contest/235/problem/E">原题 ↗</a></h2><p>http://gaotianyu1350.gitcafe.io/2015/04/21/CF235E/</p><p>懒得写公式了</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int a,b,c,cnt;
+int pri[2005],mu[2005];
+bool mark[2005];
+ll ans;
+int gcd(int a,int b)
+{
+	return b==0?a:gcd(b,a%b);
+}
+void pre()
+{
+    mu[1]=1;
+	for(int i=2;i&lt;=2000;i++)
+	{
+		if(!mark[i])mu[i]=-1,pri[++cnt]=i;
+		for(int j=1;j&lt;=cnt&amp;&amp;pri[j]*i&lt;=2000;j++)
+		{
+			mark[pri[j]*i]=1;mu[pri[j]*i]=-mu[i];
+			if(i%pri[j]==0){mu[pri[j]*i]=0;break;}
+		}
+	}
+}
+int f(int d,int x)
+{
+	int sum=0;
+	for(int i=1;i&lt;=d;i++)
+		if(gcd(i,x)==1)sum+=d/i;
+	return sum;
+}
+int main()
+{
+	pre();
+	a=read();b=read();c=read();
+	for(int i=1;i&lt;=a;i++)
+		for(int j=1;j&lt;=min(b,c);j++)
+			if(gcd(i,j)==1)
+				ans+=mu[j]*(a/i)*f(b/j,i)*f(c/j,i);
+	cout&lt;&lt;ans%1073741824;
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-235" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

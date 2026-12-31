@@ -1,0 +1,224 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF467 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-467.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF467</h1><div class="muted">2014-09-19 · Codeforces · 图的连通 · 树形动规 · 模拟 · 递推与动规</div><p class="muted"><a href="https://codeforces.com/contest/467">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a></div>
+<div class="prose"><h2 id="a">A. George and Accommodation <a class="problem" href="https://codeforces.com/contest/467/problem/A">原题 ↗</a></h2><small>2014-09-19 · 模拟</small><p>模拟</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,ans;
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x=read(),y=read();
+		if(y-x&gt;=2)ans++;
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><h2 id="b">B. Fedor and New Game <a class="problem" href="https://codeforces.com/contest/467/problem/B">原题 ↗</a></h2><small>2014-09-19 · </small><p>模拟。。</p><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int a,n,m,k,ans;
+int b[1005],bin[25];
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;=20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    n=read();m=read();k=read();
+	for(int i=1;i&lt;=m;i++)
+		b[i]=read();
+	a=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int t=(b[i]|a)-(b[i]&amp;a),cnt=0;
+		for(int i=0;i&lt;n;i++)
+			if(t&amp;bin[i])cnt++;
+		if(cnt&lt;=k)ans++;
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><h2 id="c">C. George and Job <a class="problem" href="https://codeforces.com/contest/467/problem/C">原题 ↗</a></h2><small>2014-09-19 · 递推与动规</small><p>直接dp。。。二维+前缀和搞搞就好</p><details class="code"><summary>展开代码 · 30 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long 
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,k;
+ll sum[5005],a[5005],f[5005][5005];
+int main()
+{
+    n=read();m=read();k=read();
+	for(int i=1;i&lt;=n;i++)
+		a[i]=read();
+	for(int i=1;i&lt;=n;i++)sum[i]=sum[i-1]+a[i];
+	f[m][1]=sum[m];
+	for(int i=m+1;i&lt;=n;i++)
+		for(int j=1;j&lt;=k;j++)
+			f[i][j]=max(f[i-1][j],f[i-m][j-1]+sum[i]-sum[i-m]);
+	printf(&quot;%I64d&quot;,f[n][k]);
+	return 0;
+}</code></pre></details><h2 id="d">D. Fedor and Essay <a class="problem" href="https://codeforces.com/contest/467/problem/D">原题 ↗</a></h2><small>2014-09-19 · 树形动规 / 图的连通</small><p>题意是给n个字符串，再给m个转换，要求对n个字符串任意转换，使得最后n个串中r的数量最小，不区分大小写</p><p>输出r最小能有几个，满足条件的n个串的最小长度</p><p>我的做法是tarjan缩点后在树上dp出每个连通块能转换的最小个数以及长度。。。</p><p>我刚锁上就被叉了。。。</p><p>当我领悟要开longlong已经迟了。。。</p><p>类似这样的数据，给定10w个r</p><p>r-&gt;10w个a</p><p>简直丧病</p><details class="code"><summary>展开代码 · 124 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+ll ans1,ans2;
+int n,m,cnt,ind,sz,top,scc;
+int dfn[300005],low[300005],belong[300005],q[300005];
+int id[300005],last[300005],lt[300005];
+int len[300005],key[300005],mn[300005],lmn[300005];
+bool vis[300005],inq[300005];
+char ch[300005];
+map&lt;string,int&gt; mp;
+struct edge{int to,next;}e[300005],ed[300005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void ins(int u,int v)
+{
+	ed[++cnt].to=v;ed[cnt].next=lt[u];lt[u]=cnt;
+}
+void tarjan(int x)
+{
+	dfn[x]=low[x]=++ind;
+	inq[x]=1;q[++top]=x;
+	for(int i=last[x];i;i=e[i].next)
+		if(!dfn[e[i].to])
+			tarjan(e[i].to),low[x]=min(low[x],low[e[i].to]);
+		else if(inq[e[i].to])low[x]=min(low[x],dfn[e[i].to]);
+	int now=0;
+	if(low[x]==dfn[x])
+	{
+		scc++;
+		while(now!=x)
+		{
+			now=q[top--];
+			inq[now]=0;
+			belong[now]=scc;
+			if(key[now]&lt;mn[scc]||(key[now]==mn[scc]&amp;&amp;len[now]&lt;lmn[scc]))
+				mn[scc]=key[now],lmn[scc]=len[now];
+		}
+	}
+}
+void rebuild(int t)
+{
+	cnt=0;
+	for(int i=1;i&lt;=t;i++)
+		for(int j=last[i];j;j=e[j].next)
+			if(belong[i]!=belong[e[j].to])
+				ins(belong[i],belong[e[j].to]);
+}
+void dfs(int x)
+{
+	if(vis[x])return;vis[x]=1;
+	for(int i=lt[x];i;i=ed[i].next)
+	{
+		int t=ed[i].to;
+		dfs(t);
+		if(mn[t]&lt;mn[x]||(mn[t]==mn[x]&amp;&amp;lmn[t]&lt;lmn[x]))
+			lmn[x]=lmn[t],mn[x]=mn[t];
+	}
+}
+int main()
+{
+	memset(mn,127/3,sizeof(mn));
+	memset(lmn,127/3,sizeof(lmn));
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%s&quot;,ch);
+		int l=strlen(ch),k=0;
+		for(int j=0;j&lt;l;j++)
+		{
+			if(ch[j]&gt;=&#x27;A&#x27;&amp;&amp;ch[j]&lt;=&#x27;Z&#x27;)ch[j]=ch[j]-&#x27;A&#x27;+&#x27;a&#x27;;
+			if(ch[j]==&#x27;r&#x27;)k++;
+		}
+		int t=mp[ch];if(!t)t=mp[ch]=++sz;len[t]=l;key[t]=k;
+		id[i]=t;
+	}
+	m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		scanf(&quot;%s&quot;,ch);
+		int l=strlen(ch),k=0;
+		for(int j=0;j&lt;l;j++)
+		{
+			if(ch[j]&gt;=&#x27;A&#x27;&amp;&amp;ch[j]&lt;=&#x27;Z&#x27;)ch[j]=ch[j]-&#x27;A&#x27;+&#x27;a&#x27;;
+			if(ch[j]==&#x27;r&#x27;)k++;
+		}
+		int x=mp[ch];if(!x)x=mp[ch]=++sz;len[x]=l;key[x]=k;
+		scanf(&quot;%s&quot;,ch);
+		l=strlen(ch),k=0;
+		for(int j=0;j&lt;l;j++)
+		{
+			if(ch[j]&gt;=&#x27;A&#x27;&amp;&amp;ch[j]&lt;=&#x27;Z&#x27;)ch[j]=ch[j]-&#x27;A&#x27;+&#x27;a&#x27;;
+			if(ch[j]==&#x27;r&#x27;)k++;
+		}
+		int y=mp[ch];if(!y)y=mp[ch]=++sz;len[y]=l;key[y]=k;
+		insert(x,y);
+	}
+	int t=mp.size();
+	for(int i=1;i&lt;=t;i++)if(!dfn[i])tarjan(i);
+	rebuild(t);
+	for(int i=1;i&lt;=scc;i++)dfs(i);
+	for(int i=1;i&lt;=n;i++)
+	{
+		ans1+=mn[belong[id[i]]],ans2+=lmn[belong[id[i]]];
+	}
+	printf(&quot;%I64d %I64d\n&quot;,ans1,ans2);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-669"><strong>caozy623</strong>
+<small><a href="#c">第 C 题</a> · 2014-09-19 12:22</small><p>代码好像复制错了吧</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-467" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3813」奇数国 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6202.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3813」奇数国</h1><div class="muted">2015-01-22 · 题解 · 乘法逆元 · 欧拉函数 · 筛法 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>求区间乘积的欧拉函数取模</p><p>√n求欧拉函数的方法</p><p>用两棵线段树，一棵维护乘积，一棵维护质因数（压成一个long long）</p><p>预处理乘法逆元和素数</p><details class="code"><summary>展开代码 · 118 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define mod 19961993
+#define inf 2000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+} 
+struct data{
+	int l,r;
+	ll val;
+}t[2][400005];
+ll bin[65];
+int n,cnt,pri[305];
+ll ine[305];
+bool mark[305];
+void pre()
+{
+	ine[1]=1;
+	for(int i=2;i&lt;=300;i++)
+	{
+		ine[i]=-mod/i*ine[mod%i]%mod;
+		if(!mark[i])pri[++cnt]=i;
+		for(int j=1;j&lt;=cnt&amp;&amp;i*pri[j]&lt;=300;j++)
+		{
+			mark[i*pri[j]]=1;
+			if(i%pri[j]==0)break;
+		}		
+	}
+}
+void ini(int f,int k,int val)
+{
+	if(f==0)t[f][k].val=val;
+	else 
+	{
+		t[f][k].val=0;
+		for(int i=1;i&lt;=60;i++)
+			if(val%pri[i]==0)t[f][k].val+=bin[i-1];
+	}
+}
+void update(int f,int k)
+{
+	if(f==0)t[f][k].val=t[f][k&lt;&lt;1].val*t[f][k&lt;&lt;1|1].val%mod;
+	else t[f][k].val=t[f][k&lt;&lt;1].val|t[f][k&lt;&lt;1|1].val;
+}
+void build(int f,int k,int l,int r)
+{
+	t[f][k].l=l;t[f][k].r=r;int mid=(l+r)&gt;&gt;1;
+	if(l==r)
+	{
+	    ini(f,k,3);return;
+	}
+	build(f,k&lt;&lt;1,l,mid);
+	build(f,k&lt;&lt;1|1,mid+1,r);
+	update(f,k);
+}
+ll query(int f,int k,int x,int y)
+{
+	int l=t[f][k].l,r=t[f][k].r,mid=(l+r)&gt;&gt;1;
+	if(l==x&amp;&amp;y==r)return t[f][k].val;
+	if(y&lt;=mid)return query(f,k&lt;&lt;1,x,y);
+	else if(x&gt;mid)return query(f,k&lt;&lt;1|1,x,y);
+	else 
+	{
+		if(f==0)return query(f,k&lt;&lt;1,x,mid)*query(f,k&lt;&lt;1|1,mid+1,y)%mod;
+		else return query(f,k&lt;&lt;1,x,mid)|query(f,k&lt;&lt;1|1,mid+1,y);
+	}
+}
+int query(int x,int y)
+{
+	ll t1=query(0,1,x,y),t2=query(1,1,x,y);
+	for(int i=1;i&lt;=60;i++)
+		if(t2&amp;bin[i-1])t1=t1*(pri[i]-1)%mod*ine[pri[i]]%mod;
+	t1=(t1+mod)%mod;
+	return t1;
+}
+void change(int f,int k,int x,int val)
+{
+	int l=t[f][k].l,r=t[f][k].r,mid=(l+r)&gt;&gt;1;
+	if(l==r)
+	{
+		ini(f,k,val);return;
+	}
+	if(x&lt;=mid)change(f,k&lt;&lt;1,x,val);
+	else change(f,k&lt;&lt;1|1,x,val);
+	update(f,k);
+}
+int main()
+{
+	pre();
+	bin[0]=1;
+	for(int i=1;i&lt;=60;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	build(0,1,1,100000);
+	build(1,1,1,100000);
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int opt=read(),x=read(),y=read();
+		if(opt==0)printf(&quot;%d\n&quot;,query(x,y));
+		else change(0,1,x,y),change(1,1,x,y);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6202" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

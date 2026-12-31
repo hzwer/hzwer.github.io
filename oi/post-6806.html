@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3998」[TJOI2015] 弦论 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6806.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3998」[TJOI2015] 弦论</h1><div class="muted">2015-04-22 · 题解 · 后缀自动机</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>日常orz PoPoQQQ大爷的时候发现了这道裸题。。。</p><p>建出自动机求K大。。。没了。。。</p><p>T=0 除了根以外的状态都代表1个串</p><p>T=1 每个状态fail子树结束结点个数即为串的个数</p><p>交错代码wa了一发。。。</p><p>大爷说卡常数。？好像没发现。。。</p><p>要是比赛看到这种题不是爽的飞起。。。</p><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+int T,n,K;
+char ch[500005];
+struct sam{
+	int last,cnt;
+	int a[1000005][26],fa[1000005],mx[1000005],val[1000005],sum[1000005];
+	int v[500005],q[1000005];
+	sam(){
+		last=++cnt;
+	}
+	void extend(int c){
+		int p=last,np=last=++cnt;
+		mx[np]=mx[p]+1;val[np]=1;
+		while(!a[p][c]&amp;&amp;p)a[p][c]=np,p=fa[p];
+		if(!p)fa[np]=1;
+		else 
+		{
+			int q=a[p][c];
+			if(mx[p]+1==mx[q])fa[np]=q;
+			else 
+			{
+				int nq=++cnt;mx[nq]=mx[p]+1;
+				memcpy(a[nq],a[q],sizeof(a[q]));
+				fa[nq]=fa[q];
+				fa[np]=fa[q]=nq;
+				while(a[p][c]==q)a[p][c]=nq,p=fa[p];
+			}
+		}
+	}
+	void pre(){
+		for(int i=1;i&lt;=cnt;i++)v[mx[i]]++;
+		for(int i=1;i&lt;=n;i++)v[i]+=v[i-1];
+		for(int i=cnt;i;i--)q[v[mx[i]]--]=i;
+		for(int i=cnt;i;i--)
+		{
+			int t=q[i];
+			if(T==1)val[fa[t]]+=val[t];
+			else val[t]=1;
+		}
+		val[1]=0;
+		for(int i=cnt;i;i--)
+		{
+			int t=q[i];sum[t]=val[t];
+			for(int j=0;j&lt;26;j++)
+				sum[t]+=sum[a[t][j]];
+		}
+	}
+	void dfs(int x,int K){
+		if(K&lt;=val[x])return;
+		K-=val[x];
+		for(int i=0;i&lt;26;i++)
+			if(int t=a[x][i])
+			{
+				if(K&lt;=sum[t])
+				{
+					putchar(i+&#x27;a&#x27;);
+					dfs(t,K);
+					return;
+				}
+				K-=sum[t];
+			}
+	}
+}sam;
+int main()
+{
+	scanf(&quot;%s&quot;,ch+1);
+	n=strlen(ch+1);
+	scanf(&quot;%d%d&quot;,&amp;T,&amp;K);
+	for(int i=1;i&lt;=n;i++)
+		sam.extend(ch[i]-&#x27;a&#x27;);
+	sam.pre();
+	if(K&gt;sam.sum[1])puts(&quot;-1&quot;);
+	else sam.dfs(1,K);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-3477"><strong>Groot</strong>
+<small>2016-01-10 20:01</small><p>原来对mx[]排序后可以得到自动机和后缀树的拓扑序。怪不得没被卡常数。</p></div><div class="old" id="comment-2187"><strong>minitotoro</strong>
+<small>2015-05-06 19:56</small><p>黄学长，求问这个题T=1情况怎么用后缀数组做&amp;gt;_&amp;lt;</p><div class="old" id="comment-2188"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-05-06 20:32</small><p>求一下每个串是往后多少个串的前缀，这个可以在单调栈上二分，然后应该会做了吧</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6806" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

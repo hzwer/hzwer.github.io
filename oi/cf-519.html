@@ -1,0 +1,270 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #294 (Div. 2) · CF519 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-519.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #294 (Div. 2) · CF519</h1><div class="muted">2015-02-28 · Codeforces · STL · 最近公共祖先 · 树上倍增 · 树形动规</div><p class="muted"><a href="https://codeforces.com/contest/519">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. A and B and Chess <a class="problem" href="https://codeforces.com/contest/519/problem/A">原题 ↗</a></h2><p>模拟</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+char ch[10][10];
+int t1,t2;
+int main()
+{
+    for(int i=1;i&lt;=8;i++)
+        scanf(&quot;%s&quot;,ch[i]+1);
+    for(int i=1;i&lt;=8;i++)
+        for(int j=1;j&lt;=8;j++)
+        {
+            bool f=0;
+            if(ch[i][j]&gt;=&#x27;a&#x27;&amp;&amp;ch[i][j]&lt;=&#x27;z&#x27;)
+                ch[i][j]=ch[i][j]-&#x27;a&#x27;+&#x27;A&#x27;,f=1;
+            int tmp=0;
+            if(ch[i][j]==&#x27;Q&#x27;)tmp=9;
+            if(ch[i][j]==&#x27;R&#x27;)tmp=5;
+            if(ch[i][j]==&#x27;B&#x27;)tmp=3;
+            if(ch[i][j]==&#x27;N&#x27;)tmp=3;
+            if(ch[i][j]==&#x27;P&#x27;)tmp=1;
+            if(f)t1+=tmp;
+            else t2+=tmp;
+        }
+    if(t1==t2)puts(&quot;Draw&quot;);
+    else if(t1&gt;t2)puts(&quot;Black&quot;);
+    else puts(&quot;White&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. A and B and Compilation Errors <a class="problem" href="https://codeforces.com/contest/519/problem/B">原题 ↗</a></h2><p>排序，双指针对比</p><p>用个hash/map统计下元素出现次数</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[100005],b[100005],c[100005];
+map&lt;int,int&gt; mp;
+void solve(int *a,int na,int *b,int nb)
+{
+    mp.clear();
+    for(int i=1;i&lt;=nb;i++)
+        mp[b[i]]++;
+    for(int i=1;i&lt;=na;i++)
+    {
+        mp[a[i]]--;
+        if(mp[a[i]]==-1){printf(&quot;%d\n&quot;,a[i]);break;}
+    }
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;n;i++)b[i]=read();
+    for(int i=1;i&lt;n-1;i++)c[i]=read();
+    solve(a,n,b,n-1);
+    solve(b,n-1,c,n-2);
+    return 0;
+}</code></pre></details><h2 id="c">C. A and B and Team Training <a class="problem" href="https://codeforces.com/contest/519/problem/C">原题 ↗</a></h2><p>实际上答案是min(n,m,(m+n)/3)</p><p>我分类讨论了TAT</p><p>还是很好yy的</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int solve(int n,int m)
+{
+    if(m&gt;=2*n)return n;
+    int t=m-n;
+    m-=2*t;n-=t;
+    t+=n/3*2;
+    if(n%3==2)return t+1;
+    else return t;
+}
+int main()
+{
+    n=read();m=read();
+    if(n&gt;m)swap(n,m);
+    printf(&quot;%d\n&quot;,solve(n,m));
+    return 0;
+}</code></pre></details><h2 id="d">D. A and B and Interesting Substrings <a class="problem" href="https://codeforces.com/contest/519/problem/D">原题 ↗</a></h2><p>a[i][j]表示前缀和为i，字母j为末尾的前缀数量</p><p>每次查询(sum[i]-val[i],ch[i])</p><p>a[sum[i]][ch[i]]++</p><p>实现要用个map</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int l,x[30],num[100005],a[100005];
+char ch[100005];
+ll s[100005],ans;
+map&lt;pair&lt;ll,int&gt;,int&gt;mp;
+int main()
+{
+    for(int i=1;i&lt;=26;i++)x[i]=read();
+    scanf(&quot;%s&quot;,ch+1);
+    l=strlen(ch+1);
+    for(int i=1;i&lt;=l;i++)
+    {
+        num[i]=ch[i]-&#x27;a&#x27;+1;
+        a[i]=x[num[i]];
+    }
+    for(int i=1;i&lt;=l;i++)
+        s[i]=s[i-1]+a[i];
+    for(int i=1;i&lt;=l;i++)
+    {
+        ans+=mp[make_pair(s[i]-a[i],num[i])];
+        mp[make_pair(s[i],num[i])]++;
+    }
+    printf(&quot;%I64d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="e">E. A and B and Lecture Rooms <a class="problem" href="https://codeforces.com/contest/519/problem/E">原题 ↗</a></h2><p>倍增找出中点，以中点为根统计各个子树大小，不包含a,b所在子树</p><p>分类讨论下，注意x=y的情况</p><details class="code"><summary>展开代码 · 94 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[20];
+int n,m,cnt;
+int deep[100005],size[100005],fa[100005][20],last[100005];
+struct edge{
+    int to,next;
+}e[200005];
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void dp(int x)
+{
+    size[x]=1;
+    for(int i=1;bin[i]&lt;=deep[x];i++)
+        fa[x][i]=fa[fa[x][i-1]][i-1];
+    for(int i=last[x];i;i=e[i].next)
+        if(e[i].to!=fa[x][0])
+        {
+            deep[e[i].to]=deep[x]+1;
+            fa[e[i].to][0]=x;
+            dp(e[i].to);
+            size[x]+=size[e[i].to];
+        }
+}
+int lca(int x,int y)
+{
+    int t=deep[x]-deep[y];
+    for(int i=0;bin[i]&lt;=t;i++)
+        if(t&amp;bin[i])x=fa[x][i];
+    for(int i=19;i&gt;=0;i--)
+        if(fa[x][i]!=fa[y][i])
+            x=fa[x][i],y=fa[y][i];
+    if(x==y)return x;
+    return fa[x][0];
+}
+int solve(int x,int y)
+{
+    if(x==y)return n;
+    int t=lca(x,y),l;
+    if(t!=y)l=deep[x]+deep[y]-2*deep[t];
+    else l=deep[x]-deep[y];
+    if(l&amp;1)return 0;
+    l/=2;
+    for(int i=0;bin[i]&lt;=l-1;i++)
+        if((l-1)&amp;bin[i])x=fa[x][i];
+    int f=fa[x][0];
+    if(f==t)
+    {
+        int l=deep[y]-deep[t];
+        for(int i=0;bin[i]&lt;=l-1;i++)
+            if((l-1)&amp;bin[i])y=fa[y][i];
+        return n-size[x]-size[y];
+    }
+    return size[f]-size[x];
+}
+int main()
+{
+    bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    n=read();
+    for(int i=1;i&lt;n;i++)
+    {
+        int u=read(),v=read();
+        insert(u,v);
+    }
+    dp(1);
+    m=read();
+    while(m--)
+    {
+        int u=read(),v=read();
+        if(deep[u]&lt;deep[v])swap(u,v);
+        printf(&quot;%d\n&quot;,solve(u,v));
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-1737"><strong>魔法炮</strong>
+<small>2015-03-01 11:13</small><p>第一题把K当做knight了……还好有人及时Hack</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-519" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

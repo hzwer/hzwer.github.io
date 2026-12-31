@@ -1,0 +1,238 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #176 (Div. 1) · CF286 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-286.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #176 (Div. 1) · CF286</h1><div class="muted">2015-06-24 · Codeforces · STL · 构造 · 调和级数 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/286">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a></div>
+<div class="prose"><h2 id="a">A. Lucky Permutation <a class="problem" href="https://codeforces.com/contest/286/problem/A">原题 ↗</a></h2><p>在第一位放一个2之后，可以得到1 2 n n-1</p><p>所以可以四个四个构造</p><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int p[100005];
+int main()
+{
+    n=read();
+    if(n%4&gt;1){puts(&quot;-1&quot;);return 0;}
+    for(int i=1;i&lt;=n/2;i+=2)
+        p[i]=i+1,p[i+1]=n-i+1,p[n-i+1]=n-i,p[n-i]=i;
+    if(n&amp;1)p[n/2+1]=n/2+1;
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%d &quot;,p[i]);
+    return 0;
+}</code></pre></details><h2 id="b">B. Shifting <a class="problem" href="https://codeforces.com/contest/286/problem/B">原题 ↗</a></h2><p>发现可以用队列来模拟。。。具体看代码</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+deque&lt;int&gt; dq;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)dq.push_back(i);
+    for(int i=2;i&lt;=n;i++)
+    {
+        int t=(n-1)/i*i;
+        dq.push_back(dq[t]);
+        while(t-i&gt;=0)
+        {
+            dq[t]=dq[t-i];
+            t-=i;
+        }
+        dq.pop_front();
+    }
+    for(int i=0;i&lt;dq.size();i++)printf(&quot;%d &quot;,dq[i]);
+    return 0;
+}</code></pre></details><h2 id="c">C. Main Sequence <a class="problem" href="https://codeforces.com/contest/286/problem/C">原题 ↗</a></h2><p>从后往前贪心，尽量放左括号</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,top;
+int a[1000005],b[1000005],st[1000005];
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x=read();
+        a[x]=-a[x];
+    }
+    for(int i=n;i;i--)
+        if(a[i]!=st[top])
+        {
+            st[++top]=abs(a[i]);
+            a[i]=-abs(a[i]);
+        }
+        else top--;
+    if(top)puts(&quot;NO&quot;);
+    else 
+    {
+        puts(&quot;YES&quot;);
+        for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,a[i]);
+    }
+    return 0;
+}</code></pre></details><h2 id="d">D. Tourists <a class="problem" href="https://codeforces.com/contest/286/problem/D">原题 ↗</a></h2><p>先把线段剖成一些不相交的区间（可以用set或者线段树）</p><p>第二部英文题解讲的很清楚。。。</p><p>大概就是，对于每个区间，出发时间在ti-ri之前是不会受这个墙影响，时间在ti-ri到ri-li这段内每增加1，答案增加1</p><p>相当于是出发时间扫到ti-ri就获得一个答案增长速度，扫到另一个点把速度撤销</p><details class="code"><summary>展开代码 · 108 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,top,K;
+int ans[200005];
+struct data{
+    int l,r,t;
+}l[100005],q[200005];
+struct event{
+    int typ,t,v;
+}e[600005];
+set&lt;pair&lt;int,int&gt; &gt;st;
+bool operator&lt;(data a,data b)
+{
+    return a.t&lt;b.t;
+}
+bool operator&lt;(event a,event b)
+{
+    return a.t&lt;b.t;
+}
+int main()
+{
+    m=read();n=read();
+    for(int i=1;i&lt;=n;i++)
+        l[i].l=read(),l[i].r=read(),l[i].t=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x=read();
+        e[++K]=(event){2,x,i};
+    }
+    sort(l+1,l+n+1);
+    st.insert(make_pair(inf,inf));
+    st.insert(make_pair(0,inf));
+    st.insert(make_pair(0,0));
+    for(int i=1;i&lt;=n;i++)
+    {
+        pair&lt;int,int&gt;L,R,T;
+        L=*--st.upper_bound(make_pair(l[i].l,inf));
+        R=*--st.upper_bound(make_pair(l[i].r,inf));
+        if(L==R)
+        {
+            if(l[i].l&gt;=L.second||l[i].r&lt;=L.first)continue;
+            st.erase(L);
+            l[i].l=max(l[i].l,L.first);
+            l[i].r=min(l[i].r,L.second);
+            q[++top]=l[i];
+            if(L.first&lt;l[i].l)st.insert(make_pair(L.first,l[i].l));
+            if(L.second&gt;l[i].r)st.insert(make_pair(l[i].r,L.second));
+        }
+        else 
+        {
+            for(T=*st.upper_bound(L);T!=R;T=*st.upper_bound(T))
+            {
+                q[++top]=(data){T.first,T.second,l[i].t};
+                st.erase(T);                
+            }
+            if(l[i].l&lt;L.second)
+            {
+                q[++top]=(data){max(L.first,l[i].l),L.second,l[i].t};
+                st.erase(L);L.second=l[i].l;
+                if(L.first&lt;L.second)st.insert(L);
+            }
+            if(R.first&lt;l[i].r)
+            {
+                q[++top]=(data){R.first,min(R.second,l[i].r),l[i].t};
+                st.erase(R);R.first=l[i].r;
+                if(R.first&lt;R.second)st.insert(R);
+            }
+        }
+    }
+    for(int i=1;i&lt;=top;i++)
+    {
+        e[++K]=(event){1,q[i].t-q[i].r,1};
+        e[++K]=(event){1,q[i].t-q[i].l,-1};
+    }
+    sort(e+1,e+K+1);
+    int tmp=0,v=0,last=0;
+    for(int i=1;i&lt;=K;i++)
+    {
+        if(e[i].typ==1)
+        {
+            tmp+=(e[i].t-last)*v;last=e[i].t;
+            v+=e[i].v;
+        }
+        else ans[e[i].v]=tmp+(e[i].t-last)*v;
+    }
+    for(int i=1;i&lt;=m;i++)
+        printf(&quot;%d\n&quot;,ans[i]);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-286" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

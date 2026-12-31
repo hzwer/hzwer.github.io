@@ -1,0 +1,321 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #210 (Div. 1) · CF360 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-360.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #210 (Div. 1) · CF360</h1><div class="muted">2015-06-23 · Codeforces · spfa · 二分法 · 最大公约数与最小公倍数 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/360">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Levko and Array Recovery <a class="problem" href="https://codeforces.com/contest/360/problem/A">原题 ↗</a></h2><p>求出每个位置初始值的最大值，然后check一下</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 100000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int a[5005],b[5005];
+int f[5005],l[5005],r[5005],v[5005];
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)a[i]=inf;
+    for(int i=1;i&lt;=m;i++)
+    {
+        f[i]=read();l[i]=read();r[i]=read();v[i]=read();
+    }
+    for(int k=1;k&lt;=m;k++)
+    {
+        if(f[k]==1)
+            for(int i=l[k];i&lt;=r[k];i++)
+                b[i]+=v[k];
+        else 
+            for(int i=l[k];i&lt;=r[k];i++)
+                a[i]=min(a[i],v[k]-b[i]);
+    }
+    for(int i=1;i&lt;=n;i++)b[i]=a[i];
+    for(int k=1;k&lt;=m;k++)
+    {
+        if(f[k]==1)
+            for(int i=l[k];i&lt;=r[k];i++)
+                b[i]+=v[k];
+        else 
+        {
+            int mx=-inf;
+            for(int i=l[k];i&lt;=r[k];i++)
+                mx=max(mx,b[i]);
+            if(mx!=v[k]){puts(&quot;NO&quot;);return 0;}
+        }
+    }
+    puts(&quot;YES&quot;);
+    for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,a[i]);
+    return 0;
+}</code></pre></details><h2 id="b">B. Levko and Array <a class="problem" href="https://codeforces.com/contest/360/problem/B">原题 ↗</a></h2><p>二分答案，f(i)表示前i个的最小修改次数，且i不修改，枚举上一个不修改的位置转移</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,K;
+int a[2005],f[2005];
+bool check(ll x)
+{
+    for(int i=1;i&lt;=n;i++)
+    {
+        f[i]=i-1;
+        for(int j=1;j&lt;i;j++)
+            if(abs(a[i]-a[j])&lt;=(i-j)*x)
+                f[i]=min(f[i],f[j]+(i-j-1));
+        if(f[i]+n-i&lt;=K)return 1;
+    }
+    return 0;
+}
+int main()
+{
+    n=read();K=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    ll l=0,r=2*inf;
+    while(l&lt;=r)
+    {
+        int mid=(l+r)&gt;&gt;1;
+        if(check(mid))r=mid-1;
+        else l=mid+1;
+    }
+    printf(&quot;%d\n&quot;,(int)l);
+    return 0;
+}</code></pre></details><h2 id="c">C. Levko and Strings <a class="problem" href="https://codeforces.com/contest/360/problem/C">原题 ↗</a></h2><p>f(i,j)表示前i个字母，beauty值为j的合法方案，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>t</mi><mi>k</mi></msub><mo>&#x0003D;</mo><msub><mi>s</mi><mi>k</mi></msub></mrow></math>(k&gt;j)</p><p>1.在第i位放一个比s[i]大的字母，枚举上一个位置i-k-1满足<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mrow><mi>i</mi><mo>&#x02212;</mo><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo>&#x00021;</mo><mo>&#x0003D;</mo><msub><mi>t</mi><mrow><mi>i</mi><mo>&#x02212;</mo><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></math></p><p>产生的新的beauty子串(k+1)*(n-i+1)</p><p>2.在第i位放一个比s[i]小的字母，不产生新的beauty子串</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+ll f[2005][2005],sum[2005];
+char s[2005];
+int main()
+{
+	n=read();m=read();
+	scanf(&quot;%s&quot;,s+1);
+	f[0][0]=1;sum[0]++;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=0;j&lt;=m;j++)
+		{
+			f[i][j]=sum[j]*(s[i]-&#x27;a&#x27;)%mod;
+			for(int k=0;k&lt;i&amp;&amp;(k+1)*(n-i+1)&lt;=j;k++)
+				f[i][j]=(f[i][j]+f[i-k-1][j-(k+1)*(n-i+1)]*(&#x27;z&#x27;-s[i]))%mod;
+			sum[j]=(sum[j]+f[i][j])%mod;
+		}
+	ll ans=0;
+	for(int i=0;i&lt;=n;i++)
+		ans=(ans+f[i][m])%mod;
+	printf(&quot;%d\n&quot;,(int)ans);
+	return 0;
+}</code></pre></details><h2 id="d">D. Levko and Sets <a class="problem" href="https://codeforces.com/contest/360/problem/D">原题 ↗</a></h2><p>我数学很差QAQ 看英文题解吧。。。</p><p>似乎就是裴蜀定理+gcd乱搞一下</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,p,tot,ans;
+int a[100005],b[100005],q[100005];
+int d[100005],f[100005];
+ll gcd(ll a,ll b)
+{
+    return b==0?a:gcd(b,a%b);
+}
+int qpow(ll a,int b)
+{
+    ll ans=1;
+    for(int i=b;i;i&gt;&gt;=1,a=a*a%p)
+        if(i&amp;1)ans=ans*a%p;
+    return ans;
+}
+int main()
+{
+    n=read();m=read();p=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    int t=p-1;
+    for(int i=1;i&lt;=m;i++)b[i]=read();
+    for(int i=1;i&lt;=n;i++)t=gcd(t,b[i]);
+    for(int i=1;i*i&lt;=p-1;i++)
+        if((p-1)%i==0)
+        {
+            d[++tot]=i;
+            if(i*i!=p-1)d[++tot]=(p-1)/i;
+        }
+    sort(d+1,d+tot+1);
+    for(int i=1;i&lt;=n;i++)
+    {
+        a[i]=qpow(a[i],t);
+        for(int j=1;j&lt;=tot;j++)
+            if(qpow(a[i],d[j])==1)
+            {
+                q[i]=(p-1)/d[j];break;
+            }
+    }
+    sort(q+1,q+n+1);
+    n=unique(q+1,q+n+1)-q-1;
+    for(int i=n;i;i--)
+    {
+        f[i]=(p-1)/q[i];
+        for(int j=i+1;j&lt;=n;j++)
+            if(q[j]%q[i]==0)f[i]-=f[j];
+        ans+=f[i];
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="e">E. Levko and Game <a class="problem" href="https://codeforces.com/contest/360/problem/E">原题 ↗</a></h2><p>先把所有边长定为r</p><p>如果s1-&gt;x的距离&lt;s2-&gt;x的距离，则从x出发的边长定为l，即让两人都走这条边会使第一个人更合算</p><p>先判断能不能赢，再判断能不能平局</p><details class="code"><summary>展开代码 · 97 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1e16
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int s1,s2,T;
+int n,m,K,cnt;
+struct edge{
+    int from,to,next,l,r;
+}e[20005];
+int last[10005],q[10005];
+ll da[10005],db[10005];
+bool vis[10005];
+void insert(int u,int v,int l,int r)
+{
+    e[++cnt]=(edge){u,v,last[u],l,r};last[u]=cnt;
+}
+void spfa(ll *dis,int s)
+{
+    for(int i=1;i&lt;=n;i++)dis[i]=inf,vis[i]=0;
+    int head=0,tail=1;
+    q[0]=s;dis[s]=0;vis[s]=1;
+    while(head!=tail)
+    {
+        int x=q[head];head++;vis[x]=0;
+        if(head==10000)head=0;
+        for(int i=last[x];i;i=e[i].next)
+            if(dis[x]+e[i].r&lt;dis[e[i].to])
+            {
+                dis[e[i].to]=dis[x]+e[i].r;
+                if(!vis[e[i].to])
+                {
+                    q[tail++]=e[i].to;
+                    if(tail==10000)tail=0;
+                }
+                vis[e[i].to]=1;
+            }
+    }
+}
+bool solve(int f)
+{
+    bool flag=1;
+    while(flag)
+    {
+        flag=0;
+        spfa(da,s1);spfa(db,s2);
+        for(int i=m+1;i&lt;=m+K;i++)
+            if(da[e[i].from]&lt;db[e[i].from]+f&amp;&amp;e[i].l!=e[i].r)
+            {
+                e[i].r=e[i].l;
+                flag=1;
+            }
+        if(da[T]&lt;db[T]+f)
+        {
+            if(f)puts(&quot;DRAW&quot;);
+            else puts(&quot;WIN&quot;);
+            for(int i=m+1;i&lt;=m+K;i++)
+                printf(&quot;%d &quot;,e[i].r);
+            return 1;
+        }
+    }
+    return 0;
+}
+int main()
+{
+    n=read();m=read();K=read();
+    s1=read();s2=read();T=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read(),w=read();
+        insert(u,v,w,w);
+    }
+    for(int i=1;i&lt;=K;i++)
+    {
+        int u=read(),v=read(),l=read(),r=read();
+        insert(u,v,l,r);
+    }
+    if(!solve(0))
+        if(!solve(1))
+            puts(&quot;LOSE&quot;);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-360" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

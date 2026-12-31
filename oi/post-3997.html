@@ -1,0 +1,186 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3674」可持久化并查集加强版 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3997.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3674」可持久化并查集加强版</h1><div class="muted">2014-08-02 · 题解 · 可持久化线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>听说zky把我的做法卡了2333</p><p>然后我T的停不下来。。。注意看了眼题目，诶强制在线。。。</p><p>再次T的停不下来T T，开大了空间准备开始写路径压缩，恩先随手交一下吧。。。</p><p>诶A掉了</p><p>原来是zky大神卡我程序忘记开大数组了T T</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,sz,last;
+int root[200005],ls[10000005],rs[10000005],v[10000005],deep[10000005];
+void build(int &amp;k,int l,int r)
+{
+	if(!k)k=++sz;
+	if(l==r){v[k]=l;return;}
+	int mid=(l+r)&gt;&gt;1;
+	build(ls[k],l,mid);
+	build(rs[k],mid+1,r);
+}
+void modify(int l,int r,int x,int &amp;y,int pos,int val)
+{
+	y=++sz;
+	if(l==r){v[y]=val;deep[y]=deep[x];return;}
+	ls[y]=ls[x];rs[y]=rs[x];
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)
+		modify(l,mid,ls[x],ls[y],pos,val);
+	else modify(mid+1,r,rs[x],rs[y],pos,val);
+}
+int query(int k,int l,int r,int pos)
+{
+	if(l==r)return k;
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)return query(ls[k],l,mid,pos);
+	else return query(rs[k],mid+1,r,pos);
+}
+void add(int k,int l,int r,int pos)
+{
+	if(l==r){deep[k]++;return;}
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)add(ls[k],l,mid,pos);
+	else add(rs[k],mid+1,r,pos);
+}
+int find(int k,int x)
+{
+    int p=query(k,1,n,x);
+	if(x==v[p])return p;
+    return find(k,v[p]);
+}
+int main()
+{
+	n=read();m=read();
+	build(root[0],1,n);
+	int f,k,a,b;
+	for(int i=1;i&lt;=m;i++)
+	{
+		f=read();
+		if(f==1)
+		{
+			root[i]=root[i-1];
+			a=read();b=read();a=a^last;b=b^last;
+			int p=find(root[i],a),q=find(root[i],b);
+			if(v[p]==v[q])continue;
+			if(deep[p]&gt;deep[q])swap(p,q);
+			modify(1,n,root[i-1],root[i],v[p],v[q]);
+			if(deep[p]==deep[q])add(root[i],1,n,v[q]);
+		}
+		if(f==2)
+		{k=read();k=k^last;root[i]=root[k];}
+		if(f==3)
+		{
+			root[i]=root[i-1];
+			a=read();b=read();a=a^last;b=b^last;
+		    int p=find(root[i],a),q=find(root[i],b);
+			if(v[p]==v[q])last=1;
+			else last=0;
+			printf(&quot;%d\n&quot;,last);
+		}
+	}
+	return 0;
+}</code></pre></details><p>发现似乎加上路径压缩之后时间变慢了T T</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,sz,last;
+int root[200005],ls[10000005],rs[10000005],v[10000005],deep[10000005];
+void build(int &amp;k,int l,int r)
+{
+	if(!k)k=++sz;
+	if(l==r){v[k]=l;return;}
+	int mid=(l+r)&gt;&gt;1;
+	build(ls[k],l,mid);
+	build(rs[k],mid+1,r);
+}
+void modify(int l,int r,int x,int &amp;y,int pos,int val)
+{
+	y=++sz;
+	if(l==r){v[y]=val;deep[y]=deep[x];return;}
+	ls[y]=ls[x];rs[y]=rs[x];
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)
+		modify(l,mid,ls[x],ls[y],pos,val);
+	else modify(mid+1,r,rs[x],rs[y],pos,val);
+}
+int query(int k,int l,int r,int pos)
+{
+	if(l==r)return k;
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)return query(ls[k],l,mid,pos);
+	else return query(rs[k],mid+1,r,pos);
+}
+void add(int k,int l,int r,int pos)
+{
+	if(l==r){deep[k]++;return;}
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)add(ls[k],l,mid,pos);
+	else add(rs[k],mid+1,r,pos);
+}
+int find(int k,int x)
+{
+    int p=query(k,1,n,x);
+	if(x==v[p])return p;
+    int t=find(k,v[p]);
+    modify(1,n,k,k,v[p],t);
+	return t;
+}
+int main()
+{
+	n=read();m=read();
+	build(root[0],1,n);
+	int f,k,a,b;
+	for(int i=1;i&lt;=m;i++)
+	{
+		f=read();
+		if(f==1)
+		{
+			root[i]=root[i-1];
+			a=read();b=read();a=a^last;b=b^last;
+			int p=find(root[i],a),q=find(root[i],b);
+			if(v[p]==v[q])continue;
+			if(deep[p]&gt;deep[q])swap(p,q);
+			modify(1,n,root[i-1],root[i],v[p],v[q]);
+			if(deep[p]==deep[q])add(root[i],1,n,v[q]);
+		}
+		if(f==2)
+		{k=read();k=k^last;root[i]=root[k];}
+		if(f==3)
+		{
+			root[i]=root[i-1];
+			a=read();b=read();a=a^last;b=b^last;
+		    int p=find(root[i],a),q=find(root[i],b);
+			if(v[p]==v[q])last=1;
+			else last=0;
+			printf(&quot;%d\n&quot;,last);
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 7</summary><div class="old" id="comment-2587"><strong>yz23</strong>
+<small>2015-06-29 17:11</small><p>黄学长：请问只写启发式合并和只写路径压缩哪个更快？还有启发式合并的关键字不是最长链的长度吗（考虑最劣情况）？
+srO谢谢Orz</p><div class="old" id="comment-2589"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-06-29 21:57</small><p>数据使然？由于你每次都是启发式合并所以最长链长度不科学吧</p><div class="old" id="comment-2591"><strong>YZ23</strong>
+<small>2015-06-30 17:37</small><p>然而每次相当于插入一个点，感觉和子树大小没啥关系。。</p><div class="old" id="comment-2593"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-06-30 20:55</small><p>都是启发式合并啊，合出来的东西就像个满二叉树</p></div></div></div></div><div class="old" id="comment-614"><strong>KuribohG</strong>
+<small>2014-08-02 20:40</small><p>貌似无所谓……路径压缩好像根本没用</p><div class="old" id="comment-617"><strong>maoxiaohan1999</strong>
+<small>2014-08-03 08:43</small><p>其实是出题人没有卡掉。</p></div></div><div class="old" id="comment-613"><strong>张凯羿</strong>
+<small>2014-08-02 20:13</small><p>噗……原来用您的程序卡的时候忘开大数组了，我果然是真·弱逼</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3997" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

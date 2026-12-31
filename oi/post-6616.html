@@ -1,0 +1,126 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[sdoi2008] Sandy的卡片 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6616.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>[sdoi2008] Sandy的卡片</h1><div class="muted">2015-04-10 · 题解 · KMP · 后缀数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>出题人：</p><p>注意到是公共最长子串,所以以第一个串为基本串,枚举答案串的开头和结尾,然后再在每个剩余的串中寻找,如果每个串中都包含,显然是个可行解.</p><p>这样做的时间复杂度过高,只能过掉30%的数据.</p><p>将这个算法优化,仅仅枚举答案串的开头,用kmp去寻找每个串最多能匹配基本串的长度,取最小值,即可行解.这样算法复杂度为O(NM^2),可以得到满分.</p><p>使用后缀数组,可以将算法复杂度进一步优化，将所有串连接，二分答案按照m对后缀分组，判断是否有一组有n个后缀其首字母属于不同的串</p><p>sa</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,tot,top;
+int p,q=1,k;
+int mx,mn=inf,L=1,R=inf;
+int st[1005];
+int l[1005],a[1005][1005],b[1000005],id[1000005];
+int v[1000005],h[1000005];
+int sa[2][1000005],rk[2][1000005];
+bool vis[1005];
+void mul(int *sa,int *rk,int *SA,int *RK)
+{
+	for(int i=1;i&lt;=tot;i++)v[rk[sa[i]]]=i;
+	for(int i=tot;i;i--)
+		if(sa[i]&gt;k)SA[v[rk[sa[i]-k]]--]=sa[i]-k;
+	for(int i=tot-k+1;i&lt;=tot;i++)SA[v[rk[i]]--]=i;
+	for(int i=1;i&lt;=tot;i++)
+		RK[SA[i]]=RK[SA[i-1]]+(rk[SA[i]]!=rk[SA[i-1]]||rk[SA[i]+k]!=rk[SA[i-1]+k]);
+}
+void presa()
+{
+	for(int i=1;i&lt;=tot;i++)v[b[i]]++;
+	for(int i=1;i&lt;=mx;i++)v[i]+=v[i-1];
+	for(int i=1;i&lt;=tot;i++)sa[p][v[b[i]]--]=i;
+	for(int i=1;i&lt;=tot;i++)
+		rk[p][sa[p][i]]=rk[p][sa[p][i-1]]+(b[sa[p][i]]!=b[sa[p][i-1]]);
+	for(k=1;k&lt;tot;k&lt;&lt;=1,swap(p,q))
+		mul(sa[p],rk[p],sa[q],rk[q]);
+	for(int i=1,k=0;i&lt;=tot;i++)
+	{
+		int j=sa[p][rk[p][i]-1];
+		while(b[i+k]==b[j+k])k++;
+		h[rk[p][i]]=k;if(k&gt;0)k--;
+	}
+}
+bool check(int mid)
+{
+	int num=0;
+	for(int i=1;i&lt;=tot;i++)
+	{
+		if(h[i]&lt;mid)
+		{
+			num=0;while(top)vis[st[top--]]=0;
+		}
+		if(!vis[id[sa[p][i]]])
+		{
+			vis[id[sa[p][i]]]=1;num++;st[++top]=id[sa[p][i]];
+		}
+		if(num==n)return 1;
+	}	
+	return 0;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		l[i]=read();
+		for(int j=1;j&lt;=l[i];j++)
+		{
+			a[i][j]=read();
+			if(j!=1)mx=max(mx,a[i][j]-a[i][j-1]);
+		}
+		R=min(R,l[i]-1);
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=2;j&lt;=l[i];j++)
+		{
+			b[++tot]=a[i][j]-a[i][j-1];
+			id[tot]=i;
+		}
+		b[++tot]=++mx;
+	}
+    for(int i=1;i&lt;=tot;i++)mn=min(b[i],mn);
+    for(int i=1;i&lt;=tot;i++)
+    {
+        b[i]=b[i]-mn+1;
+        mx=max(mx,b[i]);
+    }
+    presa();
+	int ans=1;
+	while(L&lt;=R)
+	{
+		int mid=(L+R)&gt;&gt;1;
+		if(check(mid))ans=mid+1,L=mid+1;
+		else R=mid-1;
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-5319"><strong>Steven妹子</strong>
+<small>2016-10-24 08:13</small><p>这道题保证每个串都是递增的吗？差分以后有负的 怎么办</p></div><div class="old" id="comment-2102"><strong>whx</strong>
+<small>2015-04-26 17:38</small><p>bzoj上似乎并没有这道题，黄学长是怎么找到这道题的TAT</p><div class="old" id="comment-2105"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-04-26 18:50</small><p>我从不知道什么地方的模拟赛拿到的</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6616" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

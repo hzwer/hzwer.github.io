@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title> 「BZOJ1833」[ZJOI2010] count 数字计数 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4637.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1> 「BZOJ1833」[ZJOI2010] count 数字计数</h1><div class="muted">2014-10-09 · 题解 · 数位动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>裸的数位dp</p><p>大概只有我这种逗比不会做</p><p>递推出f[i][j][k]表示长度为i开头j的所有数字中k的个数</p><p>然后乱搞</p><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define ll long long 
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+struct data{ll a[10];};
+ll a,b,t[25];
+data f[25][10];
+data operator+(data a,data b)
+{
+	data t;
+	for(int k=0;k&lt;=9;k++)
+		t.a[k]=a.a[k]+b.a[k];
+	return t;
+}
+data cal(ll x)
+{
+	data ans;for(int i=0;i&lt;=9;i++)ans.a[i]=0;
+	if(!x)
+	{
+		ans.a[0]=1;
+		return ans;
+	}
+	int len=15;
+	while(t[len]&gt;x)len--;
+	for(int i=1;i&lt;len;i++)
+		for(int j=1;j&lt;=9;j++)
+			ans=ans+f[i][j];
+	ans.a[0]++;
+	int cur=x/t[len];
+	for(int i=1;i&lt;cur;i++)
+		ans=ans+f[len][i];
+	x%=t[len];
+	ans.a[cur]+=x+1;
+	for(int i=len-1;i;i--)
+	{
+		cur=x/t[i];
+		for(int j=0;j&lt;cur;j++)
+			ans=ans+f[i][j];
+		x%=t[i];
+		ans.a[cur]+=x+1;
+	}
+	return ans;
+}
+int main()
+{
+	t[1]=1;for(int i=2;i&lt;=15;i++)t[i]=t[i-1]*10;
+    for(int i=0;i&lt;=9;i++)f[1][i].a[i]=1;
+	for(int i=2;i&lt;=12;i++)
+	    for(int x=0;x&lt;=9;x++)
+			for(int y=0;y&lt;=9;y++)
+			{
+				f[i][y]=f[i][y]+f[i-1][x];
+				f[i][y].a[y]+=t[i-1];
+			}
+	a=read();b=read();
+	data t1=cal(b),t2=cal(a-1);
+	for(int i=0;i&lt;=9;i++)
+	{
+		printf(&quot;%lld&quot;,t1.a[i]-t2.a[i]);
+		if(i!=9)printf(&quot; &quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4637" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

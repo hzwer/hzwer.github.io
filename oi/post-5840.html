@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ1149」PIGS · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5840.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ1149」PIGS</h1><div class="muted">2014-12-27 · 题解 · 最大流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>一开始感觉和飘飘乎居士的乌龟好像是一样的。。。</p><p>然后一看md n*m=10w</p><p>。。。</p><p>只能膜拜神犇的建模了</p><p>[网络流建模汇总][Edelweiss]</p><p>每个顾客用一个结点表示，向汇连其购买上限的边</p><p>对于每个猪圈，源向打开它的第一个顾客连该猪圈猪的数量的边</p><p>对于每个猪圈，每个顾客向下一个顾客连inf的边</p><details class="code"><summary>展开代码 · 107 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int f=1,x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int m,n,T,cnt=1;
+int h[105],q[105],last[105],cur[105];
+int pig[1005];
+vector&lt;int&gt; a[105];//每个顾客开的猪圈
+int L[1005];
+struct edge{
+	int next,v,to;
+}e[100005];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=0;
+}
+bool bfs()
+{
+	int head=0,tail=1;
+	memset(h,-1,sizeof(h));
+	q[0]=0;h[0]=0;
+	while(head!=tail)
+	{
+		int now=q[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;h[e[i].to]==-1)
+			{
+				h[e[i].to]=h[now]+1;
+				q[tail++]=e[i].to;
+			}
+	}
+	return h[T]!=-1;
+}
+int dfs(int x,int f)
+{
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=cur[x];i;i=e[i].next)
+		if(h[e[i].to]==h[x]+1)
+		{
+			w=dfs(e[i].to,min(f-used,e[i].v));
+			e[i].v-=w;e[i^1].v+=w;
+			if(e[i].v)cur[x]=i;
+			used+=w;if(used==f)return f;
+		}
+	if(!used)h[x]=-1;
+	return used;
+}
+int dinic()
+{
+	int tmp=0;
+	while(bfs())
+	{
+		for(int i=0;i&lt;=T;i++)cur[i]=last[i];
+		tmp+=dfs(0,inf);
+	}
+	return tmp;
+}
+int main()
+{
+	m=read();n=read();T=n+1;
+	for(int i=1;i&lt;=m;i++)pig[i]=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x=read(),y;
+		while(x--)
+		{
+			y=read();
+			a[i].push_back(y);
+		}
+		y=read();
+		insert(i,T,y);
+	}
+	for(int i=1;i&lt;=n;i++)
+		for(int j=0;j&lt;a[i].size();j++)
+		{
+			int v=a[i][j];
+			if(!L[v])
+			{
+				L[v]=i;
+				insert(0,i,pig[v]);
+			}
+			else 
+			{
+				insert(L[v],i,inf);
+				L[v]=i;
+			}
+		}
+	printf(&quot;%d\n&quot;,dinic());
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5840" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

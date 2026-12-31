@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2014解方程 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5177.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2014解方程</h1><div class="muted">2014-11-22 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>本来是不想再看NOIP的题的，毕竟自己考场太逗了TAT 不堪回首</p><p>但是bzoj出了这题我不得不来填坑</p><p>首先此题30%暴力模拟</p><p>50%似乎高精度啥的</p><p>70%做法就是对整个方程取模几个值，如果取模后等于0就认为方程等于0，直接枚举方程的解判断即可</p><p>由于使用了取模所以避开了高精度</p><p>然后发现事实上在 mod p 意义下将 x 与 x+p 带入方程左侧得到答案是相同的，那么只要预处理一下1到p-1带入方程左侧在 mod p 意义下的结果，枚举方程的解就能在 m*pri 的复杂度解决问题，pri是选取的素数个数，随便选五六个就差不多了</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int mod[5]={11261,19997,22877,21893,14843};
+int n,m;
+int ans[1000005];
+int a[5][105],pre[5][105],res[5][30005];
+char ch[10005];
+inline int cal(int t,int x)
+{
+	int sum=0;
+	for(int i=0;i&lt;=n;i++)
+		sum=(sum+a[t][i]*pre[t][i])%mod[t];
+	if(sum&lt;0)sum+=mod[t];
+	return sum;
+}
+inline bool jud(int x)
+{
+	for(int t=0;t&lt;5;t++)
+		if(res[t][x%mod[t]]!=0)return 0;
+	return 1;
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=0;i&lt;=n;i++)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		int l=strlen(ch+1);
+		bool flag=0;
+		for(int t=0;t&lt;5;t++)
+			if(ch[1]!=&#x27;-&#x27;)a[t][i]=ch[1]-&#x27;0&#x27;;
+			else a[t][i]=0,flag=1;
+		for(int t=0;t&lt;5;t++)
+		{
+			for(int k=2;k&lt;=l;k++)
+				a[t][i]=(a[t][i]*10+ch[k]-&#x27;0&#x27;)%mod[t];
+			if(flag)a[t][i]=-a[t][i];
+		}
+	}
+	for(int t=0;t&lt;5;t++)
+		for(int x=1;x&lt;mod[t];x++)
+		{
+			pre[t][0]=1;
+			for(int i=1;i&lt;=n;i++)pre[t][i]=(pre[t][i-1]*x)%mod[t];
+			res[t][x]=cal(t,x);
+		}
+	for(int i=1;i&lt;=m;i++)
+		if(jud(i))ans[++ans[0]]=i;
+	printf(&quot;%d\n&quot;,ans[0]);
+	for(int i=1;i&lt;=ans[0];i++)
+		printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-4854"><strong>杨健</strong>
+<small>2016-09-20 20:55</small><p>黄学长素数选的不好，只能过七个点，9973,9931,9941,9949,9967 这一组数可以ac</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5177" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

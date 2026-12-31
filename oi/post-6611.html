@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3238」[Ahoi2013] 差异 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6611.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3238」[Ahoi2013] 差异</h1><div class="muted">2015-04-09 · 题解 · 单调栈 · 后缀数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>显然后缀数组不是正确姿势。。。</p><p>不过还是说说后缀数组的做法吧，bzoj总时限20s是能过的</p><p>SA+rmq求lcp应该烂大街了，这题还不用rmq。。。</p><p>首先求出h数组</p><p>考虑h[i]在哪些区间内会成为最小值，这个用两次单调栈很容易就能解决</p><p>还要处理一下由于h[i]可能相同造成的重复计数问题，具体看代码</p><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define N 500005
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll ans;
+int n,k,p,q=1,top;
+int v[N],a[N],h[N],sa[2][N],rk[2][N];
+int st[N],l[N],r[N];
+char ch[N];
+void mul(int *sa,int *rk,int *SA,int *RK)
+{
+	for(int i=1;i&lt;=n;i++)v[rk[sa[i]]]=i;
+	for(int i=n;i;i--)
+		if(sa[i]&gt;k)
+			SA[v[rk[sa[i]-k]]--]=sa[i]-k;
+	for(int i=n-k+1;i&lt;=n;i++)SA[v[rk[i]]--]=i;
+	for(int i=1;i&lt;=n;i++)
+		RK[SA[i]]=RK[SA[i-1]]+(rk[SA[i-1]]!=rk[SA[i]]||rk[SA[i-1]+k]!=rk[SA[i]+k]);
+}
+void presa()
+{
+	for(int i=1;i&lt;=n;i++)v[a[i]]++;
+	for(int i=1;i&lt;=30;i++)v[i]+=v[i-1];
+	for(int i=1;i&lt;=n;i++)sa[p][v[a[i]]--]=i;
+	for(int i=1;i&lt;=n;i++)
+		rk[p][sa[p][i]]=rk[p][sa[p][i-1]]+(a[sa[p][i-1]]!=a[sa[p][i]]);
+	for(k=1;k&lt;n;k&lt;&lt;=1,swap(p,q))
+		mul(sa[p],rk[p],sa[q],rk[q]);
+	for(int k=0,i=1;i&lt;=n;i++)
+	{
+		int j=sa[p][rk[p][i]-1];
+		while(ch[j+k]==ch[i+k])k++;
+		h[rk[p][i]]=k;if(k&gt;0)k--;		   
+	}
+}
+void solve()
+{
+	for(int i=1;i&lt;=n;i++)ans+=(ll)i*(n-1);
+	h[0]=-inf;
+	for(int i=1;i&lt;=n;i++)
+	{
+		while(h[i]&lt;=h[st[top]])top--;
+		if(st[top]==0)l[i]=1;
+		else l[i]=st[top]+1;
+		st[++top]=i;
+	}
+	h[n+1]=-inf;top=0;st[0]=n+1;
+	for(int i=n;i;i--)
+	{
+		while(h[i]&lt;h[st[top]])top--;
+		if(st[top]==n+1)r[i]=n;
+		else r[i]=st[top]-1;
+		st[++top]=i;
+	}
+	for(int i=1;i&lt;=n;i++)
+		ans-=2LL*(i-l[i]+1)*(r[i]-i+1)*h[i];
+}
+int main()
+{
+	scanf(&quot;%s&quot;,ch+1);
+	n=strlen(ch+1);
+	for(int i=1;i&lt;=n;i++)a[i]=ch[i]-&#x27;a&#x27;+1;
+	presa();
+	solve();
+	printf(&quot;%lld&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-1981"><strong>ydc</strong>
+<small>2015-04-10 17:17</small><p>后缀数组为何不是正确姿势</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6611" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,150 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2229」[ZJOI2011] 最小割 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6248.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2229」[ZJOI2011] 最小割</h1><div class="muted">2015-01-28 · 题解 · 最小割</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>fhq神犇题解：</p><p>首先，注意这样一个事实：如果(X,Y)是某个s1-t1最小割，(Z,W)是某个s2-t2最小割，那么X∩Z、X∩W、Y∩Z、Y∩W这四项不可能均非空。也就是说，最小割不可能相互跨立。</p><p>这个蕴含了，最多一共有N-1个不同的s-t最小割。只需把这些割找出来即可。</p><p>寻找的方法：首先，在V中任意找两个点a,b，求最大流，把V划分为割X-Y，之后对X、Y分别递归地进行划分。这样就能得到N-1个割了。</p><details class="code"><summary>展开代码 · 136 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-8
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int tes,S,T;
+int n,m,Q,cnt;
+int a[155],tmp[155],last[155],h[155],q[155];
+int ans[155][155];
+bool mark[155];
+struct edge{
+	int to,next,v;
+}e[100005];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+}
+bool bfs()
+{
+	int head=0,tail=1;
+	memset(h,-1,sizeof(h));
+	h[S]=0;q[0]=S;
+	while(head!=tail)
+	{
+		int now=q[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+			if(h[e[i].to]==-1&amp;&amp;e[i].v)
+			{
+				h[e[i].to]=h[now]+1;
+				q[tail++]=e[i].to;
+			}
+	}
+	return h[T]!=-1;
+}
+int dfs(int x,int f)
+{
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(h[e[i].to]==h[x]+1)
+		{
+			w=dfs(e[i].to,min(e[i].v,f-used));
+			e[i].v-=w;e[i^1].v+=w;
+			used+=w;
+			if(used==f)return f;
+		}
+	if(used==0)h[x]=-1;
+	return used;
+}
+void dfs(int x)
+{
+	mark[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].v&amp;&amp;!mark[e[i].to])
+			dfs(e[i].to);
+}
+int dinic()
+{
+	int ans=0;
+	while(bfs())ans+=dfs(S,inf);
+	return ans;
+}
+void restore()
+{
+	for(int i=2;i&lt;=cnt;i+=2)
+		e[i].v=e[i^1].v=(e[i].v+e[i^1].v)/2;
+}
+void solve(int l,int r)
+{
+	if(l==r)return;
+	restore();S=a[l];T=a[r];
+	int t=0;
+	while(bfs())t+=dfs(S,inf);
+    memset(mark,0,sizeof(mark));
+	dfs(S);
+	for(int i=1;i&lt;=n;i++)
+		if(mark[i])
+			for(int j=1;j&lt;=n;j++)
+				if(!mark[j])	
+					ans[i][j]=ans[j][i]=min(ans[i][j],t);
+	int L=l,R=r;
+	for(int i=l;i&lt;=r;i++)
+		if(mark[a[i]])
+			tmp[L++]=a[i];
+		else tmp[R--]=a[i];
+	for(int i=l;i&lt;=r;i++)a[i]=tmp[i];
+	solve(l,L-1);solve(R+1,r);
+}
+int main()
+{
+	tes=read();
+	while(tes--)
+	{
+		cnt=1;
+		memset(ans,127,sizeof(ans));
+		memset(last,0,sizeof(last));
+		n=read();m=read();
+		for(int i=1;i&lt;=n;i++)a[i]=i;
+		for(int i=1;i&lt;=m;i++)
+		{
+			int u=read(),v=read(),c=read();
+			insert(u,v,c);
+			insert(v,u,c);
+		}
+		solve(1,n);
+		Q=read();
+		while(Q--)
+		{
+			int c=read(),tot=0;
+			for(int i=1;i&lt;=n;i++)
+				for(int j=i+1;j&lt;=n;j++)
+					if(ans[i][j]&lt;=c)tot++;
+			printf(&quot;%d\n&quot;,tot);
+		}
+		puts(&quot;&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-4089"><strong>Lvat_s</strong>
+<small>2016-04-30 02:43</small><p>黄学长您好……请问restore中直接除以2会不会导致答案错误……这样有可能有些容量为奇数边的容量减少1……</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6248" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

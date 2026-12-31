@@ -1,0 +1,62 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2002荒岛野人Savage · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3297.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOI2002荒岛野人Savage</h1><div class="muted">2014-05-31 · 题解 · 扩展欧几里得算法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>枚举m&gt;=max{c[i]}</p><p>使得对于每一对i，j</p><p>有c[i]+x*p[i]=c[j]+x*p[j] (mod m)</p><p>无解或者最小正整数解&gt;min(l[i],l[j])</p><p>上式可以用exgcd求解</p><p>即（p[i]-p[j]）*x-my=c[j]-c[i]</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x*=10;x+=ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,mx;
+int C[20],p[20],l[20];
+int gcd(int a,int b){return b==0?a:gcd(b,a%b);}
+void exgcd(int a,int b,int &amp;x,int &amp;y)
+{
+	if(b==0){x=1;y=0;return;}
+	exgcd(b,a%b,x,y);
+	int t=x;x=y;y=t-a/b*y;
+}
+bool jud(int m)
+{
+	int a,b,c,t,x,y;
+	for(int i=1;i&lt;=n;i++)
+	    for(int j=i+1;j&lt;=n;j++)
+	    {
+	        a=p[i]-p[j],b=m,c=C[j]-C[i];
+	    	t=gcd(a,b);
+	    	if(c%t==0)
+	    	{
+	    		a/=t;b/=t;c/=t;
+	    	    exgcd(a,b,x,y);
+	    	    b=abs(b);
+	    	    x=((c*x)%b+b)%b;
+                if(!x)x+=b;
+	    	    if(x&lt;=min(l[i],l[j]))return 0;
+			}
+	    }
+	return 1;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	    C[i]=read(),p[i]=read(),l[i]=read(),mx=max(C[i],mx);
+	for(int i=mx;;i++)
+	    if(jud(i)){printf(&quot;%d&quot;,i);return 0;}
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3297" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

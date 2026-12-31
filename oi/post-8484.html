@@ -1,0 +1,811 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「codeforces」数据结构杂题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8484.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「codeforces」数据结构杂题</h1><div class="muted">2016-10-23 · 教程 · 数据结构</div>
+<div class="prose"><p>一些数据结构简单题：</p>
+<p>570C.Replacement</p>
+<p>427B.Prison Transfer<br/>
+519B.A and B and Compilation Errors</p>
+<p>650A.Watchmen<br/>
+466C.Number of Ways<br/>
+CHSEQ22.Chef and Favourite Sequence</p>
+<p>460C.Present<br/>
+459D.Pashmak and Parmida’s problem</p>
+<p>528A.Glass Carving<br/>
+704A.Thor<br/>
+339D.Xenia and Bit Operations 527</p>
+<p>527D.Clique Problem<br/>
+718D. Andrew and Chemistry</p>
+<p>570C.Replacement</p>
+<p>给定一个长为n的字符串（包含小写字母和’.’），有m次操作<br/>
+每次操作可以修改字符，并询问修改后有多少对相邻的’.’<br/>
+$1\leq n,m \leq 10^5$</p>
+<p>题解</p>
+<p>每次修改的时候判断一下与其相邻的两个字母，更新答案</p>
+<details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n,m,ans;
+char a[300005];
+int main()
+{
+    n=read();m=read();
+    scanf("%s",a+1);
+    for(int i=2;i&lt;=n;i++)
+        if(a[i]=='.'&amp;&amp;a[i-1]=='.')ans++;
+    while(m--)
+    {
+        int p=read();
+        char ch[5];
+        scanf("%s",ch+1);
+        if((a[p]=='.'&amp;&amp;ch[1]=='.')||(a[p]!='.'&amp;&amp;ch[1]!='.'));
+        else
+        {
+            if(ch[1]=='.')
+            {
+                if(p!=1&amp;&amp;a[p-1]=='.')ans++;
+                if(p!=n&amp;&amp;a[p+1]=='.')ans++;
+            }
+            else
+            {
+                if(p!=1&amp;&amp;a[p-1]=='.')ans--;
+                if(p!=n&amp;&amp;a[p+1]=='.')ans--;
+            }
+        }
+        a[p]=ch[1];
+        printf("%d\n",ans);
+    }
+    return 0;
+}
+</code></pre></details>
+<p>427B.Prison Transfer</p>
+<p>给定长为 n 的序列,以及 c,t<br/>
+问你有多少个连续的长度为 c 的子串,且序列中没有一个超过 t</p>
+<p>$1\leq n,c \leq 10^5,1\leq a_i,t\leq 10^9$</p>
+<p>题解</p>
+<p>从左往右扫过序列,记录最后一个超过 t 的元素位置</p>
+<details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,t,c,now,ans;
+int main()
+{
+    scanf("%d%d%d",&amp;n,&amp;t,&amp;c);
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x;scanf("%d",&amp;x);
+        if(x&lt;=t)
+        {
+            now++;
+            if(now&gt;=c)ans++;
+        }
+        else now=0;
+    }
+    printf("%d",ans);
+    return 0;
+}
+</code></pre></details>
+<p>519B.A and B and Compilation Errors</p>
+<p>给定三个序列,长度分别为 n,n-1,n-2,每一行是上一行的序列去掉一个元素</p>
+<p>要求输出去掉的元素<br/>
+$1\leq n \leq 10^5,1\leq a_i,b_i,c_i\leq 10^9$</p>
+<p>题解</p>
+<p>排序，双指针对比</p>
+<p>用个hash/map统计下元素出现次数</p>
+<details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n;
+int a[100005],b[100005],c[100005];
+map&lt;int,int&gt; mp;
+void solve(int *a,int na,int *b,int nb)
+{
+    mp.clear();
+    for(int i=1;i&lt;=nb;i++)
+        mp[b[i]]++;
+    for(int i=1;i&lt;=na;i++)
+    {
+        mp[a[i]]--;
+        if(mp[a[i]]==-1){printf("%d\n",a[i]);break;}
+    }
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;n;i++)b[i]=read();
+    for(int i=1;i&lt;n-1;i++)c[i]=read();
+    solve(a,n,b,n-1);
+    solve(b,n-1,c,n-2);
+    return 0;
+}
+</code></pre></details>
+<p>650A.Watchmen</p>
+<p>给定二维平面的n个坐标，求满足$|xi-xj|+|yi-yj| = \sqrt{(xi-xj)*(xi-xj)+(yi-yj)*(yi-yj)}$的点对数</p>
+<p>$1\leq n \leq 10^5,1\leq x_i,y_i\leq 10^9$,可能有重点</p>
+<p>题解</p>
+<p>发现符合条件的点对在同一行/列<br/>
+排序/用map/哈希表统计</p>
+<details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define mod 10000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n;
+ll ans;
+map&lt;int,int&gt;mpx,mpy;
+struct data{
+	int x,y;
+	friend bool operator&lt;(data a,data b){
+		if(a.x==b.x)return a.y&lt;b.y;
+		return a.x&lt;b.x;
+	}
+};
+map&lt;data,int&gt;mp;
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x=read(),y=read();
+		data t;t.x=x;t.y=y;
+		ans-=mp[t];
+		mp[t]++;
+		ans+=mpx[x];ans+=mpy[y];
+		mpx[x]++;mpy[y]++;
+	}
+	cout&lt;&lt;ans;
+	return 0;
+}
+</code></pre></details>
+<p>466C.Number of Ways</p>
+<p>给定长为n的序列$a_i$，将其分成3个连续子串，要求每个子串的和相同，求划分的方案数</p>
+<p>$1\leq n \leq 10^5,-10^9\leq a_i\leq 10^9$</p>
+<p>题解</p>
+<p>求出前缀和，后缀和，整个序列的和sum<br/>
+找出等于sum/3的前缀和，以及其后有多少个sum/3的后缀和<br/>
+可以通过预处理或者，或树状数组/线段树在线维护查询</p>
+<details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+ll n,sum,tot,cnt,ans;
+ll a[500005],t[500005];
+void add(int x)
+{
+    cnt++;
+    for(int i=x;i&lt;=n;i+=i&amp;(-i))
+        t[i]++;
+}
+int query(int x)
+{
+    int sum=0;
+    for(int i=x;i;i-=i&amp;(-i))
+        sum+=t[i];
+    return sum;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;=n;i++)sum+=a[i];
+    if(sum%3){puts("0");return 0;}
+    for(int i=1;i&lt;=n;i++)
+    {
+        tot+=a[i];
+        if(tot==sum/3*2&amp;&amp;i!=n)add(i);
+    }
+    tot=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+        tot+=a[i];
+        if(tot==sum/3)ans+=cnt-query(i);
+    }
+    printf("%I64d",ans);
+    return 0;
+}
+</code></pre></details>
+<p>CHSEQ22.Chef and Favourite Sequence</p>
+<p>一长度为n的0,1序列，初始时所有元素为0。<br/>
+有m个区间$[L_i,R_i]$，可以任选若干个区间进行区间翻转操作（0变1,1变0），问可以得到多少种不同的序列<br/>
+答案对$10^9+7$取模<br/>
+$1\leq n,m \leq 10^5$</p>
+<p>题解</p>
+<p>考虑将一段区间取反，相当于将它的差分序列的l和r+1俩个位置取反</p>
+<p>如果某一项操作可以用其它一些操作替代的话，它就可以直接被舍弃了，可以用一个并查集来维护</p>
+<p>最后剩下k个操作，答案就是$2^k$</p>
+<details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define mod 1000000007
+using namespace std;
+int n,m,cnt,ans=1;
+int fa[100005];
+int find(int x)
+{return x==fa[x]?x:fa[x]=find(fa[x]);}
+int main()
+{
+	scanf("%d%d",&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)fa[i]=i;
+	for(int i=1;i&lt;=m;i++)
+	{
+		int x,y;
+		scanf("%d%d",&amp;x,&amp;y);y++;
+		int p=find(x),q=find(y);
+		if(p!=q)
+		{fa[p]=q;cnt++;}
+	}
+	for(int i=1;i&lt;=cnt;i++)
+	    {ans*=2;ans%=mod;}
+	printf("%d",ans);
+	return 0;
+}
+</code></pre></details>
+<p>460C.Present</p>
+<p>有n盆花，编号1到n，每盆花都有高度值$h_i$<br/>
+浇m次水，每次只能浇连续的w盆花，每浇一次，被浇的花高度值+1。<br/>
+要求让其中最矮的花最高</p>
+<p>$1\leq n,m,w \leq 10^5,1\leq a_i\leq 10^9$</p>
+<p>题解</p>
+<p>二分最优解，贪心判定<br/>
+从左到右，如果某盆花小于二分值，将其以及后面的w盆花+1<br/>
+用线段树/差分+前缀和维护</p>
+<details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;map&gt;
+#include&lt;cstdlib&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define linf 90000000000LL
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n,m,w,mn=inf,ans;
+int a[100005];
+queue&lt;pa&gt; q;
+bool jud(int x)
+{
+	while(!q.empty())q.pop();
+    int sum=0,tot=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+        while(!q.empty()&amp;&amp;q.front().first+w&lt;=i)
+        {
+            sum-=q.front().second;
+            q.pop();
+        }
+        if(sum+a[i]&gt;=x)continue;
+        else
+        {
+            int t=x-sum-a[i];
+            sum+=t;tot+=t;
+            if(tot&gt;m)return 0;
+            q.push(make_pair(i,t));
+        }
+    }
+    return 1;
+}
+int main()
+{
+    n=read();m=read();w=read();
+    for(int i=1;i&lt;=n;i++)
+        a[i]=read(),mn=min(mn,a[i]);
+    for(int i=1;i&lt;=n;i++)
+        a[i]=a[i]-mn;
+    int l=0,r=m;
+    while(l&lt;=r)
+    {
+        int mid=(l+r)&gt;&gt;1;
+        if(jud(mid))ans=mid,l=mid+1;
+        else r=mid-1;
+    }
+    printf("%d",ans+mn);
+    return 0;
+}
+</code></pre></details>
+<p>459D.Pashmak and Parmida’s problem</p>
+<p>给定长为n的序列$a_i$，定义$f(l,r,x)$为$a_i$的下标l到r之间，等于x的元素数。<br/>
+问数对i，j的数目，符合$f(1,i,a[i])&gt;f(j,n,a[j])$。<br/>
+$1\leq n\leq 10^5,1\leq a_i\leq 10^9$</p>
+<p>题解</p>
+<p>用map/离散化预处理出$f(1, i, a[i])$和$f(j, n, a[j])$<br/>
+类似求逆序对，树状数组/线段树维护</p>
+<details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;cstdlib&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;ll,int&gt;
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n;
+int a[1000005],disc[1000005],t[1000005],sum[1000005],now[1000005];
+int find(int x)
+{
+	int l=1,r=n;
+	while(l&lt;=r)
+	{
+		int mid=(l+r)&gt;&gt;1;
+		if(disc[mid]&lt;x)l=mid+1;
+		else if(disc[mid]==x)return mid;
+		else r=mid-1;
+	}
+}
+int lowbit(int x)
+{
+	return x&amp;(-x);
+}
+void add(int x,int v)
+{
+	for(int i=x;i&lt;=n;i+=lowbit(i))
+		t[i]+=v;
+}
+int query(int x)
+{
+	int sum=0;
+	for(int i=x;i;i-=lowbit(i))
+		sum+=t[i];
+	return sum;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+		a[i]=disc[i]=read();
+	sort(disc+1,disc+n+1);
+	for(int i=1;i&lt;=n;i++)
+		a[i]=find(a[i]),sum[a[i]]++;
+	for(int i=1;i&lt;n;i++)
+	{
+		now[a[i]]++;
+		add(now[a[i]],1);
+		sum[a[i]]--;
+		int t=query(n)-query(sum[a[i+1]]);
+		ans+=t;
+	}
+	printf("%lld",ans);
+	return 0;
+}
+</code></pre></details>
+<p>528A.Glass Carving</p>
+<p>给定w*h的玻璃，m次操作<br/>
+每次操作，给出一条平行于坐标轴的直线切割玻璃，询问切割后剩下的最大面积的完整玻璃</p>
+<p>题解</p>
+<p>行列分开，用set维护横纵坐标差值的最大值</p>
+<p>可以离线倒序处理</p>
+<details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define eps 1e-8
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+char ch[200005][2];
+int w,h,n;
+int a[200005],b[200005],x[200005];
+int t1,t2,mx1,mx2;
+ll ans[200005];
+set&lt;int&gt; st1,st2;
+int main()
+{
+    w=read();h=read();n=read();
+    a[++t1]=0;b[++t2]=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf("%s",ch[i]+1);
+        x[i]=read();
+        if(ch[i][1]=='H')a[++t1]=x[i];
+        else b[++t2]=x[i];
+    }
+    a[++t1]=h;b[++t2]=w;
+    sort(a+1,a+t1+1);
+    sort(b+1,b+t2+1);
+    for(int i=1;i&lt;=t1;i++)mx1=max(mx1,a[i]-a[i-1]);
+    for(int i=1;i&lt;=t2;i++)mx2=max(mx2,b[i]-b[i-1]);
+    for(int i=1;i&lt;=t1;i++)st1.insert(a[i]);
+    for(int i=1;i&lt;=t2;i++)st2.insert(b[i]);
+    set&lt;int&gt;::iterator l,t,r;
+    for(int i=n;i;i--)
+    {
+        ans[i]=(ll)mx1*mx2;
+        if(ch[i][1]=='H')
+        {
+            l=r=t=st1.lower_bound(x[i]);
+            l--;r++;
+            st1.erase(t);
+            mx1=max(mx1,*r-*l);
+        }
+        else
+        {
+            l=r=t=st2.lower_bound(x[i]);
+            l--;r++;
+            st2.erase(t);
+            mx2=max(mx2,*r-*l);
+        }
+    }
+    for(int i=1;i&lt;=n;i++)
+        printf("%I64d\n",ans[i]);
+    return 0;
+}
+</code></pre></details>
+<p>704A.Thor</p>
+<p>给定n个邮箱，m个操作：<br/>
+1.给x号邮箱塞1封信<br/>
+2.把x号邮箱的信全部读完<br/>
+3.把接受到的所有信的前x封读完<br/>
+每个操作之后输出当前未读的信件数量<br/>
+$1\leq n,m\leq 3*10^5$</p>
+<p>题解</p>
+<p>对每个邮箱维护一个队列，记录这些邮件的编号，并且记录每个编号邮件在哪个邮箱<br/>
+每次模拟操作，每个邮件进队/出队各一次</p>
+<details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+#define mod 1000000007
+#define N 1000005
+long long read()
+{
+    long long x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n,q,ans,tot,last;
+queue&lt;int&gt;a[300005];
+int num[300005],m;
+int main()
+{
+    n=read();q=read();
+    for(int i=1;i&lt;=q;i++)
+    {
+        int f=read(),t=read();
+        if(f==1)
+        {
+            ans++;
+            num[++m]=t;
+            a[t].push(m);
+        }
+        else if(f==2)
+        {
+            while(!a[t].empty())
+            {
+                a[t].pop();
+                ans--;
+            }
+        }
+        else
+        {
+            while(last&lt;t)
+            {
+                last++;
+                if(!a[num[last]].empty()&amp;&amp;a[num[last]].front()&lt;=last)
+                {
+                    a[num[last]].pop();
+                    ans--;
+                }
+            }
+        }
+        printf("%d\n",ans);
+    }
+    return 0;
+}
+</code></pre></details>
+<p>339D.Xenia and Bit Operations</p>
+<p>给定长度为$2^n$的序列，第一次操作将相邻的n对数字进行或运算，第二次操作将相邻的n/2对数字进行异或运算，以此类推</p>
+<p>有m次询问，每次修改原序列一个数字，问进行操作以后剩下的最后一个数字</p>
+<p>$1\leq n\leq 17,1\leq a_i\leq 2^30,1\leq m\leq 10^5$</p>
+<p>题解</p>
+<p>线段树模拟<br/>
+每次询问可以自底向上修改</p>
+<details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n,m;
+int a[20][200005];
+void update(int n,int p,int f)
+{
+    if(n==0)return;
+    int t=p;
+    if(p&amp;1)t++;
+    else t--;
+    if(f==1)
+        a[n-1][(p+1)/2]=a[n][p]|a[n][t];
+    else a[n-1][(p+1)/2]=a[n][p]^a[n][t];
+    update(n-1,(p+1)/2,f^1);
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=(1&lt;&lt;n);i++)a[n][i]=read();
+    for(int i=1;i&lt;=(1&lt;&lt;n);i++)update(n,i,1);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int p=read(),v=read();
+        a[n][p]=v;
+        update(n,p,1);
+        printf("%d\n",a[0][1]);
+    }
+    return 0;
+}
+</code></pre></details>
+<p>527D.Clique Problem</p>
+<p>给n个点，坐标$x_i$，权值$w_i$，求最大的子集大小，该集合中任意两点满足$w_i + w_j\leq |x_i - x_j|$。<br/>
+$1\leq n\leq 2*10^5,1\leq x_i,w_i \leq 10^9$</p>
+<p>题解</p>
+<p>按$x_i-w_i$排序之后，树状数组优化dp<br/>
+将每个点视为线段$[x_i-w_i,x_i+w_i]$，问题就转换为最多的不重叠的线段数<br/>
+排序贪心解决</p>
+<details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define eps 1e-8
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n,ans,top;
+int l[200005],r[200005],q[400005];
+int t[400005];
+struct data{
+    int l,r;
+}a[200005];
+bool operator&lt;(data a,data b)
+{
+    if(a.r==b.r)return a.l&lt;b.l;
+    return a.r&lt;b.r;
+}
+map&lt;int,int&gt; mp;
+int query(int x)
+{
+    int mx=0;
+    for(int i=x;i;i-=i&amp;-i)mx=max(mx,t[i]);
+    return mx;
+}
+void update(int x,int val)
+{
+    for(int i=x;i&lt;=top;i+=i&amp;-i)t[i]=max(t[i],val);
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x=read(),y=read();
+        l[i]=x-y;r[i]=x+y;
+        q[++top]=l[i];q[++top]=r[i];
+    }
+    sort(q+1,q+top+1);
+    for(int i=1;i&lt;=n;i++)
+    {
+        a[i].l=lower_bound(q+1,q+top+1,l[i])-q;
+        a[i].r=lower_bound(q+1,q+top+1,r[i])-q;
+    }
+    sort(a+1,a+n+1);
+    for(int i=1;i&lt;=n;i++)
+    {
+        int t=query(a[i].l)+1;
+        ans=max(t,ans);
+        update(a[i].r,t);
+    }
+    printf("%d\n",ans);
+    return 0;
+}
+</code></pre></details>
+<p>树的同构</p>
+<p>给定两棵n个点的有根树，求两棵树是否同构（相同）</p>
+<p>$1\leq n\leq 10^5$</p>
+<p>自下而上哈希</p>
+<p>对于一个父亲节点，将其所有子树的hash值排序，其得到的数组用各种方法hash即可计算出父亲节点所代表的整个子树的hash值</p>
+<p>无根树？</p>
+<p>寻找树的重心，将其变为有根树！</p>
+<p>718D. Andrew and Chemistry</p>
+<p>给定一棵树，每个结点的度数小等于4</p>
+<p>要在树上加一个结点，加完后度数依然小于4</p>
+<p>问有多少不同构的加法</p>
+<p>$1\leq n\leq 10^5$</p>
+<p>题解</p>
+<p>树的同构有经典的哈希做法，我们设法通过预处理，快速求得『在每个结点上加上一个结点后，新树的哈希值』</p>
+<p>在树形递推的时候加上记忆化，mp(x,y)表示y的子树x的哈希值</p>
+<p>由于树的度数很小，可以直接把每个结点x的儿子的哈希值一起放在vector里排好序，再把vector放到map里编x的哈希值</p>
+<details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n,cnt;
+int ans[100005];
+vector&lt;int&gt;e[100005];
+map&lt;int,int&gt; mp[100005];
+map&lt;vector&lt;int&gt;,int&gt; H;
+set&lt;int&gt; st;
+int dp(int x,int fa)
+{
+    if(mp[x][fa])return mp[x][fa];
+    vector&lt;int&gt; cur;
+    for(int i=0;i&lt;e[x].size();i++)
+        if(e[x][i]!=fa)
+            cur.push_back(dp(e[x][i],x));
+    sort(cur.begin(),cur.end());
+    if(!H[cur])H[cur]=++cnt;
+    return mp[x][fa]=H[cur];
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;n;i++)
+    {
+        int u=read(),v=read();
+        e[u].push_back(v);
+        e[v].push_back(u);
+    }
+    for(int i=1;i&lt;=n;i++)
+        if(e[i].size()&lt;4)
+            st.insert(dp(i,0));
+    cout&lt;&lt;st.size()&lt;&lt;endl;
+    return 0;
+}
+</code></pre></details>
+</div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8484" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

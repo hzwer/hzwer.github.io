@@ -1,0 +1,399 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Croc Champ 2013 - Round 2 · CF293 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-293.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Croc Champ 2013 - Round 2 · CF293</h1><div class="muted">2015-06-11 · Codeforces · 数学 · 概率与期望 · 深度搜索 · 点分治</div><p class="muted"><a href="https://codeforces.com/contest/293">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Weird Game <a class="problem" href="https://codeforces.com/contest/293/problem/A">原题 ↗</a></h2><p>两个人都应该采取贪心策略</p><p>根据规则，先取0而对方不取0则败，所以有1则取1，当然尽量取对方也是1的那些</p><p>取0的时候同理，尽量取对方是1的那些</p><p>我们模拟游戏进程得出两个人的最终序列比较即可</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define N 100005
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,now,t[3];
+char a[2000005],b[2000005];
+string s[2];
+int main()
+{
+    n=read();
+    scanf(&quot;%s&quot;,a+1);
+    scanf(&quot;%s&quot;,b+1);
+    for(int i=1;i&lt;=2*n;i++)
+        if(a[i]==&#x27;1&#x27;&amp;&amp;b[i]==&#x27;1&#x27;)
+        {
+            s[now].push_back(&#x27;1&#x27;);
+            now^=1;
+        }
+        else if(a[i]==&#x27;1&#x27;)t[0]++;
+        else if(b[i]==&#x27;1&#x27;)t[1]++;
+        else t[2]++;
+    while(1)
+    {
+        if(t[now])t[now]--,s[now].push_back(&#x27;1&#x27;);
+        else 
+        {
+            if(t[now^1])t[now^1]--;
+            else if(t[2])t[2]--;
+            else break;
+            s[now].push_back(&#x27;0&#x27;);
+        }
+        now^=1;
+    }
+    if(s[0]&gt;s[1])puts(&quot;First&quot;);
+    else if(s[0]&lt;s[1])puts(&quot;Second&quot;);
+    else puts(&quot;Draw&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. Distinct Paths <a class="problem" href="https://codeforces.com/contest/293/problem/B">原题 ↗</a></h2><p>容易发现，n+m-1&gt;K时是无解的，那么有解的棋盘就很小了，状压使用的颜色+dfs</p><p>然而这样的状态还是太多，我们发现dfs到一个格子的时候，所有未在棋盘上出现的颜色并无差别，所以只要搜其中一种将结果记录下即可</p><p>注意模运算速度感人</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,m,K;
+int a[1005][1005],s[25][25],c[25];
+int bin[2005];
+ll dfs(int x,int y)
+{
+    if(y==m+1)x++,y=1;
+    if(x==n+1)return 1;
+    int t=s[x-1][y]|s[x][y-1];
+    int res=0,f=-1;
+    for(int i=(1&lt;&lt;K)-1-t;i;i-=i&amp;-i)
+    {
+        int u=bin[i&amp;-i];
+        if(a[x][y]!=0&amp;&amp;a[x][y]!=u+1)continue;
+        s[x][y]=t|(1&lt;&lt;u);
+        c[u]++;
+        if(c[u]==1)
+        {
+            if(f==-1)f=dfs(x,y+1);
+            res+=f;
+        }
+        else res+=dfs(x,y+1);
+        if(res&gt;=mod)res-=mod;
+        c[u]--;
+    }
+    return res;
+}
+int main()
+{
+    n=read();m=read();K=read();
+    if(n+m-1&gt;K)
+    {
+        puts(&quot;0&quot;);
+        return 0;
+    }
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+        {
+            a[i][j]=read();
+            c[a[i][j]-1]++;
+        }
+    for(int i=0;i&lt;K;i++)bin[1&lt;&lt;i]=i;
+    printf(&quot;%I64d\n&quot;,dfs(1,1));
+    return 0;
+}</code></pre></details><h2 id="c">C. Cube Problem <a class="problem" href="https://codeforces.com/contest/293/problem/C">原题 ↗</a></h2><p>\[(a+b+c)^3-a^3-b^3-c^3=3(a+b)(b+c)(c+a)\]</p><p>求出n/3的所有约数，枚举两个，算出另一个check一下即可</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define N 100005
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+ll n,q[100005];
+int ans,top;
+int main()
+{
+    n=read();
+    if(n%3==0)
+    {
+        n/=3;
+        for(ll i=1;i*i&lt;=n;i++)
+            if(n%i==0)
+                q[++top]=i;
+        for(int i=1;i&lt;=top;i++)
+            for(int j=i;j&lt;=top;j++)
+            {
+                ll a=q[i],b=q[j],c=n/a/b;
+                if(n%(a*b)==0&amp;&amp;(a+b+c)%2==0&amp;&amp;a+b&gt;c&amp;&amp;a+c&gt;b&amp;&amp;b+c&gt;a)
+                    ans++,ans+=(i!=j);
+            }
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="d">D. Ksusha and Square <a class="problem" href="https://codeforces.com/contest/293/problem/D">原题 ↗</a></h2><p>大意是在一个凸多边形内（包括边上）随机选俩不同的格点，以它们连线为正方形对角线，求这个正方形的期望面积</p><p>正方形面积等于<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mn>1</mn></msub><mo>&#x02212;</mo><msub><mi>x</mi><mn>2</mn></msub><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>y</mi><mn>1</mn></msub><mo>&#x02212;</mo><msub><mi>y</mi><mn>2</mn></msub><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></p><p>我们要算出所有正方形面积和除以正方形个数</p><p>这个式子行列是独立的，且我们很容易可以得出凸多边形内每个x/y坐标的点的个数</p><p>发现问题转换为</p><p>求<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mi>i</mi></msub><msub><mo>&#x02211;</mo><mi>j</mi></msub><msub><mi>a</mi><mi>i</mi></msub><mo>&#x000D7;</mo><msub><mi>a</mi><mi>j</mi></msub><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x02212;</mo><mi>j</mi><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></math></p><p>设\[s_0=\sum_i a_i\ ,s_1=\sum_i a_i \times i\ ,s_2=\sum_i a_i \times i^2\]则\[\sum_i \sum_j a_i \times a_j(i-j)^2\]\[=\sum_i a_i\sum_j a_j(i^2-2ij+j^2)\]\[=s_0 \times s_2-\sum_i a_i \times i\sum_j a_j(i-2j)\]\[=s_0 \times s_2-s_1^2\]</p><p>On可以得出结果注意一些精度问题</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+double ans;
+int n,m=1000000;
+int d[2000005],u[2000005];
+int x[100005],y[100005];
+void solve()
+{
+	for(int i=-m;i&lt;=m;i++)d[i+m]=inf,u[i+m]=-inf;
+	int lm=m,rm=-m;
+	for(int i=1;i&lt;=n;i++)
+		lm=min(lm,x[i]),rm=max(rm,x[i]);
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(x[i]==x[i+1])
+		{
+			u[x[i]+m]=max(u[x[i]+m],y[i]);
+			d[x[i]+m]=min(d[x[i]+m],y[i]);
+			continue;
+		}
+		bool flag=0;
+		if(x[i]&gt;x[i+1])
+		{
+			swap(x[i],x[i+1]),swap(y[i],y[i+1]);
+			flag=1;
+		}
+		for(int j=x[i];j&lt;=x[i+1];j++)
+		{
+			double now=(double)(j-x[i])/(x[i+1]-x[i])*(y[i+1]-y[i])+y[i];
+			d[j+m]=min((int)ceil(now),d[j+m]);
+			u[j+m]=max((int)floor(now),u[j+m]);
+		}
+		if(flag)
+			swap(x[i],x[i+1]),swap(y[i],y[i+1]);
+	}
+	double s0=0,s1=0,s2=0;
+	for(ll i=lm;i&lt;=rm;i++)
+	{
+		ll t=u[i+m]-d[i+m]+1;
+		s0+=t;s1+=t*i;s2+=t*i*i;
+	}
+	ans+=(double)(s0*s2-s1*s1)/s0/(s0-1);
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+		x[i]=read(),y[i]=read();
+	x[n+1]=x[1];y[n+1]=y[1];
+	solve();
+	for(int i=1;i&lt;=n+1;i++)
+		swap(x[i],y[i]);
+	solve();
+	printf(&quot;%.10lf\n&quot;,ans);
+	return 0;
+}</code></pre></details><h2 id="e">E. Close Vertices <a class="problem" href="https://codeforces.com/contest/293/problem/E">原题 ↗</a></h2><p>点分治水题</p><p>一维排序一维树状数组维护一下</p><p>就是麻烦。。</p><details class="code"><summary>展开代码 · 143 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+ll tot;
+int n,sum,cnt,l,w,rt;
+int size[100005],last[100005],f[100005];
+int dep[100005],dis[100005];
+int t[100005];
+bool vis[100005];
+vector&lt;pair&lt;int,int&gt; &gt;q;
+vector&lt;int&gt;rec;
+struct edge{
+	int to,next,v;
+}e[200005];
+void add(int x,int val)
+{
+	for(int i=x;i&lt;=n;i+=i&amp;-i)
+		t[i]+=val;
+}
+int query(int x)
+{
+	if(x&lt;=0)return 0;
+	int ans=0;
+	for(int i=x;i;i-=i&amp;-i)
+		ans+=t[i];
+	return ans;
+}
+void insert(int u,int v,int w)
+{
+	e[++cnt]=(edge){v,last[u],w};last[u]=cnt;
+	e[++cnt]=(edge){u,last[v],w};last[v]=cnt;
+}
+void getrt(int x,int fa)
+{
+	f[x]=0;size[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa&amp;&amp;!vis[e[i].to])
+		{
+			getrt(e[i].to,x);
+			size[x]+=size[e[i].to];
+			f[x]=max(f[x],size[e[i].to]);
+		}
+	f[x]=max(f[x],sum-size[x]);
+	if(f[x]&lt;f[rt])rt=x;
+}
+void getdp(int x,int fa)
+{
+	q.push_back(make_pair(dis[x],dep[x]));
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa&amp;&amp;!vis[e[i].to])
+		{
+			dep[e[i].to]=dep[x]+1;
+			dis[e[i].to]=dis[x]+e[i].v;
+			getdp(e[i].to,x);
+		}
+}
+ll cal()
+{
+	int now=0;ll ans=0;
+	sort(q.begin(),q.end());
+	for(int i=(int)q.size()-1;i&gt;=0;i--)
+	{
+		while(now&lt;q.size()&amp;&amp;q[now].first+q[i].first&lt;=w)
+		{
+			add(q[now].second,1);
+			rec.push_back(q[now].second);
+			now++;
+		}
+		if(q[i].first*2&lt;=w&amp;&amp;q[i].second*2&lt;=l)ans--;
+		ans+=query(l-q[i].second);
+	}
+	return ans/2;
+}
+void ini()
+{
+	q.clear();
+	for(int i=0;i&lt;rec.size();i++)
+		add(rec[i],-1);
+	rec.clear();
+}
+void solve(int x)
+{
+	vis[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			dep[e[i].to]=1;
+			dis[e[i].to]=e[i].v;
+			getdp(e[i].to,x);
+		}
+	for(int i=0;i&lt;q.size();i++)
+		if(q[i].first&lt;=w&amp;&amp;q[i].second&lt;=l)tot++;
+	tot+=cal();ini();
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			dep[e[i].to]=1;
+			dis[e[i].to]=e[i].v;
+			getdp(e[i].to,x);
+			tot-=cal();ini();
+		}
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			sum=size[e[i].to];rt=0;
+			getrt(e[i].to,0);
+			solve(rt);
+		}
+}
+int main()
+{
+	n=read();l=read();w=read();
+	for(int i=2;i&lt;=n;i++)
+	{
+		int p=read(),w=read();
+		insert(p,i,w);
+	}
+	rt=0;f[0]=inf;sum=n;
+	getrt(1,0);
+	solve(rt);
+	cout&lt;&lt;tot&lt;&lt;endl;
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-3870"><strong>蒟蒻</strong>
+<small>2016-03-22 19:11</small><p>求题目</p></div><div class="old" id="comment-2493"><strong>蒟蒻</strong>
+<small>2015-06-13 17:27</small><p>请问题目在哪里可以找到= =</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-293" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

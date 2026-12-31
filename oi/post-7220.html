@@ -1,0 +1,163 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3308」九月的咖啡店 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7220.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3308」九月的咖啡店</h1><div class="muted">2015-06-02 · 题解 · 费用流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>直观感受是，所有质因数分别单独存在于一个数中</p><p>但是还要考虑到，俩个质因数一起存在于一个数中可以更优</p><p>如3，5，n=20</p><p>9+5&lt;3*5</p><p>听说，至多俩个质因数存在于一个数中0.0</p><p>且一个大于根号n，一个小于根号n</p><p>于是就能费用流最大费用匹配了（不断增广至费用&lt;0）</p><p>一个优化是，先假设所有质因数单独存在，把这部分收益加入答案</p><p>若a,b能配对</p><p>a，b连边 权值<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>V</mi><mrow><mi>a</mi><mi>b</mi></mrow></msub><mo>&#x02212;</mo><msub><mi>V</mi><mi>a</mi></msub><mo>&#x02212;</mo><msub><mi>V</mi><mi>b</mi></msub></mrow></math></p><p>这样费用流就跑的飞起了</p><details class="code"><summary>展开代码 · 136 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int ans,dis[200005];
+int n,tot,T,cnt=1;
+int last[200005],pri[200005],q[200005];
+bool mark[200005],inq[200005];
+vector&lt;int&gt;q1,q2;
+struct edge{
+    int to,next,v,c;
+}e[2000005];
+void insert(int u,int v,int w,int c)
+{
+    e[++cnt]=(edge){v,last[u],w,c};last[u]=cnt;
+    e[++cnt]=(edge){u,last[v],0,-c};last[v]=cnt;
+}
+bool spfa()
+{
+    for(int i=0;i&lt;=T;i++)dis[i]=-inf;
+    int head=0,tail=1;
+    q[0]=T;dis[T]=0;
+    while(head!=tail)
+    {
+        int now=q[head];head++;if(head==200000)head=0;
+        inq[now]=0;
+        for(int i=last[now];i;i=e[i].next)
+            if(e[i^1].v&amp;&amp;dis[now]-e[i].c&gt;dis[e[i].to])
+            {
+                dis[e[i].to]=dis[now]-e[i].c;
+                if(!inq[e[i].to])
+                {
+                    q[tail++]=e[i].to;
+                    if(tail==200000)tail=0;
+                    inq[e[i].to]=1;
+                }
+            }
+    }
+    return dis[0]&gt;0;
+}
+int v(int n,int x)
+{
+    ll t=x;while(x*t&lt;=n)t*=x;
+    return t;
+}
+void build()
+{
+    for(int i=1;i&lt;=tot;i++)
+    {
+        int t=pri[i];
+        if(t*2&gt;n){ans+=t;continue;}
+        if((ll)t*t&lt;=n)
+        {
+            insert(0,i,1,0);
+            ans+=v(n,t);
+            q1.push_back(i);
+        }
+        else
+        {
+            insert(i,T,1,0);
+            ans+=t;
+            q2.push_back(i);
+        }
+    }
+    for(int i=0;i&lt;q1.size();i++)
+        for(int j=0;j&lt;q2.size();j++)
+        {
+            int a=pri[q1[i]],b=pri[q2[j]];
+            if(a*b&lt;=n)
+            {
+                int tmp=v(n/b,a)*b;
+                if(tmp&gt;v(n,a)+b)
+                    insert(q1[i],q2[j],1,tmp-(v(n,a)+b));
+            }
+            else break;
+        }
+}
+int dfs(int x,int f)
+{
+    mark[x]=1;
+    if(x==T)return f;
+    int w,used=0;
+    for(int i=last[x];i;i=e[i].next)
+        if(e[i].v&amp;&amp;dis[x]-e[i].c==dis[e[i].to]&amp;&amp;!mark[e[i].to])
+        {
+            w=dfs(e[i].to,min(e[i].v,f-used));
+            e[i].v-=w;e[i^1].v+=w;
+            ans+=e[i].c*w;used+=w;if(used==f)return f;
+        }
+    return used;
+}
+void zkw()
+{
+    while(spfa())
+    {
+        for(int i=0;i&lt;=T;i++)mark[i]=0;
+        mark[T]=1;
+        while(mark[T])
+            mark[T]=0,dfs(0,inf);
+    }
+}
+int main()
+{
+    n=read();
+    for(int i=2;i&lt;=n;i++)
+    {
+        if(!mark[i])pri[++tot]=i;
+        for(int j=1;pri[j]*i&lt;=n&amp;&amp;j&lt;=tot;j++)
+        {
+            mark[pri[j]*i]=1;
+            if(i%pri[j]==0)break;
+        }
+    }
+    T=n+1;
+    build();
+    zkw();
+    printf(&quot;%d\n&quot;,ans+1);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 4</summary><div class="old" id="comment-4842"><strong>启动</strong>
+<small>2016-09-19 00:14</small><p>黄学长你好，我认为“至多俩个质因数存在于一个数中，且一个大于根号n，一个小于根号n”不能成立。
+考察n=624时 对于5和11 显然5&amp;lt;11&amp;lt;sqrt(n) 但是5^3+11^2=125+121&amp;lt;605=5*11*11
+需要证明的应该是“当两个小于sqrt(n)的质数放在一起时,肯定不比让他们分别和大质数匹配更优”，而无法证明“两个小于sqrt(n)的质数分开放,比放在一起时更优”的错误结论
+(ps.其实上述结论来自数学迷</p></div><div class="old" id="comment-2675"><strong>zjkmxy</strong>
+<small>2015-07-19 00:41</small><p>51nod最新的比赛的最后一题貌似也是这个问题。标程给的是状压，但是实际上至多两个质因数存在于一个数中……不知道为什么。</p></div><div class="old" id="comment-2491"><strong>zzq</strong>
+<small>2015-06-12 18:15</small><p>怎么又看不到了。。。。。
+对于大于sqrt（n）的质数：
+对于在n/2+1到n中很明显都要取
+对于在n/3+1到n/2中，这些数只有可能与2组合起来成为解之一，设x1&amp;lt;x2,那么x1*2+x2&amp;lt;x2*2+x1，所以在此区间内，只有一个数是有可能与其他质数组合成为解的（最大的那个），于是其他的数可以提前加到解里面（因为其与其他质数组合的解必定更差）
+。。。。。。
+对于在n/p+1到n/p中，设x1&amp;lt;x2,那么x1*p+x2&amp;lt;x2*p+x1，以此类推。
+那么图的规模就只有sqrt（n），就可以过了。</p></div><div class="old" id="comment-2405"><strong>23333</strong>
+<small>2015-06-05 14:06</small><p>求证明“至多俩个质因数存在于一个数中，且一个大于根号n，一个小于根号n”
+PE上并没有人给出证明</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-7220" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

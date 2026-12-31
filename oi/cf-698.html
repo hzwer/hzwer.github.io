@@ -1,0 +1,191 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #363 (Div. 1) · CF698 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-698.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #363 (Div. 1) · CF698</h1><div class="muted">2016-07-20 · Codeforces · 拓扑排序 · 概率与期望 · 状压动规 · 递推与动规</div><p class="muted"><a href="https://codeforces.com/contest/698">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. Vacations <a class="problem" href="https://codeforces.com/contest/698/problem/A">原题 ↗</a></h2><p>题意：给出每天contest和gym的开关状态，不能连续俩天参加相同活动，问n天最少休息多少天</p><p>用F(i,0-2)表示前i天，第i天的状态为（rest，contest，sport），最多能有多少天不休息</p><p>简单dp一下</p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 9000000000000000000LL
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[105],f[105][3];
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        a[i]=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(a[i]&gt;=2)f[i][2]=max(f[i-1][1],f[i-1][0])+1;
+        if(a[i]==1||a[i]==3)f[i][1]=max(f[i-1][2],f[i-1][0])+1;
+        f[i][0]=max(f[i-1][1],f[i-1][2]);
+        f[i][0]=max(f[i-1][0],f[i][0]);       
+    }
+    int ans=0;
+    for(int i=0;i&lt;=2;i++)ans=max(ans,f[n][i]);
+    printf(&quot;%d\n&quot;,n-ans);
+    return 0;
+}</code></pre></details><h2 id="b">B. Fix a Tree <a class="problem" href="https://codeforces.com/contest/698/problem/B">原题 ↗</a></h2><p>给出n个结点的父亲，问至少修改多少个能够使得其变成一棵树</p><p>先用拓扑排序消去外向树，剩下的每个环要选出一个当根，然后再把所有的环连成树</p><p>答案是环数-（是否存在自环）</p><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 9000000000000000000LL
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool flag;
+int n,rt;
+int a[200005],d[200005];
+bool vis[200005],mark[200005];
+stack&lt;int&gt;st;
+void topsort()
+{
+    while(!st.empty())
+    {        
+        int x=st.top();st.pop();
+        vis[x]=1;
+        d[a[x]]--;
+        if(!d[a[x]])st.push(a[x]);
+    }
+}
+void dfs(int x)
+{
+    vis[x]=1;
+    if(!vis[a[x]])dfs(a[x]);
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        a[i]=read();
+        if(a[i]==i)
+        {
+            flag=1;
+            rt=i;
+        }
+        d[a[i]]++;        
+    }
+    for(int i=1;i&lt;=n;i++)
+        if(!d[i])st.push(i);
+    topsort();
+    int ans=0;
+    for(int i=1;i&lt;=n;i++)
+        if(!vis[i])
+        {
+            mark[i]=1;
+            if(!rt)rt=i;
+            ans++;
+            dfs(i);
+        }
+    printf(&quot;%d\n&quot;,ans-flag);
+    for(int i=1;i&lt;=n;i++)
+        if(mark[i])printf(&quot;%d &quot;,rt);
+        else printf(&quot;%d &quot;,a[i]);
+    return 0;
+}</code></pre></details><h2 id="c">C. LRU <a class="problem" href="https://codeforces.com/contest/698/problem/C">原题 ↗</a></h2><p>有n种物品，一个长度为K的缓存，每次以pi概率询问i物品是否在缓存中，不在则加入缓存，缓存物品超过K个丢弃最早加入的物品</p><p>问10^100次询问后，每个物品在缓存内的概率</p><p>用f(x)表示缓存里的物品状态数为x的概率，枚举一个不在缓存里的物品i，则</p><p>\[f(x|2^{i-1}) += f(x)*(p_i/ \sum_{i \in }p_i)\]</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define lb long double
+#define mod 1000000007
+#define inf 9000000000000000000LL
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int K,n,bin[25];
+lb f[1048576],p[25],ans[25];
+lb dp(int x)
+{
+    if(x==0)f[x]=1;
+    int cnt=0;
+    lb tot=0;
+    for(int i=1;i&lt;=n;i++)
+        if((bin[i-1]&amp;x)==0)
+            tot+=p[i];
+        else cnt++;
+    if(cnt&gt;=K)
+    {
+        if(cnt&gt;K)return 0;
+        for(int i=1;i&lt;=n;i++)
+            if(x&amp;bin[i-1])ans[i]+=f[x];
+        return f[x];
+    }
+    for(int i=1;i&lt;=n;i++)
+        if((bin[i-1]&amp;x)==0)
+        {
+            int t=(bin[i-1]|x);
+            f[t]+=f[x]*(p[i]/tot);
+        }
+    return f[x];
+}
+int main()
+{
+    bin[0]=1;for(int i=1;i&lt;=20;i++)bin[i]=bin[i-1]&lt;&lt;1;    
+    n=read();K=read();int m=n;
+    for(int i=1;i&lt;=n;i++)
+    {
+        cin&gt;&gt;p[i];
+        if(p[i]&lt;=1e-10)m--;
+    }
+    K=min(K,m);
+    for(int i=0;i&lt;bin[n];i++)dp(i);
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%.16lf &quot;,(double)ans[i]);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-698" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

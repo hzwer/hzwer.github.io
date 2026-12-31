@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ2588」Snakes · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2106.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ2588」Snakes</h1><div class="muted">2014-03-19 · 题解 · 并查集</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>复制一份嘿嘿嘿</p><p>这样处理以后如果有从左到右的路径，当且仅当不存在S到T通路！只要深搜或者广搜即可！但是题目还要我们求出左右的坐标，只需确定纵坐标即可，而且纵坐标要最大！所以我们考虑与S连通的每一个点，如果该点代表的圆与左边界有交点，那么如果从这个交点上面走一定走不过去，所以我们更新左边的纵坐标到这个交点处，对所有的圆都这样处理，即可确定左边纵坐标，右边的同理可求！而且这一步可以在求连通的时候随便求出，我们只需从S出发，一直搜即可！</p><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+using namespace std;
+int n;double maxl=1000,maxr=1000;
+int ft[1005];
+double ld[1005],rd[1005];
+bool mark[1005],l[1005],r[1005],u[1005],d[1005];
+struct data{double x,y,r;}a[1005];
+int find(int x){return x==ft[x]?x:ft[x]=find(ft[x]);}
+void un(int x,int y)
+{
+     int p=find(x),q=find(y);
+     if(p!=q)ft[p]=q;
+     }
+double sqr(double x){return x*x;}
+double dis(data a,data b)
+{return sqrt(sqr(a.x-b.x)+sqr(a.y-b.y));}
+void build()
+{
+     for(int i=1;i&lt;=n;i++)
+     {
+         if(a[i].y+a[i].r&gt;1000)u[i]=1;
+         if(a[i].r&gt;a[i].y)d[i]=1;
+         if(a[i].x&lt;a[i].r)
+         {l[i]=1;ld[i]=a[i].y-sqrt(sqr(a[i].r)-sqr(a[i].x));}
+         if(a[i].x+a[i].r&gt;1000)
+         {r[i]=1;rd[i]=a[i].y-sqrt(sqr(a[i].r)-sqr(1000-a[i].x));}
+         for(int j=i+1;j&lt;=n;j++)
+             if(dis(a[i],a[j])&lt;a[i].r+a[j].r)
+                 un(i,j);
+         }
+     }
+bool work()
+{
+     for(int i=1;i&lt;=n;i++)
+        if(!mark[i]&amp;&amp;u[i])
+        for(int j=1;j&lt;=n;j++)
+           if(find(i)==find(j))
+           {
+               mark[j]=1;
+               if(d[j]){printf(&quot;Bill will be bitten.&quot;);return 0;}
+               if(l[j])maxl=min(maxl,ld[j]);
+               if(r[j])maxr=min(maxr,rd[j]);
+               }
+     return 1;
+     }
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)ft[i]=i;
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%lf%lf%lf&quot;,&amp;a[i].x,&amp;a[i].y,&amp;a[i].r);
+    build();
+    if(work())
+    printf(&quot;Bill enters at (0.00, %.2lf) and leaves at (1000.00, %.2lf).&quot;,maxl,maxr);
+    return 0;
+    }</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2106" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

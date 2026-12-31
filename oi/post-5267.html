@@ -1,0 +1,223 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2009诗人小G · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5267.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOI2009诗人小G</h1><div class="muted">2014-11-29 · 题解 · 决策单调性 · 贪心 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>byvoid写的题解真是神到不能直视啊。。我都不敢写了。。</p><p>写出dp方程30分。。。</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#define ll long long
+#define inf 9000000000000000000
+#define MAX 1000000000000000000LL
+using namespace std;
+int T,n,l,p,top;
+int q[2005];
+ll sum[2005],f[2005],from[2005];
+char ch[2005][35];
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll pow(ll x)
+{
+	if(x&lt;0)x=-x;
+	ll ans=1;
+	for(int i=1;i&lt;=p;i++)
+		if((long double)ans*x&gt;MAX)return MAX+1;
+		else ans*=x;
+	return ans;
+}
+void dp()
+{
+	for(int i=1;i&lt;=n;i++)f[i]=inf;
+	f[0]=0;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=0;j&lt;i;j++)
+		{
+			ll t=f[j]+pow(sum[i]-sum[j]+(i-j-1)-l);
+			if(t&lt;=f[i])f[i]=t,from[i]=j;
+		}
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();l=read();p=read();
+		for(int i=1;i&lt;=n;i++)
+			scanf(&quot;%s&quot;,ch[i]);
+		for(int i=1;i&lt;=n;i++)
+			sum[i]=sum[i-1]+strlen(ch[i]);
+		dp();
+		if(f[n]&gt;MAX)
+			puts(&quot;Too hard to arrange&quot;);
+		else 
+			printf(&quot;%lld\n&quot;,f[n]);
+		puts(&quot;--------------------&quot;);
+	}
+	return 0;
+}</code></pre></details><p>加个贪心。。50分</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#define ll long long
+#define inf 9000000000000000000
+#define MAX 1000000000000000000LL
+using namespace std;
+int T,n,l,p,top;
+int q[100005];
+ll sum[100005],f[100005],from[100005];
+char ch[100005][35];
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll pow(ll x)
+{
+	if(x&lt;0)x=-x;
+	ll ans=1;
+	for(int i=1;i&lt;=p;i++)
+		if((long double)ans*x&gt;MAX)return MAX+1;
+		else ans*=x;
+	return ans;
+}
+void dp()
+{
+	for(int i=1;i&lt;=n;i++)f[i]=inf;
+	f[0]=0;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=i-1;j&gt;=0;j--)
+		{
+			if(sum[i]-sum[j]&gt;=2*l)break;
+			ll t=f[j]+pow(sum[i]-sum[j]+(i-j-1)-l);
+			if(t&lt;=f[i])f[i]=t,from[i]=j;
+		}
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();l=read();p=read();
+		for(int i=1;i&lt;=n;i++)
+			scanf(&quot;%s&quot;,ch[i]);
+		for(int i=1;i&lt;=n;i++)
+			sum[i]=sum[i-1]+strlen(ch[i]);
+		dp();
+		if(f[n]&gt;MAX)
+			puts(&quot;Too hard to arrange&quot;);
+		else 
+			printf(&quot;%lld\n&quot;,f[n]);
+		puts(&quot;--------------------&quot;);
+	}
+	return 0;
+}</code></pre></details><p>50-70分好像是玩具装箱吧。。。</p><p>满分做法。。。</p><p>由打表发现决策单调性。。。证明orz</p><details class="code"><summary>展开代码 · 89 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#define ll long double
+#define inf 9000000000000000000
+#define MAX 1000000000000000000LL
+using namespace std;
+int T,n,l,p,top;
+ll sum[100005],f[100005],from[100005];
+char ch[100005][35];
+struct data{int l,r,p;}q[100005];
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll pow(ll x)
+{
+	if(x&lt;0)x=-x;
+	ll ans=1;
+	for(int i=1;i&lt;=p;i++)
+		ans*=x;
+	return ans;
+}
+ll cal(int j,int i)
+{
+	return f[j]+pow(sum[i]-sum[j]+(i-j-1)-l);
+}
+int find(data t,int x)
+{
+    int l=t.l,r=t.r;
+    while(l&lt;=r)
+    {
+        int mid=(l+r)&gt;&gt;1;
+        if(cal(t.p,mid)&lt;cal(x,mid))
+            l=mid+1;
+        else r=mid-1;
+    }
+    return l;
+}
+void dp()
+{
+	int head=1,tail=0;
+	q[++tail]=(data){0,n,0};
+	for(int i=1;i&lt;=n;i++)
+    {
+		if(head&lt;=tail&amp;&amp;i&gt;q[head].r)head++;
+		f[i]=cal(q[head].p,i);
+		from[i]=q[head].p;
+		if(head&gt;tail||cal(i,n)&lt;=cal(q[tail].p,n))
+		{
+			while(head&lt;=tail&amp;&amp;cal(i,q[tail].l)&lt;=cal(q[tail].p,q[tail].l))
+				  tail--;
+			if(head&gt;tail)
+				q[++tail]=(data){i,n,i};
+			else 
+			{
+				int t=find(q[tail],i);
+				q[tail].r=t-1;
+				q[++tail]=(data){t,n,i};
+			}
+		}
+	}
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();l=read();p=read();
+		for(int i=1;i&lt;=n;i++)
+			scanf(&quot;%s&quot;,ch[i]);
+		for(int i=1;i&lt;=n;i++)
+			sum[i]=sum[i-1]+strlen(ch[i]);
+		dp();
+		if(f[n]&gt;MAX)
+			puts(&quot;Too hard to arrange&quot;);
+		else 
+			printf(&quot;%lld\n&quot;,(long long)f[n]);
+		puts(&quot;--------------------&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5267" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

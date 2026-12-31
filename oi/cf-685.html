@@ -1,0 +1,158 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #359 (Div. 1) · CF685 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-685.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #359 (Div. 1) · CF685</h1><div class="muted">2016-06-24 · Codeforces · 树形动规</div><p class="muted"><a href="https://codeforces.com/contest/685">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a></div>
+<div class="prose"><h2 id="a">A. Robbers&#x27; watch <a class="problem" href="https://codeforces.com/contest/685/problem/A">原题 ↗</a></h2><p>可以先算出n-1,m-1所需的位数</p><p>如果位数和超过7，根据抽屉原理，则一定会存在相同的数字</p><p>特判一下输出 0 后，位数小等于 7 的情况暴力即可</p><p>枚举 i&lt;n , j &lt; m，七进制拆分一下看有没有相同数字</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 998244353
+#define N 100005
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,ans;
+int a,b;
+int bin[20];
+int cal(int n)
+{
+    if(n==0)return 1;
+    ll tot=1;
+    for(int i=1;tot&lt;=n;i++)
+    {
+        if(tot*7&gt;n)return i;
+        tot*=7;    
+    }
+}
+int st(int x,int d)
+{
+    int s=0;
+    for(int i=1;i&lt;=d;i++,x/=7)
+    {
+        if(s&amp;bin[x%7])return -1;
+        s|=bin[x%7];
+    }
+    return s;
+}
+int main()
+{
+    bin[0]=1;for(int i=1;i&lt;=10;i++)bin[i]=bin[i-1]*2;
+    n=read();m=read();
+    n--;m--;
+    a=cal(n);b=cal(m);
+    if(a+b&gt;7)
+    {        
+        puts(&quot;0&quot;);
+        return 0;
+    }
+    for(int i=0;i&lt;=n;i++)
+        for(int j=0;j&lt;=m;j++)
+        {
+            int s1=st(i,a),s2=st(j,b);
+            if(s1!=-1&amp;&amp;s2!=-1&amp;&amp;(s1&amp;s2)==0)
+                ans++;
+        }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="b">B. Kay and Snowflake <a class="problem" href="https://codeforces.com/contest/685/problem/B">原题 ↗</a></h2><p>题意是询问一棵树某些子树的重心</p><p>树的重心定义为，删去这个结点后，剩下的连通块大小不超过1/2*（总结点数）</p><p>用yi表示x结点的儿子</p><p>预处理size[x]和mx[x]表示树的大小，yi树的最大结点数，用于判断一个结点是不是重心</p><p>根据性质，x的重心应该在yi的重心之间的路径上</p><p>转移的时候只要把每个树yi的重心到x的路径从下往上暴力判断一下，发现重心就退出</p><p>复杂度相当于从每个叶子走向根，也就是遍历一棵树，显然是O（n）的</p><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 998244353
+#define N 100005
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int size[300005],mx[300005];
+int ans[300005],fa[300005];
+vector&lt;int&gt; e[300005];
+void dfs(int x)
+{
+    size[x]=1;
+    for(int i=0;i&lt;e[x].size();i++)
+    {
+        dfs(e[x][i]);
+        size[x]+=size[e[x][i]];
+        mx[x]=max(mx[x],size[e[x][i]]);
+    }   
+}
+void dp(int x)
+{
+    if(!e[x].size())ans[x]=x;
+    for(int i=0;i&lt;e[x].size();i++)
+    {
+        int y=e[x][i];
+        dp(y);
+        int t=ans[y];
+        while(1)
+        {
+            if(max(mx[t],size[x]-size[t])&lt;=size[x]/2)
+            {
+                ans[x]=t;
+                break;
+            }
+            if(t==x)break;
+            t=fa[t];
+        }
+    }
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=2;i&lt;=n;i++)
+    {
+        int x=read();
+        fa[i]=x;
+        e[x].push_back(i);
+    }
+    dfs(1);
+    dp(1);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x=read();
+        printf(&quot;%d\n&quot;,ans[x]);
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-4305"><strong>Lesphere</strong>
+<small>2016-06-27 10:50</small><p>B题复杂度应该是Σ(每个叶子到整棵树的重心的距离)
+能不能证明这是O(n)的</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-685" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

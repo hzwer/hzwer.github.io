@@ -1,0 +1,221 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF509 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-509.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF509</h1><div class="muted">2015-01-31 · Codeforces · 模拟 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/509">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Maximum in Table <a class="problem" href="https://codeforces.com/contest/509/problem/A">原题 ↗</a></h2><small>2015-01-31 · 模拟</small><p>直接得出矩阵T T</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define rad 100000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[15][15];
+int main() 
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+		{
+			if(i==1||j==1)a[i][j]=1;
+			else a[i][j]=a[i][j-1]+a[i-1][j];
+		}
+	printf(&quot;%d\n&quot;,a[n][n]);
+	return 0;
+}</code></pre></details><h2 id="b">B. Painting Pebbles <a class="problem" href="https://codeforces.com/contest/509/problem/B">原题 ↗</a></h2><small>2015-01-31 · 贪心</small><p>得出mn=min{ai}</p><p>每堆前mn+1个染色为1</p><p>然后2-k给每一堆染色1个</p><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define mod 30031
+#define inf 1000000000
+#define rad 100000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,k,mn=inf;
+int a[105],c[105][105];
+int now[105];
+void color(int num,int id)
+{
+	for(int i=1;i&lt;=n;i++)
+	{
+		int t=num;
+		for(;now[i]&lt;a[i]&amp;&amp;t;now[i]++,t--)
+			c[i][now[i]+1]=id;
+	}
+}
+int main()
+{
+	n=read();k=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		a[i]=read();
+		mn=min(mn,a[i]);
+	}
+    color(mn+1,1);
+	for(int i=2;i&lt;=k;i++)
+		color(1,i);
+	for(int i=1;i&lt;=n;i++)
+		if(now[i]!=a[i]){puts(&quot;NO&quot;);return 0;}
+	puts(&quot;YES&quot;);
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=1;j&lt;=a[i];j++)
+			printf(&quot;%d &quot;,c[i][j]);
+		puts(&quot;&quot;);
+	}
+	return 0;
+}</code></pre></details><h2 id="c">C. Sums of Digits <a class="problem" href="https://codeforces.com/contest/509/problem/C">原题 ↗</a></h2><small>2015-01-31 · 贪心</small><p>贪心</p><p>若bi大于bi-1，就从低位一个个变成9，高位复制上一个答案</p><p>否则从选一位+1，低于它的位数清0，再从低位开始一个个放9，高位复制上一个答案</p><p>注意，可以构造出最终答案在340位。。</p><p>赛后突然想起来TAT 跪烂了</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define rad 100000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[305][505],b[305];
+int l[305];
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)b[i]=read();
+    l[0]=1;
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(b[i]&gt;b[i-1])
+        {
+            int now=1,rem=b[i]-b[i-1];
+            for(;rem;now++)
+            {
+                int t=min(rem,9-a[i-1][now]);
+                a[i][now]=a[i-1][now]+t;rem-=t;
+            }
+            for(int j=now;j&lt;=l[i-1];j++)a[i][j]=a[i-1][j];
+            l[i]=max(now-1,l[i-1]);
+        }
+        else 
+        {
+            int now=1,rem=b[i]-b[i-1]-1,sum=1;
+            for(;rem&lt;0||a[i-1][now]==9||sum&lt;b[i]-b[i-1];now++)
+            {
+                rem+=a[i-1][now];
+                sum+=(9-a[i-1][now]);
+            }
+            a[i][now]=a[i-1][now]+1;
+            for(int j=now+1;j&lt;=l[i-1];j++)a[i][j]=a[i-1][j];
+            for(int j=1;rem&gt;0;j++)
+                a[i][j]=min(rem,9),rem-=a[i][j];
+            l[i]=max(now,l[i-1]);
+        }
+        for(int j=l[i];j;j--)
+            printf(&quot;%d&quot;,a[i][j]);
+        puts(&quot;&quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="e">E. Pretty Song <a class="problem" href="https://codeforces.com/contest/509/problem/E">原题 ↗</a></h2><small>2015-01-31 · </small><p>将序列看成01串，元音为1</p><p>要算∑ (sum(j)-sum(i+1))/(j-i+1)</p><p>发现枚举分母后，对于sum再维护前缀和sum2，就能每次O1时间计算对答案贡献</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define mod 30031
+#define inf 1000000000
+#define rad 100000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+char ch[6]={&#x27;A&#x27;,&#x27;E&#x27;,&#x27;I&#x27;,&#x27;O&#x27;,&#x27;U&#x27;,&#x27;Y&#x27;},a[500005];
+int n;
+ll s[500005],s2[500005];
+double ans;
+bool jud(char c)
+{
+	for(int i=0;i&lt;6;i++)if(ch[i]==c)return 1;
+	return 0;
+}
+int main()
+{
+	scanf(&quot;%s&quot;,a+1);
+	n=strlen(a+1);
+	for(int i=1;i&lt;=n;i++)
+		s[i]=s[i-1]+jud(a[i]);
+	for(int i=1;i&lt;=n;i++)
+		s2[i]=s2[i-1]+s[i];
+	for(int i=1;i&lt;=n;i++)
+	{
+		ll tmp=0;
+		tmp+=s2[n]-s2[i-1];
+		tmp-=s2[n-i];
+		ans+=(double)tmp/i;
+	}
+	printf(&quot;%.8lf&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-1507"><strong>小小腮帮</strong>
+<small><a href="#c">第 C 题</a> · 2015-02-01 11:38</small><p>代码好短ORZORZ</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-509" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

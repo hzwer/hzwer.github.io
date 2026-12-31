@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2442」[Usaco2011 Open] 修剪草坪 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3191.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2442」[Usaco2011 Open] 修剪草坪</h1><div class="muted">2014-05-24 · 题解 · 单调队列 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>f[i]表示i不选且之前的选取都合法情况下答案损失的最小值</p><p>则f[i]=f[j]+e[i]（i-j&lt;=k）这个显然可以用单调队列来维护</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define ll long long
+#define linf 99999999999999LL
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,K,l,r;
+ll ans,mn=linf,f[100005];
+int e[100005];
+struct data{int num;ll v;}q[100005];
+int main()
+{
+    n=read();K=read();
+    for(int i=1;i&lt;=n;i++)
+        e[i]=read(),ans+=e[i];
+    for(int i=1;i&lt;=n;i++)
+    {
+        f[i]=e[i]+q[l].v;
+        while(q[r].v&gt;f[i]&amp;&amp;l&lt;=r)r--;
+        q[++r].v=f[i];
+        q[r].num=i;
+        while(q[l].num&lt;i-K)l++;
+    }
+    for(int i=n-K;i&lt;=n;i++)
+        mn=min(mn,f[i]);
+    printf(&quot;%lld&quot;,ans-mn);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-5339"><strong>我就爱睡-</strong>
+<small>2016-10-25 11:06</small><p>while(q 【l】 .num&amp;lt;i-K)l++;
+谢谢学长， 这一句我觉得两个不选的点之间可以间隔K，所以i-k-1也是可以的</p><div class="old" id="comment-5340"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-10-25 16:06</small><p>若K=2，i=5，i-K-1=2，5和2之间间隔2个，所以不可取</p></div></div><div class="old" id="comment-5324"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-10-24 18:46</small><p>你可以思考一下K=2的情况</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3191" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

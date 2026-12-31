@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2011阿狸的打字机 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5423.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOI2011阿狸的打字机</h1><div class="muted">2014-12-06 · 题解 · AC自动机 · dfs序 · 树状数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>这种题做起来真是浑身舒♂爽</p><p>不像某些题真心磨脑子</p><p>首先构建ac自动机的fail树</p><p>得出dfs序，得出每个结点进出时间l[x]，r[x]，考虑这样一种暴力</p><p>对于一个询问x，y，查询自动机上root-y的每一个结点，沿着fail指针是否会走到x的结尾点</p><p>如果可以即答案+1</p><p>而在fail树中，变为查询自动机上root-y的所有结点中，有多少个在x的子树中？</p><p>只要在自动机上再重新走一遍，走到一个结点y，则将1-l[y]都+1，解决询问x，y（把y相同的链表串起来），即查询l[x]到r[x]的和。。。当遇到一个B时1-l[y]都-1</p><p>树状数组实现加减和区间求和</p><p>代码应该还能看吧。。。</p><details class="code"><summary>展开代码 · 124 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int read()
+{
+	int x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x;
+}
+int n,m,cnt;
+int T,l[100005],r[100005],t[200005];
+int last[100005],lastq[100005],pos[100005],ans[100005];
+char ch[100005];
+struct fail_tree{
+	int to,next,v;
+}e[100005],que[100005];
+void add(int x,int val)
+{
+	for(int i=x;i&lt;=T;i+=i&amp;-i)t[i]+=val;
+}
+int query(int x)
+{
+	int sum=0;
+	for(int i=x;i;i-=i&amp;-i)sum+=t[i];
+	return sum;
+}
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+struct acm{
+	int cnt;
+	int fa[100005],fail[100005],next[100005][26];
+	int q[100005];
+	acm(){
+		cnt=1;
+		for(int i=0;i&lt;26;i++)
+			next[0][i]=1;
+	}
+	void build(){
+		int now=1,id=0;
+		for(int i=0;i&lt;n;i++)
+			if(ch[i]==&#x27;P&#x27;)pos[++id]=now;
+			else if(ch[i]==&#x27;B&#x27;)now=fa[now];
+			else 
+			{
+				if(!next[now][ch[i]-&#x27;a&#x27;])
+				{
+					next[now][ch[i]-&#x27;a&#x27;]=++cnt;
+					fa[cnt]=now;
+				}
+				now=next[now][ch[i]-&#x27;a&#x27;];
+			}
+	}
+	void buildfail(){
+		int head=0,tail=1;
+		fail[1]=0;q[0]=1;
+		while(head!=tail)
+		{
+			int now=q[head];head++;
+			for(int i=0;i&lt;26;i++)
+				if(next[now][i])
+				{
+					int v=next[now][i];
+					int k=fail[now];
+					while(!next[k][i])k=fail[k];
+					fail[v]=next[k][i];
+					q[tail++]=v;
+				}
+		}
+	}
+	void solve(){
+		int now=1,id=0;
+		add(l[1],1);
+		for(int i=0;i&lt;n;i++)
+			if(ch[i]==&#x27;P&#x27;)
+			{
+				id++;
+				for(int x=lastq[id];x;x=que[x].next)
+				{
+					int t=pos[que[x].to];
+					ans[x]=query(r[t])-query(l[t]-1);
+				}
+			}
+			else if(ch[i]==&#x27;B&#x27;)add(l[now],-1),now=fa[now];
+			else now=next[now][ch[i]-&#x27;a&#x27;],add(l[now],1);;
+	}	
+}acm;
+void dfs(int x)
+{
+	l[x]=++T;
+	for(int i=last[x];i;i=e[i].next)
+		dfs(e[i].to);
+	r[x]=++T;
+}
+int main()
+{
+	scanf(&quot;%s&quot;,ch);
+	n=strlen(ch);
+	acm.build();
+	acm.buildfail();
+	for(int i=1;i&lt;=acm.cnt;i++)
+		insert(acm.fail[i],i);
+	m=read();
+	for(int i=1;i&lt;=m;i++)
+    {
+		int x=read(),y=read();
+		que[i].next=lastq[y];
+		lastq[y]=i;
+		que[i].to=x;
+	}
+	dfs(0);
+	acm.solve();
+	for(int i=1;i&lt;=m;i++)printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5423" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

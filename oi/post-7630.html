@@ -1,0 +1,191 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」[hdu5492] 小奇的矩阵 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7630.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」[hdu5492] 小奇的矩阵</h1><div class="muted">2015-10-05 · 题解 · 深度搜索 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>对于30%的数据，把所有的路径深搜出来取最优，复杂度是T*C(2n,n)*n</p><p>这道题乍一看像是dp，但是问题在于因为求的是方差与平均数有关，每一步的代价似乎不能直接得出</p><p>对于另外40%的数据，我们发现路径Ai和SN不超过120，考虑枚举SN，平均值为av=SN/N（N=n+m-1），那我们就能得到每一步的代价，但是要保证求的路径符合Ai和为SN，设计f(s,i,j)表示到（i,j），和为s的最小代价</p><p>f(s,i,j)=min{f(s-a[i][j],i,j-1),f(s-a[i][j],i-1,j)}+(av-a[i][j])^2</p><p>复杂度是T*SN^2*n^2</p><p>事实上，路径Ai和不等于SN也无所谓，因为对于一条路径，只有我们枚举的SN等于路径Ai和时，这条路径的方差才最小</p><p>设我们枚举的SN比真实的Ai和ε，ε是任意实数</p><p>很容易证明∑(Ai-av)^2&lt;∑(Ai-av+ε)^2（全部展开）</p><p>所以直接去掉dp的第一维，复杂度是T*SN*n^2,可以通过100%的数据</p><p>还有另外一种思路，把求方差的式子展开</p><p>得到N*∑(Ai^2)-SN^2，设计f(s,i,j)表示到（i,j），和为s的最小的N*∑(Ai^2)，最后枚举s取f(s,i,j)-s^2的最小值，复杂度也是T*SN*n^2</p><p>深搜</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int ans;
+int T,n,m;
+int a[35][35],b[105];
+void cal()
+{
+	int sum=0,tot=0;
+	for(int i=1;i&lt;=n+m-1;i++)
+		sum+=b[i],tot+=b[i]*b[i];
+	ans=min(ans,tot*(n+m-1)-sum*sum);
+}
+void dfs(int x,int y,int k)
+{
+	b[k]=a[x][y];
+	if(x==n&amp;&amp;y==m)
+	{
+		cal();
+		return;
+	}
+	if(x+1&lt;=n)dfs(x+1,y,k+1);
+	if(y+1&lt;=m)dfs(x,y+1,k+1);
+}
+int main()
+{
+	freopen(&quot;matrix.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;matrix.out&quot;,&quot;w&quot;,stdout);
+	T=read();
+    for(int cas=1;cas&lt;=T;cas++)
+	{
+		ans=inf;
+		n=read();m=read();
+		for(int i=1;i&lt;=n;i++)
+			for(int j=1;j&lt;=m;j++)
+				a[i][j]=read();
+		dfs(1,1,1);
+		printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><p>正解1</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#define inf 1000000000
+#define ll long long
+#define N 1800
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+double ans;
+int T,n,m;
+int a[35][35];
+double f[35][35];
+double sqr(double x)
+{
+	return x*x;
+}
+void dp(int x)
+{
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			f[i][j]=1000000;
+	double av=(double)x/(n+m-1);
+	f[1][1]=sqr(a[1][1]-av);
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+				if(f[i][j]!=1000000)
+				{
+					int x=i+1,y=j,v=a[x][y];
+					f[x][y]=min(f[x][y],f[i][j]+sqr(v-av));
+					x=i,y=j+1,v=a[x][y];
+					f[x][y]=min(f[x][y],f[i][j]+sqr(v-av));
+				}
+	ans=min(ans,f[n][m]);
+}
+int main()
+{
+	freopen(&quot;matrix.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;matrix.out&quot;,&quot;w&quot;,stdout);
+	T=read();
+    for(int cas=1;cas&lt;=T;cas++)
+	{
+		//printf(&quot;Case #%d: &quot;,cas);
+		ans=inf;
+		n=read();m=read();
+		for(int i=1;i&lt;=n;i++)
+			for(int j=1;j&lt;=m;j++)
+				a[i][j]=read();
+		for(int i=1;i&lt;=N;i++)dp(i);
+		printf(&quot;%d\n&quot;,(int)(ans*(n+m-1)+1e-5));
+	}
+	return 0;
+}</code></pre></details><p>正解2</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#define inf 1000000000
+#define ll long long
+#define N (n+m)*30
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int ans;
+int T,n,m;
+int a[35][35];
+int f[1805][35][35];
+void dp()
+{
+	f[a[1][1]][1][1]=a[1][1]*a[1][1];
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			for(int k=0;k&lt;=N;k++)
+				if(f[k][i][j]!=1000000)
+				{
+					int x=i+1,y=j,v=a[x][y];
+					f[k+v][x][y]=min(f[k+v][x][y],f[k][i][j]+v*v);
+					x=i,y=j+1,v=a[x][y];
+					f[k+v][x][y]=min(f[k+v][x][y],f[k][i][j]+v*v);
+				}
+	for(int i=1;i&lt;=N;i++)
+		if(f[i][n][m]!=1000000)
+			ans=min(ans,(n+m-1)*f[i][n][m]-i*i);
+}
+int main()
+{
+	freopen(&quot;matrix.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;matrix.out&quot;,&quot;w&quot;,stdout);
+	T=read();
+    for(int cas=1;cas&lt;=T;cas++)
+	{
+		//printf(&quot;Case #%d: &quot;,cas);
+		ans=inf;
+		n=read();m=read();
+		for(int i=1;i&lt;=n;i++)
+			for(int j=1;j&lt;=m;j++)
+				a[i][j]=read();
+	    for(int i=1;i&lt;=n;i++)
+			for(int j=1;j&lt;=m;j++)
+				for(int k=0;k&lt;=N;k++)
+					f[k][i][j]=1000000;
+		dp();
+		printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-3099"><strong>cyy489</strong>
+<small>2015-10-07 10:42</small><p>黄学长，请问
+设我们枚举的SN比真实的Ai和小E，E是任意实数
+很容易证明∑(Ai-Aavg)^2&amp;lt;∑(Ai-av+E)^2
+怎么证明？</p><div class="old" id="comment-3101"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-10-07 19:38</small><p>全部展开，消完一边会剩下NE^2</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-7630" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

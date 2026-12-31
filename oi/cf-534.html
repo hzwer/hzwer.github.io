@@ -1,0 +1,315 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #298 (Div. 2) · CF534 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-534.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #298 (Div. 2) · CF534</h1><div class="muted">2015-04-13 · Codeforces · 构造 · 深度搜索 · 状压动规 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/534">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a><a href="#f">F</a></div>
+<div class="prose"><h2 id="a">A. Exam <a class="problem" href="https://codeforces.com/contest/534/problem/A">原题 ↗</a></h2><p>yy个奇怪的构造T T</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n;
+int main()
+{
+	n=read();
+	if(n==2)
+	{
+		puts(&quot;1&quot;);puts(&quot;1&quot;);
+	}
+	else if(n==3)
+	{
+		puts(&quot;2&quot;);
+		puts(&quot;1 3&quot;);
+	}
+	else 
+	{
+		printf(&quot;%d\n&quot;,n);
+		if(n&amp;1)printf(&quot;%d &quot;,n/2+1);
+		for(int i=1;i&lt;=n/2;i++)
+			if(n&amp;1)printf(&quot;%d %d &quot;,i,n-i+1);
+			else printf(&quot;%d %d &quot;,n/2+i,i);
+		return 0;
+	}
+}</code></pre></details><h2 id="b">B. Covered Path <a class="problem" href="https://codeforces.com/contest/534/problem/B">原题 ↗</a></h2><p>d很小，最大速度就很小，dp即可</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int a,b,t,d;
+int f[105][1050];
+int main()
+{
+    a=read();b=read();
+    t=read();d=read();
+    memset(f,-1,sizeof(f));
+    f[0][a]=0;
+    for(int i=0;i&lt;t-1;i++)
+        for(int j=0;j&lt;=1000;j++)
+            if(f[i][j]!=-1)
+                for(int k=0;k&lt;=d;k++)
+                {
+                    f[i+1][j+k]=max(f[i+1][j+k],f[i][j]+j);
+                    if(j&gt;=k)f[i+1][j-k]=max(f[i+1][j-k],f[i][j]+j);
+                }
+    printf(&quot;%d\n&quot;,f[t-1][b]+b);
+    return 0;
+}</code></pre></details><h2 id="c">C. Polycarpus&#x27; Dice <a class="problem" href="https://codeforces.com/contest/534/problem/C">原题 ↗</a></h2><p>对于每个骰子，得出其它骰子的和sum</p><p>则它的最小值为A-sum，最大值为A-n+1</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+ll d[200005],A,sum;
+int main()
+{
+    n=read();A=read();
+    for(int i=1;i&lt;=n;i++)d[i]=read();
+    for(int i=1;i&lt;=n;i++)sum+=d[i];
+    for(int i=1;i&lt;=n;i++)
+    {
+        ll mn=A-(sum-d[i]),mx=A-n+1;
+		int t1=mn-1,t2=d[i]-mx;
+		if(t1&lt;0)t1=0;if(t2&lt;0)t2=0;
+        printf(&quot;%d &quot;,t1+t2);
+    }
+    return 0;
+}</code></pre></details><h2 id="d">D. Handshakes <a class="problem" href="https://codeforces.com/contest/534/problem/D">原题 ↗</a></h2><p>尽量大的能处理则处理</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,now,top;
+int a[200005],ans[200005];
+vector&lt;int&gt; c[200005];
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;=n;i++)c[a[i]].push_back(i);
+    while(top&lt;n)
+    {
+        while(!c[now].size())
+        {
+            now-=3;
+            if(now&lt;0){puts(&quot;Impossible&quot;);return 0;}
+        }
+        ans[++top]=c[now].back();
+        c[now].pop_back();
+        now++;
+    }
+    puts(&quot;Possible&quot;);
+    for(int i=1;i&lt;=top;i++)printf(&quot;%d &quot;,ans[i]);
+    return 0;
+}</code></pre></details><h2 id="e">E. Berland Local Positioning System <a class="problem" href="https://codeforces.com/contest/534/problem/E">原题 ↗</a></h2><p>非常恶心T T</p><p>特判。。。</p><p>一段路径走的次数是俩端点出现次数最小值</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n,m,tot;
+int a[200005],b[400005];
+ll c[200005];
+bool check(int l,int r)
+{
+    for(int i=l+1;i&lt;=r;i++)
+        if(a[i]-a[i-1]!=a[l+1]-a[l])return 0;
+    return 1;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x=read();
+        c[x]++;
+        if(x==1||x==n)c[x]++;
+    }
+    ll mn=inf,mx=0;
+    for(int i=1;i&lt;=n;i++)
+        mn=min(mn,c[i]),mx=max(mx,c[i]);
+    if(mn==mx)
+        if(check(1,n))printf(&quot;%lld\n&quot;,(a[n]-a[1])*mn-(a[2]-a[1]));
+        else puts(&quot;-1&quot;);
+    else 
+    {
+        for(int i=2;i&lt;=n;i++)
+            ans+=(a[i]-a[i-1])*min(c[i],c[i-1]);
+        printf(&quot;%lld\n&quot;,ans);
+    }
+    return 0;
+}</code></pre></details><h2 id="f">F. Simplified Nonogram <a class="problem" href="https://codeforces.com/contest/534/problem/F">原题 ↗</a></h2><p>状压搞了半天。。。</p><p>f(i,j,k)表示前i列，末列为j，各行线段数状压为11^5。。。</p><p>输出方案还是dfs转移好。。。</p><details class="code"><summary>展开代码 · 86 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[30],bin2[10],v[35][35];
+int n,m,ed,top;
+int a[25],b[25];
+vector&lt;int&gt; q[25];
+bool f[25][32][161051];
+char ans[10][25];
+struct data{
+    int a,b;
+};
+void p(int sta)
+{
+    for(int i=1;i&lt;=n;i++)
+        if(sta&amp;bin[i-1])ans[i][top]=&#x27;*&#x27;;
+        else ans[i][top]=&#x27;.&#x27;;
+    top--;
+}
+void dfs(int x,int tot,int sta,bool last)
+{
+    if(x==n+1)
+    {
+        q[tot].push_back(sta);
+        return;
+    }
+    dfs(x+1,tot+(!last),sta+bin[x-1],1);
+    dfs(x+1,tot,sta,0);
+}
+bool dfs2(int i,int t1,int k)
+{
+    f[i][t1][k]=1;
+    if(i==m)
+    {
+        if(k==ed)
+        {
+            p(t1);return 1;
+        }
+        return 0;
+    }
+    for(int y=0;y&lt;q[b[i+1]].size();y++)
+    {
+        int t2=q[b[i+1]][y];
+        int nk=k+v[t1][t2];
+        if(nk&lt;=ed)
+            if(!f[i+1][t2][nk])
+                if(dfs2(i+1,t2,nk)){p(t1);return 1;}
+    }
+    return 0;
+}
+int main()
+{
+    bin[0]=1;for(int i=1;i&lt;30;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    bin2[0]=1;for(int i=1;i&lt;10;i++)bin2[i]=bin2[i-1]*11;
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;=m;i++)b[i]=read();
+    for(int i=1;i&lt;=n;i++)ed+=a[i]*bin2[i-1];
+    dfs(1,0,0,0);
+    for(int t1=0;t1&lt;=bin[n]-1;t1++)
+        for(int t2=0;t2&lt;=bin[n]-1;t2++)
+            for(int l=1;l&lt;=n;l++)
+                if((t2&amp;bin[l-1])&amp;&amp;(t1&amp;bin[l-1])==0)v[t1][t2]+=bin2[l-1];
+    top=m;
+    dfs2(0,0,0);
+    for(int i=1;i&lt;=n;i++)printf(&quot;%s\n&quot;,ans[i]+1);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-534" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

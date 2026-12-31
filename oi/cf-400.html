@@ -1,0 +1,144 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF400 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-400.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF400</h1><div class="muted">2014-03-06 · Codeforces · 模拟 · 矩阵乘法</div><p class="muted"><a href="https://codeforces.com/contest/400">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. Inna and Choose Options <a class="problem" href="https://codeforces.com/contest/400/problem/A">原题 ↗</a></h2><small>2014-03-06 · 模拟</small><p>看懂题意就可以乱搞了。。</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,ans,a[13];char ch[13];bool pd[13];
+bool jud(int x)
+{
+     memset(a,0,sizeof(a)); 
+     for(int i=1;i&lt;=12/x;i++)
+        for(int j=1;j&lt;=x;j++)
+           if(ch[(i-1)*x+j]==&#x27;X&#x27;)
+           {
+                a[j]++;
+                if(a[j]==12/x)return 1;                 
+           }
+     return 0;
+ }
+void work(int x)
+{if(jud(x)){ans++;pd[12/x]=1;}}
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    while(n--)
+    {
+              ans=0;memset(pd,0,sizeof(pd));
+              scanf(&quot;%s&quot;,ch+1);
+              for(int i=1;i&lt;=12;i++)
+                  if(12%i==0)work(i);
+              printf(&quot;%d&quot;,ans);
+              for(int i=1;i&lt;=12;i++)
+                  if(pd[i])printf(&quot; %dx%d&quot;,i,12/i);
+              printf(&quot;\n&quot;);
+              }
+    return 0;
+}</code></pre></details><h2 id="b">B. Inna and New Matrix of Candies <a class="problem" href="https://codeforces.com/contest/400/problem/B">原题 ↗</a></h2><small>2014-03-06 · 模拟</small><p>这题。。。坑</p><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,m,s,t,ans;
+bool pd[1001];
+int main()
+{
+    char ch[1001];
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+    {
+            s=0;scanf(&quot;%s&quot;,ch);
+            for(int j=1;j&lt;=m;j++)
+                    if(ch[j-1]==&#x27;G&#x27;)s=j;
+                    else if(ch[j-1]==&#x27;S&#x27;)
+                    {
+                         if(s==0){printf(&quot;-1&quot;);return 0;}
+                         else {t=j;pd[t-s]=1;break;}
+                     }
+            }
+    for(int i=1;i&lt;=m;i++)if(pd[i])ans++;
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="c">C. Inna and Huge Candy Matrix <a class="problem" href="https://codeforces.com/contest/400/problem/C">原题 ↗</a></h2><small>2014-03-06 · 矩阵乘法</small><p>看了眼数据范围。非常激动地写了个矩阵乘法。其实把xyz取模就。。。</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,m,a1,a2,a3,p;
+int b[5][5],r[5][5],l[5][5],f[5][5];
+void mul(int a[5][5],int b[5][5],int ans[5][5])
+{
+     int t[5][5];
+     for(int i=1;i&lt;5;i++)
+        for(int j=1;j&lt;5;j++)
+        {
+                t[i][j]=0;
+                for(int k=1;k&lt;5;k++)
+                t[i][j]+=a[i][k]*b[k][j];
+                }
+     for(int i=1;i&lt;5;i++)
+        for(int j=1;j&lt;5;j++)
+           ans[i][j]=t[i][j];    
+ }
+void mul2(int a[5],int b[5][5],int ans[5])
+{
+     int t[5];
+        for(int j=1;j&lt;5;j++)
+        {
+                t[j]=0;
+                for(int k=1;k&lt;5;k++)
+                t[j]+=a[k]*b[k][j];
+                }
+        for(int j=1;j&lt;5;j++)
+           ans[j]=t[j];
+ }
+int main()
+{
+    scanf(&quot;%d%d%d%d%d%d&quot;,&amp;n,&amp;m,&amp;a1,&amp;a2,&amp;a3,&amp;p);
+    b[1][1]=b[2][2]=b[3][3]=b[4][4]=1;
+    r[2][1]=1;r[3][2]=1;r[1][2]=-1;r[4][3]=1;r[3][4]=1;
+    f[1][1]=1;f[4][2]=1;f[2][2]=-1;f[3][3]=1;f[4][4]=1;
+    l[2][1]=-1;l[4][1]=1;l[1][2]=1;l[4][3]=1;l[3][4]=1;
+    while(a1)
+    {
+        if(a1&amp;1)mul(b,r,b);
+        a1&gt;&gt;=1;
+        mul(r,r,r);
+    }
+    while(a2)
+    {
+        if(a2&amp;1)mul(b,f,b);
+        a2&gt;&gt;=1;
+        mul(f,f,f);
+    }
+    while(a3)
+    {
+        if(a3&amp;1)mul(b,l,b);
+        a3&gt;&gt;=1;
+        mul(l,l,l);
+    }
+    int a[5];
+    for(int i=1;i&lt;=p;i++)
+    {
+            scanf(&quot;%d%d&quot;,&amp;a[1],&amp;a[2]);
+            a[3]=n+1;a[4]=m+1;
+            mul2(a,b,a);
+            printf(&quot;%d %d\n&quot;,a[1],a[2]);
+            }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-400" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

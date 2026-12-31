@@ -1,0 +1,375 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF498 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-498.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF498</h1><div class="muted">2014-12-25 · Codeforces · 几何 · 最大流 · 概率与期望 · 线段树</div><p class="muted"><a href="https://codeforces.com/contest/498">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a></div>
+<div class="prose"><h2 id="a">A. Crazy Town <a class="problem" href="https://codeforces.com/contest/498/problem/A">原题 ↗</a></h2><small>2016-06-18 · 几何</small><p>求ab线段与多少直线相交，将(x1,y1)带入直线ax+by+c，得到与0的关系即能判断其在直线的某一侧，线段两端点异侧则与直线有交</p><p>当然可以用计算几何强行模拟</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int f=1,x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+ll xs,ys,xt,yt;
+int main()
+{
+    xs=read();ys=read();
+    xt=read();yt=read();
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        ll a=read(),b=read(),c=read();
+        if(a*xs+b*ys&gt;-c^a*xt+b*yt&gt;-c)ans++;
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><p>计算几何模板</p><details class="code"><summary>展开代码 · 95 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define eps 1e-8
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+struct P{
+	double x,y;
+	friend P operator +(P a,P b){
+		return (P){a.x+b.x,a.y+b.y};
+	}
+	friend P operator -(P a,P b){
+		return (P){a.x-b.x,a.y-b.y};
+	}
+	friend double operator*(P a,P b){
+		return a.x*b.y-a.y*b.x;
+	}
+	friend double operator/(P a,P b){
+		return a.x*b.x+a.y*b.y;
+	}
+	friend bool operator==(P a,P b){
+		return fabs(a.x-b.x)&lt;eps&amp;&amp;fabs(a.y-b.y)&lt;eps;
+	}
+	friend bool operator!=(P a,P b){
+		return !(a==b);
+	}
+	friend bool operator&lt;(P a,P b){
+		if(fabs(a.y-b.y)&lt;eps)return a.x&lt;b.x;
+		return a.y&lt;b.y;
+	}
+	friend double dis2(P a){
+		return a.x*a.x+a.y*a.y;
+	}
+	friend void print(P a){
+		printf(&quot;%.5lf %.5lf\n&quot;,a.x,a.y);
+	}
+    friend void read(P &amp;a){
+        scanf(&quot;%lf%lf&quot;,&amp;a.x,&amp;a.y);
+    }
+};
+struct L{
+    P a,b;
+    friend bool inter(L a,L b){
+        if(((b.b-b.a)*(a.a-b.a)&gt;0)^((b.b-b.a)*(a.b-b.a)&gt;0))
+            return 1;
+        return 0;
+    }
+}l[305],L;
+int main()
+{
+    read(L.a);read(L.b);
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        double a,b,c;
+        scanf(&quot;%lf%lf%lf&quot;,&amp;a,&amp;b,&amp;c);
+        if(a==0)
+        {
+            l[i].a=(P){-100,-c/b};
+            l[i].b=(P){200,-c/b};
+        }
+        else if(b==0)
+        {
+            l[i].a=(P){-c/a,-100};
+            l[i].b=(P){-c/a,200};
+        }
+        else
+        {
+            l[i].a=(P){-100,(-c+a*100)/b};
+            l[i].b=(P){200,(-c-a*200)/b};
+        }
+    }
+    for(int i=1;i&lt;=n;i++)
+        if(inter(L,l[i]))ans++;
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="b">B. Name That Tune <a class="problem" href="https://codeforces.com/contest/498/problem/B">原题 ↗</a></h2><small>2014-12-25 · 递推与动规 / 概率与期望</small><p>概率好难，都不会做啊</p><p>d[i][j]表示前i-1秒辨认了j首的概率</p><p>f[i][j+1]+=f[i][j]*(1-p[i])</p><p>f[i+1][j+1]+=f[i][j]*p[i]</p><p>如果没有什么几秒后辨识之类的就是这样结束了吧。。。</p><p>加上这个设定之后</p><p>f[i][j]转移到f[i][j+t[i]]的部分就不对了。。。</p><p>即f[i][j]原来有(1-p[i])^t[i]的概率转移到f[i][j+t[i]]</p><p>现在要把这部分改到f[i+1][j+t[i]]</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int f=1,x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+double ans,p1;
+double f[5005][5005];
+double p[5005],tmp[5005];
+int t[5005];
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+        p[i]=read()/100.0,t[i]=read();
+    f[1][0]=1;p[n+1]=0;t[n+1]=5000;
+    for(int i=1;i&lt;=n+1;i++)
+    {
+        p1=pow(1-p[i],t[i]);
+        for(int j=0;j&lt;=m;j++)tmp[j]=f[i][j];
+        for(int j=0;j&lt;=m;j++)
+        {
+            f[i][j+1]+=f[i][j]*(1-p[i]);
+            f[i+1][j+1]+=f[i][j]*p[i];
+            if(j+t[i]&lt;=m)
+            {
+                f[i][j+t[i]]-=tmp[j]*p1;
+                f[i+1][j+t[i]]+=tmp[j]*p1;
+            }
+        }
+    }
+    for(int i=1;i&lt;=n+1;i++)ans+=f[i][m]*(i-1);
+    printf(&quot;%.10lf&quot;,ans);
+}</code></pre></details><h2 id="c">C. Array and Operations <a class="problem" href="https://codeforces.com/contest/498/problem/C">原题 ↗</a></h2><small>2014-12-25 · 最大流</small><p>题目显然给出的是二分图</p><p>每个质因数分开考虑</p><p>将有关的点连inf的边，源向奇点连容量为因子数量的边，偶点向汇连</p><p>作最大流</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int f=1,x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,T,cnt,ans;
+int a[205],u[205],v[205];
+int h[205],q[205],last[205],cur[205];
+struct edge{
+    int to,next,v;
+}e[200005];
+void insert(int u,int v,int w)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+    e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=0;
+};
+bool bfs()
+{
+    int head=0,tail=1;
+    for(int i=0;i&lt;=T;i++)h[i]=-1;
+    q[0]=0;h[0]=0;
+    while(head!=tail)
+    {
+        int now=q[head];head++;
+        for(int i=last[now];i;i=e[i].next)
+            if(h[e[i].to]==-1&amp;&amp;e[i].v)
+            {
+                h[e[i].to]=h[now]+1;
+                q[tail++]=e[i].to;
+            }
+    }
+    return h[T]!=-1;
+}
+int dfs(int x,int f)
+{
+    if(x==T)return f;
+    int w,used=0;
+    for(int i=cur[x];i;i=e[i].next)
+        if(h[e[i].to]==h[x]+1)
+        {
+            w=dfs(e[i].to,min(e[i].v,f-used));
+            e[i].v-=w;e[i^1].v+=w;
+            if(e[i].v)cur[x]=i;
+            used+=w;if(used==f)return f;
+        }
+    if(!used)h[x]=-1;
+    return used;
+}
+void dinic()
+{
+    while(bfs())
+    {
+        for(int i=0;i&lt;=T;i++)
+            cur[i]=last[i];
+        ans+=dfs(0,inf);
+    }
+}
+void solve(int x)
+{
+    cnt=1;
+    memset(last,0,sizeof(last));
+    for(int i=1;i&lt;=n;i++)
+    {
+        int t=0;
+        while(a[i]%x==0)a[i]/=x,t++;
+        if(i&amp;1)insert(0,i,t);
+        else insert(i+n,T,t);
+    }
+    for(int i=1;i&lt;=m;i++)
+        insert(u[i],v[i]+n,inf);
+    dinic();
+}
+int main()
+{
+    n=read();m=read();T=2*n+1;
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        u[i]=read(),v[i]=read();
+        if(v[i]&amp;1)swap(u[i],v[i]);
+    }
+    for(int k=1;k&lt;=n;k++)
+    {
+        int t=sqrt(a[k]);
+        for(int i=2;i&lt;=t;i++)
+            if(a[k]%i==0)solve(i);
+        if(a[k]!=1)solve(a[k]);
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="d">D. Traffic Jams in the Land <a class="problem" href="https://codeforces.com/contest/498/problem/D">原题 ↗</a></h2><small>2014-12-25 · 线段树</small><p>显然这是数据结构题。。。</p><p>线段树可以解决，发现y&lt;=6，所以只要在线段树每个节点记录t[x],res[x]表示从x（mod 60）时刻开始，在这一段的堵车时间，以及最后时刻（mod 60）</p><p>然后合并比较显然。。</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int f=1,x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int a[100005];
+struct seg{
+    int l,r,t[60],res[60];
+    seg(){}
+    seg(int _l,int _r,int x):l(_l),r(_r){
+        for(int i=0;i&lt;60;i++)
+            if(i%x==0)t[i]=1,res[i]=2;
+            else t[i]=0,res[i]=1;
+    }
+}t[400005];
+seg merge(seg a,seg b)
+{
+    seg t;
+    t.l=a.l;t.r=b.r;
+    for(int i=0;i&lt;60;i++)
+    {
+        t.t[i]=a.t[i]+b.t[a.res[i]];
+        t.res[i]=(a.res[i]+b.res[a.res[i]%60])%60;
+    }
+    return t;
+}
+void build(int k,int l,int r)
+{
+    t[k].l=l;t[k].r=r;
+    if(l==r){t[k]=seg(l,r,a[l]);return;}
+    int mid=(l+r)&gt;&gt;1;
+    build(k&lt;&lt;1,l,mid);
+    build(k&lt;&lt;1|1,mid+1,r);
+    t[k]=merge(t[k&lt;&lt;1],t[k&lt;&lt;1|1]);
+}
+seg query(int k,int x,int y)
+{
+    int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+    if(x==l&amp;&amp;y==r)return t[k];
+    if(y&lt;=mid)return query(k&lt;&lt;1,x,y);
+    else if(x&gt;mid)return query(k&lt;&lt;1|1,x,y);
+    else return merge(query(k&lt;&lt;1,x,mid),query(k&lt;&lt;1|1,mid+1,y));
+}
+void change(int k,int x,int val)
+{
+    int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+    if(l==r){t[k]=seg(l,r,val);return;}
+    if(x&lt;=mid)change(k&lt;&lt;1,x,val);
+    else change(k&lt;&lt;1|1,x,val);
+    t[k]=merge(t[k&lt;&lt;1],t[k&lt;&lt;1|1]);
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    build(1,1,n);
+    m=read();
+    char opt[4];
+    int x,y;
+    while(m--)
+    {
+        scanf(&quot;%s&quot;,opt);
+        x=read();y=read();
+        if(opt[0]==&#x27;C&#x27;)change(1,x,y);
+        else printf(&quot;%d\n&quot;,query(1,x,y-1).t[0]+y-x);
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-1227"><strong>魔法炮</strong>
+<small><a href="#b">第 B 题</a> · 2014-12-25 14:59</small><p>神死了……样例死活看不懂</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-498" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

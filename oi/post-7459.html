@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1229」[USACO2008 Nov] toy 玩具 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7459.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1229」[USACO2008 Nov] toy 玩具</h1><div class="muted">2015-07-11 · 题解 · 三分法 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>如果D比较小，这题就是经典的费用流模型（餐巾计划问题）。但是D很大，这个做法明显会超时。重新来看费用流，单位费用随流量的增加而减少。也就是费用是个凸函数！</p><p>而流量恰好是玩具个数。</p><p>三分玩具总数+贪心求出费用！</p><p>贪心维护几个队列</p><p>快洗的，慢洗的，其它</p><p>优先用慢洗的，然后是最近时间快洗的</p><details class="code"><summary>展开代码 · 90 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#define mp(x,y) make_pair(x,y)
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,t1,t2,c1,c2,tc;
+int d[100005],sum;
+deque&lt;pair&lt;int,int&gt; &gt;sl,qk,tmp;
+int f(int x)
+{
+	sl.clear();qk.clear();tmp.clear();
+	int ans=(tc-c2)*x;
+	sl.push_back(mp(0,x));
+	for(int i=1;i&lt;=n;i++)
+	{
+		while(!tmp.empty()&amp;&amp;i-tmp.front().first&gt;=t1)
+			qk.push_back(tmp.front()),tmp.pop_front();
+		while(!qk.empty()&amp;&amp;i-qk.front().first&gt;=t2)
+			sl.push_back(qk.front()),qk.pop_front();
+		int T=d[i];
+		while(T&gt;0)
+		{
+			if(!sl.empty())
+			{
+				if(sl.back().second&gt;T)
+				{
+					sl.back().second-=T;
+					ans+=T*c2;T=0;
+				}
+				else 
+				{
+					T-=sl.back().second;
+					ans+=sl.back().second*c2;sl.pop_back();
+				}
+			}
+			else if(!qk.empty())
+			{
+				if(qk.back().second&gt;T)
+				{
+					qk.back().second-=T;
+					ans+=T*c1;T=0;
+				}
+				else 
+				{
+					T-=qk.back().second;
+					ans+=qk.back().second*c1;qk.pop_back();
+				}
+			}
+			else return inf;
+		}
+		tmp.push_back(mp(i,d[i]));
+	}
+	return ans;
+}
+int main()
+{
+	n=read();t1=read();t2=read();c1=read();c2=read();tc=read();
+	for(int i=1;i&lt;=n;i++)d[i]=read(),sum+=d[i];
+	if(t1&gt;t2)swap(t1,t2),swap(c1,c2);
+	if(c1&lt;c2)c2=c1;
+	int l=0,r=sum;
+	while(1)
+	{
+		if(r-l&lt;=5)
+		{
+			int t=f(l);
+			for(int i=l+1;i&lt;r;i++)t=min(t,f(i));
+			printf(&quot;%d\n&quot;,t);
+			return 0;
+		}
+		int x=l+(r-l)/2,y=l+2*(r-l)/3;
+		int fx=f(x),fy=f(y);
+		if(fx!=inf&amp;&amp;fx&lt;=fy)r=y;
+		else l=x;
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-4641"><strong>cgh</strong>
+<small>2016-09-02 19:42</small><p>默默的问一句 能用这个来做餐巾问题吗</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-7459" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「FJ互测」「BZOJ3704」昊昊的机油之GRST · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3650.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「FJ互测」「BZOJ3704」昊昊的机油之GRST</h1><div class="muted">2014-07-12 · 题解 · 贪心 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>记录 f[i][j]为做到第 i 位的高度为 j 的最小代价，dp60-80分</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long
+#define inf 0x7fffffff
+using namespace std;
+inline ll read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&lt;=&#x27;9&#x27;&amp;&amp;ch&gt;=&#x27;0&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,a[1000005],b[1000005],c[1000005];
+int f[1000005][10];
+int ans;
+int main()
+{
+	//freopen(&quot;grst.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;grst.out&quot;,&quot;w&quot;,stdout);
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	    a[i]=read();
+	for(int i=1;i&lt;=n;i++)
+	    b[i]=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+	    c[i]=b[i]-a[i];
+	    if(c[i]&lt;0)c[i]+=4;
+	}
+	memset(f,127/3,sizeof(f));
+	f[0][0]=0;
+	for(int i=1;i&lt;=n;i++)
+		for(int x=0;x&lt;=9;x++)
+			for(int y=0;y&lt;=9;y++)
+			{
+				int a=c[i-1]+x*4,b=c[i]+y*4;
+				f[i][y]=min(f[i][y],f[i-1][x]+max(0,b-a));
+			}
+	ans=inf;
+	for(int i=0;i&lt;=9;i++)
+		ans=min(ans,f[n][i]);
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details><p>先考虑构造合法解,每次都对一个后缀加上一定的值。</p><p>对于合法解的优化,我们可以在差分序列上选择一位进行-4 操 作,相当于对后缀-4,可以节省的代价根据(当前位-上一位)决定。</p><p>所以,我们先对于差分序列中为 3 的位置考虑-4,可以节省 3 的 代价。</p><p>剩下的依次贪心,注意判断序列合法性</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans,tot;
+int a[10000005],b[10000005],c[10000005];
+int d[10000005],f[10000005];
+int main()
+{
+	n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;=n;i++)b[i]=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+	    c[i]=b[i]-a[i];
+	    if(c[i]&lt;c[i-1])c[i]+=(c[i-1]-c[i])/4*4;
+	    if(c[i]&lt;c[i-1])c[i]+=4;
+	    f[i]=c[i]/4;
+		d[i]=c[i]-c[i-1];
+	}
+	ans=c[n];f[n+1]=inf;
+	tot=0;
+	for(int i=1;i&lt;=n;i++)
+	    if(d[i]==3&amp;&amp;f[i]&gt;tot){d[i]-=4;ans-=3;tot++;}
+	for(int i=1;i&lt;=n;i++)c[i]=c[i-1]+d[i];
+	for(int i=n;i;i--)f[i]=min(c[i]/4,f[i+1]);
+	tot=0;
+	for(int i=1;i&lt;=n;i++)
+	    if(d[i]==2&amp;&amp;f[i]&gt;tot){d[i]-=4;ans-=2;tot++;}
+	for(int i=1;i&lt;=n;i++)c[i]=c[i-1]+d[i];
+	for(int i=n;i;i--)f[i]=min(c[i]/4,f[i+1]);
+	tot=0;
+	for(int i=n;i;i--)
+	    if(d[i]==1&amp;&amp;f[i]&gt;tot){d[i]-=4;ans--;tot++;}
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3650" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

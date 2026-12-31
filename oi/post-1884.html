@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1079」[SCOI2008] 着色方案 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1884.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1079」[SCOI2008] 着色方案</h1><div class="muted">2014-03-08 · 题解 · 记忆化搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>直接集合dp肯定是不行的..考虑两种油漆如果当前都能涂x次，那么他们本质是一样的。</p><p>所以用F[a][b][c][d][e][l]表示当前有能涂1次的油漆a个，能涂2次的b个....前一个颜色为l，再搞下转移就行了。</p><p>记忆化实现常数会小一些</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define ll long long
+#define mod 1000000007
+using namespace std;
+ll f[16][16][16][16][16][6];int x[6],n;
+bool mark[16][16][16][16][16][6];
+ll dp(int a,int b,int c,int d,int e,int k)
+{
+    ll t=0;
+    if(mark[a][b][c][d][e][k])return f[a][b][c][d][e][k];
+    if(a+b+c+d+e==0)return 1;
+    if(a)  
+        t+=(a-(k==2))*dp(a-1,b,c,d,e,1);  
+    if(b)  
+        t+=(b-(k==3))*dp(a+1,b-1,c,d,e,2);  
+    if(c)  
+        t+=(c-(k==4))*dp(a,b+1,c-1,d,e,3);  
+    if(d)  
+        t+=(d-(k==5))*dp(a,b,c+1,d-1,e,4);  
+    if(e)  
+        t+=e*dp(a,b,c,d+1,e-1,5);  
+    mark[a][b][c][d][e][k]=1;
+    return f[a][b][c][d][e][k]=(t%mod);
+}
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+    {
+            int t;
+            scanf(&quot;%d&quot;,&amp;t);
+            x[t]++;
+            }
+    printf(&quot;%lld&quot;,dp(x[1],x[2],x[3],x[4],x[5],0));
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1884" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

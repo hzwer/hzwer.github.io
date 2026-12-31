@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ1740」A New Stone Game · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1753.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ1740」A New Stone Game</h1><div class="muted">2014-02-27 · 题解 · 博弈论</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>只有一堆时先手必胜。</p><p>有两堆时若两堆相等则后手只用和先手一样决策即可保证胜利，后手必胜。若不同则先手可以使其变成相等的两堆，先手必胜。</p><p>有三堆时先手只用一次决策即可将其变成两堆相等的局面，先手必胜。</p><p>有四堆时由于三堆必胜，无论先手后手都想逼对方取完其中一堆，而只有在四堆都为一颗时才会有人取完其中一堆，联系前面的结论可以发现，只有当四堆可以分成两两相等的两对时先手才会失败。</p><p>从而得到3条性质</p><p>首先，末状态为必败态</p><p>其次，可以证明任何一个胜态都有策略变成必败态（分奇数堆和偶数堆两种情况讨论）</p><p>最后，证明任何一个必败态都无法变成另一个必败态（比较简单）</p><details class="code"><summary>展开代码 · 22 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,a[11];
+int main()
+{
+    while(scanf(&quot;%d&quot;,&amp;n))
+    {
+        if(n==0)return 0;
+        for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+        if(n%2==1)printf(&quot;1\n&quot;);
+        else 
+        {
+             int i;
+             sort(a+1,a+n+1);
+             for(i=1;i&lt;=n;i+=2)
+                 if(a[i]!=a[i+1]){printf(&quot;1\n&quot;);break;}
+             if(i&gt;n)printf(&quot;0\n&quot;);
+         }
+                              }
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1753" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1067」[SCOI2007] 降雨量 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1655.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1067」[SCOI2007] 降雨量</h1><div class="muted">2014-02-19 · 题解 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>需要考虑很多情况。比如第x年到第y年</p><p>如果y&lt;x，不知道有没这种情况，应该是false吧</p><p>true的情况需要满足</p><p>x与y的值都已知且y值&lt;x值且x+1到y-1都已知并且都小于y值</p><p>maybe满足</p><p>1.x值y值均未知</p><p>2.已知x值未知y值并且x+1到y-1都已知并且都小于y值</p><p>3.已知y值未知x值并且x+1到y-1都已知并且都小于x值</p><p>4.x为年份最大一年，y&gt;x</p><p>5.y为年份最小一年，x&lt;y</p><p>6.x，y均已知且y&lt;x并且x+1到y-1有未知并且都小于x值</p><p>其它都是false</p><p>大概这样。。。</p><p>这种题一遍AC的是神</p><p>***调了几个小时</p><details class="code"><summary>展开代码 · 118 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+struct data{int ly,ry,mx,know;}tr[200001];
+int n,m;
+void build(int k,int l,int r)
+{
+     if(l==r){scanf(&quot;%d%d&quot;,&amp;tr[k].ly,&amp;tr[k].mx);tr[k].ry=tr[k].ly;tr[k].know=1;return;}
+     int mid=(l+r)&gt;&gt;1;
+     build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+     tr[k].know=(tr[k&lt;&lt;1].know&amp;&amp;tr[k&lt;&lt;1|1].know);
+     if(tr[k&lt;&lt;1].ry+1!=tr[k&lt;&lt;1|1].ly)tr[k].know=0;
+     tr[k].ly=tr[k&lt;&lt;1].ly;tr[k].ry=tr[k&lt;&lt;1|1].ry;
+     tr[k].mx=max(tr[k&lt;&lt;1].mx,tr[k&lt;&lt;1|1].mx);
+ }
+int get(int k,int x)
+{    
+    if(tr[k].ly==tr[k].ry)
+    {
+        if(tr[k].ly!=x)return 0;                
+        else return tr[k].mx;
+                        }
+    if(x&lt;=tr[k&lt;&lt;1].ry)return get(k&lt;&lt;1,x);
+    else if(x&gt;=tr[k&lt;&lt;1|1].ly)return get(k&lt;&lt;1|1,x);
+    return 0;
+}
+int ask(int k,int x,int y,int num)
+{
+    bool f=0;
+    if(x&lt;tr[k].ly){f=1;x=tr[k].ly;}
+    if(tr[k].ly==x&amp;&amp;tr[k].ry==y)
+    {
+                  if(tr[k].mx&gt;=num)return 0;
+                  else if(tr[k].know&amp;&amp;!f)return 1;
+                  else return 2;
+                  }
+    if(y&lt;=tr[k&lt;&lt;1].ry)
+    {         
+         return ask(k&lt;&lt;1,x,y,num);
+     }
+    else if(x&gt;=tr[k&lt;&lt;1|1].ly)
+    {
+         return ask(k&lt;&lt;1|1,x,y,num);
+     }
+    else 
+    {
+         int t1=ask(k&lt;&lt;1,x,tr[k&lt;&lt;1].ry,num);
+         int t2=ask(k&lt;&lt;1|1,tr[k&lt;&lt;1|1].ly,y,num);
+         if(!t1||!t2)return 0;
+         else if(tr[k&lt;&lt;1].ry+1!=tr[k&lt;&lt;1|1].ly)return 2;
+         else return 1;
+     } 
+}
+int getnext(int k,int x)
+{
+    int l=tr[k].ly,r=tr[k].ry;
+    if(l==r)return tr[k].ly;
+    if(x&lt;tr[k&lt;&lt;1].ry)return getnext(k&lt;&lt;1,x);
+    else return getnext(k&lt;&lt;1|1,x);
+}
+int getlast(int k,int x)
+{
+    int l=tr[k].ly,r=tr[k].ry;
+    if(l==r)return tr[k].ly;
+    if(x&gt;tr[k&lt;&lt;1|1].ly)return getlast(k&lt;&lt;1|1,x);
+    else return getlast(k&lt;&lt;1,x);
+} 
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    build(1,1,n);
+    scanf(&quot;%d&quot;,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {
+            int l,r;
+            scanf(&quot;%d%d&quot;,&amp;l,&amp;r);
+            if(r&lt;l){printf(&quot;false\n&quot;);continue;}
+            int lnum=get(1,l),rnum=get(1,r);
+            if(!lnum&amp;&amp;!rnum)printf(&quot;maybe\n&quot;);
+            else 
+			{
+			int s=getnext(1,l),t=getlast(1,r);
+            if(!lnum)
+            {
+            	if(s&gt;t||r==t){printf(&quot;maybe\n&quot;);continue;}
+           	    int f=ask(1,s,t,rnum);
+            	if(f==0)printf(&quot;false\n&quot;);
+				else printf(&quot;maybe\n&quot;);
+            }
+            else if(!rnum)
+            {
+            	if(s&gt;t||l==s){printf(&quot;maybe\n&quot;);continue;}
+           	    int f=ask(1,s,t,lnum);
+            	if(f==0)printf(&quot;false\n&quot;);
+				else printf(&quot;maybe\n&quot;);
+            }
+            else 
+            {
+            	if(rnum&gt;lnum){printf(&quot;false\n&quot;);continue;}
+            	if(s&gt;t){
+				     if(l+1==r) printf(&quot;true\n&quot;);
+				     else printf(&quot;maybe\n&quot;);
+				     continue;
+					 }
+            	int f=ask(1,s,t,rnum);
+            	if(f==0)printf(&quot;false\n&quot;);
+            	else if(f==1)
+            	{
+           	        if(l+1==s&amp;&amp;r-1==t)printf(&quot;true\n&quot;);
+           	        else printf(&quot;maybe\n&quot;);
+           	    }
+            	else if(ask(1,s,t,rnum)==2)printf(&quot;maybe\n&quot;);
+            	else printf(&quot;false\n&quot;);
+            }
+        }
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-7202"><strong>keyboarder</strong>
+<small>2017-03-29 01:31</small><p>请问黄学长可否离线处理。
+先对年份【离散化一下】，然后树状数组维护年份的存在，然后将存在点跑一下单调栈搞出以该年份值大的最左最右范围，之后一系列的判断。。可行么？主要感觉离散化以后好像有点问题（代码wa了），明天再看看。。。也希望黄学长能帮助一下弱弱。。</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1655" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

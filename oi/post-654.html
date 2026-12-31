@@ -1,0 +1,231 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS2038」香甜的黄油 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-654.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS2038」香甜的黄油</h1><div class="muted">2013-12-04 · 题解 · dijkstra · spfa</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>第一种做法SPFA，写起来最快，队列没有判重，内存4016，耗时912</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,p,c;
+int dis[801],a[801][801],b[501],dl[801],t,w,tot,mn=0x7fffffff;
+void spfa(int x)
+{
+    memset(dis,127,sizeof(dis));
+    int t=0,w=1;
+    dl[t]=x;
+    dis[x]=0;
+    while(t&lt;w)
+    {
+              for(int i=1;i&lt;=p;i++)
+              {
+                 if(a[dl[t]][i]+dis[dl[t]]&lt;dis[i])
+                 {
+                                                    dl[w]=i;
+                                                    dis[i]=a[dl[t]][i]+dis[dl[t]];
+                                                    w++;
+                                                    }
+              }
+              t++;
+    }
+    tot=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+            tot+=dis[b[i]];
+            }
+}
+int main()
+{
+    memset(a,127,sizeof(a));
+    cin&gt;&gt;n&gt;&gt;p&gt;&gt;c;
+    int x,y,z;
+    for(int i=1;i&lt;=n;i++)
+       cin&gt;&gt;b[i];
+    for(int i=1;i&lt;=c;i++)
+       {
+       cin&gt;&gt;x&gt;&gt;y&gt;&gt;z;
+       a[x][y]=a[y][x]=z;
+       }
+    for(int i=1;i&lt;=p;i++)
+    {
+    spfa(i);
+    if(tot&lt;mn)mn=tot;
+}
+    cout&lt;&lt;mn;
+    //system(&quot;pause&quot;);
+    return 0;
+}</code></pre></details><p>加入队列判重和循环队列 740ms</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,p,c;
+int dis[801],a[801][801],b[501],dl[805],t,w,tot,mn=0x7fffffff;
+void spfa(int x)
+{
+    memset(dis,127,sizeof(dis));
+    int t=0,w=1;
+    bool pd[801]={0};
+    dl[t]=x;
+    pd[x]=1;
+    dis[x]=0;
+    while(t!=w)
+    {
+              for(int i=1;i&lt;=p;i++)
+              {
+                 if(a[dl[t]][i]+dis[dl[t]]&lt;dis[i])
+                 {
+                                                    dis[i]=a[dl[t]][i]+dis[dl[t]];
+                                                    if(!pd[i])
+                                                    {
+                                                    dl[w]=i;
+                                                    w++;
+                                                    w=(w-1)%801+1;
+                                                    pd[i]=1;
+                                                    }
+                 }
+              }
+              pd[dl[t]]=0;
+              t++;
+              t=(t-1)%801+1;
+    }
+    tot=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+            tot+=dis[b[i]];
+            }
+}
+int main()
+{
+    memset(a,127,sizeof(a));
+    cin&gt;&gt;n&gt;&gt;p&gt;&gt;c;
+    int x,y,z;
+    for(int i=1;i&lt;=n;i++)
+       cin&gt;&gt;b[i];
+    for(int i=1;i&lt;=c;i++)
+       {
+       cin&gt;&gt;x&gt;&gt;y&gt;&gt;z;
+       a[x][y]=a[y][x]=z;
+       }
+    for(int i=1;i&lt;=p;i++)
+    {
+    spfa(i);
+    if(tot&lt;mn)mn=tot;
+}
+    cout&lt;&lt;mn;
+    return 0;
+}</code></pre></details><p>试试dijkstra+堆优化 88ms</p><details class="code"><summary>展开代码 · 104 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+struct data{
+	int v,w,next;
+}e[3001];
+int g[801];
+int n,p,c,ne=0,size;
+int cow[501];
+int dis[801];
+int num[801],pos[801];
+void insert(int u,int v,int c)
+{
+	ne++;
+	e[ne].w=c;e[ne].v=v;e[ne].next=g[u];
+	g[u]=ne;
+}
+void init()
+{
+	int u,v,w;
+	cin&gt;&gt;n&gt;&gt;p&gt;&gt;c;
+	for(int i=1;i&lt;=n;i++)cin&gt;&gt;cow[i];
+	for(int i=1;i&lt;=c;i++)
+	   {
+	   	  cin&gt;&gt;u&gt;&gt;v&gt;&gt;w;
+	   	  insert(u,v,w);
+	   	  insert(v,u,w);
+	   }
+}
+void makenull()
+{
+	for(int i=1;i&lt;=p;i++)
+	{
+	   pos[i]=num[i]=i;
+	   dis[i]=0x7fffffff;
+}
+    size=p;
+}
+void sp(int a,int b)
+{
+	int t=num[a];num[a]=num[b];num[b]=t;
+    pos[num[a]]=a;
+    pos[num[b]]=b;
+}
+void heapdown(int x)
+{
+	int l=2*x,r=2*x+1;
+	int mn;
+	if(l&lt;=size&amp;&amp;dis[num[l]]&lt;dis[num[x]])mn=l;else mn=x;
+    if(r&lt;=size&amp;&amp;dis[num[r]]&lt;dis[num[mn]])mn=r;
+    if(mn!=x)
+    {
+    	sp(mn,x);
+        heapdown(mn);
+    }
+}
+void heapup(int x)
+{ 
+    while(x&gt;1&amp;&amp;dis[num[x]]&lt;dis[num[x/2]])
+    {
+       sp(x,x/2);
+       x=x/2;
+    }
+} 
+void dlt()
+{
+	pos[num[1]]=-1;
+    num[1]=num[size];
+    pos[num[1]]=1;
+    size--;
+    heapdown(1);
+} 
+int main()
+{
+	init();
+	int ans=0x7fffffff,now,sum;
+	for(int i=1;i&lt;=p;i++)
+    {
+		makenull();
+		dis[i]=0;
+		sp(i,1);
+	for(int j=1;j&lt;=p;j++)
+	{
+		now=num[1];
+		dlt();
+		int k=g[now];
+		while(k&gt;0)
+		{
+		if(pos[e[k].v]!=-1&amp;&amp;dis[now]+e[k].w&lt;dis[e[k].v])
+           {
+             dis[e[k].v]=dis[now]+e[k].w;
+		     heapup(pos[e[k].v]);
+           }
+        k=e[k].next;
+		}
+	}
+	sum=0;
+    for(int j=1;j&lt;=n;j++)
+	   sum+=dis[cow[j]];
+    if(sum&lt;ans)ans=sum;
+    }
+    cout&lt;&lt;ans;
+	return 0;
+}</code></pre></details><p>最后把cin和cout都改成c语言的，速度没有明显变化</p></div></article><details class="history"><summary>旧站留言 · 6</summary><div class="old" id="comment-3848"><strong>萧炎</strong>
+<small>2016-03-21 15:56</small><p>为什么我写的结构体封装循环队列spfa就是比黄学长的手动循环队列时间长20%QAQ虽然都是只能过8个点</p></div><div class="old" id="comment-2263"><strong>栀子花的四月</strong>
+<small>2015-05-17 21:30</small><p>虽然现在已经过去很久了，但我就想吐槽一句黄学长你的前两个代码在codevs上都不过···第一个过了六个点第二个过了八个点···</p><div class="old" id="comment-2264"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-05-17 21:35</small><p>本来就应该写dij+堆啊</p><div class="old" id="comment-2265"><strong>栀子花的四月</strong>
+<small>2015-05-17 21:41</small><p>一眨眼就有回复了···学长有没有SPFA的实现方法？→不过我想一定没有</p><div class="old" id="comment-2266"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-05-17 21:50</small><p>印象中这题的本意就是要学习下dij。。。</p></div><div class="old" id="comment-3853"><strong>萧炎</strong>
+<small>2016-03-21 19:17</small><p>窝用邻接表+spfa比堆优化dij还快</p></div></div></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-654" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

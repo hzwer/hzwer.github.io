@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3673」可持久化并查集 by zky · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3951.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3673」可持久化并查集 by zky</h1><div class="muted">2014-08-01 · 题解 · 可持久化线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>这题不知道出题人什么做法，但是代码很短的样子</p><p>UPD：出题人用的是rope，即stl中的可持久化平衡树</p><p>KuribohG神犇告诉了我可以用可持久化线段树实现可持久化数组T T</p><p>既然都有可持久化数组了，只要用个再并查集的启发式合并就能妥妥的水过了（这样每次只要修改一个fa）</p><p>并查集的启发式合并就是按秩合并，初始所有集合秩为0</p><p>合并把秩小的树根的父亲设为秩大的树根</p><p>如果秩相同，则随便选取一个作为父节点并将它的秩+1</p><p>秩和fa一样维护</p><p>但是其实这题数据随机的话随便合并就行了，根本不用按秩合并什么的</p><p>UPD：秩其实有的时候很不好用，维护子树大小比较赞。。。</p><p>另外，ndsf发现只要直接暴力就能虐了T T</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,sz;
+int root[200005],ls[2000005],rs[2000005],v[2000005],deep[2000005];
+void build(int &amp;k,int l,int r)
+{
+	if(!k)k=++sz;
+	if(l==r){v[k]=l;return;}
+	int mid=(l+r)&gt;&gt;1;
+	build(ls[k],l,mid);
+	build(rs[k],mid+1,r);
+}
+void modify(int l,int r,int x,int &amp;y,int pos,int val)
+{
+	y=++sz;
+	if(l==r){v[y]=val;deep[y]=deep[x];return;}
+	ls[y]=ls[x];rs[y]=rs[x];
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)
+		modify(l,mid,ls[x],ls[y],pos,val);
+	else modify(mid+1,r,rs[x],rs[y],pos,val);
+}
+int query(int k,int l,int r,int pos)
+{
+	if(l==r)return k;
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)return query(ls[k],l,mid,pos);
+	else return query(rs[k],mid+1,r,pos);
+}
+void add(int k,int l,int r,int pos)
+{
+	if(l==r){deep[k]++;return;}
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)add(ls[k],l,mid,pos);
+	else add(rs[k],mid+1,r,pos);
+}
+int find(int k,int x)
+{
+    int p=query(k,1,n,x);
+	if(x==v[p])return p;
+    return find(k,v[p]);
+}
+int main()
+{
+	n=read();m=read();
+	build(root[0],1,n);
+	int f,k,a,b;
+	for(int i=1;i&lt;=m;i++)
+	{
+		f=read();
+		if(f==1)
+		{
+			root[i]=root[i-1];
+			a=read();b=read();
+			int p=find(root[i],a),q=find(root[i],b);
+			if(v[p]==v[q])continue;
+			if(deep[p]&gt;deep[q])swap(p,q);
+			modify(1,n,root[i-1],root[i],v[p],v[q]);
+			if(deep[p]==deep[q])add(root[i],1,n,v[q]);
+		}
+		if(f==2)
+		{k=read();root[i]=root[k];}
+		if(f==3)
+		{
+			root[i]=root[i-1];
+			a=read();b=read();
+		    int p=find(root[i],a),q=find(root[i],b);
+			if(v[p]==v[q])puts(&quot;1&quot;);
+			else puts(&quot;0&quot;);
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 4</summary><div class="old" id="comment-1926"><strong>Crazyxx</strong>
+<small>2015-04-07 12:03</small><p>既然是可持久化线段树，改了fa又改deep（改了两个点）不就不对了么0.0 求指教</p><div class="old" id="comment-1927"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-04-07 13:05</small><p>每次操作一棵新的树，即这两个操作是在同棵树上。。。</p></div></div><div class="old" id="comment-1184"><strong>阿蒋</strong>
+<small>2014-12-18 18:32</small><p>善良的黄学长，我觉得你写的有问题~
+（很可能是本蒟蒻搞错了，勿喷）</p></div><div class="old" id="comment-600"><strong>张凯羿</strong>
+<small>2014-08-02 01:57</small><p>敬请期待数据加强版</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3951" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

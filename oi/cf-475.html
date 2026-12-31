@@ -1,0 +1,203 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF475 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-475.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF475</h1><div class="muted">2014-10-06 · Codeforces · ST表 · 二分法 · 模拟 · 线段树</div><p class="muted"><a href="https://codeforces.com/contest/475">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#d">D</a></div>
+<div class="prose"><h2 id="a">A. Bayan Bus <a class="problem" href="https://codeforces.com/contest/475/problem/A">原题 ↗</a></h2><small>2014-10-06 · 模拟</small><p>无脑模拟</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[105];
+char c[2]={&#x27;#&#x27;,&#x27;O&#x27;};
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=1;
+    printf(&quot;+------------------------+\n&quot;);
+    printf(&quot;|%c.&quot;,c[a[1]]);
+    for(int i=1;i&lt;=10;i++)
+        printf(&quot;%c.&quot;,c[a[(i-1)*3+5]]);
+    puts(&quot;|D|)&quot;);
+    printf(&quot;|%c.&quot;,c[a[2]]);
+    for(int i=1;i&lt;=10;i++)
+        printf(&quot;%c.&quot;,c[a[(i-1)*3+6]]);
+    puts(&quot;|.|&quot;);
+    printf(&quot;|%c.......................|\n&quot;,c[a[3]]);
+    printf(&quot;|%c.&quot;,c[a[4]]);
+    for(int i=1;i&lt;=10;i++)
+        printf(&quot;%c.&quot;,c[a[(i-1)*3+7]]);
+    puts(&quot;|.|)&quot;);
+    printf(&quot;+------------------------+\n&quot;);
+    return 0;
+}</code></pre></details><h2 id="d">D. CGCDSSQ <a class="problem" href="https://codeforces.com/contest/475/problem/D">原题 ↗</a></h2><small>2014-10-06 · 线段树 / ST表 / 二分法</small><p>由于gcd（a，b）=a或者&lt;=a/2</p><p>那么枚举区间的左端点，随着右端点的推移动，区间gcd最多变化log次</p><p>那么只要通过二分找出这log个区间即可</p><p>至于区间gcd询问，可以考虑线段树或者st表，但这题线段树会多一个log是会被卡的T T</p><p>线段树（超时）</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstring&gt;
+#include&lt;map&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,q;
+int a[100005],x[300005];
+map&lt;int,ll&gt; ans;
+struct data{int l,r,v;}t[400005];
+int gcd(int x,int y)
+{
+    return y==0?x:gcd(y,x%y);
+}
+void build(int k,int l,int r)
+{
+    t[k].l=l;t[k].r=r;
+    if(l==r){t[k].v=a[l];return;}
+    int mid=(l+r)&gt;&gt;1;
+    build(k&lt;&lt;1,l,mid);
+    build(k&lt;&lt;1|1,mid+1,r);
+    t[k].v=gcd(t[k&lt;&lt;1].v,t[k&lt;&lt;1|1].v);
+}
+int query(int k,int x,int y)
+{
+    int l=t[k].l,r=t[k].r;
+    if(x==l&amp;&amp;y==r)return t[k].v;
+    int mid=(l+r)&gt;&gt;1;
+    if(y&lt;=mid)return query(k&lt;&lt;1,x,y);
+    else if(x&gt;mid)return query(k&lt;&lt;1|1,x,y);
+    else return gcd(query(k&lt;&lt;1,x,mid),query(k&lt;&lt;1|1,mid+1,y));
+}
+int find(int x,int l,int L)
+{
+    int r=n,ans=0;
+    while(l&lt;=r)
+    {
+        int mid=(l+r)&gt;&gt;1;
+        if(query(1,L,mid)!=x)r=mid-1;
+        else ans=mid,l=mid+1;
+    }
+    return ans;
+}
+void solve(int x)
+{
+    int t=a[x],now=x;
+    while(1)
+    {
+        int last=now;
+        now=find(t,now,x);
+        if(ans[t])ans[t]+=now-last+1;
+        if(now==n)return;
+        now++;t=query(1,x,now);
+    }
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        a[i]=read();
+    build(1,1,n);
+    q=read();
+    for(int i=1;i&lt;=q;i++)
+        x[i]=read(),ans[x[i]]=1;
+    for(int i=1;i&lt;=n;i++)solve(i);
+    for(int i=1;i&lt;=q;i++)
+        printf(&quot;%I64d\n&quot;,ans[x[i]]-1);
+    return 0;
+}</code></pre></details><p>ST表</p><p>注意不要调用系统的log，会很慢</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstring&gt;
+#include&lt;map&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[20],Log[100005];
+int n,q;
+int a[100005],x[300005],f[100005][17];
+map&lt;int,ll&gt; ans;
+struct data{int l,r,v;}t[400005];
+int gcd(int x,int y)
+{
+    return y==0?x:gcd(y,x%y);
+}
+void pre()
+{
+    for(int i=1;i&lt;=n;i++)f[i][0]=a[i];
+    for(int i=1;i&lt;=16;i++)
+        for(int x=1;x&lt;=n;x++)
+            if(x+bin[i]-1&lt;=n)
+                f[x][i]=gcd(f[x][i-1],f[x+bin[i-1]][i-1]);
+            else break;
+}
+int query(int l,int r)
+{
+    int t=Log[r-l+1];
+    return gcd(f[l][t],f[r-bin[t]+1][t]);
+}
+int find(int x,int l,int L)
+{
+    int r=n,ans=0;
+    while(l&lt;=r)
+    {
+        int mid=(l+r)&gt;&gt;1;
+        if(query(L,mid)!=x)r=mid-1;
+        else ans=mid,l=mid+1;
+    }
+    return ans;
+}
+void solve(int x)
+{
+    int t=a[x],now=x;
+    while(1)
+    {
+        int last=now;
+        now=find(t,now,x);
+        if(ans[t])ans[t]+=now-last+1;
+        if(now==n)return;
+        now++;t=query(x,now);
+    }
+}
+int main()
+{
+    bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    n=read();
+    Log[0]=-1;for(int i=1;i&lt;=n;i++)Log[i]=Log[i&gt;&gt;1]+1;
+    for(int i=1;i&lt;=n;i++)
+        a[i]=read();
+    pre();
+    q=read();
+    for(int i=1;i&lt;=q;i++)
+        x[i]=read(),ans[x[i]]=1;
+    for(int i=1;i&lt;=n;i++)solve(i);
+    for(int i=1;i&lt;=q;i++)
+        printf(&quot;%I64d\n&quot;,ans[x[i]]-1);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-475" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2510」弱题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3392.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2510」弱题</h1><div class="muted">2014-06-06 · 题解 · 矩阵乘法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>f(i,j)表示前i次操作，标号增加j的概率</p><p>然后枚举每个标号，计算对其它标号的期望贡献</p><p>这个dp方程很好写0.0，由于操作次数很多，所以考虑矩阵乘法，矩阵乘法是n^3logk的</p><p>观察这个矩阵，它是一个循环矩阵，两个循环矩阵乘起来还是循环矩阵，所以所有的运算过程只要保留矩阵第一行即可</p><p>这样可以优化成n^2logk</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;vector&gt;
+#include&lt;iostream&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,K;
+int a[1005];
+double ans[1005];
+struct M{
+	double v[1005];
+	M(){
+		memset(v,0,sizeof(v));	
+	}
+	friend M operator*(M a,M b){
+		M c;
+		for(int i=0;i&lt;n;i++)
+			for(int k=0;k&lt;n;k++)
+				c.v[i]+=a.v[(i-k+n)%n]*b.v[k];
+		return c;
+	}
+	friend M operator^(M a,int b){
+		M ans;
+		ans.v[0]=1;
+		for(int i=b;i;i&gt;&gt;=1,a=a*a)
+			if(i&amp;1)ans=ans*a;	
+		return ans;
+	}
+}B;
+int main()
+{	
+	n=read();m=read();K=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();	
+	B.v[0]=(1.0-1.0/m);B.v[1]=1.0/m;
+	M C=B^K;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=0;j&lt;n;j++)
+		{
+			int t=i+j;
+			t%=n;if(!t)t=n;
+			ans[t]+=C.v[j]*a[i];
+		}
+	for(int i=1;i&lt;=n;i++)
+		printf(&quot;%.3lf\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-4490"><strong>will7101</strong>
+<small>2016-08-11 23:26</small><p>黄学长，最后可以直接把a矩阵乘以b矩阵，就是答案了...</p></div><div class="old" id="comment-1209"><strong>cyx</strong>
+<small>2014-12-21 17:45</small><p>为什么 我有些点 会出现0.0几的误差 求教</p><div class="old" id="comment-1211"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2014-12-21 22:03</small><p>不知道我没遇到这个问题</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3392" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,183 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF459 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-459.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF459</h1><div class="muted">2014-08-16 · Codeforces · 构造 · 模拟 · 递推与动规</div><p class="muted"><a href="https://codeforces.com/contest/459">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Pashmak and Garden <a class="problem" href="https://codeforces.com/contest/459/problem/A">原题 ↗</a></h2><small>2014-08-16 · 模拟</small><p>这。。。我不会告诉你们我wa了好多次</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;cstdlib&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;ll,int&gt;
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int x1,x2,y1,y2,t1=-inf,t2=-inf;
+int main()
+{
+    x1=read();y1=read();x2=read();y2=read();
+    if(x1!=x2)t1=abs(x1-x2);
+    if(y1!=y2)t2=abs(y1-y2);
+    if(t1!=t2&amp;&amp;t1!=-inf&amp;&amp;t2!=-inf){puts(&quot;-1&quot;);return 0;}
+    if(t1==-inf)
+    {
+        printf(&quot;%d %d &quot;,x1+t2,y1);
+        printf(&quot;%d %d\n&quot;,x2+t2,y2);
+    }
+    else if(t2==-inf)
+    {
+        printf(&quot;%d %d &quot;,x1,y1+t1);
+        printf(&quot;%d %d\n&quot;,x2,y2+t1);
+    }
+    else
+    {
+        printf(&quot;%d %d &quot;,x1,y2);
+        printf(&quot;%d %d\n&quot;,x2,y1);
+    }
+    return 0;
+}</code></pre></details><h2 id="b">B. Pashmak and Flowers <a class="problem" href="https://codeforces.com/contest/459/problem/B">原题 ↗</a></h2><small>2014-08-16 · 模拟</small><p>模拟T T</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;cstdlib&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;ll,int&gt;
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,mx,mn;
+int a[200005];
+ll ans,m1,m2;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    sort(a+1,a+n+1);
+    mn=a[1];mx=a[n];
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(a[i]==mx)m1++;
+        if(a[i]==mn)m2++;
+    }
+    ans=m1*m2;
+    if(mx==mn)ans=(ll)(n-1)*n/2;
+    printf(&quot;%d %I64d&quot;,mx-mn,ans);
+}</code></pre></details><h2 id="c">C. Pashmak and Buses <a class="problem" href="https://codeforces.com/contest/459/problem/C">原题 ↗</a></h2><small>2014-08-16 · 构造</small><p>直接上k进制</p><p>从1111开始枚举，然后1112。。。</p><p>吓尿了这种神题</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;ll,int&gt;
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,k,d;
+int a[1005][1005];
+int main()
+{
+    n=read();k=read();d=read();
+    ll tmp=1;
+	for(int i=1;i&lt;=d;i++)
+	{
+		tmp*=k;
+		if(tmp&gt;=n)break;
+	}
+	if(tmp&lt;n){puts(&quot;-1&quot;);return 0;}
+    for(int i=1;i&lt;=d;i++)a[i][1]=1;
+    for(int i=2;i&lt;=n;i++)
+    {
+        for(int j=1;j&lt;=d;j++)a[j][i]=a[j][i-1];
+        int j=d;
+        while(a[j][i]==k)j--;
+        a[j][i]++;
+        for(int q=j+1;q&lt;=n;q++)a[q][i]=1;
+    }
+    for(int i=1;i&lt;=d;i++)
+    {
+        for(int j=1;j&lt;=n;j++)printf(&quot;%d &quot;,a[i][j]);
+        puts(&quot;&quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="e">E. Pashmak and Graph <a class="problem" href="https://codeforces.com/contest/459/problem/E">原题 ↗</a></h2><small>2014-08-20 · 递推与动规</small><p>有向图，求经过的边权绝对上升的最长路径</p><p>将边排序后处理，注意有边权相同的边存在</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;map&gt;
+#include&lt;cstdlib&gt;
+#define inf 1000000000
+#define linf 90000000000LL
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,ans;
+int f[300005],g[300005];
+queue&lt;int&gt; q;
+struct edge{int u,v,w;}e[300005];
+bool operator&lt;(edge a,edge b)
+{
+	return a.w&lt;b.w;
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)
+		e[i].u=read(),e[i].v=read(),e[i].w=read();
+	sort(e+1,e+m+1);
+	int t=1;
+	for(int i=1;i&lt;=m;i++)
+	{
+		f[i]=g[e[i].u]+1;
+		if(e[i].w!=e[i+1].w)
+		{
+			for(int j=t;j&lt;=i;j++)
+				g[e[j].v]=max(g[e[j].v],f[j]);
+			t=i+1;
+		}
+		ans=max(ans,f[i]);
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-459" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

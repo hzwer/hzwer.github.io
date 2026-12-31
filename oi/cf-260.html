@@ -1,0 +1,287 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #158 (Div. 2) · CF260 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-260.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #158 (Div. 2) · CF260</h1><div class="muted">2015-06-09 · Codeforces · STL · 二分法 · 线段树 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/260">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Adding Digits <a class="problem" href="https://codeforces.com/contest/260/problem/A">原题 ↗</a></h2><p>模拟，每次可以根据当前模的结果，得出下一个添加的数字</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+bool flag;
+int a,b,n;
+int ans[100005];
+void dfs(int x,int k)
+{
+    if(flag)return;
+    if(x!=1&amp;&amp;k!=0)return;
+    if(x==n+1)
+    {
+        if(k==0)
+        {
+            flag=1;
+            printf(&quot;%d&quot;,a);
+            for(int i=1;i&lt;=n;i++)printf(&quot;%d&quot;,ans[i]);
+        }
+        return;
+    }
+    if(flag)return;
+    for(int i=0;i&lt;=9;i++)
+    {
+        ans[x]=i;
+        dfs(x+1,(k*10+i)%b);
+    }
+}
+int main()
+{
+    a=read();b=read();n=read();
+    dfs(1,a);
+    if(!flag)puts(&quot;-1&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. Ancient Prophesy <a class="problem" href="https://codeforces.com/contest/260/problem/B">原题 ↗</a></h2><p>在串中枚举一段，用map统计出现次数</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+char a[100005];
+int mp[3000][20][40],ans,pos;
+int day[]={0,31,28,31,30,31,30,31,31,30,31,30,31};
+void check(int l)
+{
+    string t=&quot;&quot;;
+    for(int i=0;i&lt;10;i++)
+        t+=a[i+l];
+    if(t[2]!=&#x27;-&#x27;||t[5]!=&#x27;-&#x27;)return;
+    int d,m,y;
+    for(int i=0;i&lt;10;i++)
+        if(i!=2&amp;&amp;i!=5&amp;&amp;t[i]==&#x27;-&#x27;)return;
+    for(int i=0;i&lt;10;i++)
+        t[i]=t[i]-&#x27;0&#x27;;
+    d=t[0]*10+t[1];
+    m=t[3]*10+t[4];
+    y=t[6]*1000+t[7]*100+t[8]*10+t[9];
+    if(y&lt;2013||y&gt;2015||m&gt;12||m&lt;1)return;
+    if(d&gt;day[m]||d&lt;1)return;
+    mp[y][m][d]++;
+    if(mp[y][m][d]&gt;ans)ans=mp[y][m][d],pos=l;
+}
+int main()
+{
+    scanf(&quot;%s&quot;,a+1);
+    int l=strlen(a+1);
+    for(int i=1;i+10-1&lt;=l;i++)
+        check(i);
+    for(int i=0;i&lt;10;i++)
+        printf(&quot;%c&quot;,a[pos+i]);
+    return 0;
+}</code></pre></details><h2 id="c">C. Balls and Boxes <a class="problem" href="https://codeforces.com/contest/260/problem/C">原题 ↗</a></h2><p>可以发现，拿来分的那个盒子现在的数量一定是最少的，于是模拟大法</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf (ll)1e60
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,m;
+ll a[100005],t=inf;
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read(),t=min(t,a[i]);
+    for(int i=1;i&lt;=n;i++)a[i]-=t;
+    ll s=n*t;
+    while(a[m])
+    {
+        a[m]--;
+        m--;s++;
+        if(m==0)m=n;
+    }
+    a[m]=s;
+    for(int i=1;i&lt;=n;i++)cout&lt;&lt;a[i]&lt;&lt;&#x27; &#x27;;
+    return 0;
+}</code></pre></details><h2 id="d">D. Black and White Tree <a class="problem" href="https://codeforces.com/contest/260/problem/D">原题 ↗</a></h2><p>将两色的结点排序后，依次贪心构造</p><p>构造方法很简单</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n;
+vector&lt;pa&gt; v[2];
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        int c=read(),s=read();
+        v[c].push_back(make_pair(s,i));
+    }
+    sort(v[0].begin(),v[0].end());
+    sort(v[1].begin(),v[1].end());
+    for(int i=0,j=0;i&lt;v[0].size()&amp;&amp;j&lt;v[1].size();)
+    {
+        int t=min(v[0][i].first,v[1][j].first);
+        printf(&quot;%d %d %d\n&quot;,v[0][i].second,v[1][j].second,t);
+        v[0][i].first-=t;v[1][j].first-=t;
+        if(v[0][i].first)j++;
+        else if(v[1][j].first)i++;
+        else if(i+1&lt;v[0].size())i++;
+        else j++;
+    }
+    return 0;
+}</code></pre></details><h2 id="e">E. Dividing Kingdom <a class="problem" href="https://codeforces.com/contest/260/problem/E">原题 ↗</a></h2><p>把点分别按横/纵坐标排序，枚举全排列，直接根据9个值得出直线的位置</p><p>然后用线段树check一下</p><p>线段树要支持查询左上角一个矩形内的点的个数</p><p>按x坐标建立线段树，每个结点放个vector存储结点的y坐标，查询时在对应x坐标的区间内二分</p><p>复杂度<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>9</mn><mo>&#x00021;</mo><mo>&#x0002A;</mo><mi>log</mi><msup><mrow><mi>n</mi></mrow><mn>2</mn></msup></mrow></math></p><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n;
+pair&lt;int,int&gt;p[100005],q[100005];
+vector&lt;int&gt;e,num(9);
+struct data{
+    int l,r;
+    vector&lt;int&gt;v;
+}t[400005];
+void build(int k,int l,int r,int x,int y)
+{
+    t[k].l=l;t[k].r=r;
+    int tmp=0,mid=(l+r)&gt;&gt;1;
+    for(int i=x;i&lt;=y;i++)
+    {
+        t[k].v.push_back(p[i].second);
+        if(p[i].first&lt;=e[mid])tmp=i;
+    }
+    sort(t[k].v.begin(),t[k].v.end());
+    if(l==r)return;
+    build(k&lt;&lt;1,l,mid,x,tmp);
+    build(k&lt;&lt;1|1,mid+1,r,tmp+1,y);
+}
+int query(int k,int x,int y)
+{
+    if(e[t[k].r]&lt;=x)return upper_bound(t[k].v.begin(),t[k].v.end(),y)-t[k].v.begin();
+    int tmp=query(k&lt;&lt;1,x,y);
+    if(e[t[k&lt;&lt;1|1].l]&lt;=x)tmp+=query(k&lt;&lt;1|1,x,y);
+    return tmp;
+}
+bool check()
+{
+    int a=num[0]+num[3]+num[6],b=a+num[1]+num[4]+num[7];
+    int x=p[a-1].first,xx=p[b-1].first;
+    if(p[a].first==x||p[b].first==xx)return 0;
+    int c=num[0]+num[1]+num[2],d=c+num[3]+num[4]+num[5];
+    int y=q[c-1].first,yy=q[d-1].first;
+    if(q[c].first==y||q[d].first==yy)return 0;
+    if(query(1,x,y)!=num[0])return 0;
+    if(query(1,xx,y)!=num[0]+num[1])return 0;
+    if(query(1,x,yy)!=num[0]+num[3])return 0;
+    if(query(1,xx,yy)!=num[0]+num[1]+num[3]+num[4])return 0;
+    printf(&quot;%lf %lf\n%lf %lf &quot;,x+0.5,xx+0.5,y+0.5,yy+0.5);
+    return 1;
+}
+int main()
+{
+    n=read();
+    for(int i=0;i&lt;n;i++)
+    {
+        int x=read(),y=read();
+        p[i]=make_pair(x,y);
+        q[i]=make_pair(y,x);
+        e.push_back(x);
+    }
+    sort(e.begin(),e.end());
+    e.erase(unique(e.begin(),e.end()),e.end());
+    sort(p,p+n);sort(q,q+n);
+    build(1,0,e.size()-1,0,n-1);
+    for(int i=0;i&lt;9;i++)num[i]=read();
+    sort(num.begin(),num.end());
+    do{
+        if(check())return 0;
+    }while(next_permutation(num.begin(),num.end()));
+    puts(&quot;-1&quot;);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-260" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

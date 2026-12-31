@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1058」[ZJOI2007] 报表统计 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4060.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1058」[ZJOI2007] 报表统计</h1><div class="muted">2014-08-14 · 题解 · STL</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>用stl来水真是再好不过了T T</p><p>对于每个位置，只需要知道第一个和最后一个元素，就可以用一个set维护差值最小值</p><p>对于全局再维护set，插入一个元素就找它的前驱后继差值插入堆</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define inf 1000000000
+using namespace std;
+int n,m;
+int st[500005],ed[500005];
+multiset&lt;int&gt; a,b;
+map&lt;int,int&gt; mp;
+priority_queue&lt;int,vector&lt;int&gt;,greater&lt;int&gt; &gt; q;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+void insert(int x)
+{
+    mp[x]++;
+    if(mp[x]==1)a.insert(x);
+}
+void push(int x)
+{
+    int l=*--b.lower_bound(x),r=*b.lower_bound(x);
+    q.push(min(x-l,r-x));
+    b.insert(x);
+}
+int main()
+{
+    n=read();m=read();
+    b.insert(inf);b.insert(-inf);
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x=read();
+        ed[i]=st[i]=x;
+        push(x);
+    }
+    for(int i=2;i&lt;=n;i++)insert(abs(st[i]-st[i-1]));
+    char ch[12];int p,x,t;
+    for(int i=1;i&lt;=m;i++)
+    {
+        scanf(&quot;%s&quot;,ch);
+        if(ch[0]==&#x27;I&#x27;)
+        {
+            p=read();x=read();
+            if(p!=n)
+			{
+				t=abs(ed[p]-st[p+1]);
+				mp[t]--;
+				if(!mp[t])a.erase(t);
+			}
+            insert(abs(ed[p]-x));
+            insert(abs(x-st[p+1]));
+            ed[p]=x;push(x);
+        }
+        else if(ch[4]==&#x27;S&#x27;)printf(&quot;%d\n&quot;,q.top());
+        else printf(&quot;%d\n&quot;,*a.begin());
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-8356"><strong>远山淡影</strong>
+<small>2019-07-12 08:34</small><p>大佬这个好像会T吧</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4060" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

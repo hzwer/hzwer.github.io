@@ -1,0 +1,402 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2304」[APIO2011] 寻路path · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3000.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2304」[APIO2011] 寻路path</h1><div class="muted">2014-08-05 · 题解 · dijkstra · spfa · 模拟 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>n^2的做法。。。bzoj数据太强了根本过不去。。。</p><p>暴力大概就是上下左右扫描乱找</p><details class="code"><summary>展开代码 · 167 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#define ll long long
+#define llinf 8000000000000000000LL
+#define inf 0x7fffffff
+#define p(i,j) (i-1)*4+j+2
+using namespace std;
+inline int read()
+{
+    char ch=getchar();
+    int f=1,x=0;
+    while(!(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;)){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+(ch-&#x27;0&#x27;);ch=getchar();}
+    return x*f;
+}
+int T,n,m,cnt;
+int xs,ys,xt,yt;
+int head[2000005],q[4000005];
+bool inq[4000005];
+ll dis[4000005];
+struct re{int x1,x2,y1,y2;}r[1005];
+struct edge{int to,next,v;}e[10000005];
+struct data{int x,y;}p[4000005];
+void ins(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;e[cnt].v=w;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,w);}
+int spfa()
+{
+    int t=0,w=1,now;
+    for(int i=1;i&lt;=m;i++)dis[i]=llinf;
+    dis[1]=0;inq[1]=1;q[0]=1;
+    while(t!=w)
+    {
+        now=q[t];t++;if(t==4000005)t=0;
+        for(int i=head[now];i;i=e[i].next)
+            if(e[i].v+dis[now]&lt;dis[e[i].to])
+            {
+                dis[e[i].to]=dis[now]+e[i].v;
+                if(!inq[e[i].to])
+                {
+                    inq[e[i].to]=1;
+                    q[w++]=e[i].to;
+                    if(w==4000005)w=0;
+                }
+            }
+        inq[now]=0;
+    }
+}
+void add(int x,int y){p[++m].x=x;p[m].y=y;}
+void find1(int x,int y,int k)
+{
+	int mn1=inf,mn2=inf;
+	int tmp1=-1,tmp2=-1;
+	for(int i=1;i&lt;=m;i++)
+	{
+	    if(p[i].y!=y||k==i)continue;
+	    if(p[i].x&lt;=x&amp;&amp;x-p[i].x&lt;mn1){tmp1=i;mn1=x-p[i].x;}
+	    if(p[i].x&gt;=x&amp;&amp;p[i].x-x&lt;mn2){tmp2=i;mn2=p[i].x-x;}
+    }
+    if(tmp1!=-1)insert(k,tmp1,mn1);if(tmp2!=-1)insert(k,tmp2,mn2);
+}
+void find2(int x,int y,int k)
+{
+	int mn1=inf,mn2=inf;
+	int tmp1=-1,tmp2=-1;
+	for(int i=1;i&lt;=m;i++)
+	{
+	    if(p[i].x!=x||k==i)continue;
+	    if(p[i].y&lt;=y&amp;&amp;y-p[i].y&lt;mn1){tmp1=i;mn1=y-p[i].y;}
+	    if(p[i].y&gt;=y&amp;&amp;p[i].y-y&lt;mn2){tmp2=i;mn2=p[i].y-y;}
+    }
+    if(tmp1!=-1)insert(k,tmp1,mn1);if(tmp2!=-1)insert(k,tmp2,mn2);
+}
+void build1(int x,int y,int mark)
+{
+     int mn=inf,tmp=-1;
+     for(int i=1;i&lt;=n;i++)
+        if(r[i].x1&lt;=x&amp;&amp;r[i].x2&gt;=x&amp;&amp;r[i].y1&gt;y&amp;&amp;r[i].y1-y&lt;mn)
+           mn=r[i].y1-y,tmp=i;
+     if(tmp!=-1)
+     {
+         add(x,r[tmp].y1);
+         insert(mark,m,mn);
+         find1(x,r[tmp].y1,m);
+     }
+}
+void build2(int x,int y,int mark)
+{
+     int mn=inf,tmp=-1;
+     for(int i=1;i&lt;=n;i++)
+        if(r[i].x1&lt;=x&amp;&amp;r[i].x2&gt;=x&amp;&amp;r[i].y2&lt;y&amp;&amp;y-r[i].y2&lt;mn)
+           mn=y-r[i].y2,tmp=i;
+     if(tmp!=-1)
+     {
+         add(x,r[tmp].y2);
+         insert(mark,m,mn);
+         find1(x,r[tmp].y2,m);
+     }
+}
+void build3(int x,int y,int mark)
+{
+     int mn=inf,tmp=-1;
+     for(int i=1;i&lt;=n;i++)
+        if(r[i].y1&lt;=y&amp;&amp;r[i].y2&gt;=y&amp;&amp;r[i].x1&gt;x&amp;&amp;r[i].x1-x&lt;mn)
+           mn=r[i].x1-x,tmp=i;
+     if(tmp!=-1)
+     {
+         add(r[tmp].x1,y);
+         insert(mark,m,mn);
+         find2(r[tmp].x1,y,m);
+     }
+}
+void build4(int x,int y,int mark)
+{
+     int mn=inf,tmp=-1;
+     for(int i=1;i&lt;=n;i++)
+        if(r[i].y1&lt;=y&amp;&amp;r[i].y2&gt;=y&amp;&amp;r[i].x2&lt;x&amp;&amp;x-r[i].x2&lt;mn)
+           mn=x-r[i].x2,tmp=i;
+     if(tmp!=-1)
+     {
+         add(r[tmp].x2,y);
+         insert(mark,m,mn);
+         find2(r[tmp].x2,y,m);
+     }
+}
+void build(int x)
+{
+     insert(p(x,1),p(x,2),r[x].x2-r[x].x1);
+     insert(p(x,1),p(x,3),r[x].y2-r[x].y1);
+     insert(p(x,4),p(x,3),r[x].x2-r[x].x1);
+     insert(p(x,2),p(x,4),r[x].y2-r[x].y1);
+     build2(r[x].x1,r[x].y1,p(x,1));build4(r[x].x1,r[x].y1,p(x,1));
+     build2(r[x].x2,r[x].y1,p(x,2));build3(r[x].x2,r[x].y1,p(x,2));
+     build1(r[x].x1,r[x].y2,p(x,3));build4(r[x].x1,r[x].y2,p(x,3));
+     build1(r[x].x2,r[x].y2,p(x,4));build3(r[x].x2,r[x].y2,p(x,4));
+}
+int main()
+{
+    T=read();
+    while(T--)
+    {
+         cnt=m=0;
+         memset(head,0,sizeof(head));
+         xs=read();ys=read();add(xs,ys);
+         xt=read();yt=read();add(xt,yt);
+         n=read();
+         for(int i=1;i&lt;=n;i++)
+         {
+             r[i].x1=read();r[i].y1=read();
+             r[i].x2=read();r[i].y2=read();
+             add(r[i].x1,r[i].y1);add(r[i].x2,r[i].y1);
+             add(r[i].x1,r[i].y2);add(r[i].x2,r[i].y2);
+         }
+         for(int i=1;i&lt;=n;i++)build(i);
+         build1(xs,ys,1);build2(xs,ys,1);build3(xs,ys,1);build4(xs,ys,1);
+         build1(xt,yt,2);build2(xt,yt,2);build3(xt,yt,2);build4(xt,yt,2);
+         find1(xs,ys,1);find2(xs,ys,1);
+         spfa();
+         if(dis[2]!=llinf)printf(&quot;%lld\n&quot;,dis[2]);
+         else printf(&quot;No Path\n&quot;);
+    }
+    return 0;
+}</code></pre></details><p>正解TMD我写了两遍用了n个小时T T</p><p>题解中只有几句话，简直了说起来似乎很简单，但是问题会比较多T T</p><p>例如这个新建的点是要上下延伸的，这我没有想到很好的办法，只能再对于每个xy坐标建个平衡树，每次把点放进去找相同x/y坐标的最近点</p><p>对于起点和终点的处理T T，如果当做矩形的话那么起点终点落在边或者角上是不好处理的</p><p>那么可以暴力找他们最近的矩形，类似上面一样连边，注意特判起点可以直接到终点的情况</p><p>然后最短路用dijkstra</p><p>记得vfk似乎说过这道题代码超过6k的都是弱菜，好吧我超过了</p><details class="code"><summary>展开代码 · 223 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#define ll long long 
+#define inf 2000000000
+#define llinf 8000000000000000000LL
+#define pa pair&lt;ll,int&gt;
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int xs,ys,xt,yt,st,ed;
+int n,s,T,cnt,sz;
+int mark[2005][2005],sx[20005],sy[20005];
+int x1[1005],ya[1005],x2[1005],y2[1005],d[2][2005],last[20005];
+bool vis[20005]; 
+ll dis[20005];
+set &lt;int&gt; x[2005],y[2005];
+struct edge{int to,next,v;}e[500005];
+struct ed1{int ya,y2,x;}a[2005];
+struct ed2{int x1,x2,y;}b[2005];
+struct seg{int l,r,tag,v;}t[8005];
+inline bool cp1(ed1 a,ed1 b){return a.x&lt;b.x;}
+inline bool cp2(ed1 a,ed1 b){return a.x&gt;b.x;}
+inline bool cp3(ed2 a,ed2 b){return a.y&lt;b.y;}
+inline bool cp4(ed2 a,ed2 b){return a.y&gt;b.y;}
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+int find(bool f,int x)
+{
+	int l=1,r=2*n+2;
+	while(l&lt;=r)
+	{
+		int mid=(l+r)&gt;&gt;1;
+		if(d[f][mid]==x)return mid;
+		else if(d[f][mid]&lt;x)l=mid+1;
+		else r=mid-1;
+	}
+}
+void build(int k,int l,int r)
+{
+	t[k].l=l;t[k].r=r;t[k].v=t[k].tag=0;
+	if(l==r)return;
+	int mid=(l+r)&gt;&gt;1;
+	build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+}
+void pushdown(int k)
+{
+	if(t[k].l==t[k].r||!t[k].tag)return;
+	int tag=t[k].tag;t[k].tag=0;
+	t[k&lt;&lt;1].tag=t[k&lt;&lt;1].v=tag;
+	t[k&lt;&lt;1|1].tag=t[k&lt;&lt;1|1].v=tag;
+}
+void modify(int k,int x,int y,int val)
+{
+	pushdown(k);int l=t[k].l,r=t[k].r;
+	if(l==x&amp;&amp;y==r){t[k].tag=t[k].v=val;return;}
+	int mid=(l+r)&gt;&gt;1;
+	if(y&lt;=mid)modify(k&lt;&lt;1,x,y,val);
+	else if(x&gt;mid)modify(k&lt;&lt;1|1,x,y,val);
+	else modify(k&lt;&lt;1,x,mid,val),modify(k&lt;&lt;1|1,mid+1,y,val);
+}
+int query(int k,int x)
+{
+	pushdown(k);int l=t[k].l,r=t[k].r;
+	if(l==r)return t[k].v;
+	int mid=(l+r)&gt;&gt;1;
+	if(x&lt;=mid)return query(k&lt;&lt;1,x);
+	else return query(k&lt;&lt;1|1,x);
+}
+inline int get(int a,int b)
+{
+	if(mark[a][b])return mark[a][b];
+	sz++;mark[a][b]=sz;
+	sx[sz]=a;sy[sz]=b;
+	return sz;
+}
+void add(int x1,int ya,int x2,int y2)
+{
+	if(x1==x2&amp;&amp;ya==y2)return;
+	int t1=get(x1,ya),t2=get(x2,y2);
+    insert(t1,t2,abs(d[0][x1]-d[0][x2]+d[1][ya]-d[1][y2]));
+}
+inline void spreadx(int a,int b)
+{
+	int r=*y[b].lower_bound(a);if(r==a)return;
+	int l=*--y[b].lower_bound(a);
+	if(l!=-inf)add(a,b,l,b);if(r!=inf)add(a,b,r,b);
+}
+inline void spready(int a,int b)
+{
+	int r=*x[a].lower_bound(b);if(r==b)return;
+	int l=*--x[a].lower_bound(b);
+	if(l!=-inf)add(a,b,a,l);if(r!=inf)add(a,b,a,r);
+}
+inline void put(int a,int b)
+{
+	x[a].insert(b);y[b].insert(a);
+}
+void solve(int a,int b,bool f)
+{
+	int mx=0,mn=inf;
+	if(!f&amp;&amp;xs==xt){if(yt&gt;ys)mn=yt;else mx=yt;}
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(x1[i]&gt;a||x2[i]&lt;a)continue;
+		if(ya[i]&gt;=b)mn=min(ya[i],mn);
+		if(y2[i]&lt;=b)mx=max(y2[i],mx);
+	}
+	if(mx)add(a,b,a,mx),spreadx(a,mx),put(a,mx);
+	if(mn!=inf)add(a,b,a,mn),spreadx(a,mn),put(a,mn);
+	mx=0,mn=inf;
+	if(!f&amp;&amp;ys==yt){if(xt&gt;xs)mn=xt;else mx=xt;}
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(ya[i]&gt;b||y2[i]&lt;b)continue;
+		if(x1[i]&gt;=a)mn=min(x1[i],mn);
+		if(x2[i]&lt;=a)mx=max(x2[i],mx);
+	}
+	if(mx)add(a,b,mx,b),spready(mx,b),put(mx,b);
+	if(mn!=inf)add(a,b,mn,b),spready(mn,b),put(mn,b);
+}
+void sol1()
+{
+	build(1,1,2*n+2);
+	for(int i=1;i&lt;=s;i++)
+	{
+		int ya=a[i].ya,y2=a[i].y2,x=a[i].x;
+		int t1=query(1,ya),t2=query(1,y2);
+		if(t1)add(x,ya,t1,ya),spready(t1,ya),put(t1,ya);
+		if(t2)add(x,y2,t2,y2),spready(t2,y2),put(t2,y2);
+		modify(1,ya,y2,x);
+	}
+}
+void sol2()
+{
+	build(1,1,2*n+2);
+	for(int i=1;i&lt;=s;i++)
+	{
+		int x1=b[i].x1,x2=b[i].x2,y=b[i].y;
+		int t1=query(1,x1),t2=query(1,x2);
+		if(t1)add(x1,y,x1,t1),spreadx(x1,t1),put(x1,t1);
+		if(t2)add(x2,y,x2,t2),spreadx(x2,t2),put(x2,t2);
+		modify(1,x1,x2,y);
+	}
+}
+void buildmap()
+{
+    sort(a+1,a+s+1,cp1);sol1();sort(a+1,a+s+1,cp2);sol1();
+	sort(b+1,b+s+1,cp3);sol2();sort(b+1,b+s+1,cp4);sol2();
+}
+void dijkstra()
+{	
+	priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt; q;
+	for(int i=1;i&lt;=sz;i++)dis[i]=llinf;
+	dis[st]=0;q.push(make_pair(0,st));
+	while(!q.empty())
+	{
+		int now=q.top().second;q.pop();
+		if(vis[now])continue;vis[now]=1;
+		for(int i=last[now];i;i=e[i].next)		
+			if(dis[now]+e[i].v&lt;dis[e[i].to])
+			{
+	   			dis[e[i].to]=dis[now]+e[i].v;
+	   			q.push(make_pair(dis[e[i].to],e[i].to));
+			}
+	}
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		for(int i=1;i&lt;=sz;i++)mark[sx[i]][sy[i]]=vis[i]=last[i]=0;
+		cnt=sz=s=0;
+		xs=read();ys=read();xt=read();yt=read();n=read();
+		for(int i=1;i&lt;=2*n+2;i++)
+		{
+			x[i].clear();x[i].insert(inf);x[i].insert(-inf);
+			y[i].clear();y[i].insert(inf);y[i].insert(-inf);
+		}
+		for(int i=1;i&lt;=n;i++)
+		{
+			x1[i]=d[0][2*i-1]=read();ya[i]=d[1][2*i-1]=read();
+			x2[i]=d[0][2*i]=read();y2[i]=d[1][2*i]=read();
+			if(x1[i]&gt;x2[i])swap(x1[i],x2[i]);
+			if(ya[i]&gt;y2[i])swap(ya[i],y2[i]);
+		}	
+		d[0][2*n+1]=xs;d[0][2*n+2]=xt;d[1][2*n+1]=ys;d[1][2*n+2]=yt;
+		sort(d[0]+1,d[0]+2*n+3);sort(d[1]+1,d[1]+2*n+3);
+		for(int i=1;i&lt;=n;i++)
+		{
+			x1[i]=find(0,x1[i]),x2[i]=find(0,x2[i]);
+			ya[i]=find(1,ya[i]),y2[i]=find(1,y2[i]);
+			++s;
+			b[s].y=ya[i];b[s].x1=x1[i];b[s].x2=x2[i];
+			a[s].x=x1[i];a[s].ya=ya[i];a[s].y2=y2[i];
+			++s;
+			b[s].y=y2[i];b[s].x1=x1[i];b[s].x2=x2[i];
+			a[s].x=x2[i];a[s].ya=ya[i];a[s].y2=y2[i];
+			put(x1[i],ya[i]);put(x2[i],y2[i]);
+			put(x1[i],y2[i]);put(x2[i],ya[i]);
+		}
+		buildmap();
+		xs=find(0,xs);xt=find(0,xt);ys=find(1,ys);yt=find(1,yt);
+		solve(xs,ys,0);solve(xt,yt,1);
+		st=mark[xs][ys];ed=mark[xt][yt];
+		if(!st||!ed){puts(&quot;No Path&quot;);continue;}
+		dijkstra();
+		if(dis[ed]!=llinf)printf(&quot;%lld\n&quot;,dis[ed]);
+		else puts(&quot;No Path&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3000" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

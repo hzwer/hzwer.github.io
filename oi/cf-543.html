@@ -1,0 +1,191 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #302 (Div. 1) · CF543 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-543.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #302 (Div. 1) · CF543</h1><div class="muted">2015-05-08 · Codeforces · 广度搜索 · 树形动规 · 递推与动规</div><p class="muted"><a href="https://codeforces.com/contest/543">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#d">D</a></div>
+<div class="prose"><p>本场血崩</p><h2 id="a">A. Writing Code <a class="problem" href="https://codeforces.com/contest/543/problem/A">原题 ↗</a></h2><p>显然的n^3 dp，滚动数组</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,b,mod;
+int a[505];
+int f[505][505],g[505][505];
+int main()
+{
+	n=read();m=read();b=read();mod=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	f[0][0]=1;
+	for(int i=0;i&lt;n;i++)
+	{
+		for(int j=0;j&lt;=m;j++)
+			for(int k=0;k&lt;=b;k++)
+				if(f[j][k])
+				{
+					if(k+a[i+1]&lt;=b)(f[j+1][k+a[i+1]]+=f[j][k])%=mod;
+					(g[j][k]+=f[j][k])%=mod;
+				}
+		for(int j=0;j&lt;=m;j++)
+			for(int k=0;k&lt;=b;k++)
+				f[j][k]=g[j][k],g[j][k]=0;
+	}
+	int ans=0;
+	for(int k=0;k&lt;=b;k++)
+		ans=(ans+f[m][k])%mod;
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><h2 id="b">B. Destroying Roads <a class="problem" href="https://codeforces.com/contest/543/problem/B">原题 ↗</a></h2><p>n个结点,m条边的无向图(边权全为1),问最多能删掉多少条边使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>500</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></p><p>题解</p><p>其实就是问，至少需要多少条边，才能使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p>如果这两条路径不相交，那么答案为dis(s1,t1)+dis(s2,t2)。</p><p>如果相交部分为(p1,p2)，答案为p1,p2的最短路，加上p1,p2到其它4个点的最短路。</p><p>预处理任意点对距离，枚举两条路径重叠部分。</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt;
+int last[3005],q[3005],dis[3005][3005];
+int s1,t1,l1,s2,t2,l2;
+bool vis[3005];
+struct edge{
+    int to,next;    
+}e[6005];
+void insert(int u,int v)
+{
+    e[++cnt]=(edge){v,last[u]};last[u]=cnt;
+    e[++cnt]=(edge){u,last[v]};last[v]=cnt;
+}
+void bfs(int x)
+{
+    memset(vis,0,sizeof(vis));
+    int head=0,tail=1;
+    q[0]=x;vis[x]=1;
+    while(head!=tail)
+    {
+        int now=q[head];head++;
+        for(int i=last[now];i;i=e[i].next)
+            if(!vis[e[i].to])
+            {
+                vis[e[i].to]=1;
+                dis[x][e[i].to]=dis[x][now]+1;
+                q[tail++]=e[i].to;
+            }
+    }
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read();
+        insert(u,v);
+    }
+    for(int i=1;i&lt;=n;i++)bfs(i);
+    s1=read();t1=read();l1=read();
+    s2=read();t2=read();l2=read();
+    if(dis[s1][t1]&gt;l1||dis[s2][t2]&gt;l2){puts(&quot;-1&quot;);return 0;}
+    int ans=dis[s1][t1]+dis[s2][t2];
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=n;j++)
+        {
+            if(dis[s1][i]+dis[i][j]+dis[j][t1]&lt;=l1&amp;&amp;dis[s2][i]+dis[i][j]+dis[j][t2]&lt;=l2)
+                ans=min(ans,dis[s1][i]+dis[s2][i]+dis[i][j]+dis[j][t1]+dis[j][t2]);
+            if(dis[s1][j]+dis[i][j]+dis[i][t1]&lt;=l1&amp;&amp;dis[s2][i]+dis[i][j]+dis[j][t2]&lt;=l2)
+                ans=min(ans,dis[s1][j]+dis[s2][i]+dis[i][j]+dis[i][t1]+dis[j][t2]);
+        }
+    printf(&quot;%d\n&quot;,m-ans);
+    return 0;
+}</code></pre></details><h2 id="d">D. Road Improvement <a class="problem" href="https://codeforces.com/contest/543/problem/D">原题 ↗</a></h2><p>两遍树形dp</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+vector&lt;int&gt;a[200005];
+ll f[200005],g[200005],s1[200005],s2[200005];
+void dp1(int x)
+{
+    f[x]=1;
+    for(int i=0;i&lt;a[x].size();i++)
+    {
+        int t=a[x][i];
+        dp1(t);
+        f[x]=f[x]*(f[t]+1)%mod;
+    }
+}
+void dp2(int x)
+{
+    s1[0]=1;s2[a[x].size()]=1;
+    for(int i=0;i&lt;a[x].size();i++)
+        s1[i+1]=s1[i]*(f[a[x][i]]+1)%mod;
+    if(a[x].size())
+        for(int i=a[x].size()-1;i&gt;=0;i--)
+            s2[i]=s2[i+1]*(f[a[x][i]]+1)%mod;
+    for(int i=0;i&lt;a[x].size();i++)
+    {
+        int t=a[x][i];
+        g[t]=g[x]*s1[i]%mod*s2[i+1]%mod;
+        g[t]=(g[t]+1)%mod;
+    }
+    for(int i=0;i&lt;a[x].size();i++)
+        dp2(a[x][i]);
+}
+int main()
+{
+    n=read();
+    for(int i=2;i&lt;=n;i++)
+    {
+        int p=read();
+        a[p].push_back(i);
+    }
+    g[1]=1;
+    dp1(1);dp2(1);
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%I64d &quot;,f[i]*g[i]%mod);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-2213"><strong>梁爽</strong>
+<small>2015-05-09 23:24</small><p>请问D题的两个dp是什么意思啊...</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-543" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

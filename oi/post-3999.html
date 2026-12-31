@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1269」[AHOI2006] 文本编辑器editor · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3999.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1269」[AHOI2006] 文本编辑器editor</h1><div class="muted">2014-08-02 · 题解 · STL</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>这个所谓的可持久化平衡树真是牛逼啊T T</p><p>ext/rope</p><p>zky:</p><p>由于rope的底层实现，insert，erase，get都是logn的</p><p>就是翻转不行，不是自己手写的打不了标记啊！！</p><p>怎么办？</p><p>答：同时维护一正一反两个rope……反转即交换两个子串……Orz……</p><p>区间循环位移？简单，拆成多个子串连起来就好了……</p><p>区间a变b b变c c变d …… z变a？ 呃……维护26个rope？</p><p>区间和？滚蛋，那是线段树的活</p><p>区间kth？sorry，与数值有关的操作rope一概不支持……</p><p>函数</p><p>功能</p><p>push_back(x)</p><p>在末尾添加x</p><p>insert(pos,x)</p><p>在pos插入x</p><p>erase(pos,x)</p><p>从pos开始删除x个</p><p>replace(pos,x)</p><p>从pos开始换成x</p><p>substr(pos,x)</p><p>提取pos开始x个</p><p>at(x)/[x]</p><p>访问第x个元素</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;ext/rope&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+using namespace __gnu_cxx;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,now,len;
+rope &lt;char&gt; a,b,tmp;
+char s[2000000],rs[2000000];
+int main()
+{
+	n=read();
+	int x;
+	while(n--)
+	{
+		scanf(&quot;%s&quot;,s);
+		switch(s[0])
+		{
+		case &#x27;M&#x27;:now=read();break;
+		case &#x27;P&#x27;:now--;break;
+		case &#x27;N&#x27;:now++;break;
+		case &#x27;G&#x27;:printf(&quot;%c\n&quot;,a[now]);break;
+		case &#x27;I&#x27;:
+		{
+			x=read();len=a.length();
+			for(int i=0;i&lt;x;i++)
+			{
+				s[i]=getchar();
+				while(s[i]==&#x27;\n&#x27;)
+					s[i]=getchar();
+				rs[x-i-1]=s[i];
+			}
+			rs[x]=s[x]=0;
+			a.insert(now,s);
+			b.insert(len-now,rs);
+			break;
+		}
+		case &#x27;D&#x27;:
+		{
+			x=read();len=a.length();
+			a.erase(now,x);
+			b.erase(len-now-x,x);
+			break;
+		}
+		case &#x27;R&#x27;:
+		{
+			x=read();len=a.length();
+			tmp=a.substr(now,x);
+			a=a.substr(0,now)+b.substr(len-now-x,x)+a.substr(now+x,len-now-x);
+			b=b.substr(0,len-now-x)+tmp+b.substr(len-now,now);
+			break;
+		}
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-5930"><strong>永不嵩手</strong>
+<small>2017-01-07 16:48</small><p>这样的区间翻转比O(N)还慢，数据强肯定会T</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3999" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

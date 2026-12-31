@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2005瑰丽华尔兹 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7397.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOI2005瑰丽华尔兹</h1><div class="muted">2015-06-29 · 题解 · 单调队列 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo></mrow></math>表示第i个区间（区间长设为L）后，钢琴处于<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo></mrow></math>的最大滑行距离</p><p>假如这个区间方向是向下，则<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi><mo>&#x0002C;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x02212;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mo>&#x0003E;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x02212;</mo><mi>L</mi><mo>&#x0003C;</mo><mo>&#x0003D;</mo><mi>j</mi><mo>&#x0003C;</mo><mo>&#x0003D;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>即这个区间的转移是一列一列的，每一列用一下单调队列优化dp即可</p><p>其余方向同理</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+char a[205][205];
+int f[205][205][205];
+int xx[]={0,-1,1,0,0},yy[]={0,0,0,-1,1};
+int q[205],pos[205],head,tail;
+int n,m,sx,sy,K,ans;
+void push(int now,int val,int x,int y)
+{
+	if(val==-inf)return;
+	while(val-now&gt;q[tail]&amp;&amp;head&lt;=tail)tail--;
+	q[++tail]=val-now;
+	pos[tail]=now;
+}
+void dp(int p,int x,int y,int d,int T)
+{
+	head=1;tail=0;int now=1;
+	while(x&lt;=n&amp;&amp;y&lt;=m&amp;&amp;x&gt;=1&amp;&amp;y&gt;=1)
+	{
+		if(a[x][y]==&#x27;x&#x27;)
+			head=1,tail=0;
+		else push(now,f[p-1][x][y],x,y);
+		while(now-pos[head]&gt;T&amp;&amp;head&lt;=tail)head++;
+		if(head&lt;=tail)
+			f[p][x][y]=q[head]+now;
+		else f[p][x][y]=-inf;
+		ans=max(ans,f[p][x][y]);
+		x+=xx[d];y+=yy[d];
+		now++;
+	}
+}
+int main()
+{
+	n=read();m=read();sx=read();sy=read();K=read();
+	for(int i=1;i&lt;=n;i++)
+		scanf(&quot;%s&quot;,a[i]+1);
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			f[0][i][j]=-inf;
+	f[0][sx][sy]=0;
+	for(int i=1;i&lt;=K;i++)
+	{
+		int x=read(),y=read(),d=read();
+		if(d==1)for(int j=1;j&lt;=m;j++)dp(i,n,j,d,y-x+1);
+		if(d==2)for(int j=1;j&lt;=m;j++)dp(i,1,j,d,y-x+1);
+		if(d==3)for(int j=1;j&lt;=n;j++)dp(i,j,m,d,y-x+1);
+		if(d==4)for(int j=1;j&lt;=n;j++)dp(i,j,1,d,y-x+1);				
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-7397" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

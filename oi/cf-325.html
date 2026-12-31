@@ -1,0 +1,332 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MemSQL start[c] up Round 1 · CF325 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-325.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>MemSQL start[c] up Round 1 · CF325</h1><div class="muted">2015-06-16 · Codeforces · STL · 二分法 · 并查集 · 深度搜索</div><p class="muted"><a href="https://codeforces.com/contest/325">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Square and Rectangles <a class="problem" href="https://codeforces.com/contest/325/problem/A">原题 ↗</a></h2><p>模拟题</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n;
+ll mx=-inf,nx=inf,my=-inf,ny=inf,tot;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        ll x1=read(),y1=read(),x2=read(),y2=read();
+        if(x1&gt;x2)swap(x1,x2);
+        if(y1&gt;y2)swap(y1,y2);
+        tot+=(x2-x1)*(y2-y1);
+        nx=min(nx,x1);
+        mx=max(mx,x2);
+        ny=min(ny,y1);
+        my=max(my,y2);
+    }
+    if(tot==(mx-nx)*(my-ny)&amp;&amp;(mx-nx)==(my-ny))puts(&quot;YES&quot;);
+    else puts(&quot;NO&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. Stadium and Games <a class="problem" href="https://codeforces.com/contest/325/problem/B">原题 ↗</a></h2><p>\[(2^k-1)m+m(m-1)/2=n\]</p><p>枚举k二分得出m</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+ll n;
+vector&lt;ll&gt;ans;
+ll check(ll t)
+{
+    ll l=1,r=sqrt(2*n);
+    if(t!=0)r=min(r,n/t);
+    while(l&lt;=r)
+    {
+        ll mid=(l+r)&gt;&gt;1;
+        if(mid*(mid-1)/2+mid*t&lt;n)l=mid+1;
+        else r=mid-1;
+    }
+    if(l*(l-1)/2+l*t==n)return l;
+    return 0;
+}
+int main()
+{
+    n=read();
+    for(int k=0;;k++)
+    {
+        ll t=(1LL&lt;&lt;k)-1;
+        if(t&gt;n)break;
+        ll tmp=check(t);
+        if(tmp&amp;&amp;(tmp&amp;1))ans.push_back(tmp*(t+1));
+    }
+    if(ans.size()==0)puts(&quot;-1&quot;);
+    else 
+    {
+        sort(ans.begin(),ans.end());
+        for(int i=0;i&lt;ans.size();i++)
+            cout&lt;&lt;ans[i]&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="c">C. Monsters and Diamonds <a class="problem" href="https://codeforces.com/contest/325/problem/C">原题 ↗</a></h2><p>此题比较恶心QAQ</p><p>求最短用个类似dijkstra的东西，如果一种u-&gt;{v}的转移所有mn[v]都确定了，把这个转移放进堆</p><p>或者是某个转移的代价被更新了</p><p>求最长用记忆化搜索，走出环就是inf</p><details class="code"><summary>展开代码 · 102 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ansmx 314000000 
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int m,n;
+int mn[100005],mx[100005];
+bool vis[100005],inq[100005];
+vector&lt;int&gt;u[100005],v[100005];
+priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt;q;
+struct data{
+    int id,w,r,sum;
+    vector&lt;int&gt;v;
+}p[100005];
+void dijkstra()
+{
+    memset(mn,127,sizeof(mn));
+    while(!q.empty())
+    {
+        int d=min(inf,q.top().first),x=q.top().second;q.pop();
+        if(d&lt;mn[x])
+        {           
+            for(int i=0;i&lt;v[x].size();i++)
+            {
+                int t=v[x][i];
+                if(mn[x]&gt;inf)p[t].r--,p[t].sum+=d;
+                else p[t].sum+=d-mn[x];
+                if(!p[t].r)q.push(make_pair(p[t].sum,p[t].id));
+                p[t].sum=min(p[t].sum,inf);
+            }
+            mn[x]=d;
+        }
+    }
+    for(int i=1;i&lt;=n;i++)
+        if(mn[i]&gt;inf)mn[i]=mx[i]=-1;
+}
+void dp(int x)
+{
+    if(vis[x]||inq[x])return;
+    vis[x]=inq[x]=1;
+    for(int i=0;i&lt;u[x].size();i++)
+    {
+        int t=u[x][i],sum=p[t].w;
+        for(int j=0;j&lt;p[t].v.size();j++)
+            if(mx[p[t].v[j]]==-1){sum=-1;break;}
+        if(sum==-1)continue;
+        for(int j=0;j&lt;p[t].v.size();j++)
+        {
+            int v=p[t].v[j];
+            dp(v);
+            if(inq[v]||mx[v]==inf){sum=inf;break;}
+            sum+=mx[v];
+        }
+        mx[x]=max(mx[x],sum);
+    }
+    inq[x]=0;
+}
+int main()
+{
+    m=read();n=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        p[i].id=read();u[p[i].id].push_back(i);
+        int x=read(),y;
+        for(int j=1;j&lt;=x;j++)
+        {
+            y=read();
+            if(y==-1)p[i].w++;
+            else 
+            {
+                p[i].r++;
+                p[i].v.push_back(y);v[y].push_back(i);
+            }
+        }
+        if(p[i].w==x)q.push(make_pair(p[i].w,p[i].id));
+        p[i].sum=p[i].w;
+    }
+    dijkstra();
+    for(int i=1;i&lt;=n;i++)
+        if(mx[i]!=-1&amp;&amp;!vis[i])dp(i);
+    for(int i=1;i&lt;=n;i++)
+        if(mx[i]==inf)mx[i]=-2;
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%d %d\n&quot;,min(mn[i],ansmx),min(mx[i],ansmx));
+    return 0;
+}</code></pre></details><h2 id="d">D. Reclamation <a class="problem" href="https://codeforces.com/contest/325/problem/D">原题 ↗</a></h2><p>把图扩展成r*2*c,   增加(i,j)时，同时增加(i,j+c),若(i,j)到(i,j+c)存在一条路经，就有一条环形障碍切断路径</p><p>操作用带撤销的并查集实现</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define p(x,y) 2*(x-1)*m+y
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,K,ans;
+int xx[]={1,1,1,-1,-1,-1,0,0},yy[]={1,-1,0,1,-1,0,1,-1};
+int mark[3005][6005];
+int fa[18000005],size[18000005];
+int u[25],v[25],top;
+int find(int x)
+{
+    return x==fa[x]?x:find(fa[x]);
+}
+void merge(int x,int y)
+{
+    if(x==y)return;
+    if(size[x]&gt;size[y])swap(x,y);
+    fa[x]=y;size[y]+=size[x];
+    u[++top]=x;v[top]=y;
+}
+void add(int x,int y)
+{
+    mark[x][y]=1;
+    for(int k=0;k&lt;8;k++)
+    {
+        int nx=x+xx[k],ny=y+yy[k];
+        if(ny&lt;1)ny=2*m;
+        if(ny&gt;2*m)ny=1;
+        if(mark[nx][ny])merge(find(p(x,y)),find(p(nx,ny)));
+    }
+}
+int main()
+{
+    n=read();m=read();K=read();
+    for(int i=1;i&lt;=2*n*m;i++)fa[i]=i;
+    for(int i=1;i&lt;=2*n*m;i++)size[i]=1;
+    while(K--)
+    {
+        int x=read(),y=read();
+        top=0;
+        add(x,y);add(x,y+m);
+        if(find(p(x,y))==find(p(x,y+m)))
+        {
+            mark[x][y]=mark[x][y+m]=0;
+            while(top)
+            {
+                fa[u[top]]=u[top];
+                size[v[top]]-=size[u[top]];
+                top--;
+            }
+        }
+        else ans++;
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="e">E. The Red Button <a class="problem" href="https://codeforces.com/contest/325/problem/E">原题 ↗</a></h2><p>orz wmd神犇的题解</p><p>http://blog.csdn.net/wmdcstdio/article/details/44587751</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int m,n;
+bool vis[100005];
+vector&lt;int&gt;ans;
+void dfs(int x)
+{
+    vis[x]=1;
+    if(!vis[2*x%n])
+        dfs(2*x%n);
+    if(!vis[(2*x+1)%n])
+        dfs((2*x+1)%n);
+    ans.push_back(x);
+}
+int main()
+{
+    n=read();
+    if(n&amp;1)
+        puts(&quot;-1&quot;);
+    else 
+    {
+        dfs(0);
+        for(int i=ans.size()-1;i&gt;=0;i--)
+            printf(&quot;%d &quot;,ans[i]);
+        puts(&quot;0&quot;);
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-2533"><strong>De℃,.: )</strong>
+<small>2015-06-16 13:19</small><p>首页上一个大大的公式感觉好怪……</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-325" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

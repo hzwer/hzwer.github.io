@@ -1,0 +1,200 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1033」[ZJOI2008] 杀蚂蚁antbuster · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2738.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1033」[ZJOI2008] 杀蚂蚁antbuster</h1><div class="muted">2014-04-21 · 题解 · 模拟</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>由于开了O2优化，在bzoj交此题应该尽量避免使用double</p><p>否则可能出现本机通过但是bzoj过不了</p><p>lydsy的管理员回复邮件还是很快的23333，原来的样例没有第一行TAT</p><p>写这个真是作死。。</p><p>lwh：一脚踩下去死了一半蚂蚁，后来发现剩下的蚂蚁要要一只只用手抓，后来发现看不见蚂蚁了（这就是做这题的过程）</p><details class="code"><summary>展开代码 · 187 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,m,s,tur_d,r,T,born;
+int in[11][11];
+int xx[4]={0,1,0,-1},yy[4]={1,0,-1,0};
+bool getcake,mp[11][11];
+struct tur{int x,y;}tur[31];
+struct ant{int lev,hp,age,x,y,lx,ly,mx;bool live,cake;}a[11];
+struct point{int x,y;};
+struct line{point a,b;}l;
+point sub(point a,point b){point t;t.x=a.x-b.x;t.y=a.y-b.y;return t;}
+int cmul(point a,point b){return a.x*b.y-a.y*b.x;}
+int turn(point a,point b,point c){return cmul(sub(b,a),sub(c,a));}
+int sqr(int x){return x*x;}
+double caldis(int x1,int y1,int x2,int y2)
+{return sqrt(sqr(x1-x2)+sqr(y1-y2));}
+int cdis(int x,int y)
+{return sqr(tur[x].x-a[y].x)+sqr(tur[x].y-a[y].y);}
+double getdis(int x,int y)
+{return sqrt(cdis(x,y));}
+bool cmp(ant a,ant b){return a.age&gt;b.age;}
+void bornint(int k)
+{
+    int l=born/6+1;
+    a[k].lev=l;
+    a[k].hp=a[k].mx=int(4*pow(1.1,l));
+    a[k].age=0;a[k].live=1;
+    a[k].x=a[k].y=a[k].lx=a[k].ly=0;
+    mp[0][0]=1;
+    born++;
+}
+bool jud(int x,int y,int lx,int ly)
+{
+   if(mp[x][y]||x&lt;0||y&lt;0||x&gt;n||y&gt;m)return 0;
+   if(x==lx&amp;&amp;y==ly)return 0;
+   return 1;
+}
+void move(int k,int dir)
+{
+    int x=a[k].x,y=a[k].y;
+    if(dir==-1){a[k].lx=x;a[k].ly=y;return;}
+    int nowx=x+xx[dir],nowy=y+yy[dir];
+    mp[x][y]=0;mp[nowx][nowy]=1;
+    a[k].lx=x;a[k].ly=y;a[k].x=nowx;a[k].y=nowy;
+}
+void spmove(int k,int dir)
+{
+    int x=a[k].x,y=a[k].y,lx=a[k].lx,ly=a[k].ly;
+    for(int i=(dir-1+4)%4;;i=(i-1+4)%4)
+    {
+        int nowx=x+xx[i],nowy=y+yy[i];
+        if(jud(nowx,nowy,lx,ly))
+           {move(k,i);return;}
+    }
+}
+void premove(int k)
+{
+    int x=a[k].x,y=a[k].y,lx=a[k].lx,ly=a[k].ly;
+    int mx=-0x7fffffff,dir=-1;
+    for(int i=0;i&lt;4;i++)
+    {
+       int nowx=x+xx[i],nowy=y+yy[i];
+       if(jud(nowx,nowy,lx,ly)&amp;&amp;mx&lt;in[nowx][nowy])
+          mx=in[nowx][nowy];
+    }
+    for(int i=0;i&lt;4;i++)
+    {
+       int nowx=x+xx[i],nowy=y+yy[i];
+       if(jud(nowx,nowy,lx,ly)&amp;&amp;(mx==in[nowx][nowy])){dir=i;break;}
+    }
+    if((a[k].age+1)%5!=0||dir==-1)move(k,dir);
+    else spmove(k,dir);
+}
+bool cross(int x,int y)
+{
+    double d=caldis(l.a.x,l.a.y,l.b.x,l.b.y);
+    if(x==l.a.x&amp;&amp;y==l.a.y||x==l.b.x&amp;&amp;y==l.b.y)return 1;
+    int x1=min(l.a.x,l.b.x),x2=max(l.a.x,l.b.x);
+    int y1=min(l.a.y,l.b.y),y2=max(l.a.y,l.b.y);
+    if(x&lt;x1||x&gt;x2|y&lt;y1||y&gt;y2)return 0;
+    point p;p.x=x;p.y=y;
+    if(fabs(turn(l.a,l.b,p))/d&lt;=0.5)return 1;
+    return 0;
+}
+void attack(int k)
+{
+    int tmp=-1,dis=0x7fffffff;
+    for(int i=1;i&lt;=6;i++)if(a[i].live)
+    {
+        int d=cdis(k,i);
+        if(d&lt;=r*r)
+        { 
+            if(a[i].cake)tmp=i;
+            else if(!a[tmp].cake&amp;&amp;d&lt;dis)
+            {dis=d;tmp=i;}
+        }
+    }
+    if(tmp==-1)return;
+    l.a.x=tur[k].x;l.a.y=tur[k].y;
+    l.b.x=a[tmp].x;l.b.y=a[tmp].y;
+    for(int i=1;i&lt;=6;i++)
+       if(a[i].live)
+       {
+           if(cross(a[i].x,a[i].y))
+               a[i].hp-=tur_d;
+       }
+}
+bool solve(int t)
+{
+    if(!mp[0][0])
+       for(int i=1;i&lt;=6;i++)
+          if(!a[i].live)
+             {bornint(i);break;}
+    sort(a+1,a+7,cmp);
+    for(int i=1;i&lt;=6;i++)if(a[i].live)
+       {
+           int x=a[i].x,y=a[i].y;
+           if(a[i].cake)in[x][y]+=5;
+           else in[x][y]+=2;
+       }
+    for(int i=1;i&lt;=6;i++)if(a[i].live)
+       premove(i);
+    if(!getcake)
+       for(int i=1;i&lt;=6;i++)if(a[i].live)
+              if(a[i].x==n&amp;&amp;a[i].y==m)
+              {
+                 a[i].cake=1;
+                 getcake=1;
+                 a[i].hp=min(a[i].mx,a[i].hp+a[i].mx/2);
+              }
+    for(int i=1;i&lt;=s;i++)attack(i);
+    for(int i=1;i&lt;=6;i++)if(a[i].live)
+          if(a[i].hp&lt;0)
+          {
+              mp[a[i].x][a[i].y]=0;
+              a[i].live=0;
+              if(a[i].cake)a[i].cake=getcake=0;
+          }
+    if(getcake)
+       for(int i=1;i&lt;=6;i++)if(a[i].live)
+          if(a[i].x==0&amp;&amp;a[i].y==0&amp;&amp;a[i].cake)return 1;
+    for(int i=0;i&lt;=n;i++)
+       for(int j=0;j&lt;=m;j++)
+          if(in[i][j]&gt;0)in[i][j]--;
+    for(int i=1;i&lt;=6;i++)if(a[i].live)
+          a[i].age++;
+    return 0;
+}
+void ini()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    scanf(&quot;%d%d%d&quot;,&amp;s,&amp;tur_d,&amp;r);
+    for(int i=1;i&lt;=s;i++)
+    {
+       scanf(&quot;%d%d&quot;,&amp;tur[i].x,&amp;tur[i].y);
+       mp[tur[i].x][tur[i].y]=1;
+    }
+    scanf(&quot;%d&quot;,&amp;T);
+}
+void print()
+{
+    int cot=0;
+    sort(a+1,a+7,cmp);
+    for(int i=1;i&lt;=6;i++)if(a[i].live)cot++;
+    printf(&quot;%d\n&quot;,cot);
+    for(int i=1;i&lt;=6;i++)
+       if(a[i].live)
+          printf(&quot;%d %d %d %d %d\n&quot;,a[i].age,a[i].lev,a[i].hp,a[i].x,a[i].y);
+    } 
+int main()
+{
+    ini();
+    for(int i=1;i&lt;=T;i++)
+        if(solve(i))
+        {
+            printf(&quot;Game over after %d seconds\n&quot;,i);
+            print();
+            return 0;
+        }
+    printf(&quot;The game is going on\n&quot;);
+    print(); 
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2738" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

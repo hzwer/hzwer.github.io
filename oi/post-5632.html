@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1954」Pku3764 The xor - longest Path · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5632.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1954」Pku3764 The xor - longest Path</h1><div class="muted">2014-12-16 · 题解 · 字典树 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>求出根到每个结点的边权异或和</p><p>问题转换为任选两点，异或和最大</p><p>trie的经典？应用</p><p>在trie上从插入所有权值，再查询每个权值。。。（从高位到低位）</p><p>查询x的时候，每一位尽量走与x该位不同的结点</p><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define ll long long 
+#define inf 2000000000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[35];
+int n,ans,cnt;
+int val[100005],last[100005];
+struct edge{
+	int to,next,v;
+}e[200005];
+struct trie{
+	int cnt;
+	int ch[3000005][2];
+	void insert(int x){
+		int now=0;
+		for(int i=30;i&gt;=0;i--)
+		{
+			int t=x&amp;bin[i];t&gt;&gt;=i;
+			if(!ch[now][t])ch[now][t]=++cnt;
+			now=ch[now][t];
+		}
+	}
+	void query(int x){
+		int tmp=0,now=0;
+		for(int i=30;i&gt;=0;i--)
+		{
+			int t=x&amp;bin[i];t&gt;&gt;=i;
+			if(ch[now][t^1])now=ch[now][t^1],tmp+=bin[i];
+			else now=ch[now][t];
+		}
+		ans=max(tmp,ans);
+	}
+}trie;
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void dfs(int x,int fa)
+{
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa)
+		{
+			val[e[i].to]=val[x]^e[i].v;
+			dfs(e[i].to,x);
+		}
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;=30;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read(),w=read();
+		insert(u,v,w);
+	}
+	dfs(1,0);
+	for(int i=1;i&lt;=n;i++)
+		trie.insert(val[i]);
+	for(int i=1;i&lt;=n;i++)
+		trie.query(val[i]);
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5632" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

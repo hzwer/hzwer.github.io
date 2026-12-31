@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2242」[SDOI2011] 计算器 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5878.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2242」[SDOI2011] 计算器</h1><div class="muted">2014-12-29 · 题解 · BSGS</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>sdoi计算器也顺便解决一下</p><p>第一问快速幂</p><p>第二问exgcd</p><p>第三问BSGS，好麻烦我就先略</p><p>为啥叫baby step giant step，我其实不是很懂</p><p>卓神说这是meet in the middle的一种运用</p><p>求<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>y</mi><mi>x</mi></msup><mo>&#x0003D;</mo><mi>z</mi><mo stretchy="false">&#x00028;</mo><mi>m</mi><mi>o</mi><mi>d</mi><mtext>&#x000A0;</mtext><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></math>设<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi><mo>&#x0003D;</mo><mi>k</mi><mi>m</mi><mo>&#x0002B;</mo><mi>i</mi></mrow></math>\[y^{km}*y^i\equiv z\]<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>y</mi><mi>i</mi></msup><mo>&#x02261;</mo><mi>z</mi><mo>&#x0002A;</mo><mi>i</mi><mi>n</mi><mi>e</mi><mo stretchy="false">&#x00028;</mo><msup><mi>y</mi><mrow><mi>k</mi><mi>m</mi></mrow></msup><mo stretchy="false">&#x00029;</mo></mrow></math>(逆元)</p><p>用费马小定理显然可得<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mi>n</mi><mi>e</mi><mo stretchy="false">&#x00028;</mo><msup><mi>y</mi><mi>m</mi></msup><mo stretchy="false">&#x00029;</mo><mo>&#x02261;</mo><msup><mi>y</mi><mrow><mi>p</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x02212;</mo><mi>m</mi></mrow></msup></mrow></math>设其为T</p><p>\[ine(y^{km})\equiv ine(y^{(k-1)m})*T\]</p><p>把\[y^i(0&lt;=i&lt;=m)\]放入hash或者map</p><p>然后枚举k，查询\[z*ine(y^{km})\]</p><p>显然m取<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mi>p</mi></msqrt></mrow></math>复杂度比较优秀。。</p><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;map&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int T,K;
+int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int gcd(int a,int b)
+{
+	return b==0?a:gcd(b,a%b);
+}
+void exgcd(int a,int b,int &amp;x,int &amp;y)
+{
+	if(b==0){x=1,y=0;return;}
+	exgcd(b,a%b,x,y);
+	int t=x;x=y;y=t-a/b*y;
+}
+int solve1(ll y,int z,int p)
+{
+	y%=p;
+	ll ans=1;
+	for(int i=z;i;i&gt;&gt;=1,y=y*y%p)
+		if(i&amp;1)ans=ans*y%p;
+	return ans;
+}
+void solve2(int y,int z,int p)
+{
+	p=-p;
+	int t=gcd(y,p);
+	if(z%t){puts(&quot;Orz, I cannot find x!&quot;);return;}
+	y/=t;z/=t;p/=t;
+	int a,b;exgcd(y,p,a,b);
+	a=(ll)a*z%p;
+	while(a&lt;0)a+=p;
+	printf(&quot;%d\n&quot;,a);
+}
+map&lt;int,int&gt; mp;
+void solve3(int y,int z,int p)
+{
+	y%=p;
+	if(!y&amp;&amp;!z){puts(&quot;1&quot;);return;}
+	if(!y){puts(&quot;Orz, I cannot find x!&quot;);return;}
+	mp.clear();
+	ll m=ceil(sqrt(p)),t=1;
+	mp[1]=m+1;
+	for(ll i=1;i&lt;m;i++)
+	{
+		t=t*y%p;
+		if(!mp[t])mp[t]=i;
+	}
+	ll tmp=solve1(y,p-m-1,p),ine=1;
+	for(ll k=0;k&lt;m;k++)
+	{
+		int i=mp[z*ine%p];
+		if(i)
+		{
+			if(i==m+1)i=0;
+			printf(&quot;%lld\n&quot;,k*m+i);
+			return;
+		}
+		ine=ine*tmp%p;
+	}
+	puts(&quot;Orz, I cannot find x!&quot;);
+}
+int main()
+{
+	T=read();K=read();
+	while(T--)
+	{
+		int y=read(),z=read(),p=read();
+		if(K==1)printf(&quot;%d\n&quot;,solve1(y,z,p));
+		else if(K==2)solve2(y,z,p);
+		else solve3(y,z,p);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-5444"><strong>dream</strong>
+<small>2016-11-08 21:22</small><p>这份代码我卡掉了 
+1 3
+1 1 2</p></div><div class="old" id="comment-3980"><strong>yanQval</strong>
+<small>2016-04-06 22:11</small><p>为什么p要取成负数</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5878" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

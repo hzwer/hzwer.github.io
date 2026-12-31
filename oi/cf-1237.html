@@ -1,0 +1,297 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Global Round 5 · CF1237 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-1237.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Global Round 5 · CF1237</h1><div class="muted">2019-10-19 · Codeforces · 二分法 · 线段树 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/1237">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c2">C2</a><a href="#d">D</a></div>
+<div class="prose"><h2 id="a">A. Balanced Rating Changes <a class="problem" href="https://codeforces.com/contest/1237/problem/A">原题 ↗</a></h2><p>先把所有奇数除二下取整，再任选一些加一</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, sum;
+int even[20005], a[20005], b[20005];
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+    {
+        a[i] = read();
+        if(a[i] % 2 == 0)
+        {
+            even[i] = 1;
+            b[i] = a[i] / 2;
+        }
+        else if(a[i] &gt; 0)
+            b[i] = a[i] / 2;
+        else
+            b[i] = - ((-a[i]) / 2) - 1;
+        sum += b[i];
+    }
+    int k = -sum;
+    for(int i = 1; i &lt;= n; i++)
+        if(!even[i] &amp;&amp; k &gt; 0)
+        {
+            b[i]++;
+            k--;
+        }
+    for(int i = 1; i &lt;= n; i++)
+        printf(&quot;%d\n&quot;, b[i]);
+    return 0;
+}</code></pre></details><h2 id="b">B. Balanced Tunnel <a class="problem" href="https://codeforces.com/contest/1237/problem/B">原题 ↗</a></h2><p>按进入顺序排序，依次考虑，维护出站顺序的最大值</p><p>直观理解就是，比一辆车先进站的，如果在它之后出站，它肯定插队了</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, ans;
+struct data{
+    int x, y;
+}a[100005];
+bool cmp(data a, data b)
+{
+    return a.x &lt; b.x;
+}
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+    {
+        int t = read();
+        a[t].x = i;
+    }
+    for(int i = 1; i &lt;= n; i++)
+    {
+        int t = read();
+        a[t].y = i;
+    }
+    sort(a + 1, a + n + 1, cmp);
+    int mx = 1;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        if(a[i].y &lt; mx)
+            ans++;
+        mx = max(mx, a[i].y);        
+    }
+    printf(&quot;%d\n&quot;, ans);
+    return 0;
+}</code></pre></details><h2 id="c2">C2. Balanced Removals (Harder) <a class="problem" href="https://codeforces.com/contest/1237/problem/C2">原题 ↗</a></h2><p>先考虑二维情况，按 x，y 排序，可以把所有点看成一列一列的点，先再每一列上两两配对。这样每一列最多剩下一个，再把相邻列配对即可。</p><p>三维情况先按 z 排序，每个平面按二维做法做完以后最多剩一个点，再把相邻列配对即可。</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+struct data{
+    int x, y, z, id, vis;
+}a[50005];
+bool cmp(data a, data b)
+{
+    if(a.z != b.z)
+        return a.z &lt; b.z;
+    if(a.x != b.x)
+        return a.x &lt; b.x;
+    return a.y &lt; b.y;
+}
+void solve(int x, int y)
+{
+    for(int i = x; i &lt;= y; i++)
+        if(a[i].x == a[i + 1].x &amp;&amp; i + 1 &lt;= y &amp;&amp; !a[i].vis)
+        {
+            a[i].vis = a[i + 1].vis = 1;
+            printf(&quot;%d %d\n&quot;, a[i].id, a[i + 1].id);
+        }
+    int last = 0;
+    for(int i = x; i &lt;= y; i++)
+        if(!a[i].vis)
+        {
+            if(!last)last = i;
+            else
+            {
+                printf(&quot;%d %d\n&quot;, a[i].id, a[last].id);
+                a[i].vis = a[last].vis = 1;
+                last = 0;
+            }
+        }
+}
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+    {        
+        a[i].x = read(), a[i].y = read(), a[i].z = read();
+        a[i].id = i;
+    }
+    sort(a + 1, a + n + 1, cmp);
+    for(int i = 1, j = 0; i &lt;= n; i = j)
+    {
+        j = i;
+        while(a[j].z == a[i].z &amp;&amp; j &lt;= n)j++;
+        solve(i, j - 1);
+    }
+    int last = 0;
+    for(int i = 1; i &lt;= n; i++)
+        if(!a[i].vis)
+        {
+            if(!last)last = i;
+            else
+            {
+                printf(&quot;%d %d\n&quot;, a[i].id, a[last].id);
+                a[i].vis = a[last].vis = 1;
+                last = 0;
+            }
+        }
+    return 0;
+}</code></pre></details><h2 id="d">D. Balanced Playlist <a class="problem" href="https://codeforces.com/contest/1237/problem/D">原题 ↗</a></h2><p>先用数据结构（线段树或单调栈），处理出每一个 track_x，预处理往后小于其 1 / 2 的 track 是哪个，记为 b_x</p><p>再对于每个 track 为左端点，找一个右端点，满足这个区间的 b 的最小值在这个区间内</p><p>这两步我都是用二分线段树实现的</p><p>由于题目中是一个环，从一个曲子出发，答案最多是 2n，所以把序列复制三遍维护</p><details class="code"><summary>展开代码 · 98 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[300005], b[300005];
+int mn[1200005], mx[1200005], l[1200005], r[1200005];
+void build(int k, int x, int y)
+{
+    int mid = (x + y) &gt;&gt; 1;
+    l[k] = x; r[k] = y;
+    if(x == y)
+    {
+        mn[k] = mx[k] = a[x];
+        return;
+    }
+    build(k &lt;&lt; 1, x, mid);
+    build(k &lt;&lt; 1 | 1, mid + 1, y);
+    mn[k] = min(mn[k &lt;&lt; 1], mn[k &lt;&lt; 1 | 1]);
+    mx[k] = max(mx[k &lt;&lt; 1], mx[k &lt;&lt; 1 | 1]);
+}
+int querymn(int k, int x, int y)
+{    
+    int L = l[k], R = r[k], mid = (L + R) &gt;&gt; 1;
+    if(L == x &amp;&amp; y == R)
+        return mn[k];
+    int ans = inf;
+    if(x &lt;= mid)
+        ans = min(ans, querymn(k &lt;&lt; 1, x, min(y, mid)));
+    if(y &gt; mid)
+        ans = min(ans, querymn(k &lt;&lt; 1 | 1, max(mid + 1, x), y));
+    return ans;
+}
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+        a[i] = a[i + n] = a[i + n + n] = read();    
+    build(1, 1, 3 * n);
+    for(int i = 1; i &lt;= 3 * n; i++)
+    {
+        int l = i, r = 3 * n, ans = inf;
+        while(l &lt;= r)
+        {
+            int mid = (l + r) &gt;&gt; 1;
+            int t = querymn(1, i, mid);
+            if(t &lt;= (a[i] - 1) / 2)
+            {
+                ans = mid;
+                r = mid - 1;
+            }
+            else l = mid + 1;                
+        }
+        b[i] = ans;
+    }    
+    for(int i = 1; i &lt;= 3 * n; i++)
+    {
+        a[i] = b[i];
+    }
+    build(1, 1, 3 * n);
+    for(int i = 1; i &lt;= n; i++)
+    {
+        int l = i, r = i + 2 * n, ans = -1;
+        while(l &lt;= r)
+        {
+            int mid = (l + r) &gt;&gt; 1;
+            int t = querymn(1, i, mid);
+            if(t &lt;= mid)
+            {
+                ans = mid;
+                r = mid - 1;
+            }
+            else l = mid + 1;                
+        }
+        // cout &lt;&lt; ans &lt;&lt; endl;
+        if(ans != -1)printf(&quot;%d &quot;, ans - i);
+        else printf(&quot;-1 &quot;);
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-1237" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,184 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOI考前欢乐赛」[BZOJ3648] 小奇泛舟 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6094.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOI考前欢乐赛」[BZOJ3648] 小奇泛舟</h1><div class="muted">2016-06-26 · 题解 · 树状数组 · 点分治</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>点分治练习 by hzwer</p><p>先把环拿掉剩下若干棵树，每棵树统计一下答案</p><p>即先用点分治处理一下每棵树内的路径</p><p>大概有快排和树状数组俩种做法</p><p>还要统计经过环的路径，那么我们沿着顺时针方向扫两圈，其实就是断开成链，复制一倍，记环的大小为C，现在变成一条场2C的链上面长了一些树</p><p>同样也可以用个树状数组，统计到第x棵子树，删去根距离与x超过C的树的信息，对x的每个结点t统计一次答案，即在树状数组中查询&gt;=K-t的路径数，加入x的信息</p><p>对于一棵树的信息全部加上一个值，即随着从x-&gt;x+1，前面的树要多算一个x与x+1的链长，记录个delta，之后的每个值减去delta，查询时加上delta即可</p><p>当然树状数组换成平衡树线段树可以但是毕竟树状数组代码量比较小</p><details class="code"><summary>展开代码 · 162 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n,m,K,cnt,C;
+int rt,sum,tot,top,delta;
+int last[100005];
+int f[100005],size[100005],dis[100005];
+int q[100005],t[300005],cir[200005];
+bool inq[100005],vis[100005];
+struct edge{
+	int to,next;
+	}e[200005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+int query(int x)
+{
+	if(x&lt;1)return 0;
+	int tmp=0;
+	for(int i=x;i;i-=i&amp;-i)tmp+=t[i];
+	return tmp;
+}
+void add(int x,int val)
+{
+	tot+=val;
+	for(int i=x;i&lt;=2*C+n;i+=i&amp;-i)t[i]+=val;
+}
+void getrt(int x,int fa)
+{
+	f[x]=0;size[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa&amp;&amp;!vis[e[i].to])
+		{
+			getrt(e[i].to,x);
+			size[x]+=size[e[i].to];
+			f[x]=max(f[x],size[e[i].to]);
+		}
+	f[x]=max(f[x],sum-size[x]);
+	if(f[x]&lt;f[rt])rt=x;
+}
+void dfs(int x,int fa)
+{
+    q[++top]=dis[x];
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to]&amp;&amp;e[i].to!=fa)
+		{
+			dis[e[i].to]=dis[x]+1;
+			dfs(e[i].to,x);
+		}
+}
+void solve(int x)
+{
+	vis[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			dis[e[i].to]=1;
+			dfs(e[i].to,x);
+			for(int j=1;j&lt;=top;j++)
+			{
+				if(q[j]+1&gt;=K)ans++;
+				ans+=tot-query(K-q[j]-2);
+			}
+		    while(top)add(q[top--],1);
+		}
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+	    {
+			dfs(e[i].to,x);
+		    while(top)add(q[top--],-1);
+		}
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			if(size[e[i].to]&lt;K)continue;
+			rt=0;sum=size[e[i].to];
+			getrt(e[i].to,x);
+			solve(rt);
+		}
+}
+void div(int x)
+{
+	sum=n;f[0]=n+1;rt=0;
+	getrt(x,0);
+	solve(rt);
+}
+void getc(int x,int fa)
+{
+	if(cir[0])return;
+	q[++top]=x;inq[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa)
+		{
+			if(inq[e[i].to])
+			{
+				while(q[top]!=e[i].to)cir[++cir[0]]=q[top--];
+				cir[++cir[0]]=e[i].to;
+			}
+			else getc(e[i].to,x);
+		}
+	top--;inq[x]=0;
+}
+void solvecir()
+{
+	getc(1,0);top=0;
+	C=cir[0];delta=2*C;
+	for(int i=1;i&lt;=C;i++)cir[i+C]=cir[i];
+	for(int i=1;i&lt;=C;i++)vis[cir[i]]=1;
+	for(int i=1;i&lt;=C;i++)
+	{
+		vis[cir[i]]=0;
+		div(cir[i]);
+		vis[cir[i]]=1;
+	}
+	for(int i=1;i&lt;=n;i++)vis[i]=0;
+	for(int i=1;i&lt;=C;i++)vis[cir[i]]=1;
+	for(int i=1;i&lt;=2*C;i++)
+	{
+		if(i&gt;C)
+		{
+			vis[cir[i-C]]=0;dfs(cir[i-C],0);vis[cir[i-C]]=1;
+			for(int j=1;j&lt;=top;j++)add(q[j]+delta+C,-1);
+			for(int j=1;j&lt;=top;j++)
+				ans+=tot-query(K+delta-q[j]);
+			top=0;
+		}
+		dis[cir[i]]=1;
+		vis[cir[i]]=0;dfs(cir[i],0);vis[cir[i]]=1;
+		while(top)add(q[top--]+delta,1);delta--;
+	}
+}
+int main()
+{
+	n=read();m=read();K=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	if(n==m)solvecir();
+	else div(1);
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 7</summary><div class="old" id="comment-4651"><strong>小蒟蒻</strong>
+<small>2016-09-04 21:18</small><p>黄学长，BZOJ3648 并不是这道题啊？？</p></div><div class="old" id="comment-4367"><strong>猫猫</strong>
+<small>2016-07-09 20:58</small><p>这题前面可以用线性DP代替点分治……
+Claris大法好！</p></div><div class="old" id="comment-4308"><strong>里奥内尔</strong>
+<small>2016-06-27 21:35</small><p>你BZOJ上变成799题了！快去做题！</p><div class="old" id="comment-4316"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-06-29 11:43</small><p>啥题挂了。？</p></div></div><div class="old" id="comment-4216"><strong>O(n!)</strong>
+<small>2016-06-02 08:03</small><p>弱弱地问一句，这题可以点分治+FFT</p></div><div class="old" id="comment-3080"><strong>ZXC</strong>
+<small>2015-10-05 19:56</small><p>Orz 贴一下BZOJ3648的代码  
+Orz~~~</p><div class="old" id="comment-3081"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-10-05 21:09</small><p>这就是3648啊</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6094" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

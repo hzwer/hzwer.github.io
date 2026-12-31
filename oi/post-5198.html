@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1017」[JSOI2008] 魔兽地图DotR · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5198.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1017」[JSOI2008] 魔兽地图DotR</h1><div class="muted">2014-11-23 · 题解 · 树形动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>好像就是个树形dp吧</p><p>为什么感觉好坑。。。</p><p>设P[x]，L[x]，M[x]，表示物品x的能量，购买上限与价格</p><p>L[x]=min（L[x]，m/M[x]）</p><p>高级装备的M和L随便dp一下</p><p>再用f[i][j][k]表示第i个物品，有j件用于上层的合成，花费金钱是k所能获得的最大力量</p><p>对于以x为根的子树，枚举合成 l 个 x 物品，然后再用其余的钱买一些 x 子树内的装备不用于合成</p><p>枚举合成物品数量 l ，用g[i][j]表示x的前i个儿子的子树，花费j的钱，所能获得的最大力量</p><p>g[tot][j]=max{g[tot-1][j-k]+f[e[i].to][l*e[i].v][k]}</p><p>//e[i].to是儿子结点，e[i].v是所需数量，就是从j中拿出k的钱在e[i].to的子树内购买</p><p>最后再枚举合成的 l 个 x 物品中有 j 个是直接用于增加力量，剩余用于合成的</p><p>f[x][j][k]=max{g[tot][k]+P[x]*(l-j)}</p><details class="code"><summary>展开代码 · 97 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt,tot,ans;
+int P[55],L[55],M[55];
+int f[55][105][2005];
+int g[55][2005],h[55][2005];
+char ch[5];
+int last[55],deg[55];
+struct data{int to,next,v;}e[20005];
+void insert(int u,int v,int w)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+    deg[v]++;
+}
+void dp(int x)
+{
+    if(!last[x])
+    {
+        L[x]=min(L[x],m/M[x]);
+        for(int i=0;i&lt;=L[x];i++)
+            for(int j=i;j&lt;=L[x];j++)
+                f[x][i][j*M[x]]=(j-i)*P[x];
+        return;
+    }
+    L[x]=inf;
+    for(int i=last[x];i;i=e[i].next)
+    {
+        dp(e[i].to);
+        L[x]=min(L[x],L[e[i].to]/e[i].v);
+        M[x]+=e[i].v*M[e[i].to];
+    }
+    L[x]=min(L[x],m/M[x]);
+    memset(g,-0x3f3f3f3f,sizeof(g));
+    g[0][0]=0;
+    for(int l=L[x];l&gt;=0;l--)
+    {
+        int tot=0;
+        for(int i=last[x];i;i=e[i].next)
+        {
+            tot++;
+            for(int j=0;j&lt;=m;j++)
+                for(int k=0;k&lt;=j;k++)
+                    g[tot][j]=max(g[tot][j],g[tot-1][j-k]+f[e[i].to][l*e[i].v][k]);
+        }
+        for(int j=0;j&lt;=l;j++)
+            for(int k=0;k&lt;=m;k++)
+                f[x][j][k]=max(f[x][j][k],g[tot][k]+P[x]*(l-j));
+    }
+}
+int main()
+{
+    memset(f,-0x3f3f3f3f,sizeof(f));
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        P[i]=read();
+        scanf(&quot;%s&quot;,ch);
+        if(ch[0]==&#x27;A&#x27;)
+        {
+            int x=read();
+            while(x--)
+            {
+                int v=read(),num=read();
+                insert(i,v,num);
+            }
+        }
+        else M[i]=read(),L[i]=read();
+    }    
+    for(int x=1;x&lt;=n;x++)
+		if(!deg[x])
+        {
+			dp(x);
+			tot++;
+			for(int i=0;i&lt;=m;i++)
+				for(int j=0;j&lt;=i;j++)
+					for(int k=0;k&lt;=L[x];k++)
+						h[tot][i]=max(h[tot][i],h[tot-1][j]+f[x][k][i-j]);
+		}
+	for(int i=0;i&lt;=m;i++)
+        ans=max(ans,h[tot][i]);
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 4</summary><div class="old" id="comment-8253"><strong>VANE</strong>
+<small>2018-01-13 20:24</small><p>黄学长，在主函数里用f数组更新h数组的时候不需要枚举k的吧？直接从f[x][0][i-j]转移就好了，因为他是树根的吧？</p></div><div class="old" id="comment-2131"><strong>TA</strong>
+<small>2015-04-29 18:58</small><p>请问这个时间复杂度不是O(100*n*m*m)么？</p></div><div class="old" id="comment-1577"><strong>XXXYYY</strong>
+<small>2015-02-07 15:26</small><p>我现在狂在TLE，受不了啊
+思路跟这差不多
+怎么办？？？？？</p></div><div class="old" id="comment-1576"><strong>XXXYYY</strong>
+<small>2015-02-07 15:24</small><p>时间复杂度很高啊
+不会TLE吗</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5198" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

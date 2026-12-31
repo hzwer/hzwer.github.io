@@ -1,0 +1,262 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF493 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-493.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF493</h1><div class="muted">2014-12-04 · Codeforces · 博弈论 · 模拟</div><p class="muted"><a href="https://codeforces.com/contest/493">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Vasya and Football <a class="problem" href="https://codeforces.com/contest/493/problem/A">原题 ↗</a></h2><small>2014-12-04 · 模拟</small><p>英文阅读模拟题。。。</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[2][105];
+char ch[2][50];//h,a
+struct data{int t,num;char b[2],c[2];}q[105];
+bool operator&lt;(data a,data b)
+{
+    return a.t&lt;b.t;
+}
+int main()
+{
+    scanf(&quot;%s%s&quot;,ch[0],ch[1]);
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        q[i].t=read(),scanf(&quot;%s&quot;,q[i].b),q[i].num=read(),scanf(&quot;%s&quot;,q[i].c);
+    sort(q+1,q+n+1);
+    for(int i=1;i&lt;=n;i++)
+    {
+        int team;
+        if(q[i].b[0]==&#x27;h&#x27;)team=0;
+        else team=1;
+        if(a[team][q[i].num]&lt;2)
+        {
+            if(q[i].c[0]==&#x27;r&#x27;)a[team][q[i].num]=2;
+            else a[team][q[i].num]++;
+            if(a[team][q[i].num]==2)
+                printf(&quot;%s %d %d\n&quot;,ch[team],q[i].num,q[i].t);  
+        }
+    
+    }
+    return 0;
+}</code></pre></details><h2 id="b">B. Vasya and Wrestling <a class="problem" href="https://codeforces.com/contest/493/problem/B">原题 ↗</a></h2><small>2014-12-04 · 模拟</small><p>先判断和的符号</p><p>再比较字典序，用两个指针从左往右扫</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll sum;
+string last;
+int n;
+int t1,t2;
+int a[200005],b[200005];
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x=read();sum+=x;
+        if(x&gt;0)a[++t1]=x,last=&quot;first&quot;;
+        else b[++t2]=-x,last=&quot;second&quot;;
+    }
+    if(sum&gt;0)puts(&quot;first&quot;);
+    else if(sum&lt;0)puts(&quot;second&quot;);
+    else 
+    {
+        int l1=1,l2=1;
+        while(l1&lt;=t1&amp;&amp;l2&lt;=t2)
+        {
+            if(a[l1]&gt;b[l2]){puts(&quot;first&quot;);return 0;}
+            else if(a[l1]&lt;b[l2]){puts(&quot;second&quot;);return 0;}
+            l1++;l2++;
+        }
+        if(l1&lt;t1)puts(&quot;second&quot;);
+        else if(l2&lt;t2)puts(&quot;first&quot;);
+        else cout&lt;&lt;last;
+    }
+    return 0;
+}</code></pre></details><h2 id="c">C. Vasya and Basketball <a class="problem" href="https://codeforces.com/contest/493/problem/C">原题 ↗</a></h2><small>2014-12-04 · 模拟</small><p>从小到大枚举分界线的取值（只要枚举a或b中的值）</p><p>每次更新下小等于这个值的a，b数量</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 2147483647
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int t1,t2;
+int l1,l2;
+int n,m,ans,ans1,ans2;
+int a[200005],b[200005],c[400005];
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read(),c[i]=a[i];
+    sort(a+1,a+n+1);
+    m=read();
+    for(int i=1;i&lt;=m;i++)b[i]=read(),c[i+n]=b[i];
+    sort(b+1,b+m+1);
+    sort(c+1,c+n+m+1);
+    ans1=n*3;ans2=m*3;
+    ans=(ans1-ans2);
+    l1=l2=0;
+    for(int i=1;i&lt;=n+m;i++)
+    {
+        while(l1!=n&amp;&amp;a[l1+1]&lt;=c[i])l1++;
+        while(l2!=m&amp;&amp;b[l2+1]&lt;=c[i])l2++;
+        t1=l1*2+(n-l1)*3,t2=l2*2+(m-l2)*3;
+        if(t1-t2&gt;ans||(t1-t2==ans&amp;&amp;t1&gt;ans1))ans=t1-t2,ans1=t1,ans2=t2;
+    }
+    printf(&quot;%d:%d\n&quot;,ans1,ans2);
+    return 0;
+}</code></pre></details><h2 id="d">D. Vasya and Chess <a class="problem" href="https://codeforces.com/contest/493/problem/D">原题 ↗</a></h2><small>2014-12-04 · 博弈论</small><p>容易发现，每次有一方一直往一个方向移动则一定会取得胜利</p><p>而必胜方与n的奇偶性有关</p><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 2147483647
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int main()
+{
+    n=read();
+    if(n&amp;1)puts(&quot;black&quot;);
+    else {puts(&quot;white&quot;);puts(&quot;1 2&quot;);}
+    return 0;
+}</code></pre></details><h2 id="e">E. Vasya and Polynomial <a class="problem" href="https://codeforces.com/contest/493/problem/E">原题 ↗</a></h2><small>2014-12-04 · </small><p>真是神题啊。。。</p><p>做了好多英文阅读。。。如有错误请指正。。。</p><p>以下默认多项式系数非负</p><p>t=a=b=1，有无数解</p><p>t=a=b=n(n&gt;1)，此时有两解 p(x)=a p(x)=x</p><p>以下证明其余情况最多一解</p><p>----------------------------------------------------------------------------------------</p><p>p(t)=a可以得出多项式的系数和&lt;a，t=1时系数和&lt;=a下面会另外讨论</p><p>我们考虑把b在a进制下表示，就能得到一个多项式使得p(a)=b</p><p>-----如 1497 = 2 × 93 + 4 ×9 + 3 -&gt; p(x) = 2 x3 + 4 x + 3</p><p>由于多项式的系数和&lt;=a，所以我们无法通过调整系数使得存在另一个多项式p&#x27;(x)满足p&#x27;(a)=b</p><p>因为将多项式的任意一个x^k分解</p><p>-----如2 x3 + 4 x + 3 -&gt; x3 + 13 x + 3</p><p>至少会使得p(x)系数和增加a-1，而p(x)系数和&gt;=1，调整后&gt;=a</p><p>（p(x)系数和等于0的情况即a=b，若t&lt;&gt;a=b则显然只有一解p(x)=a）</p><p>*但若t=1，且p(x)系数和为1，调整后p&#x27;(x)系数和为a，形如p(1)=k，p(k)=k^q，则唯一解为p(x)=k*x^(q-1)</p><p>----------------------------------------------------------------------------------------</p><p>特判后将b在a进制下表示得到系数后带入t检验即可</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int h;
+ll t,a,b;
+ll f[60];
+ll pow(ll x,int y)
+{
+	ll t=1;
+	for(int i=1;i&lt;=y;i++)
+		t*=x;
+	return t;
+}
+void solve(ll t,ll a)
+{
+    for(int i=h;i;i--)
+    {
+        ll base=pow(t,i);
+        f[i]=a/base;
+        a%=base;
+    }
+    f[0]=a;
+}
+int main()
+{
+    t=read();a=read();b=read();
+    if(a==b&amp;&amp;b==t)
+    {
+        if(a==1)puts(&quot;inf&quot;);
+        else puts(&quot;2&quot;);
+    }
+    else if(a==b)puts(&quot;1&quot;);
+    else 
+    {
+		if(t==1)
+		{
+			h=log(b)/log(a);
+			for(int i=1;i&lt;=h;i++)
+				if(pow(a,i)==b){puts(&quot;1&quot;);return 0;}
+		}
+        if(a!=1)
+		{
+			h=log(b)/log(a);
+			solve(a,b);
+			ll sum=0;
+			for(int i=0;i&lt;=h;i++)
+				sum+=f[i]*pow(t,i);
+			if(sum!=a)puts(&quot;0&quot;);
+			else puts(&quot;1&quot;);
+		}
+		else puts(&quot;0&quot;);
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 4</summary><div class="old" id="comment-1119"><strong>王文海</strong>
+<small><a href="#e">第 E 题</a> · 2014-12-04 20:45</small><p>楼主，你程序有个bug
+1 1 10
+这组数据会在 log(b)/log(a) 里面 变成 log(10)/0</p><div class="old" id="comment-1120"><strong>hzwer</strong> <span class="badge">博主</span>
+<small><a href="#e">第 E 题</a> · 2014-12-04 20:57</small><p>恩。。。但是好像不影响结果？</p><div class="old" id="comment-1123"><strong>coolwyj</strong>
+<small><a href="#e">第 E 题</a> · 2014-12-04 21:15</small><p>谢谢你的思路，很有帮助。但是你的程序里h是不需要long long的，换成int就会T了……只能说LL 下溢出的好巧……需要特判一下a = 1的情况。</p><div class="old" id="comment-1125"><strong>hzwer</strong> <span class="badge">博主</span>
+<small><a href="#e">第 E 题</a> · 2014-12-04 22:24</small><p>我加了，但实际上/0在double下是有定义的，是一个inf，用longlong存会溢出为负数</p></div></div></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-493" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

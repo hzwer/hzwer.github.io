@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1299」[LLH邀请赛] 巧克力棒 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1976.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1299」[LLH邀请赛] 巧克力棒</h1><div class="muted">2014-03-13 · 题解 · 博弈论</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>先从n根巧克力棒中取出m(m&gt;0)根，使得这m根巧克力棒的xor和为0（也就是把nim游戏的必败状态留给对方），同时使得剩下的n-m根巧克力棒无论怎么取，xor和都不为0。（实际上m就是巧克力棒的xor和为0的最长子序列）。</p><p>这么一来，对手就面临一个必败状态的nim游戏。如果他从n-m根中取新的巧克力棒，实际上就是新建一个xor和不为0的nim游戏，这时轮到己方操作只要将这个新的nim游戏取到xor和为0即可。（也就是让对方再次面临所有nim游戏均为必败状态的局面）。</p><p>寻找是否有Xor和=0的巧克力棒子序列，直接DFS无压力。</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,sg[2001],a[2001];
+bool found;
+int dfs(int x,int used,int now)
+{
+     if(x==n+1)
+     {
+     	   if(!now&amp;&amp;used&gt;0)found=1;
+     	   return 0;
+     }
+     dfs(x+1,used,now);
+     dfs(x+1,used+1,now^a[x]);
+}
+int main()
+{
+	   for(int t=1;t&lt;=10;t++)
+	   {
+	   	   memset(sg,-1,sizeof(sg));
+					found=0;
+	       scanf(&quot;%d&quot;,&amp;n);
+	       for(int i=1;i&lt;=n;i++)
+	       	   scanf(&quot;%d&quot;,&amp;a[i]);
+    	   dfs(1,0,0);
+    	   if(found)puts(&quot;NO&quot;);
+    	   else puts(&quot;YES&quot;);
+	   }
+	   return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1976" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

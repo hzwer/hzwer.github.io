@@ -1,0 +1,231 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF451 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-451.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF451</h1><div class="muted">2014-07-25 · Codeforces · 乘法逆元 · 博弈论 · 容斥原理 · 排列组合</div><p class="muted"><a href="https://codeforces.com/contest/451">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Game With Sticks <a class="problem" href="https://codeforces.com/contest/451/problem/A">原题 ↗</a></h2><small>2014-07-25 · 博弈论</small><p>简单的博弈论，每次可以删去一整行以及一整列</p><p>那么根据n,m最小值的奇偶性就能判断胜负</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,ans;
+int main()
+{
+    n=read();m=read();
+    int t=min(n,m);
+    if(t&amp;1)puts(&quot;Akshat&quot;);
+    else puts(&quot;Malvika&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. Sort the Array <a class="problem" href="https://codeforces.com/contest/451/problem/B">原题 ↗</a></h2><small>2014-07-25 · 模拟</small><p>一个序列，问是否能翻转其中的一部分使得它成为上升序列</p><p>离散化完随便搞。。。</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,l=1,r=1;
+int a[100005],b[100005],disc[100005];
+int find(int x)
+{
+    int l=1,r=n;
+    while(l&lt;=r)
+    {
+        int mid=(l+r)&gt;&gt;1;
+        if(disc[mid]==x)return mid;
+        else if(disc[mid]&lt;x)l=mid+1;
+        else r=mid-1;
+    }
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        a[i]=disc[i]=read();
+    sort(disc+1,disc+n+1);
+    for(int i=1;i&lt;=n;i++)
+        a[i]=b[i]=find(a[i]);
+    for(int i=1;i&lt;=n;i++)
+        if(a[i]!=i)
+        {
+            l=i;r=a[i];
+            break;
+        }
+    for(int i=1;i&lt;=r-l+1;i++)
+        b[l+i-1]=a[r-i+1];
+    for(int i=1;i&lt;=n;i++)
+        if(b[i]!=i)
+        {
+            puts(&quot;no&quot;);return 0;
+        }
+    puts(&quot;yes&quot;);
+    printf(&quot;%d %d&quot;,l,r);
+    return 0;
+}</code></pre></details><h2 id="c">C. Predict Outcome of the Game <a class="problem" href="https://codeforces.com/contest/451/problem/C">原题 ↗</a></h2><small>2014-07-25 · 模拟</small><p>这题简直了。。。</p><p>3支队伍，已知在k场比赛中，1和2胜场差d1，2和3差d2，问是否存在剩下的n-k场使得3支队伍胜场相等。。。</p><p>可以枚举4种情况判断</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll n,m,d1,d2;
+ll a[5];
+inline bool jud()
+{
+    if((m-a[1]-a[2])%3||(m-a[1]-a[2])&lt;0)return 0;
+    ll t=(m-a[1]-a[2])/3;
+    a[1]+=t;a[2]+=t;a[3]+=t;
+    t=n/3;ll tot=n-m;
+    for(int i=1;i&lt;=3;i++)
+        if(a[i]&gt;t)
+            return 0;
+        else 
+            tot-=t-a[i];
+    if(tot!=0)
+        return 0;
+    return 1;
+}
+inline bool solve()
+{
+    if(d1&lt;d2)swap(d1,d2);
+    a[1]=d1;a[2]=d2;a[3]=0;if(jud())return 1;
+    a[1]=d1;a[2]=d1-d2;a[3]=0;if(jud())return 1;
+    a[1]=d1+d2;a[2]=d1;a[3]=0;if(jud())return 1;
+    a[1]=d1+d2;a[2]=d2;a[3]=0;if(jud())return 1;
+    return 0;
+}
+int main()
+{
+    int T=read();
+    while(T--)
+    {
+        n=read();m=read();d1=read();d2=read();
+        if(n%3||!solve())
+            puts(&quot;no&quot;);
+        else puts(&quot;yes&quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="d">D. Count Good Substrings <a class="problem" href="https://codeforces.com/contest/451/problem/D">原题 ↗</a></h2><small>2014-07-25 · 递推与动规</small><p>此题由于字符串全都由a,b组成，而且相同的一段被缩距</p><p>那么对于一个子串，缩距之后，只要它头尾是相同的，那么它一定是缩距回文子串</p><p>所以只要简单dp即可</p><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define ll long long
+using namespace std;
+char ch[100005];
+ll num[2][2],ans[2];
+int main()
+{
+	scanf(&quot;%s&quot;,ch);
+	int l=strlen(ch);
+	for(int i=0;i&lt;l;i++)
+	{
+		int x=ch[i]-&#x27;a&#x27;;
+		++num[1-i%2][x];
+		ans[0]+=num[i%2][x];
+		ans[1]+=num[1-i%2][x];
+	}
+	printf(&quot;%I64d %I64d&quot;,ans[0],ans[1]);
+	return 0;
+}</code></pre></details><h2 id="e">E. Devu and Flowers <a class="problem" href="https://codeforces.com/contest/451/problem/E">原题 ↗</a></h2><small>2014-07-25 · 排列组合 / 乘法逆元 / 容斥原理</small><p>有n个花坛，要选s支花，每个花坛有f[i]支花，同一个花坛的花颜色相同，不同花坛的花颜色不同，问说可以有多少种组合。</p><p>2^n的状态，枚举某些花坛的花超过了，剩下的用隔板法计算个数，再加个容斥原理就行了</p><p>-------------------------------------------------------------------------------------------------------------------------------------</p><p>看来我应该写详细点</p><p>首先隔板法sum个球放进n个盒子中允许盒子为空的方案是C(sum+n-1,n-1)</p><p>但是由于这里有个限制，即f[i]，这样计数的话某些花会超出其个数</p><p>所以我们应该2^n枚举某些花超出了个数，比如确定i超出个数其它不确定的方案C(sum-f[i]-1+n-1,n-1)</p><p>即sum-=f[i]+1（因为允许箱子为空一开始要人为加入一个球）</p><p>这里再加个容斥原理+超0个的-超1个的+超2个的……</p><p>还有要用到乘法逆元求C和lucas定理</p><p>根据费马小定理a^(p-1)=1(mod p)，a为质数</p><p>a^(p-2)=a^(-1)(mod p)，那么a^(p-2)就是a在modp意义下的逆元</p><p>所以可以将C的公式上下分别得出取模后的乘积s1,s2，将s1乘s2的逆元</p><p>lucas定理：C(n,m)%p=C(n/p,m/p)*C(n%p,m%p)</p><p>前半部分继续递归用lucas定理，后半部分直接求</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define ll long long
+#define mod 1000000007
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll qpow(ll a,ll b)
+{
+    ll ans=1;
+    while(b)
+    {
+        if(b&amp;1)ans=(ans*a)%mod;
+        a=(a*a)%mod;
+        b&gt;&gt;=1;
+    }
+    return ans;
+}
+ll getc(ll a,ll b)
+{
+	if(a&lt;b)return 0;
+	if(b&gt;a-b)b=a-b;
+	ll s1=1,s2=1;
+	for(ll i=0;i&lt;b;i++)
+	{
+		s1=s1*(a-i)%mod;
+		s2=s2*(i+1)%mod;
+	}
+	return s1*qpow(s2,mod-2)%mod;
+}
+ll lucas(ll n,ll k)
+{
+    if(k==0)return 1;
+    return getc(n%mod,k%mod)*lucas(n/mod,k/mod)%mod;
+}
+int n;
+ll s,f[25];
+ll solve()
+{
+    ll ans=0;
+    for(int i=0;i&lt;(1&lt;&lt;n);i++)
+    {
+        ll sign=1,sum=s;
+        for(int j=0;j&lt;n;j++)
+        {
+            if(i&amp;(1&lt;&lt;j))
+            {
+                sum-=f[j]+1;
+                sign*=-1;
+            }
+        }
+        if(sum&lt;0)continue;
+        ans+=sign*lucas(sum+n-1,n-1);
+        ans%=mod;
+    }
+    return (ans+mod)%mod;
+}
+int main()
+{
+    n=read();s=read();
+    for(int i=0;i&lt;n;i++)
+        f[i]=read();
+    printf(&quot;%lld\n&quot;,solve());
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-451" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

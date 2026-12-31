@@ -1,0 +1,236 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #197 (Div. 2) · CF339 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-339.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #197 (Div. 2) · CF339</h1><div class="muted">2015-06-23 · Codeforces · 模拟 · 深度搜索 · 线段树</div><p class="muted"><a href="https://codeforces.com/contest/339">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Helpful Maths <a class="problem" href="https://codeforces.com/contest/339/problem/A">原题 ↗</a></h2><p>排序</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1e16
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+string a;
+int b[1005];
+int main()
+{
+	cin&gt;&gt;a;
+	int t=0;
+	for(int i=0;i&lt;a.length();i++)
+		if(a[i]==&#x27;+&#x27;)b[++n]=t,t=0;
+		else t=t*10+a[i]-&#x27;0&#x27;;
+	b[++n]=t;
+	sort(b+1,b+n+1);
+	printf(&quot;%d&quot;,b[1]);
+	for(int i=2;i&lt;=n;i++)printf(&quot;+%d&quot;,b[i]);
+	return 0;
+}</code></pre></details><h2 id="b">B. Xenia and Ringroad <a class="problem" href="https://codeforces.com/contest/339/problem/B">原题 ↗</a></h2><p>题意即题解</p><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n,m;
+int a[100005];
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=m;i++)a[i]=read();
+    a[0]=1;
+    for(int i=1;i&lt;=m;i++)
+        if(a[i]&gt;=a[i-1])ans+=a[i]-a[i-1];
+        else ans+=n+a[i]-a[i-1];
+    cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="c">C. Xenia and Weights <a class="problem" href="https://codeforces.com/contest/339/problem/C">原题 ↗</a></h2><p>搜索可过</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,a[1005];
+char ch[15];
+int dfs(int k,int d)
+{
+    if(k&gt;n)return 1;
+    for(int i=d+1;i&lt;=10;i++)
+        if(a[k-1]!=i&amp;&amp;ch[i]==&#x27;1&#x27;)
+        {
+            a[k]=i;
+            if(dfs(k+1,i-d))return 1;
+        }
+    return 0;
+}
+int main()
+{
+    scanf(&quot;%s&quot;,ch+1);
+    n=read();
+    if(dfs(1,0))
+    {
+        puts(&quot;YES&quot;);
+        for(int i=1;i&lt;=n;i++)
+            printf(&quot;%d &quot;,a[i]);
+        puts(&quot;&quot;);
+    }
+    else puts(&quot;NO&quot;);
+    return 0;
+}</code></pre></details><h2 id="d">D. Xenia and Bit Operations <a class="problem" href="https://codeforces.com/contest/339/problem/D">原题 ↗</a></h2><p>线段树模拟</p><p>每次询问可以自底向上修改</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int a[20][200005];
+void update(int n,int p,int f)
+{
+    if(n==0)return;
+    int t=p;
+    if(p&amp;1)t++;
+    else t--;
+    if(f==1)
+        a[n-1][(p+1)/2]=a[n][p]|a[n][t];
+    else a[n-1][(p+1)/2]=a[n][p]^a[n][t];
+    update(n-1,(p+1)/2,f^1);
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=(1&lt;&lt;n);i++)a[n][i]=read();
+    for(int i=1;i&lt;=(1&lt;&lt;n);i++)update(n,i,1);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int p=read(),v=read();
+        a[n][p]=v;
+        update(n,p,1);
+        printf(&quot;%d\n&quot;,a[0][1]);
+    }
+    return 0;
+}</code></pre></details><h2 id="e">E. Three Swaps <a class="problem" href="https://codeforces.com/contest/339/problem/E">原题 ↗</a></h2><p>由于只有三次交换，所以数列最多被分成七段</p><p>找到所有断点爆搜</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool flag;
+int n,top;
+int a[1005],L[5],R[5];
+bool check()
+{
+    for(int i=1;i&lt;=n;i++)
+        if(a[i]!=i)return 0;
+    return 1;
+}
+void rever(int l,int r)
+{
+    if(l&gt;r)swap(l,r);
+    L[top]=l;R[top]=r; 
+    for(int i=0;i&lt;(r-l+1)/2;i++)
+        swap(a[l+i],a[r-i]);
+}
+void dfs(int k)
+{
+    if(flag)return;
+    if(check())
+    {
+        flag=1;
+        printf(&quot;%d\n&quot;,top);
+        for(int i=top;i;i--)
+            printf(&quot;%d %d\n&quot;,L[i],R[i]);
+        return;
+    }
+    if(k==0)return;
+    for(int i=1;i&lt;=n;i++)
+        if(a[i]!=i&amp;&amp;(abs(a[i]-a[i-1])!=1||abs(a[i]-a[i+1])!=1))
+            for(int j=i+1;j&lt;=n;j++)
+                if(a[j]!=j&amp;&amp;(abs(a[j]-a[j-1])!=1||abs(a[j]-a[j+1])!=1))
+                {
+                    top++;rever(i,j);
+                    dfs(k-1);
+                    rever(L[top],R[top]);top--;
+                }
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    a[0]=a[n+1]=-1;
+    dfs(3);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-339" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

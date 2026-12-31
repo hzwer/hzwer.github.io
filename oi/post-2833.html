@@ -1,0 +1,124 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1977」[BJ2010组队] 次小生成树 Tree · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2833.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1977」[BJ2010组队] 次小生成树 Tree</h1><div class="muted">2014-04-28 · 题解 · kruskal · 树上倍增</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>先求出最小生成树</p><p>要严格次小。。。</p><p>枚举每一条非树边找俩顶点树链上的最大边（如果最大边相同与非树边边权相同则找次大边）然后更新最小增量</p><p>最大边和次大边可以通过树上倍增求出</p><p>复杂度似乎是最小生成树mlogm，枚举边乱搞mlogn，所以是mlog(mn)</p><details class="code"><summary>展开代码 · 111 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define N 100001
+#define M 300001
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+int n,m,tot,cnt,mn=inf;
+ll ans;
+int f[N],head[N],deep[N],fa[N][17],d1[N][17],d2[N][17];
+struct data{int x,y,v;bool sel;}a[M];
+struct edge{int to,next,v;}e[N*2];
+bool cmp(data a,data b)
+{return a.v&lt;b.v;}
+void ins(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];e[cnt].v=w;head[u]=cnt;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,w);}
+int find(int x){return x==f[x]?x:find(f[x]);}
+void dfs(int x,int f)
+{
+	for(int i=1;i&lt;=16;i++)
+	{
+		if(deep[x]&lt;(1&lt;&lt;i))break;
+        fa[x][i]=fa[fa[x][i-1]][i-1];
+        d1[x][i]=max(d1[x][i-1],d1[fa[x][i-1]][i-1]);
+        if(d1[x][i-1]==d1[fa[x][i-1]][i-1])
+		    d2[x][i]=max(d2[x][i-1],d2[fa[x][i-1]][i-1]);
+        else 
+		{
+		    d2[x][i]=min(d1[x][i-1],d1[fa[x][i-1]][i-1]);
+		    d2[x][i]=max(d2[x][i-1],d2[x][i]);
+		    d2[x][i]=max(d2[x][i],d2[fa[x][i-1]][i-1]);
+		}
+    }
+    for(int i=head[x];i;i=e[i].next)
+    	if(e[i].to!=f)
+    	{
+    		fa[e[i].to][0]=x;
+    		d1[e[i].to][0]=e[i].v;
+    		deep[e[i].to]=deep[x]+1;
+    		dfs(e[i].to,x);
+    	}
+}
+int lca(int x,int y)
+{
+    if(deep[x]&lt;deep[y])swap(x,y);
+    int t=deep[x]-deep[y];
+    for(int i=0;i&lt;=16;i++)
+        if((1&lt;&lt;i)&amp;t)x=fa[x][i];
+    for(int i=16;i&gt;=0;i--)
+    {
+        if(fa[x][i]!=fa[y][i])
+        {x=fa[x][i];y=fa[y][i];}
+    }
+    if(x==y)return x;
+    return fa[x][0];
+}
+void cal(int x,int f,int v)
+{
+    int mx1=0,mx2=0;
+    int t=deep[x]-deep[f];
+    for(int i=0;i&lt;=16;i++)
+    {
+        if(t&amp;(1&lt;&lt;i))
+        {
+           if(d1[x][i]&gt;mx1)
+           {
+           	   mx2=mx1;
+           	   mx1=d1[x][i];
+           }
+           mx2=max(mx2,d2[x][i]);
+           x=fa[x][i];
+        }
+    }
+    if(mx1!=v)mn=min(mn,v-mx1);
+    else mn=min(mn,v-mx2);
+}
+void solve(int t,int v)
+{
+	int x=a[t].x,y=a[t].y,f=lca(x,y);
+	cal(x,f,v);cal(y,f,v);
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+ 	   f[i]=i;
+	for(int i=1;i&lt;=m;i++)
+	    scanf(&quot;%d%d%d&quot;,&amp;a[i].x,&amp;a[i].y,&amp;a[i].v);
+    sort(a+1,a+m+1,cmp);
+    for(int i=1;i&lt;=m;i++)
+    {
+    	int p=find(a[i].x),q=find(a[i].y);
+    	if(p!=q)
+        {
+        	f[p]=q;
+        	ans+=a[i].v;
+			a[i].sel=1;
+        	insert(a[i].x,a[i].y,a[i].v);
+        	tot++;if(tot==n-1)break;
+        }
+    }
+    dfs(1,0);
+    for(int i=1;i&lt;=m;i++)
+	   if(!a[i].sel)solve(i,a[i].v);
+    printf(&quot;%lld&quot;,ans+mn);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2833" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

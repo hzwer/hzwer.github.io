@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1982」武器分配 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1719.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1982」武器分配</h1><div class="muted">2014-02-25 · 题解 · 费用流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>费用流，裸题</p><p>每人一个机枪一个防弹衣，就像是一个二分图最大匹配，所以直接在所有机枪和所有防弹衣之间连上有向边，边的费用为(a[i]-b[j])^2，容量为1。</p><p>再加上超级源和超级汇，费用为0，容量为1。</p><p>最后再加一个第二汇点，超级汇和第二汇点相连，费用为0，容量为n，进行人数限制。</p><p>最后来一次最小费用最大流就可以了。</p><details class="code"><summary>展开代码 · 75 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,a,b,x[81],y[81],dis[201],q[201],inq[201],head[201],from[201],T,ans,cnt=1;
+struct data{int from,to,next,v,c;}e[50001];
+void ins(int u,int v,int w,int c)
+{
+	cnt++;
+	e[cnt].from=u;e[cnt].to=v;
+	e[cnt].v=w;e[cnt].c=c;
+	e[cnt].next=head[u];head[u]=cnt;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+bool spfa()
+{
+	for(int i=0;i&lt;=T;i++)dis[i]=inf;
+	int t=0,w=1,i,now;
+	dis[0]=q[0]=0;inq[0]=1;
+	while(t!=w)
+	{
+		now=q[t];t++;if(t==200)t=0;
+		for(int i=head[now];i;i=e[i].next)
+		{
+			if(e[i].v&amp;&amp;dis[e[i].to]&gt;dis[now]+e[i].c)
+			{
+				from[e[i].to]=i;
+				dis[e[i].to]=dis[now]+e[i].c;
+				if(!inq[e[i].to])
+				{
+					inq[e[i].to]=1;
+					q[w++]=e[i].to;
+					if(w==200)w=0;
+				}
+			}
+		}
+		inq[now]=0;
+	}
+	if(dis[T]==inf)return 0;return 1;
+}
+void mcf()
+{
+	int i,x=inf;
+	i=from[T];
+	while(i)
+	{
+		x=min(e[i].v,x);
+		i=from[e[i].from];
+	}
+	i=from[T];
+	while(i)
+	{
+		e[i].v-=x;
+		e[i^1].v+=x;
+		ans+=x*e[i].c;
+		i=from[e[i].from];
+	}
+}
+int main()
+{
+	scanf(&quot;%d%d%d&quot;,&amp;n,&amp;a,&amp;b);
+	T=a+b+2;
+	for(int i=1;i&lt;=a;i++)scanf(&quot;%d&quot;,&amp;x[i]);
+    for(int i=1;i&lt;=b;i++)scanf(&quot;%d&quot;,&amp;y[i]);
+    for(int i=1;i&lt;=a;i++)
+       for(int j=1;j&lt;=b;j++)
+          insert(i,a+j,1,(x[i]-y[j])*(x[i]-y[j]));
+    for(int i=1;i&lt;=a;i++)insert(0,i,1,0);
+    for(int i=1;i&lt;=b;i++)insert(a+i,a+b+1,1,0);
+    insert(a+b+1,T,n,0);
+    while(spfa())mcf();
+    printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1719" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

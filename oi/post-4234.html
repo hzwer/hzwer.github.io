@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1598」[Usaco2008 Mar] 牛跑步 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4234.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1598」[Usaco2008 Mar] 牛跑步</h1><div class="muted">2014-09-03 · 题解 · dijkstra</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>K短路裸题</p><p>1 A*算法</p><p>A*算法在人工智能中是一种典型的启发式搜索算法，启发中的估价是用估价函数表示的：</p><p>h(n)=f(n)+g(n)</p><p>其中f(n)是节点n的估价函数，g(n)表示实际状态空间中从初始节点到n节点的实际代价，h(n)是从n到目标节点最佳路径的估计代价。另外定义h&#x27;(n)为n到目标节点最佳路径的实际值。如果h&#x27;(n)≥h(n)则如果存在从初始状态走到目标状态的最小代价的解，那么用该估价函数搜索的算法就叫A*算法。</p><p>2 第K最短路的算法</p><p>我们设源点为s，终点为t，我们设状态f(i)的g(i)为从s走到节点i的实际距离，h(i)为从节点i到t的最短距离，从而满足A*算法的要求，当第K次走到f(n-1)时表示此时的g(n-1)为第K最短路长度。</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;ext/pb_ds/priority_queue.hpp&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 2000000000
+using namespace std;
+using namespace __gnu_pbds;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+typedef __gnu_pbds::priority_queue&lt;pa,greater&lt;pa&gt; &gt; heap;
+int n,m,K,cnt,cnt2;
+int ans[105];
+int d[10005],g[10005],tim[10005];
+int last[10005],last2[10005];
+heap q;
+heap::point_iterator id[10005];
+struct edge{int to,next,v;}e[10005],ed[10005];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	ed[++cnt2].to=u;ed[cnt].next=last2[v];last2[v]=cnt2;ed[cnt2].v=w;
+}
+void dijkstra()
+{
+	for(int i=1;i&lt;=n;i++)d[i]=inf;
+	d[1]=0;
+	id[1]=q.push(make_pair(0,1));
+	while(!q.empty())
+	{
+		int now=q.top().second;q.pop();
+		for(int i=last2[now];i;i=ed[i].next)
+			if(ed[i].v+d[now]&lt;d[ed[i].to])
+			{
+				d[ed[i].to]=d[now]+ed[i].v;
+				if(id[ed[i].to]!=0)
+					q.modify(id[ed[i].to],make_pair(d[ed[i].to],ed[i].to));
+				else id[ed[i].to]=q.push(make_pair(d[ed[i].to],ed[i].to));
+			}
+	}
+}
+void astar()
+{
+    if(d[n]==inf)return;
+    q.push(make_pair(d[n],n));
+	while(!q.empty())
+	{
+		int now=q.top().second,dis=q.top().first;q.pop();
+		tim[now]++;
+		if(now==1)ans[tim[now]]=dis;
+		if(tim[now]&lt;=K)
+			for(int i=last[now];i;i=e[i].next)
+				q.push(make_pair(dis-d[now]+d[e[i].to]+e[i].v,e[i].to));
+	}
+}
+int main()
+{
+	n=read();m=read();K=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read(),w=read();
+		insert(u,v,w);
+	}
+	dijkstra();
+	astar();
+	for(int i=1;i&lt;=K;i++)
+		if(ans[i])printf(&quot;%d\n&quot;,ans[i]);
+		else puts(&quot;-1&quot;);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4234" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

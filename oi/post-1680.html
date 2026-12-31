@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS2216」行星序列 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1680.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS2216」行星序列</h1><div class="muted">2014-02-22 · 题解 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>此题注意开long long</p><p>还要考虑俩种操作兼容，可以理解一个区间乘法标记是对区间和而言的，不对这个区间的加分标记生效</p><p>我要下放 乘 m1 加 a1 标记，下放到 乘 m2 加 a2 的区间，应该变成 乘 (m1 * m2) 加 (a2 * m1 + a1 * 下放区间的元素数)</p><details class="code"><summary>展开代码 · 85 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int n,q,P;
+long long a[100001];
+struct data{
+	int l,r;long long sum,af,mf;
+}tr[400001];
+void pushdown(int k)
+{
+    int t=tr[k].r-tr[k].l+1;
+    if(t==1)return;
+	long long m=tr[k].mf,a=tr[k].af;tr[k].mf=1;tr[k].af=0;
+	tr[k&lt;&lt;1].sum=(tr[k&lt;&lt;1].sum*m+(t-(t&gt;&gt;1))*a)%P;
+	tr[k&lt;&lt;1|1].sum=(tr[k&lt;&lt;1|1].sum*m+(t&gt;&gt;1)*a)%P;
+	tr[k&lt;&lt;1].af=(tr[k&lt;&lt;1].af*m+a)%P;
+	tr[k&lt;&lt;1|1].af=(tr[k&lt;&lt;1|1].af*m+a)%P;
+	tr[k&lt;&lt;1].mf=tr[k&lt;&lt;1].mf*m%P;
+	tr[k&lt;&lt;1|1].mf=tr[k&lt;&lt;1|1].mf*m%P;
+}
+void pushup(int k)
+{
+	tr[k].sum=(tr[k&lt;&lt;1].sum+tr[k&lt;&lt;1|1].sum)%P;
+}
+void build(int k,int s,int t)
+{
+	tr[k].l=s;tr[k].r=t;tr[k].mf=1;
+	if(s==t){tr[k].sum=a[s]%P;return;}
+	int mid=(s+t)&gt;&gt;1;
+	build(k&lt;&lt;1,s,mid);
+	build(k&lt;&lt;1|1,mid+1,t); 
+	pushup(k);
+}
+void change(int k,int x,int y,long long m,long long a)
+{
+	pushdown(k);
+	int l=tr[k].l,r=tr[k].r;
+	if(l==x&amp;&amp;y==r)
+	{
+		tr[k].sum=(tr[k].sum*m+(r-l+1)*a)%P;
+		tr[k].mf=tr[k].mf*m%P;
+		tr[k].af=(tr[k].af*m+a)%P;
+		return;
+	}
+	int mid=(l+r)&gt;&gt;1;
+	if(mid&gt;=y)change(k&lt;&lt;1,x,y,m,a);
+	else if(mid&lt;x)change(k&lt;&lt;1|1,x,y,m,a);
+	else 
+	{
+		change(k&lt;&lt;1,x,mid,m,a);
+		change(k&lt;&lt;1|1,mid+1,y,m,a);
+	}
+	pushup(k);
+}
+long long ask(int k,int x,int y)
+{
+	pushdown(k);
+	int l=tr[k].l,r=tr[k].r;
+	if(l==x&amp;&amp;r==y)return tr[k].sum;
+	int mid=(l+r)&gt;&gt;1;long long ans;
+	if(mid&gt;=y)ans=ask(k&lt;&lt;1,x,y);
+	else if(mid&lt;x)ans=ask(k&lt;&lt;1|1,x,y);
+	else ans=(ask(k&lt;&lt;1,x,mid)+ask(k&lt;&lt;1|1,mid+1,y))%P;
+	pushup(k);
+    return ans;
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;P);
+	for(int i=1;i&lt;=n;i++)scanf(&quot;%lld&quot;,&amp;a[i]);
+	build(1,1,n); 
+	scanf(&quot;%d&quot;,&amp;q);
+	for(int i=1;i&lt;=q;i++)
+	{
+		int f,x,y,t;
+		scanf(&quot;%d&quot;,&amp;f);
+		switch(f)
+		{
+		case 1:scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;t);change(1,x,y,t,0);break;
+		case 2:scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;t);change(1,x,y,1,t);break;
+        case 3:scanf(&quot;%d%d&quot;,&amp;x,&amp;y);printf(&quot;%lld\n&quot;,ask(1,x,y)%P);break;
+	    }
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-2800"><strong>夜末蓅-灵魂</strong>
+<small>2015-08-04 22:44</small><p>您这题写的 pushdown函数中  不用考虑先乘还是先加的么？，，不会冲突？</p><div class="old" id="comment-2801"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-08-04 23:36</small><p>当对一个结点下放乘法标记时，更新其加法标记</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1680" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

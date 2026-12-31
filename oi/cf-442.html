@@ -1,0 +1,179 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF442 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-442.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF442</h1><div class="muted">2014-06-20 · Codeforces · 概率与期望 · 模拟 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/442">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. Borya and Hanabi <a class="problem" href="https://codeforces.com/contest/442/problem/A">原题 ↗</a></h2><small>2014-06-20 · 模拟</small><p>把每张牌抽象为坐标系中的一个点x,y x&lt;=5&amp;y&lt;=5</p><p>那么每次提示相当于画平行于坐标轴的直线</p><p>然后每画一条直线删除一些点，点需要满足被两条直线穿过或被一条直线穿过且该直线上只有一个点</p><p>最多画十条直线，回溯暴力即可</p><details class="code"><summary>展开代码 · 99 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,tot,ans=inf;
+int a[105],b[105];
+bool mp[10][10],ca[10],cb[10];
+bool jud(int x,int y)
+{
+     if(ca[x]&amp;&amp;cb[y])return 1;
+     int cnt=0;
+     if(ca[x])
+         for(int i=1;i&lt;=5;i++)
+             if(mp[x][i])cnt++;
+     if(cnt==1)return 1;
+     cnt=0;
+     if(cb[y])
+         for(int i=1;i&lt;=5;i++)
+             if(mp[i][y])cnt++;
+     if(cnt==1)return 1;
+     return 0;        
+}
+void del(int x,int y)
+{
+     mp[x][y]=0;tot--;
+     for(int i=1;i&lt;=5;i++)
+         if(mp[i][y])if(jud(i,y))del(i,y);
+     for(int i=1;i&lt;=5;i++)
+         if(mp[x][i])if(jud(x,i))del(x,i);
+}
+void solve()
+{
+     for(int i=1;i&lt;=5;i++)
+             for(int j=1;j&lt;=5;j++)
+                 if(mp[i][j])
+                     if(jud(i,j))
+                         del(i,j);
+} 
+void dfs(int k)
+{
+     if(k&gt;ans)return;
+     if(tot&lt;=1)ans=min(ans,k);
+     int t[10][10];
+     for(int i=1;i&lt;=5;i++)
+         for(int j=1;j&lt;=5;j++)
+             t[i][j]=mp[i][j];
+     for(int x=1;x&lt;=5;x++)
+         if(!ca[x])
+         {
+             int tmp=tot;ca[x]=1;solve();dfs(k+1);tot=tmp;
+             for(int i=1;i&lt;=5;i++)
+                 for(int j=1;j&lt;=5;j++)
+                     mp[i][j]=t[i][j];
+             ca[x]=0;
+         }
+     for(int x=1;x&lt;=5;x++)
+         if(!cb[x])
+         {
+             int tmp=tot;cb[x]=1;solve();dfs(k+1);tot=tmp;
+             for(int i=1;i&lt;=5;i++)
+                 for(int j=1;j&lt;=5;j++)
+                     mp[i][j]=t[i][j];
+             cb[x]=0;
+         }
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        char ch[5];
+        scanf(&quot;%s&quot;,ch);
+        if(ch[0]==&#x27;B&#x27;)a[i]=1;
+        if(ch[0]==&#x27;Y&#x27;)a[i]=2;
+        if(ch[0]==&#x27;W&#x27;)a[i]=3;
+        if(ch[0]==&#x27;G&#x27;)a[i]=4;
+        if(ch[0]==&#x27;R&#x27;)a[i]=5;
+        b[i]=ch[1]-&#x27;0&#x27;;
+        if(!mp[a[i]][b[i]])
+        {
+            mp[a[i]][b[i]]=1;
+            tot++;
+        }
+    }
+    dfs(0);
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="b">B. Andrey and Problem <a class="problem" href="https://codeforces.com/contest/442/problem/B">原题 ↗</a></h2><small>2014-06-20 · 概率与期望</small><p>证明我不懂啊。。。</p><p>直觉告诉我们排序后从大到小如果取完更优就取，不然输出答案</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+double a[105],ans,s;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%lf&quot;,&amp;a[i]);
+    sort(a+1,a+n+1);
+    ans=a[n];s=(1-a[n]);
+    for(int i=n-1;i&gt;0;i--)
+    {
+        double t=ans*(1-a[i])+a[i]*s;
+        if(t&gt;ans)ans=t;
+        else break;
+        s*=(1-a[i]);
+    } 
+    printf(&quot;%.12lf&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="c">C. Artem and Array <a class="problem" href="https://codeforces.com/contest/442/problem/C">原题 ↗</a></h2><small>2014-06-20 · 贪心</small><p>首先填坑。。。也就是如果一个点俩边比它高把它删了。。。</p><p>然后序列整个序列递增或者递减。。。贪心即可</p><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int s[500005];
+int n,top;
+ll ans;
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x=read();
+		while(top&gt;1&amp;&amp;s[top-1]&gt;=s[top]&amp;&amp;x&gt;=s[top])
+		    {ans+=min(s[top-1],x);top--;}
+		s[++top]=x;
+	}
+	sort(s+1,s+top+1);
+	for(int i=1;i&lt;=top-2;i++)ans+=s[i];
+	printf(&quot;%I64d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-408"><strong>wulala</strong>
+<small><a href="#c">第 C 题</a> · 2014-06-26 21:16</small><p>整个序列单调应该是不对的吧……应该是单峰，但是单峰这样做是没问题的</p><div class="old" id="comment-410"><strong>hzwer</strong> <span class="badge">博主</span>
+<small><a href="#c">第 C 题</a> · 2014-06-27 15:42</small><p>嗯应该是单峰。。</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-442" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

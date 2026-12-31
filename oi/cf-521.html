@@ -1,0 +1,230 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #295 (Div. 1) · CF521 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-521.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #295 (Div. 1) · CF521</h1><div class="muted">2015-03-14 · Codeforces · STL · 快速幂 · 排列组合 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/521">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. DNA Alignment <a class="problem" href="https://codeforces.com/contest/521/problem/A">原题 ↗</a></h2><p>发现每俩个字母都会算一次</p><p>所以只要求出现最多的字母的个数x</p><p>快速幂求pow(x,n)</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-6
+#define inf 1000000000
+#define mod 1000000007
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&gt;&gt;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int ans,mx,n,num[30];
+char ch[100005];
+ll qpow(ll a,ll b)
+{
+    ll ans=1;a%=mod;
+    for(ll i=b;i;i&gt;&gt;=1,a=a*a%mod)
+        if(i&gt;1)ans=ans*a%mod;
+    return ans;
+}
+int main()
+{
+    n=read();
+    scanf(&quot;%s&quot;,ch+1);
+    for(int i=1;i&lt;=n;i++)
+    {
+        num[ch[i]-&#x27;A&#x27;+1]++;
+        mx=max(mx,num[ch[i]-&#x27;A&#x27;+1]);
+    }
+    for(int i=1;i&lt;=26;i++)
+        if(num[i]==mx)ans++;
+    printf(&quot;%I64d\n&quot;,qpow(ans,n));
+    return 0;
+}</code></pre></details><h2 id="b">B. Cubes <a class="problem" href="https://codeforces.com/contest/521/problem/B">原题 ↗</a></h2><p>贪心，依次选择合法的编号最大/最小的，用set，map维护一下</p><p>一个格子能删当且仅当它上方的格子可以找到其它的支撑</p><details class="code"><summary>展开代码 · 107 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-6
+#define inf 1000000000
+#define mod 1000000009
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n;
+int ax[100005],ay[100005];
+bool mark[100005];
+map&lt;pair&lt;int,int&gt;,int&gt; mp;
+set&lt;int&gt; st;
+bool sta(int x,int y)
+{
+    if(y==0)return 1;
+    for(int i=x-1;i&lt;=x+1;i++)
+        if(mp[make_pair(i,y-1)])return 1;
+    return 0;
+}
+bool jud(int id)
+{
+    int x=ax[id],y=ay[id];
+    mp[make_pair(x,y)]=0;
+    for(int i=x-1;i&lt;=x+1;i++)
+        if(mp[make_pair(i,y+1)])
+        {
+            if(!sta(i,y+1))
+            {
+                mp[make_pair(x,y)]=id;
+                return 0;
+            }
+        }
+    mp[make_pair(x,y)]=id;
+    return 1;
+}
+void add(int t)
+{
+    int x=ax[t],y=ay[t];
+    mp[make_pair(x,y)]=0;
+    st.erase(st.find(t));
+    for(int i=x-1;i&lt;=x+1;i++)
+    {
+        int tmp=mp[make_pair(i,y-1)];
+        if(tmp)
+        {
+            if(jud(tmp))
+                st.insert(tmp);
+        }
+    }
+}
+void solve()
+{
+    while(1)
+    {
+        int t=*--st.end();
+        while(!jud(t))
+        {
+            st.erase(st.find(t));
+            if(st.empty())return;
+            t=*--st.end();
+        }
+        add(t);
+        ans=(ans*n+t-1)%mod;if(st.empty())return;
+        t=*st.begin();
+        while(!jud(t))
+        {
+            st.erase(st.find(t));
+            if(st.empty())return;
+            t=*st.begin();
+        }
+        add(t);
+        ans=(ans*n+t-1)%mod;if(st.empty())return;
+    }
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        ax[i]=read(),ay[i]=read();
+        mp[make_pair(ax[i],ay[i])]=i;
+    }
+    for(int i=1;i&lt;=n;i++)
+        if(jud(i))
+            st.insert(i);
+    solve();
+    printf(&quot;%I64d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="c">C. Pluses everywhere <a class="problem" href="https://codeforces.com/contest/521/problem/C">原题 ↗</a></h2><p>每一位根据下一个加号位置算贡献，用排列组合算方案</p><p>或者是后面没有加号延伸到末尾</p><p>预处理阶乘O1算排列</p><p>对排列再记录前缀和</p><p>每一位就能O1计算贡献</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-6
+#define inf 1000000000
+#define mod 1000000007
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+ll ans;
+int n,m;
+char ch[100005];
+ll fac[100005],sum[100005];
+ll qpow(ll a,ll b)
+{
+    ll ans=1;a%=mod;
+    for(ll i=b;i;i&gt;&gt;=1,a=a*a%mod)
+        if(i&amp;1)ans=ans*a%mod;
+    return ans;
+}
+ll C(ll n,ll m)
+{
+    if(m&gt;n||m&lt;0)return 0;
+    ll s1=fac[n],s2=fac[n-m]*fac[m]%mod;
+    return s1*qpow(s2,mod-2)%mod;
+}
+int main()
+{
+    fac[0]=1;
+    for(int i=1;i&lt;=100000;i++)
+        fac[i]=fac[i-1]*i%mod;
+    n=read();m=read();
+    ll k=1;
+    for(int i=1;i&lt;=n;i++)
+    {
+        sum[i]=(sum[i-1]+k*C(n-i-1,m-1)%mod)%mod;
+        k=k*10%mod;
+    }
+    scanf(&quot;%s&quot;,ch+1);
+    k=1;
+    for(int i=n;i;i--)
+    {
+        int t=ch[i]-&#x27;0&#x27;;
+        ans=(ans+t*k%mod*C(i-1,m)%mod)%mod;
+        ans=(ans+t*sum[n-i]%mod)%mod;
+        k=k*10%mod;
+    }
+    printf(&quot;%I64d\n&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-521" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

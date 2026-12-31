@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF413 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-413.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF413</h1><div class="muted">2014-04-20 · Codeforces · 模拟 · 线段树 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/413">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Data Recovery <a class="problem" href="https://codeforces.com/contest/413/problem/A">原题 ↗</a></h2><small>2014-04-20 · 模拟</small><p>第一题这种解释了也没多大用吧。。。</p><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define ll long long
+using namespace std;
+int n,m,minn,maxn;
+int main()
+{
+    scanf(&quot;%d%d%d%d&quot;,&amp;n,&amp;m,&amp;minn,&amp;maxn);
+    int tot=2,x;
+    for(int i=1;i&lt;=m;i++)
+    {
+        scanf(&quot;%d&quot;,&amp;x);
+        if(x==minn||x==maxn)tot--;
+        if(x&lt;minn||x&gt;maxn){printf(&quot;Incorrect&quot;);return 0;}
+    }
+    if(tot&gt;n-m)printf(&quot;Incorrect&quot;);
+    else printf(&quot;Correct&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. Spyke Chatting <a class="problem" href="https://codeforces.com/contest/413/problem/B">原题 ↗</a></h2><small>2014-04-20 · 模拟</small><p>聊天室比较少，于是可以记录发送在每个聊天室内的信息数</p><p>以及每个人发出的信息数</p><p>然后就可以得出每个人收到的</p><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,m,k,cnt;
+int a[11],b[20001],ans[20001];
+int mp[20001][11];
+int main()
+{
+    scanf(&quot;%d%d%d&quot;,&amp;n,&amp;m,&amp;k);
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=m;j++)
+          scanf(&quot;%d&quot;,&amp;mp[i][j]);
+    for(int i=1;i&lt;=k;i++)
+    {
+        int x,y;
+        scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+        a[y]++;b[x]++;
+    }
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=m;j++)
+          if(mp[i][j])ans[i]+=a[j];
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%d &quot;,ans[i]-b[i]);
+    return 0;
+}</code></pre></details><h2 id="c">C. Jeopardy! <a class="problem" href="https://codeforces.com/contest/413/problem/C">原题 ↗</a></h2><small>2014-04-20 · 贪心</small><p>首先不能提升分数的题先全部加入答案</p><p>然后把剩下的题从大到小排序</p><p>尽量多得分即可（即要么ans*=2，要么ans+=a[i]，比较当前ans与a[i]大小）</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 0x7fffffff
+int n,m,tot;
+long long ans;
+int a[101],c[101];
+bool b[101];
+using namespace std;
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+    for(int i=1;i&lt;=m;i++){int x;scanf(&quot;%d&quot;,&amp;x);b[x]=1;}
+    for(int i=1;i&lt;=n;i++)
+       if(!b[i])ans+=a[i];
+       else c[++tot]=a[i];
+    sort(c+1,c+tot+1);
+    for(int i=tot;i&gt;0;i--)
+       if(ans&lt;c[i])ans+=c[i];
+       else ans&lt;&lt;=1;
+    printf(&quot;%I64d&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="e">E. Maze 2D <a class="problem" href="https://codeforces.com/contest/413/problem/E">原题 ↗</a></h2><small>2014-04-24 · 线段树</small><p>题意是给一张2*n的地图，有一些X不能走，问一个点到另一个的最短路</p><p>我原来以为是dp。。。</p><p>后来发现各种细节跪到最后</p><p>orz卓神线段树秒杀，维护l-r区间内两行格子，四个角之间的距离</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define N 200001
+#define M 600001
+#define inf 500000000
+using namespace std;
+int n,m;
+int mp[3][N];
+char ch[N];
+struct data{int d1,d2,d3,d4;};
+struct segtree{int l,r;data d;}t[M];
+//左上到右上，左上到右下，左下到右上，左下到右下
+data merge(data a,data b)
+{
+	data tmp;
+	tmp.d1=min(inf,min(a.d1+b.d1,a.d2+b.d3)+1);
+	tmp.d2=min(inf,min(a.d1+b.d2,a.d2+b.d4)+1);
+	tmp.d3=min(inf,min(a.d3+b.d1,a.d4+b.d3)+1);
+	tmp.d4=min(inf,min(a.d3+b.d2,a.d4+b.d4)+1);
+	return tmp;
+}
+void build(int k,int l,int r) 
+{
+	t[k].l=l;t[k].r=r;
+	if(l==r)
+	{
+		t[k].d.d1=t[k].d.d2=t[k].d.d3=t[k].d.d4=inf;
+		if(mp[1][l])t[k].d.d1=0;
+		if(mp[2][l])t[k].d.d4=0;
+		if(mp[1][l]&amp;&amp;mp[2][l])t[k].d.d2=t[k].d.d3=1;
+		return;
+    }
+    int mid=(l+r)&gt;&gt;1;
+    build(k&lt;&lt;1,l,mid);
+	build(k&lt;&lt;1|1,mid+1,r);
+	t[k].d=merge(t[k&lt;&lt;1].d,t[k&lt;&lt;1|1].d);
+}
+data query(int k,int x,int y)
+{
+	int l=t[k].l,r=t[k].r;
+	if(x==l&amp;&amp;y==r)return t[k].d;
+	int mid=(l+r)&gt;&gt;1;
+	if(mid&gt;=y)
+	   return query(k&lt;&lt;1,x,y);
+    else if(mid&lt;x)
+       return query(k&lt;&lt;1|1,x,y);
+    else 
+   	return merge(query(k&lt;&lt;1,x,mid),query(k&lt;&lt;1|1,mid+1,y));
+}
+int ask(int x,int y)
+{
+	int a=(x-1)%n+1,b=(y-1)%n+1;
+	if(a&gt;b){swap(x,y);swap(a,b);}
+	data tmp=query(1,a,b);
+	if(x&lt;=n&amp;&amp;y&lt;=n)return tmp.d1;
+	if(x&lt;=n&amp;&amp;y&gt;n)return tmp.d2;
+	if(x&gt;n&amp;&amp;y&lt;=n)return tmp.d3;
+	if(x&gt;n&amp;&amp;y&gt;n)return tmp.d4;
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=2;i++)
+    {
+    	scanf(&quot;%s&quot;,ch);
+    	for(int j=1;j&lt;=n;j++)
+    	   if(ch[j-1]==&#x27;.&#x27;)mp[i][j]=1;
+    }
+    build(1,1,n);
+    for(int i=1;i&lt;=m;i++)
+    {
+    	int x,y;
+    	scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+    	int ans=ask(x,y);
+    	if(ans&lt;inf)printf(&quot;%d\n&quot;,ans);
+    	else printf(&quot;-1\n&quot;);
+    }
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-413" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

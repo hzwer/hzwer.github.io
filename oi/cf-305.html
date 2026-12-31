@@ -1,0 +1,193 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #184 (Div. 2) · CF305 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-305.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #184 (Div. 2) · CF305</h1><div class="muted">2015-07-06 · Codeforces · STL · 模拟</div><p class="muted"><a href="https://codeforces.com/contest/305">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a></div>
+<div class="prose"><h2 id="a">A. Strange Addition <a class="problem" href="https://codeforces.com/contest/305/problem/A">原题 ↗</a></h2><p>考虑0的个数，是否存在100，是否同时存在X0和0X</p><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,f1,f2,f3,mark;
+int a[105];
+vector&lt;int&gt;ans;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        a[i]=read();
+        if(a[i]==0)ans.push_back(a[i]);
+        else if(a[i]==100&amp;&amp;!mark)
+        {
+            ans.push_back(a[i]);
+            mark=1;
+        }
+        else 
+        {
+            f3=a[i];
+            if(a[i]%10==0)f1=a[i];
+            else if(a[i]&lt;10)f2=a[i];
+        }
+    }
+    if(f1&amp;&amp;f2)ans.push_back(f1),ans.push_back(f2);
+    else if(f3)ans.push_back(f3);
+    printf(&quot;%d\n&quot;,(int)ans.size());
+    for(int i=0;i&lt;ans.size();i++)
+        printf(&quot;%d &quot;,ans[i]);
+    return 0;
+}</code></pre></details><h2 id="b">B. Continued Fractions <a class="problem" href="https://codeforces.com/contest/305/problem/B">原题 ↗</a></h2><p>http://www.cnblogs.com/scau20110726/archive/2013/06/09/3130198.html</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll p,q,n;
+ll a[105];
+int main()
+{
+    p=read();q=read();n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(!q||a[i]&gt;(p/q)){puts(&quot;NO&quot;);return 0;}
+        ll t=q;q=p-a[i]*q;p=t;
+    }
+    if(q)puts(&quot;NO&quot;);
+    else puts(&quot;YES&quot;);
+    return 0;
+}</code></pre></details><h2 id="c">C. Ivan and Powers of Two <a class="problem" href="https://codeforces.com/contest/305/problem/C">原题 ↗</a></h2><p>感觉就是个模拟题0。0，每个数字再往后若干位开始一定就会是连续一段0</p><p>用map机智的暴力</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 2147483647
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+int a[100005];
+map&lt;int,int&gt;b;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    ans=a[1];a[n+1]=inf;
+    for(int i=1;i&lt;=n+1;i++)
+    {
+        if(a[i]!=a[i-1]&amp;&amp;i!=1)
+                for(int j=a[i-1];j&lt;a[i];j++)
+                {
+                    if(b[j]&lt;2)
+                    {
+                        if(i!=n+1)ans+=a[i]-j-1;
+                        break;
+                    }
+                    while(b[j]&gt;=2){b[j]-=2;b[j+1]++;}
+                    if(!b[j])ans++;
+                }
+            b[a[i]]++;
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="d">D. Olya and Graph <a class="problem" href="https://codeforces.com/contest/305/problem/D">原题 ↗</a></h2><p>性质1：从i到i+1的边一定要存在。</p><p>性质2：从i到j之间最多只能有一条跳跃边。</p><p>根据性质2可以得出，跳跃边两两相交，枚举第一条跳跃边的位置随便算算</p><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;vector&gt;
+#include&lt;iostream&gt;
+#define mod 1000000007
+#define ll long long
+#define add(i,a,b,c,j,val) (f[i][min(a,h)][min(b,h)][min(c,h)][j]+=val)%=mod;
+using namespace std;
+ll read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,K,tot,l,r;
+int bin[1000005];
+int main()
+{
+	n=read();m=read();K=read();l=n;
+	bin[0]=1;for(int i=1;i&lt;=K;i++)bin[i]=(bin[i-1]&lt;&lt;1)%mod;
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read();
+		if(v-u&gt;1)
+		{
+			if(v-u!=K+1){puts(&quot;0&quot;);return 0;}
+			l=min(l,u);r=max(r,u);tot++;
+		}
+	}
+	if(l==n)
+	{
+		int ans=1;
+		for(int i=1;i&lt;=n-K+1;i++)
+			ans=(ans+bin[min(K,n-i-K-1)])%mod;
+		printf(&quot;%d\n&quot;,ans);
+	}
+	else 
+	{
+		int ans=0;
+		for(int i=1;i&lt;=n-K+1;i++)
+			if(i&lt;=l&amp;&amp;i+K&gt;=r)
+				ans=(ans+bin[min(K,n-i-K-1)-tot+(i==l)])%mod;
+		printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-305" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

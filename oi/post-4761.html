@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1110」[POI2007] 砝码Odw · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4761.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1110」[POI2007] 砝码Odw</h1><div class="muted">2014-10-20 · 题解 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>复制个鏼爷的题解。。。</p><p>砝码两两互为倍数关系，从小到大排个序，可以发现不同的砝码种类数是log(10^9)级别的，只有30左右。</p><p>根据贪心的思想，砝码从小到大依次装入一定是最优的</p><p>把每个容器的容量写成砝码大小的进制表示，比如当有3,9,18,54这些种类的砝码时，133的容量可以写成2*54+1*18+0*9+2*3+1，末尾的+1永远用不上，可以舍弃，那么各位从低到高分别是(2,0,1,2)。</p><p>把所有容器都写成这种表示，并把同一位上全部累加。比如说我们还有一个容器(0,1,2,0)，那么两个容器累加的结果就是(2,1,3,2)。</p><p>当我们正在放大小为3的砝码时，就使用最低位上的容量。比如我们只有1个大小为3的砝码，那么塞入以后剩余容量为(1,1,3,2)。接下来要放大小为9的砝码，最低位上的那个1就永远用不上了。假如我们有2个9，而第二位上只有1的容量，那么就往高位借一个18拆成两个9，变成(2,3,2,2)，然后塞入后剩余(2,1,2,2)。以此类推。</p><p>当剩余容量不够再放入时即停止，当前已放入的砝码个数即为最优答案。</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,tot;
+int a[100005],b[100005];
+int c[55],cnt[55];
+bool jud(int now)
+{
+	for(int i=now+1;i&lt;=tot;i++)
+		if(cnt[i])
+		{
+			cnt[now]+=c[i]/c[now];
+			cnt[i]--;
+			return 1;
+		}
+	return 0;
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=m;i++)b[i]=read();
+	sort(b+1,b+m+1);
+	for(int i=1;i&lt;=m;i++)
+		if(b[i]!=b[i-1])
+			c[++tot]=b[i];
+	for(int i=1;i&lt;=n;i++)
+		for(int j=tot;j;j--)
+			while(c[j]&lt;=a[i])
+			{
+				a[i]-=c[j];
+				cnt[j]++;
+			}
+	int now=1;
+	for(int i=1;i&lt;=m;i++)
+	{
+		while(b[i]&gt;c[now])now++;
+		if(cnt[now])cnt[now]--;
+		else if(jud(now))cnt[now]--;
+		else 
+		{
+			printf(&quot;%d\n&quot;,i-1);
+			return 0;
+		}
+		if(i==m)printf(&quot;%d\n&quot;,m);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4761" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

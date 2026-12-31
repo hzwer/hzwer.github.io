@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ4002」[JLOI2015] 有意义的字符串 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6845.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ4002」[JLOI2015] 有意义的字符串</h1><div class="muted">2015-04-23 · 题解 · 矩阵乘法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>为什么我不知道高中课本有特征方程。。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mn>2</mn></mrow></msub><mo>&#x0003D;</mo><mi>p</mi><mo>&#x0002A;</mo><msub><mi>a</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0002B;</mo><mi>q</mi><mo>&#x0002A;</mo><msub><mi>a</mi><mi>n</mi></msub></mrow></math></p><p>的特征方程 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mi>p</mi><mi>x</mi><mo>&#x0002B;</mo><mi>q</mi></mrow></math></p><p>得出方程的两个根x1,x2</p><p>如果两根不等</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mi>n</mi></msub><mo>&#x0003D;</mo><mi>A</mi><msubsup><mi>x</mi><mn>1</mn><mi>n</mi></msubsup><mo>&#x0002B;</mo><mi>B</mi><msubsup><mi>x</mi><mn>2</mn><mi>n</mi></msubsup></mrow></math></p><p>n=0,1带入求出通项</p><p>知道这个以后通项倒回去就简单了</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll unsigned long long
+#define mod 7528443412579576937UL
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll b,d,n,A,B;
+ll mul(ll a,ll b)
+{
+	ll ans=0;a%=mod;
+	for(ll i=b;i;i&gt;&gt;=1,a=(a+a)%mod)
+		if(i&amp;1)ans=(ans+a)%mod;
+	return ans;
+}
+struct M{
+	ll a[2][2];
+	M(){
+	    memset(a,0,sizeof(a));
+	}
+	friend M operator*(M a,M b){
+		M ans;
+		for(int i=0;i&lt;2;i++)
+			for(int j=0;j&lt;2;j++)
+				for(int k=0;k&lt;2;k++)
+					(ans.a[i][j]+=mul(a.a[i][k],b.a[k][j]))%=mod;
+		return ans;
+	}
+	friend M operator^(M a,ll b){
+		M ans;
+		ans.a[0][0]=ans.a[1][1]=1;
+		for(ll i=b;i;i&gt;&gt;=1,a=a*a)
+			if(i&amp;1)ans=ans*a;
+		return ans;
+	}
+}a,ans;
+int main()
+{
+	b=read();d=read();n=read();
+	A=b;B=(d-b*b)/4;
+	a.a[0][1]=1;a.a[1][0]=B;a.a[1][1]=A;
+	ans.a[0][0]=2;ans.a[1][0]=b;
+	int F=0;
+	if(b*b!=d&amp;&amp;n%2==0)F=1;
+	printf(&quot;%lld\n&quot;,(((a^n)*ans).a[0][0]-F+mod)%mod);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-2090"><strong>De℃,.: )</strong>
+<small>2015-04-24 11:53</small><p>考的时候跪烂了矩阵还是挂掉了……</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6845" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

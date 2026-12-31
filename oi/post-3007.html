@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1878」[SDOI2009] HH的项链 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3007.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1878」[SDOI2009] HH的项链</h1><div class="muted">2014-05-13 · 题解 · 树状数组 · 离线处理</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>这题首先在线是没法做的，所以我们可以考虑离线算法</p><p>首先记录下每种颜色的下一种颜色所在的位置</p><p>将所有询问按照左端点进行排序</p><p>将所有颜色的第一个点x a[x]++</p><p>然后从左往右扫</p><p>扫到一个点x将a[next[x]]++</p><p>碰到一个询问l,r输出sum[r]-sum[l-1]</p><p>其中sum是a数组的前缀和</p><p>求前缀和可以用树状数组</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,mx;
+int a[50005],next[50005],t[50005];
+int p[1000005];
+struct data{int l,r,id,ans;}q[200005];
+bool cmp1(data a,data b)
+{return a.l==b.l?a.r&lt;b.r:a.l&lt;b.l;}
+bool cmp2(data a,data b)
+{return a.id&lt;b.id;}
+int lowbit(int x){return x&amp;(-x);}
+void update(int x,int v)
+{
+	for(int i=x;i&lt;=n;i+=lowbit(i))
+	    t[i]+=v;
+}
+int ask(int x)
+{
+	int tmp=0;
+	for(int i=x;i&gt;0;i-=lowbit(i))
+	    tmp+=t[i];
+	return tmp;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	    a[i]=read(),mx=max(mx,a[i]);
+	for(int i=n;i&gt;0;i--)
+	    next[i]=p[a[i]],p[a[i]]=i;
+	for(int i=1;i&lt;=mx;i++)
+	    if(p[i])update(p[i],1);
+	m=read();
+	for(int i=1;i&lt;=m;i++)
+	    q[i].l=read(),q[i].r=read(),q[i].id=i;
+	sort(q+1,q+m+1,cmp1);
+	int l=1;
+	for(int i=1;i&lt;=m;i++)
+	{
+		while(l&lt;q[i].l)
+		{
+			if(next[l])update(next[l],1);
+			l++;
+		}
+		q[i].ans=ask(q[i].r)-ask(q[i].l-1);
+	}
+	sort(q+1,q+m+1,cmp2);
+	for(int i=1;i&lt;=m;i++)
+	    printf(&quot;%d\n&quot;,q[i].ans);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-1366"><strong>cao</strong>
+<small>2015-01-12 10:51</small><p>在线可以上主席树吧</p><div class="old" id="comment-1367"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-01-12 11:25</small><p>可以吧</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3007" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

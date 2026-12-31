@@ -1,0 +1,168 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2893」征服王 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5656.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2893」征服王</h1><div class="muted">2014-12-16 · 题解 · 图的连通 · 费用流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>orz zky</p><p>zky：</p><p>这题……一眼缩点,缩成DAG,然后问题就是限制起点终点的可重复经过的最小路径覆盖</p><p>神奇的费用流:</p><p>对于一个点u,拆成u-&gt;u&#x27; ,连两条边,一条cap=1 cost=1,另一条cap=inf cost=0</p><p>s-&gt;u cap=inf cost=0,u&#x27; -&gt; t cap=inf cost=0</p><p>对于原图的边&lt;u,v&gt;:  u&#x27;-&gt;v cap=inf cost=0</p><p>跑最大费用流</p><p>有cost的边代表这个点经过一次</p><p>那么最大费用流每次会尽量走费用多的边,即走尽量多的点,正确性由网络流保证</p><p>增广次数即为答案</p><p>复杂度?</p><p>每次增广至少有1个cost,总共有n个cost,最坏增广n次</p><p>zky神犇告诉我，有向图60%的情况是缩成DAG</p><p>为何我从未做过这样的题</p><details class="code"><summary>展开代码 · 155 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int S,T;
+int n,m,A,B,cnt;
+int ind,top,scc,cost,ans;
+int dfn[1005],low[1005],bl[1005];
+int a[1005],b[1005],last[2005],last2[2005];
+int d[2005],q[2005];
+bool mark[2005],inq[1005];
+struct edge{
+	int to,next,v,c;
+}e[100005],ed[100005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void insert2(int u,int v,int w,int c)
+{
+	ed[++cnt].to=v;ed[cnt].next=last2[u];last2[u]=cnt;ed[cnt].v=w;ed[cnt].c=c;
+	ed[++cnt].to=u;ed[cnt].next=last2[v];last2[v]=cnt;ed[cnt].v=0;ed[cnt].c=-c;
+}
+void tarjan(int x)
+{
+	low[x]=dfn[x]=++ind;
+	q[++top]=x;inq[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(!dfn[e[i].to])
+		{
+			tarjan(e[i].to);
+			low[x]=min(low[x],low[e[i].to]);
+		}
+		else if(inq[e[i].to])
+			low[x]=min(low[x],dfn[e[i].to]);
+	if(low[x]==dfn[x])
+	{
+		int now=0;scc++;
+		while(now!=x)
+		{
+			now=q[top--];inq[now]=0;
+			bl[now]=scc;
+		}
+	}
+}
+bool spfa()
+{
+	memset(mark,0,sizeof(mark));
+	for(int i=0;i&lt;=S;i++)d[i]=-1;
+	int head=0,tail=1;
+	q[0]=T;d[T]=0;mark[T]=1;
+	while(head!=tail)
+	{
+		int now=q[head];head++;if(head&gt;2000)head=0;
+		mark[now]=0;
+		for(int i=last2[now];i;i=ed[i].next)
+			if(ed[i^1].v&amp;&amp;d[now]+ed[i^1].c&gt;d[ed[i].to])
+			{
+				d[ed[i].to]=d[now]+ed[i^1].c;
+				if(!mark[ed[i].to])
+				{
+					mark[ed[i].to]=1;
+					q[tail++]=ed[i].to;
+					if(tail&gt;2000)tail=0; 
+				}
+		}
+	}
+	return d[S]!=-1;
+}
+int dfs(int x,int f)
+{
+	mark[x]=1;
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=last2[x];i;i=ed[i].next)
+		if(!mark[ed[i].to]&amp;&amp;ed[i].v&amp;&amp;d[x]-ed[i].c==d[ed[i].to])
+		{
+			w=dfs(ed[i].to,min(ed[i].v,f-used));
+			ed[i].v-=w;ed[i^1].v+=w;cost+=ed[i].c*w;
+			used+=w;
+			if(used==f)return f;
+		}
+	return used;
+}
+void solve()
+{
+	cnt=1;
+	T=2*scc+1;S=T+1;
+	for(int i=1;i&lt;=A;i++)insert2(0,bl[a[i]],inf,0);
+	for(int i=1;i&lt;=B;i++)insert2(bl[b[i]]+scc,T,inf,0);
+	for(int x=1;x&lt;=n;x++)
+		for(int i=last[x];i;i=e[i].next)
+			if(bl[x]!=bl[e[i].to])
+				insert2(bl[x]+scc,bl[e[i].to],inf,0);
+	for(int i=1;i&lt;=scc;i++)
+	{
+		insert2(i,i+scc,1,1);
+		insert2(i,i+scc,inf,0);
+	}
+	insert2(S,0,1,0);
+	while(spfa())
+	{
+		int pre=cost;
+		mark[T]=1;
+		while(mark[T])
+		{
+			memset(mark,0,sizeof(mark));
+			dfs(S,inf);
+		}
+		insert2(S,0,1,0);
+		if(pre==cost)break;
+		else ans++;
+	}
+}
+int main()
+{
+	int T=read();
+	while(T--)
+	{
+		memset(last,0,sizeof(last));
+		memset(last2,0,sizeof(last2));
+		memset(dfn,0,sizeof(dfn));
+		ans=scc=cost=ind=cnt=0;
+		n=read();m=read();A=read();B=read();
+		for(int i=1;i&lt;=A;i++)a[i]=read();
+		for(int i=1;i&lt;=B;i++)b[i]=read();
+		for(int i=1;i&lt;=m;i++)
+		{
+			int u=read(),v=read();
+			insert(u,v);
+		}
+		for(int i=1;i&lt;=n;i++)
+			if(!dfn[i])tarjan(i);
+		solve();
+		if(cost!=scc)puts(&quot;no solution&quot;);
+		else printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5656" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

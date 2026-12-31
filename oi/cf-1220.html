@@ -1,0 +1,263 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #586 · CF1220 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-1220.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #586 · CF1220</h1><div class="muted">2019-09-24 · Codeforces · 博弈论 · 最大公约数与最小公倍数 · 树形动规 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/1220">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Cards <a class="problem" href="https://codeforces.com/contest/1220/problem/A">原题 ↗</a></h2><p>统计一下 z 和 o 的个数</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+string s;
+map&lt;char, int&gt; mp;
+int main()
+{
+    cin &gt;&gt; n &gt;&gt; s;
+    for(int i = 0; i &lt; n; i++)
+        mp[s[i]]++;
+    while(mp[&#x27;n&#x27;])
+    {
+        mp[&#x27;n&#x27;]--;
+        mp[&#x27;o&#x27;]--;
+        cout &lt;&lt; 1 &lt;&lt; &#x27; &#x27;;
+    }
+    while(mp[&#x27;o&#x27;])
+    {
+        mp[&#x27;o&#x27;]--;
+        cout &lt;&lt; 0 &lt;&lt; &#x27; &#x27;;
+    }               
+    return 0;
+}</code></pre></details><h2 id="b">B. Multiplication Table <a class="problem" href="https://codeforces.com/contest/1220/problem/B">原题 ↗</a></h2><p>取第一行的 gcd，则 a1 一定是 gcd 的约数</p><p>再取一个 M23，确定一下 a1</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int gcd(int a, int b)
+{
+    return b == 0? a : gcd(b, a % b);
+}
+int n;
+ll a[1005][1005], b[1005];
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= n; j++)
+            a[i][j] = read();
+    int p = 0;
+    for(int i = 1; i &lt;= n; i++)
+        p = gcd(p, a[1][i]);
+    for(int i = 2; i &lt;= n; i++)
+        b[i] = a[1][i] / p;
+    if(b[2] * b[3] != a[2][3])
+    {        
+        int q = (int)sqrt(a[2][3] / b[2] / b[3]);
+        p = p / q;
+    }
+    printf(&quot;%d &quot;, p);
+    for(int i = 2; i &lt;= n; i++)
+        printf(&quot;%I64d &quot;, a[1][i] / p);
+    return 0;
+}</code></pre></details><h2 id="c">C. Substring Game in the Lesson <a class="problem" href="https://codeforces.com/contest/1220/problem/C">原题 ↗</a></h2><p>先手可以直接转移到左边的最小字符</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+string s;
+int main()
+{
+    cin &gt;&gt; s;
+    int mn = 100;
+    for(int i = 0; i &lt; s.length(); i++)
+    {
+        if(s[i] - &#x27;a&#x27; &gt; mn)
+            puts(&quot;Ann&quot;);
+        else
+            puts(&quot;Mike&quot;);
+        mn = min(mn, s[i] - &#x27;a&#x27;);
+    }
+    return 0;
+}</code></pre></details><h2 id="d">D. Alex and Julian <a class="problem" href="https://codeforces.com/contest/1220/problem/D">原题 ↗</a></h2><p>按每个数的 2 的因子数分类，只有 2 的因子数相同的才能共存</p><p>选择最多数的一类</p><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, mx, v;
+ll b[200005], a[200005];
+int cnt[105];
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+        b[i] = read();
+    for(int i = 1; i &lt;= n; i++)
+    {
+        ll tmp = 2;
+        while(b[i] % tmp == 0)
+        {
+            tmp *= 2;
+            a[i]++;
+        }
+        cnt[a[i]]++;
+        if(cnt[a[i]] &gt; mx)
+        {
+            mx = cnt[a[i]];
+            v = a[i];
+        }
+    }
+    printf(&quot;%d\n&quot;, n - mx);
+    for(int i = 1; i &lt;= n; i++)
+        if(a[i] != v)
+            printf(&quot;%I64d &quot;, b[i]);
+    return 0;
+}</code></pre></details><h2 id="e">E. Tourism <a class="problem" href="https://codeforces.com/contest/1220/problem/E">原题 ↗</a></h2><p>按起点为根建树，如果某个点出发有非树边，意味着可以从起点到它再回到起点，把这条链都打上标记</p><p>最后所有带标记的点，是包含起点的一个连通块，再树形 dp 找出连通块外的一条最长链，答案就是连通块权值和加最长链</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, m, s;
+int w[200005], fa[200005], ufa[200005], vis[200005];
+ll f[200005];
+vector&lt;int&gt; e[200005];
+bool d[200005];
+void del(int x)
+{
+    if(x == s || d[x])return;
+    d[x] = 1;
+    del(fa[x]);
+}
+void dfs(int x)
+{
+    vis[x] = 1;
+    bool mark = 0;
+    f[x] = w[x];
+    for(int i = 0; i &lt; e[x].size(); i++)
+        if(!vis[e[x][i]])
+        {
+            fa[e[x][i]] = x;
+            dfs(e[x][i]);
+            f[x] = max(f[x], f[e[x][i]] + w[x]);
+        }
+        else if(e[x][i] != fa[x] || mark == 1)
+        {
+            del(x);
+            del(e[x][i]);
+        }
+        else mark = 1;
+}
+int main()
+{
+    n = read(); m = read();
+    for(int i = 1; i &lt;= n; i++)
+        ufa[i] = i;
+    for(int i = 1; i &lt;= n; i++)
+        w[i] = read();
+    for(int i = 1; i &lt;= m; i++)
+    {
+        int u = read(), v = read();
+        e[u].push_back(v);
+        e[v].push_back(u);
+    }
+    s = read();
+    dfs(s);
+    d[s] = 1;
+    ll ans1 = 0, ans2 = 0;
+    for(int i = 1; i &lt;= n; i++)
+    {       
+        if(d[i])
+            ans1 += w[i];
+        else 
+            ans2 = max(ans2, f[i]);
+    }
+    cout &lt;&lt; ans1 + ans2 &lt;&lt; endl;
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-1220" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

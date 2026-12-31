@@ -1,0 +1,314 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #588 · CF1229 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-1229.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #588 · CF1229</h1><div class="muted">2019-10-03 · Codeforces · 拓扑排序 · 最大公约数与最小公倍数 · 树上倍增</div><p class="muted"><a href="https://codeforces.com/contest/1229">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. Marcin and Training Camp <a class="problem" href="https://codeforces.com/contest/1229/problem/A">原题 ↗</a></h2><p>若A觉得自己没有B强，B向A连边</p><p>度数为 0 的点，是觉得自己比其它人都强的，把它们依此拓扑排序删除</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;%map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, cnt, top;
+int q[7005], d[7005];
+ll a[7005], b[7005], ans;
+vector&lt;int&gt; v[7005];
+bool check(ll x, ll y)
+{
+    ll t = (x &amp; y);
+    return y == t;
+}
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+        a[i] = read();
+    for(int i = 1; i &lt;= n; i++)
+        b[i] = read(), ans += b[i];
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= n; j++)
+            if(i != j &amp;&amp; check(a[j], a[i]))
+            {
+                v[j].push_back(i);
+                d[i]++;
+            }
+    for(int i = 1; i &lt;= n; i++)
+        if(!d[i])
+        {
+            q[++top] = i;
+            cnt++;
+            ans -= b[i];
+        }
+    while(top)
+    {
+        int x = q[top]; top--;
+        for(int i = 0; i &lt; v[x].size(); i++)
+        {
+            int y = v[x][i];
+            d[y]--;
+            if(d[y] == 0)
+            {
+                q[++top] = y;
+                cnt++;
+                ans -= b[y];
+            }
+        }
+    }
+    if(cnt == n - 1)
+        puts(&quot;0&quot;);
+    else
+        cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="b">B. Kamil and Making a Stream <a class="problem" href="https://codeforces.com/contest/1229/problem/B">原题 ↗</a></h2><p>从一个点向上走，区间 gcd 单调下降，且最多变化 log 次</p><p>可以用树上倍增维护区间 gcd，枚举每个点往上二分跳，暴力统计答案</p><p>更简单的做法是用 vector 维护一个点往上的不同 gcd，以及它们贡献答案的次数，这个 vector 大小是 log</p><p>dfs 暴力往儿子转移</p><p>倍增：</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int fa[100005][17], dep[100005];
+ll g[100005][17];
+vector&lt;int&gt; v[100005];
+ll gcd(ll a, ll b)
+{
+    return b == 0? a: gcd(b, a % b);
+}
+void dfs(int x)
+{
+    for(int i = 0; i &lt; v[x].size(); i++)
+    {
+        int y = v[x][i];
+        if(y == fa[x][0])continue;
+        fa[y][0] = x;
+        dep[y] = dep[x] + 1;
+        dfs(y);
+    }
+}
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+        g[i][0] = read();
+    for(int i = 1; i &lt; n; i++)
+    {
+        int x = read(), y = read();
+        v[x].push_back(y);
+        v[y].push_back(x);
+    }
+    dep[1] = 1;    
+    dfs(1);
+    for(int i = 1; i &lt;= 16; i++)
+        for(int j = 1; j &lt;= n; j++)
+        {
+            int tmp = fa[j][i - 1];
+            fa[j][i] = fa[tmp][i - 1];
+            g[j][i] = gcd(g[j][i - 1], g[tmp][i - 1]);
+        }
+    ll ans = 0;
+    for(int x = 1; x &lt;= n; x++)
+    {
+        ll tmp = g[x][0], D = dep[x];
+        int tx = x;
+        while(tmp != 1 &amp;&amp; D != 1)
+        {
+            for(int i = 16; i &gt;= 0; i--)
+                if(fa[tx][i] != 0 &amp;&amp; gcd(tmp, g[tx][i]) == tmp)
+                {
+                    tx = fa[tx][i];
+                    D -= (1 &lt;&lt; i);
+                    ans = (ans + (1 &lt;&lt; i) * tmp) % mod;
+                }
+            tmp = gcd(g[tx][0], tmp);
+        }
+        ans = (ans + (tmp * D) % mod) % mod;
+    }
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><p>dfs：</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;ll, ll&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+ll v[100005], ans;
+vector&lt;int&gt; e[100005];
+vector&lt;pa&gt; st[100005];
+ll gcd(ll a, ll b)
+{
+    return b == 0? a: gcd(b, a % b);
+}
+void dfs(int x, int fa)
+{
+    for(int i = 0; i &lt; st[fa].size(); i++)
+    {
+        ll t = gcd(st[fa][i].first, v[x]), tmp = st[fa][i].second;
+        if(st[x].size() &amp;&amp; st[x].back().first == t)
+            st[x].back().second += tmp;
+        else
+            st[x].push_back(make_pair(t, tmp));
+    }
+    if(st[x].size() &amp;&amp; st[x].back().first == v[x])
+        st[x].back().second++;
+    else
+        st[x].push_back(make_pair(v[x], 1));
+    for(int i = 0; i &lt; st[x].size(); i++)
+        ans += st[x][i].first % mod * st[x][i].second % mod;
+    ans %= mod;
+    for(int i = 0; i &lt; e[x].size(); i++)
+    {
+        int y = e[x][i];
+        if(y == fa)continue;
+        dfs(y, x);
+    }
+}
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+        v[i] = read();
+    for(int i = 1; i &lt; n; i++)
+    {
+        int x = read(), y = read();
+        e[x].push_back(y);
+        e[y].push_back(x);
+    } 
+    dfs(1, 0);
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="c">C. Konrad and Company Evaluation <a class="problem" href="https://codeforces.com/contest/1229/problem/C">原题 ↗</a></h2><p>给无向图定向，权值小的连向权值大的，答案是每个点的入度乘以出度求和 每次修改其实是把一个点的所有出边改成入边，暴力修改感觉卡不掉 实际上用势能分析可以证明复杂度 n√n</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;ll, ll&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, m, q;
+int d[100005], v[100005];
+ll big[100005], small[100005];
+vector&lt;int&gt; e[100005], ne[100005];
+int mark[100005];
+int main()
+{
+    n = read(); m = read();
+    for(int i = 1; i &lt;= n; i++)
+        v[i] = i;
+    for(int i = 1; i &lt;= m; i++)
+    {
+        int u = read(), v = read();
+        e[u].push_back(v);
+        e[v].push_back(u);        
+        d[u]++; d[v]++;
+        if(u &gt; v)
+            big[v]++, small[u]++;
+        else
+            big[u]++, small[v]++;
+    }
+    ll ans = 0;
+    for(int i = 1; i &lt;= n; i++)
+        ans += big[i] * small[i];
+    for(int i = 1; i &lt;= n; i++)
+    {
+        for(int j = 0; j &lt; e[i].size(); j++)
+        {
+            int y = e[i][j];
+            if(v[y] &gt; v[i])
+                ne[i].push_back(y);
+        }
+        e[i] =  vector&lt;int&gt;();
+    }
+    cout &lt;&lt; ans &lt;&lt; endl;
+    q = read();
+    for(int i = 1; i &lt;= q; i++)
+    {
+        int x = read();
+        ans = ans - big[x] * small[x];
+        small[x] = d[x];
+        big[x] = 0;
+        for(int j = 0; j &lt; ne[x].size(); j++)
+        {
+            int y = ne[x][j];
+            if(v[y] &gt; v[x])
+            {
+                ans = ans - big[y] * small[y];
+                big[y]++; small[y]--;
+                ans = ans + big[y] * small[y];
+            }
+            ne[y].push_back(x);
+        }
+        v[x] = n + i;
+        ne[x] = vector&lt;int&gt;();
+        cout &lt;&lt; ans &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-1229" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,209 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF464 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-464.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF464</h1><div class="muted">2014-09-08 · Codeforces · 快速幂 · 深度搜索 · 离线处理 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/464">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. No to Palindromes! <a class="problem" href="https://codeforces.com/contest/464/problem/A">原题 ↗</a></h2><small>2014-09-08 · 贪心</small><p>题意是就是找一个字典序大于s且最小的串，每个字母在p的范围内，串的任意部分都不能是回文</p><p>按照KuribohG的做法。。。（由于我很逗写了不知道什么傻逼玩意）</p><p>串的任意部分都不能是回文=串中任意连续3个字符互不相同</p><p>而要求字典序最小，应该保持前面的尽量多字符是不改动的</p><p>那么只要从后往前枚举每一位，如果某一位a[x]改为k（k&gt;a[x]）后与a[x-1],a[x-2]都不同，那么a[1]~a[x-1]就可以确定了</p><p>再从x+1开始贪心</p><p>举个例子</p><p>5 4</p><p>abdcb</p><p>发现将第二位改成c后与前面的俩位不同，即可以确定ac为开头，可以证明一定能得到解，剩下的几位贪心即可</p><p>acbac为最优解</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+char a[100010],tmp;
+int n,k,p;
+char add(int x)
+{
+    for(char i=a[x]+1;i&lt;k+&#x27;a&#x27;;i++)
+        if(i!=a[x-1]&amp;&amp;i!=a[x-2])return i;
+    return 0;
+}
+int main()
+{
+    n=read();k=read();
+    scanf(&quot;%s&quot;,a);
+    for(p=n-1;p&gt;=0;p--)
+    {
+        tmp=add(p);
+        if(tmp){a[p]=tmp;break;}
+    }
+    if(p==-1){puts(&quot;NO&quot;);return 0;}
+    for(int i=p+1;i&lt;n;i++)
+    {
+        a[i]=&#x27;a&#x27;-1;
+        a[i]=add(i);
+    }
+    printf(&quot;%s\n&quot;,a);
+    return 0;
+}</code></pre></details><h2 id="b">B. Restore Cube <a class="problem" href="https://codeforces.com/contest/464/problem/B">原题 ↗</a></h2><small>2014-09-08 · 深度搜索</small><p>题意给定三维空间内8个点，每个点的xyz坐标被打乱，问是否能通过调整每个点的xyz坐标使得这八个点构成一个正方体。。。</p><p>我会告诉你我不知道正方体可以不平行于坐标轴wa飞了？</p><p>显然这题是个6^8搜索。。。</p><p>判断正方体可以通过任意一个顶点到其余七个顶点的距离判断</p><p>注意坐标全为0的情况</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool flag;
+int a[15][5],b[15][5],ans[15][5];
+int c[6][3]={1,2,3,1,3,2,2,1,3,2,3,1,3,1,2,3,2,1};
+ll dis(int x,int y)
+{
+    return (ll)(b[x][1]-b[y][1])*(b[x][1]-b[y][1])+(ll)(b[x][2]-b[y][2])*(b[x][2]-b[y][2])+(ll)(b[x][3]-b[y][3])*(b[x][3]-b[y][3]);
+}
+bool jud()
+{
+    ll a[10];
+    for(int x=1;x&lt;=8;x++)
+    {   
+        for(int i=1;i&lt;=8;i++)
+            a[i-1]=dis(i,x);
+        sort(a,a+8);
+        ll t=a[1];if(t==0)return 0;
+        for(int i=1;i&lt;=3;i++)if(a[i]!=t)return 0;
+        for(int i=4;i&lt;=6;i++)if(a[i]!=2*t)return 0;
+        if(a[7]!=3*t)return 0;
+    }
+    return 1;
+}
+void dfs(int x)
+{
+    if(flag)return;
+    if(x==9)
+    {
+        if(jud())
+        {
+            flag=1;
+            for(int i=1;i&lt;=8;i++)
+                for(int j=1;j&lt;=3;j++)
+                    ans[i][j]=b[i][j];
+        }
+        return;
+    }
+    for(int i=0;i&lt;6;i++)
+    {
+        for(int j=0;j&lt;3;j++)
+            b[x][j+1]=a[x][c[i][j]];
+        dfs(x+1);
+    }
+}
+int main()
+{
+    for(int i=1;i&lt;=8;i++)
+        for(int j=1;j&lt;=3;j++)
+            a[i][j]=read();
+    dfs(1);
+    if(flag)
+    {
+        puts(&quot;YES&quot;);
+        for(int i=1;i&lt;=8;i++)
+        {
+            for(int j=1;j&lt;=3;j++)
+                printf(&quot;%d &quot;,ans[i][j]);
+            puts(&quot;&quot;);
+        }
+    }
+    else puts(&quot;NO&quot;);
+    return 0;
+}</code></pre></details><h2 id="c">C. Substitutes in Number <a class="problem" href="https://codeforces.com/contest/464/problem/C">原题 ↗</a></h2><small>2014-09-08 · 快速幂 / 离线处理</small><p>简直神题。。。orz无数次jiry_2神的代码才领悟的</p><p>题意给定一个数字串，每次把某个数字变成一串数字。。。</p><p>最后把数字串当作一个数字，输出其mod1000000007的值</p><p>用to[i]表示第i个数字变成的数值（mod），l[i]表示该数字的位数</p><p>然后倒序处理这俩个数组，处理过程中使用快速幂</p><p>还要注意在变化过程中l[i]可能非常大</p><p>这时根据费马小定理，可以取模1000000006</p><p>因为a^(p-1) mod p=a^0 mod p</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,tot;
+char ch[100005],t[100005];
+int st[100005],ed[100005],a[100005],b[100005];
+int to[10],l[10];
+ll qpow(ll a,ll b)
+{
+	ll ans=1;
+	for(ll i=b;i;i&gt;&gt;=1,a=(a*a)%mod)
+		if(i&amp;1)ans=(ans*a)%mod;
+	return ans;
+}
+int main()
+{
+	scanf(&quot;%s&quot;,ch+1);
+	for(int i=0;i&lt;=9;i++)l[i]=1,to[i]=i;
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%s&quot;,t+1);
+		a[i]=t[1]-&#x27;0&#x27;;
+		int len=strlen(t+1);
+		if(len==3)st[i]=1;
+		else 
+		{
+			st[i]=tot+1;
+			for(int j=4;j&lt;=len;j++)b[++tot]=t[j]-&#x27;0&#x27;;
+			ed[i]=tot;
+		}
+	}
+	for(int i=n;i;i--)
+	{
+		ll t=0,len=0;
+		for(int j=st[i];j&lt;=ed[i];j++)
+		{
+			t=(t*qpow(10,l[b[j]])+to[b[j]])%mod;
+			len+=l[b[j]];
+			len%=(mod-1);
+		}
+		l[a[i]]=len;to[a[i]]=t;
+	}
+	ll ans=0,len=strlen(ch+1);
+	for(int i=1;i&lt;=len;i++)ans=(ans*qpow(10,l[ch[i]-&#x27;0&#x27;])+to[ch[i]-&#x27;0&#x27;])%mod;
+	printf(&quot;%I64d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-653"><strong>欧阳茹芯</strong>
+<small><a href="#a">第 A 题</a> · 2014-09-08 16:05</small><p>懂了，谢谢。。。。。。。。。。。。。。。。。</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-464" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

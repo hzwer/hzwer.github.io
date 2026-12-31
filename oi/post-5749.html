@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3809」Gty的二逼妹子序列 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5749.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3809」Gty的二逼妹子序列</h1><div class="muted">2014-12-21 · 题解 · 分块 · 莫队算法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>莫队+树状数组的做法比较显然。。。</p><p>AHOI作业有一种优越的莫队+分块做法</p><p>考虑对权值分块，这样使得每次查询复杂度变为√n，而修改的复杂度变为O1</p><p>总复杂度降为m√n</p><p>另，xyz神犇的集训队论文有更优越的做法</p><details class="code"><summary>展开代码 · 93 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,blo,cnt;
+int a[100005],ans[1000005];
+int bl[100005],l[1005],r[1005];
+int c[100005],bloans[1005];
+struct que{
+	int l,r,a,b,id;
+}q[1000005];
+bool operator&lt;(que a,que b)
+{
+	if(bl[a.l]!=bl[b.l])return a.l&lt;b.l;
+	return a.r&lt;b.r;
+}
+int query(int x,int y)
+{
+	int tmp=0;
+	int L=bl[x],R=bl[y];
+	for(int i=L+1;i&lt;R;i++)
+		tmp+=bloans[i];
+	if(L==R)
+		for(int i=x;i&lt;=y;i++)
+		{
+			if(c[i])tmp++;
+		}
+	else 
+	{
+		for(int i=x;i&lt;=r[L];i++)
+			if(c[i])tmp++;
+		for(int i=l[R];i&lt;=y;i++)
+			if(c[i])tmp++;
+	}
+	return tmp;
+}
+void del(int x)
+{
+   	c[x]--;
+	if(c[x]==0)bloans[bl[x]]--;
+}
+void add(int x)
+{
+	c[x]++;
+	if(c[x]==1)bloans[bl[x]]++;
+}
+void solve()
+{
+	int l=1,r=0;
+	for(int i=1;i&lt;=m;i++)
+	{
+		while(l&lt;q[i].l)del(a[l]),l++;
+		while(r&gt;q[i].r)del(a[r]),r--;
+		while(l&gt;q[i].l)l--,add(a[l]);
+		while(r&lt;q[i].r)r++,add(a[r]);
+		ans[q[i].id]=query(q[i].a,q[i].b);
+	}
+}
+int main()
+{
+	n=read();m=read();blo=sqrt(n/2);
+	cnt=n/blo+n%blo!=0;
+	for(int i=1;i&lt;=n;i++)bl[i]=(i-1)/blo+1;
+	for(int i=1;i&lt;=n;i++)
+	{
+		r[bl[i]]=i;
+		if(!l[bl[i]])l[bl[i]]=i;
+	}
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		q[i].l=read();q[i].r=read();
+		q[i].a=read();q[i].b=read();
+		q[i].id=i;
+	}
+	sort(q+1,q+m+1);
+	solve();
+	for(int i=1;i&lt;=m;i++)printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 9</summary><div class="old" id="comment-4029"><strong>hsdk</strong>
+<small>2016-04-12 09:52</small><p>黄学长，为什么块的大小是sqrt(n/2)。。怎样分析块的最优大小。。</p></div><div class="old" id="comment-3958"><strong>hzq84621</strong>
+<small>2016-04-05 07:49</small><p>黄学长这题Log^2的做法好像都被卡掉了，CDQ和树套树空间都过不去啊</p><div class="old" id="comment-4014"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-04-11 20:56</small><p>我权限没了也不知道什么情况</p></div></div><div class="old" id="comment-3957"><strong>童年的梦</strong>
+<small>2016-04-05 07:45</small><p>黄学长这题好像卡空间吧，不管是CDQ还是树套树之类的Log^2的做法都被卡掉了</p></div><div class="old" id="comment-3818"><strong>foggy</strong>
+<small>2016-03-14 20:18</small><p>QAQ黄学长窝这道题一直TLE...自测很多数据好像不是写错了...是窝分块技巧不对么</p></div><div class="old" id="comment-2562"><strong>xiaoyinan</strong>
+<small>2015-06-23 11:04</small><p>xyz那个写法感觉一直不会..总是mle.黄学长您一定会写?</p><div class="old" id="comment-2563"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-06-23 13:09</small><p>忘了QAQ</p></div></div><div class="old" id="comment-1265"><strong>dwjshift</strong>
+<small>2014-12-30 20:55</small><p>“xyz神犇的集训队论文有更优越的做法”是指什么……？求教</p></div><div class="old" id="comment-1210"><strong>SkyDec</strong>
+<small>2014-12-21 19:05</small><p>最近BZOJ经常有一坨双倍经验题放上来。。感觉意义不明</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5749" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF433 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-433.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF433</h1><div class="muted">2014-05-24 · Codeforces · 模拟 · 链表</div><p class="muted"><a href="https://codeforces.com/contest/433">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. Kitahara Haruki&#x27;s Gift <a class="problem" href="https://codeforces.com/contest/433/problem/A">原题 ↗</a></h2><small>2014-05-24 · 模拟</small><p>记录下100的个数x，200的个数y</p><p>然后稍微思考一下就好了</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#define inf 0x7fffffff
+#define linf 9223372036854775807LL
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a,b;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {int x=read();if(x==100)a++;else b++;}
+    b=b%2;
+    if(b)
+    {
+        if(a&lt;2){printf(&quot;NO&quot;);return 0;}
+        else a-=2;
+    }
+    if(a&amp;1){printf(&quot;NO&quot;);return 0;}
+    printf(&quot;YES&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. Kuriyama Mirai&#x27;s Stones <a class="problem" href="https://codeforces.com/contest/433/problem/B">原题 ↗</a></h2><small>2014-05-24 · 模拟</small><p>直接模拟即可</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt; 
+#include&lt;ctime&gt;
+#define inf 0x7fffffff
+#define linf 9223372036854775807LL
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+ll a[100005],b[100005];
+ll sa[100005],sb[100005];
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	    a[i]=b[i]=read(),sa[i]=sa[i-1]+a[i];
+	sort(b+1,b+n+1);
+	for(int i=1;i&lt;=n;i++)
+	    sb[i]=sb[i-1]+b[i];
+	m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int f=read(),l=read(),r=read();
+		if(f==1)printf(&quot;%I64d\n&quot;,sa[r]-sa[l-1]);
+		else printf(&quot;%I64d\n&quot;,sb[r]-sb[l-1]); 
+	}
+	return 0;
+}</code></pre></details><h2 id="c">C. Ryouko&#x27;s Memory Note <a class="problem" href="https://codeforces.com/contest/433/problem/C">原题 ↗</a></h2><small>2014-05-24 · 链表</small><p>将数列中的某一些相同的数全替换成一个数</p><p>使得数列俩俩差值和最小</p><p>一开始看成替换一个数了</p><p>真是坑爹</p><p>好像就是把相同的数用链表挂起来</p><p>然后枚举替换某一个数x</p><p>将x链表中的所有x相邻的且不等于x的放进数组</p><p>取一个数使得其到这些数的距离和最小</p><p>即排序后取中位数y，也就是x要替换成的数</p><p>扫一遍得出将x替换成y所能减少的ans</p><p>取一个能减少最多的x</p><p>就这样</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt; 
+#include&lt;ctime&gt;
+#define inf 0x7fffffff
+#define linf 9223372036854775807LL
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt;
+ll ans,mx,sum,tmp;
+int a[100005],head[100005],next[100005];
+int b[100005];
+ll max(ll a,ll b){return a&gt;b?a:b;}
+int main()
+{
+	n=read(),m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+	    a[i]=read();
+	    next[i]=head[a[i]];head[a[i]]=i;
+	    if(i!=1)ans+=abs(a[i]-a[i-1]);
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		sum=tmp=0;
+		int x=0;
+		for(int j=head[i];j;j=next[j])
+		{
+		    if(j&gt;1&amp;&amp;a[j-1]!=i)b[++x]=a[j-1],sum+=abs(b[x]-i);
+		    if(j&lt;m&amp;&amp;a[j+1]!=i)b[++x]=a[j+1],sum+=abs(b[x]-i);
+		}
+		    sort(b+1,b+x+1);
+		    int t=b[x/2+1];
+		    for(int k=1;k&lt;=x;k++)
+		        tmp+=abs(b[k]-t);
+		    mx=max(mx,sum-tmp);
+	}
+	printf(&quot;%I64d&quot;,ans-mx);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-433" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

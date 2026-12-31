@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3166」[HEOI2013] Alo · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5699.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3166」[HEOI2013] Alo</h1><div class="muted">2014-12-18 · 题解 · 可持久化字典树 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>按照权值的倒序，set维护位置，依次插入，则x的可行区间为[x前驱的前驱+1,x后继的后继-1]（两半合起来）</p><p>用可持久化trie支持查询区间xor最大值</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define N 50005
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+set&lt;int&gt; q;
+int ans;
+int bin[35];
+int n,root[N];
+struct data{int val,pos;}a[N];
+bool operator&lt;(data a,data b)
+{
+	return a.val&gt;b.val;
+}
+struct trie{
+	int cnt;
+	int ch[35*N][2],sum[35*N];
+	int insert(int x,int val){
+		int tmp,y;tmp=y=++cnt;
+		for(int i=30;i&gt;=0;i--)
+		{
+			int t=val&amp;bin[i];t&gt;&gt;=i;
+			ch[y][0]=ch[x][0];ch[y][1]=ch[x][1];
+			x=ch[x][t];
+			y=ch[y][t]=++cnt;
+			sum[y]=sum[x]+1;
+		}
+		return tmp;
+	}
+	int query(int val,int l,int r){
+		int tmp=0;
+		for(int i=30;i&gt;=0;i--)
+		{
+			int t=val&amp;bin[i];t&gt;&gt;=i;
+			if(sum[ch[r][t^1]]-sum[ch[l][t^1]])
+				l=ch[l][t^1],r=ch[r][t^1],tmp+=bin[i];
+			else l=ch[l][t],r=ch[r][t];
+		}
+		return tmp;
+	}
+}trie;
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;=30;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+		a[i].val=read(),a[i].pos=i;
+	for(int i=1;i&lt;=n;i++)
+		root[i]=trie.insert(root[i-1],a[i].val);
+	q.insert(-1);q.insert(inf);q.insert(-2);q.insert(inf+1);
+	sort(a+1,a+n+1);
+	q.insert(a[1].pos);
+	for(int i=2;i&lt;=n;i++)
+	{
+		int l=a[i].pos,r=a[i].pos,x=a[i].pos;
+		set&lt;int&gt;::iterator t,p;
+		p=q.lower_bound(x);
+		t=p;
+		r=*t;t++;r=*t-1;
+		l=*--p;p--;l=*p+1;
+		l=max(1,l);r=min(r,n);
+		if(l!=r)ans=max(ans,trie.query(a[i].val,root[l-1],root[r]));
+		q.insert(x);
+	}
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-3708"><strong>罗崚骁</strong>
+<small>2016-02-24 13:25</small><p>滴滴滴QWQ我觉得可以不用set倒着插入，正着用双向链表不断删除就可以惹owo</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5699" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

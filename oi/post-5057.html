@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2010引水入城 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5057.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2010引水入城</h1><div class="muted">2014-11-06 · 题解 · 广度搜索 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>显然每个第一行的点要覆盖最后一行连续的一段区间，如果有些点不能覆盖，则这些点一定不能满足</p><p>从上往下灌水得出每个最后一行的点是否能被覆盖，回答第一问</p><p>从下往上反灌水得出每个第一行的点覆盖区间的左右端点</p><p>区间排序做线段覆盖</p><p>复杂度nm+mlogm</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int xx[4]={1,-1,0,0},yy[4]={0,0,1,-1};
+int n,m;
+int a[505][505],mp[505][505],l[505][505],r[505][505];
+int qx[250005],qy[250005];
+struct data{int l,r;}c[505];
+bool operator&lt;(data a,data b)
+{
+	return a.l==b.l?a.r&lt;b.r:a.l&lt;b.l;
+}
+void bfs(int b[505][505],int x,int y,int v,bool f)
+{
+	int head=0,tail=1;
+	qx[0]=x;qy[0]=y;b[x][y]=v;
+	while(head!=tail)
+	{
+		int x=qx[head],y=qy[head];head++;
+		for(int k=0;k&lt;4;k++)
+		{
+			int nowx=x+xx[k],nowy=y+yy[k];
+			if(nowx&lt;1||nowy&lt;1||nowx&gt;n||nowy&gt;m||b[nowx][nowy])continue;
+			if(f==0&amp;&amp;a[nowx][nowy]&gt;=a[x][y])continue;
+			if(f==1&amp;&amp;a[nowx][nowy]&lt;=a[x][y])continue;
+			b[nowx][nowy]=b[x][y];
+			qx[tail]=nowx;qy[tail]=nowy;tail++;
+		}
+	}
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			a[i][j]=read();
+	for(int i=1;i&lt;=m;i++)
+		bfs(mp,1,i,1,0);
+	int tot=0;
+	for(int i=1;i&lt;=m;i++)
+		if(!mp[n][i])tot++;
+	if(tot)
+	{
+		printf(&quot;0\n%d\n&quot;,tot);
+		return 0;
+	}
+	for(int i=1;i&lt;=m;i++)if(!l[n][i])bfs(l,n,i,i,1);
+	for(int i=m;i;i--)if(!r[n][i])bfs(r,n,i,i,1);
+	for(int i=1;i&lt;=m;i++)
+	{
+		if(!l[1][i])l[1][i]=r[1][i];
+		if(!r[1][i])r[1][i]=l[1][i];
+		c[i].l=l[1][i];c[i].r=r[1][i];
+	}
+	int now=0,to=0;
+	sort(c+1,c+m+1);
+	for(int i=1;i&lt;=m;i++)
+	{
+		if(now+1&gt;=c[i].l)to=max(to,c[i].r);
+		else now=to,to=max(to,c[i].r),tot++;
+	}
+	if(now!=m)tot++;
+	printf(&quot;1\n%d\n&quot;,tot);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5057" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

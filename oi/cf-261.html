@@ -1,0 +1,272 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #160 (Div. 1) · CF261 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-261.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #160 (Div. 1) · CF261</h1><div class="muted">2015-06-25 · Codeforces · 排列组合 · 深度搜索 · 贪心 · 递推与动规</div><p class="muted"><a href="https://codeforces.com/contest/261">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Maxim and Discounts <a class="problem" href="https://codeforces.com/contest/261/problem/A">原题 ↗</a></h2><p>挑要求最小的优惠方案啦，最贵的那几个显然要花钱买，赠品当然也是选最贵的。。。恩变成了子问题</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int m,n;
+int mn=inf;
+int a[100005];
+ll ans;
+int main()
+{
+    m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x=read();mn=min(mn,x);
+    }
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        a[i]=read();
+        ans+=a[i];
+    }
+    sort(a+1,a+n+1);
+    for(int i=n-mn;i&gt;=1;i-=(mn+2))
+    {
+        ans-=a[i];
+        if(i&gt;=2)ans-=a[i-1];
+    }
+    cout&lt;&lt;ans;
+    return 0;
+}</code></pre></details><h2 id="b">B. Maxim and Restaurant <a class="problem" href="https://codeforces.com/contest/261/problem/B">原题 ↗</a></h2><p>f(i,j,k)表示前i个人，选了j个，消耗为k的方案数</p><p>然后枚举选的人数+组合数学，注意不重复统计答案</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+double ans,fac[55];
+int n,p,a[55];
+ll f[55][55][55];
+int main()
+{
+    fac[0]=1;for(int i=1;i&lt;=50;i++)fac[i]=fac[i-1]*i;
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    p=read();
+    f[0][0][p]=1;
+    for(int i=0;i&lt;n;i++)
+        for(int j=0;j&lt;=i;j++)
+            for(int k=0;k&lt;=p;k++)
+                if(f[i][j][k])
+                {
+                    f[i+1][j][k]+=f[i][j][k];
+                    if(k&gt;=a[i+1])f[i+1][j+1][k-a[i+1]]+=f[i][j][k];
+                }
+    for(int i=1;i&lt;=n;i++)
+        for(int j=0;j&lt;=p;j++)
+            ans+=f[n][i][j]*fac[i]*fac[n-i];
+    printf(&quot;%.9lf&quot;,ans/fac[n]);
+    return 0;
+}</code></pre></details><h2 id="c">C. Maxim and Matrix <a class="problem" href="https://codeforces.com/contest/261/problem/C">原题 ↗</a></h2><p>发现第m+1行的和就是2^(m二进制1的个数+1)</p><p>则t是2的幂次才有解，求&lt;=n的ans数量</p><p>从大到小枚举每一位，如果n的这一位为1</p><p>1.这一位ans放0，则剩下的1在ans的低位任意放，排列组合</p><p>2.这一位ans放1，变成一个子问题</p><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+ll n,t,m=1;
+ll c[70][70];
+int main()
+{
+    n=read();t=read();
+    if(t&amp;(t-1)){puts(&quot;0&quot;);return 0;}
+    for(ll i=1;i&lt;t;i&lt;&lt;=1)m++;
+    c[0][0]=1;
+    if(m==1)ans--;n++;
+    for(int i=1;i&lt;60;i++)
+    {
+        c[i][0]=1;
+        for(int j=1;j&lt;=i;j++)
+            c[i][j]=c[i-1][j]+c[i-1][j-1];
+    }
+    for(int i=60;i&gt;=0;i--)
+    {
+        if(m&lt;0)break;
+        if((1LL&lt;&lt;i)&amp;n)
+        {
+            ans+=c[i][m];
+            m--;            
+        }
+    }
+    if(!m)ans++;
+    cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="d">D. Maxim and Increasing Subsequence <a class="problem" href="https://codeforces.com/contest/261/problem/D">原题 ↗</a></h2><p>t大于max(maxb,n)是没有意义的。。。</p><p>t取个min然后由于n*maxb有限制就变成了最长上升子序列裸题，可以用树状数组水</p><p>这题有比较特殊的地方</p><p>考虑1-n的ans数组每个位置最多增加t次，所以可以暴力QAQ</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,b,t;
+int a[1000005],f[1000005];
+int main()
+{
+    T=read();n=read();b=read();t=read();
+    t=min(t,min(n,b));
+    while(T--)
+    {
+        for(int i=1;i&lt;=n;i++)a[i]=read();
+        memset(f,0,sizeof(f));
+        for(int i=1;i&lt;=t;i++)
+            for(int j=1;j&lt;=n;j++)
+            {
+                f[a[j]]=f[a[j]-1]+1;
+                for(int k=a[j]+1;k&lt;=b&amp;&amp;f[a[j]]&gt;f[k];k++)
+                    f[k]=f[a[j]];
+            }
+        printf(&quot;%d\n&quot;,f[b]);
+    }
+    return 0;
+}</code></pre></details><h2 id="e">E. Maxim and Calculator <a class="problem" href="https://codeforces.com/contest/261/problem/E">原题 ↗</a></h2><p>找出从l到r中x的数量，满足x的任意一个分解式<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mo>&#x0220F;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>t</mi></msubsup><msub><mi>k</mi><mi>i</mi></msub></mrow></math>中<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mi>a</mi><mi>x</mi><mi>k</mi><mo>&#x0002B;</mo><mi>t</mi><mo>&#x0003C;</mo><mo>&#x0003D;</mo><mi>p</mi></mrow></math></p><p>显然x不能有一个质因子大于p，写个搜索发现1到10^9符合条件的只有300w</p><p>把这些数排序后放在a数组，做个100*300w的dp</p><p>f(i,j)表示使用&lt;=i的因子，第j个数的最少因子个数，只要<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mo>&#x0002B;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003C;</mo><mo>&#x0003D;</mo><mi>p</mi></mrow></math> a[j]就符合条件</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>p</mi><mi>o</mi><mi>s</mi><mo stretchy="false">[</mo><mi>a</mi><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo>&#x0002F;</mo><mi>i</mi><mo stretchy="false">]</mo><mo stretchy="false">&#x00029;</mo></mrow></math>;</p><p>对于每个i，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mi>o</mi><mi>s</mi><mo stretchy="false">[</mo><mi>a</mi><mo stretchy="false">[</mo><mi>j</mi><mo stretchy="false">]</mo><mo>&#x0002F;</mo><mi>i</mi><mo stretchy="false">]</mo></mrow></math>是递增的，所以可以不hash。。。</p><details class="code"><summary>展开代码 · 75 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int l,r,p,num;
+int cnt,top,pri[105];
+int a[3000005];
+int f[3000005];
+bool ans[3000005];
+bool mark[105];
+void dfs(int k,int now)
+{
+    if(now&gt;r)return;
+    if(k==cnt+1){a[++top]=now;return;}
+    while(1)
+    {
+        dfs(k+1,now);
+        if((ll)now*pri[k]&gt;r)return;
+        now*=pri[k];
+    }
+}
+void pre()
+{
+    for(int i=2;i&lt;=p;i++)
+    {
+        if(!mark[i])pri[++cnt]=i;
+        for(int j=1;j&lt;=cnt&amp;&amp;pri[j]*i&lt;=p;j++)
+        {
+            mark[pri[j]*i]=1;
+            if(i%pri[j]==0)break;
+        }
+    }
+    dfs(1,1);
+    sort(a+1,a+top+1);
+}
+void dp()
+{
+    for(int j=2;j&lt;=top;j++)f[j]=inf;
+    for(int i=2;i&lt;=p;i++)
+    {
+        int pos=0;
+        for(int j=1;j&lt;=top;j++)
+            if(a[j]%i==0)
+            {
+                while(a[j]/i&gt;=a[pos+1]&amp;&amp;pos&lt;=top)pos++;
+                f[j]=min(f[j],f[pos]+1);
+                if(i+f[j]&lt;=p&amp;&amp;!ans[j]&amp;&amp;a[j]&gt;=l)num++,ans[j]=1;
+            }
+    }
+}
+int main()
+{
+    l=read();r=read();p=read();
+    pre();
+    dp();
+    printf(&quot;%d\n&quot;,num);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-2583"><strong>sunzeyu</strong>
+<small>2015-06-28 17:42</small><p>还有D题真的是树状数组吗？树状数组一般会出现i&amp;amp;(-i)这样的东西啊
+感觉更像是前缀和^_^</p><div class="old" id="comment-2584"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-06-29 09:20</small><p>我写的并不是啊。。。</p></div></div><div class="old" id="comment-2582"><strong>sunzeyu</strong>
+<small>2015-06-28 17:30</small><p>实测D题暴力第11个点会炸</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-261" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网络流&amp;费用流模板 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2866.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>网络流&amp;费用流模板</h1><div class="muted">2014-05-01 · 教程 · 最大流 · 最小割 · 费用流</div>
+<div class="prose"><p>网络流dinic</p>
+<details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>bool bfs()
+{
+	int head=0,tail=1;
+	for(int i=0;i&lt;=T;i++)h[i]=-1;
+	q[0]=0;h[0]=0;
+	while(head!=tail)
+	{
+		int now=q[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;h[e[i].to]==-1)
+			{
+				h[e[i].to]=h[now]+1;
+				q[tail++]=e[i].to;
+			}
+	}
+	return h[T]!=-1;
+}
+int dfs(int x,int f)
+{
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=cur[x];i;i=e[i].next)
+		if(h[e[i].to]==h[x]+1)
+		{
+			w=f-used;
+			w=dfs(e[i].to,min(w,e[i].v));
+			e[i].v-=w;e[i^1].v+=w;
+			if(e[i].v)cur[x]=i;
+			used+=w;if(used==f)return f;
+		}
+	if(!used)h[x]=-1;
+	return used;
+}
+void dinic()
+{
+	while(bfs())
+	{
+		for(int i=0;i&lt;=T;i++)
+			cur[i]=last[i];
+		ans+=dfs(0,inf);
+	}
+}
+</code></pre></details>
+<p>最小费用最大流spfa</p>
+<details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>bool spfa()
+{
+	for(int i=0;i&lt;=T;i++)dis[i]=inf;
+	int head=0,tail=1;
+	dis[0]=0;q[0]=0;inq[0]=1;
+	while(head!=tail)
+	{
+		int now=q[head++];if(head==1601)head=0;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;e[i].c+dis[now]&lt;dis[e[i].to])
+			{
+				dis[e[i].to]=e[i].c+dis[now];
+				from[e[i].to]=i;
+				if(!inq[e[i].to])
+				{
+					inq[e[i].to]=1;
+					if(dis[e[i].to]&lt;dis[q[head]])
+					{
+						head--;if(head==-1)head=1600;
+						q[head]=e[i].to;
+					}
+					else
+					{
+						q[tail++]=e[i].to;
+						if(tail==1601)tail=0;
+					}
+				}
+			}
+		inq[now]=0;
+	}
+	if(dis[T]==inf)return 0;
+	return 1;
+}
+void mcf()
+{
+	int x=inf;
+	for(int i=from[T];i;i=from[e[i].from])
+		x=min(e[i].v,x);
+	for(int i=from[T];i;i=from[e[i].from])
+	{
+		ans+=x*e[i].c;
+		e[i].v-=x;e[i^1].v+=x;
+	}
+}
+</code></pre></details>
+<p>zkw费用流</p>
+<details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>bool spfa()
+{
+    memset(mark,0,sizeof(mark));
+    for(int i=0;i&lt;=T;i++)d[i]=-1;
+    int head=0,tail=1;
+    q[0]=T;mark[T]=1;d[T]=0;
+    while(head!=tail)
+    {
+		int now=q[head];head++;if(head==605)head=0;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i^1].v&amp;&amp;d[now]+e[i^1].c&gt;d[e[i].to])
+			{
+				d[e[i].to]=d[now]+e[i^1].c;
+				if(!mark[e[i].to])
+				{
+					mark[e[i].to]=1;
+					q[tail++]=e[i].to;
+					if(tail==605)tail=0;
+				}
+			}
+		mark[now]=0;
+    }
+    return d[0]!=-1;
+}
+int dfs(int x,int f)
+{
+    mark[x]=1;
+    if(x==T)return f;
+    int w,used=0;
+    for(int i=last[x];i;i=e[i].next)
+		if(d[e[i].to]==d[x]-e[i].c&amp;&amp;e[i].v&amp;&amp;!mark[e[i].to])
+		{
+			w=f-used;
+			w=dfs(e[i].to,min(w,e[i].v));
+			ans+=w*e[i].c;
+			e[i].v-=w;e[i^1].v+=w;
+			used+=w;if(used==f)return f;
+		}
+    return used;
+}
+void zkw()
+{
+    while(spfa())
+    {
+		mark[T]=1;
+		while(mark[T])
+		{
+			memset(mark,0,sizeof(mark));
+			dfs(0,inf);
+		}
+    }
+}
+</code></pre></details>
+</div></article><details class="history"><summary>旧站留言 · 11</summary><div class="old" id="comment-8137"><strong>Little_Jian</strong>
+<small>2017-12-19 18:49</small><p>不太理解为什么要反向跑spfa，我正向跑得也没有问题。。。。。</p></div><div class="old" id="comment-4379"><strong>kurokey</strong>
+<small>2016-07-14 08:12</small><p>hzwer牛，能不能在ZKW模板里加点注释啊，还有其他用到的数组的含义，，，想盗一下模板又怕错，，</p></div><div class="old" id="comment-3529"><strong>DaD3zZ</strong>
+<small>2016-01-17 11:27</small><p>还有，学长，您的zkw模板里，dfs在过程中没有返回值 。。。</p><div class="old" id="comment-3532"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-01-17 11:29</small><p>一般情况我们都只关心费用。。。</p></div></div><div class="old" id="comment-3524"><strong>DaD3zZ</strong>
+<small>2016-01-17 08:54</small><p>黄学长，请问最小费用最大流的两个算法的都各有什么取舍（在不同情况如何选择？）</p><div class="old" id="comment-3525"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-01-17 09:20</small><p>都用zkw就好</p><div class="old" id="comment-3528"><strong>DaD3zZ</strong>
+<small>2016-01-17 10:53</small><p>不是据说在 费用不小，流量不大，增广路比较长 的情况下zkw法比较慢吗？学长有没有遇到专业卡zkw的。。而且似乎刚刚看见一个Primal-Daul算法，请问学长能指点一下吗？</p><div class="old" id="comment-3531"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-01-17 11:28</small><p>我觉得这不是研究的重点，你不好从题目中知道数据可能卡哪个算法吧
+我只是觉得zkw不容易被卡</p><div class="old" id="comment-3535"><strong>DaD3zZ</strong>
+<small>2016-01-17 14:15</small><p>o,谢谢学长</p></div></div></div></div></div><div class="old" id="comment-3479"><strong>夏洛特</strong>
+<small>2016-01-11 19:08</small><p>orz黄学长，请问zkw是谁啊= =</p><div class="old" id="comment-3480"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-01-11 19:22</small><p>THU张昆玮</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2866" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

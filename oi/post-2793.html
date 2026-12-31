@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2453」维护队列 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2793.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2453」维护队列</h1><div class="muted">2014-04-26 · 题解 · 二分法 · 分块</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>用pre[i]记录前一个和i相同颜色的球的所在位置</p><p>询问l到r时，如果pre[i]&lt;r说明在l到i这一段没用和i颜色相同的球，则ans++</p><p>利用这种思路我们可以。。。分块</p><p>每一块内按pre[i]排序，然后和教主的魔法那题都一样了</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define N 10001
+#define M 1000001
+using namespace std;
+int n,q,m,block;
+int c[N],pos[N],pre[N],b[N],last[M];
+int find(int x,int v)
+{
+	int l=(x-1)*block+1,r=min(x*block,n);
+	int first=l;
+	while(l&lt;=r)
+	{
+		int mid=(l+r)&gt;&gt;1;
+		if(pre[mid]&lt;v)l=mid+1;
+		else r=mid-1;
+	}
+	return l-first;
+}
+void reset(int x)
+{
+	int l=(x-1)*block+1,r=min(x*block,n);
+	for(int i=l;i&lt;=r;i++)pre[i]=b[i];
+	sort(pre+l,pre+r+1);
+}
+void build()
+{
+	for(int i=1;i&lt;=n;i++)
+	{
+		b[i]=last[c[i]];
+		last[c[i]]=i;
+		pos[i]=(i-1)/block+1;
+	}
+	for(int i=1;i&lt;=m;i++)reset(i);
+}
+int ask(int l,int r)
+{
+	int ans=0;
+	if(pos[l]==pos[r])
+	{
+		for(int i=l;i&lt;=r;i++)if(b[i]&lt;l)ans++;
+	}
+	else 
+	{
+		for(int i=l;i&lt;=block*pos[l];i++)if(b[i]&lt;l)ans++;
+		for(int i=block*(pos[r]-1)+1;i&lt;=r;i++)if(b[i]&lt;l)ans++;
+	}
+	for(int i=pos[l]+1;i&lt;pos[r];i++)
+	    ans+=find(i,l);
+	return ans;
+}
+void change(int x,int v)
+{
+	for(int i=1;i&lt;=n;i++)last[c[i]]=0;
+	c[x]=v;
+	for(int i=1;i&lt;=n;i++)
+	{
+		int t=b[i];
+		b[i]=last[c[i]];
+		if(t!=b[i])reset(pos[i]);
+		last[c[i]]=i;
+	}
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;q);
+	for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;c[i]);
+	block=int(sqrt(n)+log(2*n)/log(2));
+	if(n%block)m=n/block+1;
+	else m=n/block;
+	build();
+	char ch[5];int x,y;
+	for(int i=1;i&lt;=q;i++)
+	{
+		scanf(&quot;%s%d%d&quot;,ch,&amp;x,&amp;y);
+		if(ch[0]==&#x27;Q&#x27;)printf(&quot;%d\n&quot;,ask(x,y));
+		else change(x,y);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-3826"><strong>sigma_poet</strong>
+<small>2016-03-16 11:48</small><p>黄学长，明明是小于pre[i] &amp;lt; l说明没有，为啥是&amp;lt; r</p></div><div class="old" id="comment-3714"><strong>蒟蒻</strong>
+<small>2016-02-25 19:17</small><p>觉得黄学长这题的主席树差不多也就100行，跑得飞起23333</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2793" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

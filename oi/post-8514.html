@@ -1,0 +1,459 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「codeforces」图论杂题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8514.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「codeforces」图论杂题</h1><div class="muted">2016-11-06 · 教程 · 图论</div>
+<div class="prose"><p>一些图论简单题：</p><p>500A.New Year Transportation</p><p>437C.The Child and Toy</p><p>510C.Fox And Names</p><p>475B.Strongly Connected City</p><p>639B.Bear and Forgotten Tree 3</p><p>623A.Graph and String</p><p>449B.Jzzhu and Cities</p><p>543B.Destroying Roads</p><p>500A.New Year Transportation</p><p>有n个城市排成1排，从第i个城市可以走到<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mo>&#x0002B;</mo><msub><mi>a</mi><mi>i</mi></msub></mrow></math>号城市，并给定一个城市t，问是否能从1到t？</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></p><p>题解</p><p>将1打个标记，从左往右扫一遍，若i打上标记，则将<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mo>&#x0002B;</mo><msub><mi>a</mi><mi>i</mi></msub></mrow></math>打标记</p><p>最后看t是否有标记。</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-6
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9')ch=getchar();
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x;
+}
+int n,t;
+int a[30005];
+bool mark[30005];
+int main()
+{
+    n=read();t=read();
+    for(int i=1;i&lt;n;i++)a[i]=read();
+    mark[1]=1;
+    for(int i=1;i&lt;n;i++)
+        if(!mark[i])continue;
+        else mark[i+a[i]]=1;
+    if(mark[t])puts("YES");
+    else puts("NO");
+    return 0;
+}</code></pre></details><p>437C.The Child and Toy</p><p>n个带权点，m条边的无向图，删除一个点的代价是与这个点相邻的，且没有被删除的点权和。</p><p>求将所有点删除的最小代价。</p><p>题解</p><p>按照从大到小的次序删点。</p><p>发现每条边的贡献是连接的两个点的权值的最小值。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>1000</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mn>2000</mn></mrow></math></p><details class="code"><summary>展开代码 · 19 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int n,m,w[1005];
+long long ans=0;
+int main()
+{
+    scanf("%d%d",&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)scanf("%d",&amp;w[i]);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x,y;
+        scanf("%d %d",&amp;x,&amp;y);
+        ans+=min(w[x],w[y]);
+    }
+    printf("%lld",ans);
+    return 0;
+}</code></pre></details><p>510C.Fox And Names</p><p>给定n个字符串，问能否存在这样的字母表，使得字符串的排序满足字典序。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mo stretchy="false">&#x0007C;</mo><mi>S</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x02264;</mo><mn>100</mn></mrow></math></p><p>题解</p><p>建图后拓扑排序</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;ll,int&gt;
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n,top,tot,d[105],st[105];
+char a[105][105],b[105];
+vector&lt;int&gt;e[105];
+void insert(int u,int v)
+{
+    e[u].push_back(v);
+    d[v]++;
+}
+bool topsort()
+{
+    while(top)
+    {
+        int now=st[top--];b[++tot]=now+'a'-1;
+        for(int i=0;i&lt;e[now].size();i++)
+        {
+            int v=e[now][i];
+            d[v]--;if(!d[v])st[++top]=v;
+        }
+    }
+    for(int i=1;i&lt;=26;i++)if(d[i])return 0;
+    return 1;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        scanf("%s",a[i]+1);
+    for(int i=1;i&lt;=n;i++)
+        for(int j=i+1;j&lt;=n;j++)
+        {
+            int t1=strlen(a[i]+1),t2=strlen(a[j]+1);
+            for(int k=1;k&lt;=t1;k++)
+                if(k&gt;t2){puts("Impossible");return 0;}
+                else if(a[i][k]!=a[j][k])
+                {
+                    insert(a[i][k]-'a'+1,a[j][k]-'a'+1);break;
+                }
+        }
+    for(int i=1;i&lt;=26;i++)if(!d[i])st[++top]=i;
+    if(!topsort())puts("Impossible");
+    else
+    {                   
+        for(int i=1;i&lt;=tot;i++)printf("%c",b[i]);
+    }
+    return 0;
+}</code></pre></details><p>475B.Strongly Connected City</p><p>给定n条水平和m条竖直的单向街道，其互相交叉为n*m个结点，问这些结点是否都能互相到达。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo>&#x02264;</mo><mn>20</mn></mrow></math></p><p>题解</p><p>1.从每个结点开始dfs，最后看每个结点是否最终被搜到n*m次。</p><p>2.求强连通图可以直接套用tarjan算法。</p><p>3.实际上只需要判断外环路是否成环即可。</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+char ch[55];
+int n,m,cnt;
+int id[55][55];
+bool vis[2505];
+struct edge{int to,next;}e[1000005];int last[2505];
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void dfs(int x)
+{
+    vis[x]=1;
+    for(int i=last[x];i;i=e[i].next)
+        if(!vis[e[i].to])
+            dfs(e[i].to);
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            id[i][j]=(i-1)*m+j;
+    scanf("%s",ch+1);
+    for(int i=1;i&lt;=n;i++)
+        if(ch[i]=='&gt;')
+            for(int x=1;x&lt;m;x++)insert(id[i][x],id[i][x+1]);
+        else for(int x=2;x&lt;=m;x++)insert(id[i][x],id[i][x-1]);
+    scanf("%s",ch+1);
+    for(int i=1;i&lt;=m;i++)
+        if(ch[i]=='v')
+            for(int x=1;x&lt;n;x++)insert(id[x][i],id[x+1][i]);
+        else for(int x=2;x&lt;=n;x++)insert(id[x][i],id[x-1][i]);
+    for(int i=1;i&lt;=n*m;i++)
+    {
+        dfs(i);
+        for(int x=1;x&lt;=n*m;x++)
+            if(vis[x]!=1){puts("NO");return 0;}
+            else vis[x]=0;
+        
+    }
+    puts("YES");
+    return 0;
+}</code></pre></details><p>639B.Bear and Forgotten Tree 3</p><p>构造一棵n个点，深度h，最长链为d的树。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>h</mi><mo>&#x0002C;</mo><mi>d</mi><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></p><p>题解</p><p>首先构造一个长度为d的链，然后把其中一个距离边上为h的点变为根。</p><p>把剩下的点全都接在根上。</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define eps 1e-13
+#define mod 10000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n,h,d;
+int fa[1000005];
+int main()
+{
+    n=read();d=read();h=read();
+    for(int i=2;i&lt;=h+1;i++)fa[i]=i-1;
+    for(int i=1;i&lt;=d-h;i++)
+        if(i==1)fa[i+h+1]=1;
+        else fa[i+h+1]=i+h;
+    if(d==1&amp;&amp;n!=2)
+    {
+        puts("-1");
+        return 0;
+    }
+    if(d&gt;2*h||d&lt;h||d+1&gt;n)
+    {
+        puts("-1");
+        return 0;
+    }
+    for(int i=d+2;i&lt;=n;i++)fa[i]=h;
+    for(int i=2;i&lt;=n;i++)
+        printf("%d %d\n",i,fa[i]);
+    return 0;
+}</code></pre></details><p>623A.Graph and String</p><p>n个结点的无向图，每个结点标号"abc"三个字母其中一个。</p><p>将标号为相同字母的结点连边，将所有标号为b的结点与其它标号的结点连边。</p><p>给出图的m个连边，求一种合法的标号方案，不存在输出'NO'。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>500</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></p><p>题解</p><p>如果有一个点和其它点都有连边，将其标号b。</p><p>然后选择一个未被标号的点，标号为a，二分图染色。</p><p>最后验证一下即可。</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define mod 10000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n,m;
+bool e[505][505];
+int v[505];
+void solve(int x,int y)
+{
+    for(int i=1;i&lt;=n;i++)
+        if(i!=x&amp;&amp;i!=y)
+        {
+            if(e[i][x])v[i]=1;
+            if(e[i][y])v[i]=3;
+            if(e[i][x]&amp;&amp;e[i][y])v[i]=2;
+        }            
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read();
+        e[u][v]=e[v][u]=1;
+    }
+    bool flag=0;
+    for(int i=1;i&lt;=n;i++)
+        for(int j=i+1;j&lt;=n;j++)
+            if(!e[i][j])
+            {
+                v[i]=1;v[j]=3;
+                solve(i,j);
+                flag=1;
+                break;
+            }
+    if(!flag)for(int i=1;i&lt;=n;i++)v[i]=1;
+    for(int i=1;i&lt;=n;i++)if(!v[i]){puts("No");return 0;}
+    for(int i=1;i&lt;=n;i++)
+        for(int j=i+1;j&lt;=n;j++)
+        {
+            if(abs(v[i]-v[j])&lt;=1&amp;&amp;!e[i][j]){puts("No");return 0;}
+            if(abs(v[i]-v[j])==2&amp;&amp;e[i][j]){puts("No");return 0;}
+        }
+    puts("Yes");
+    for(int i=1;i&lt;=n;i++)
+        printf("%c",'a'+v[i]-1);
+    printf("\n");
+    return 0;</code></pre></details><p>449B.Jzzhu and Cities</p><p>n个点，m条带权边的无向图，另外还有k条特殊边，每条边连接1和i。</p><p>求可以删除这k条边中的多少条，使得每个点到1的最短距离不变。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo>&#x0002C;</mo><mi>K</mi><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></p><p>题解</p><p>求1到所有结点的最短路，对于每条特殊边1到x:</p><p>若其长度大于dis(x)，删除。</p><p>否则考察所有非特殊边x-y,若dis(y)+w=dis(x)，删除。</p><p>否则需要保存一条长度为dis(x)的边。</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+using namespace std;
+int n,m,k,cnt,ans;
+ll dis[100005];
+int last[100005],q[100005];
+bool inq[100005],mark[100005];
+struct data{int to,next,v;bool flag;}e[1000005];
+struct train{int x,y;}t[100005];
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&gt;'9'||ch&lt;'0'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+inline void ins(int u,int v,int w)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+}
+inline void insert(int u,int v,int w)
+{
+    ins(u,v,w);ins(v,u,w);
+}
+void spfa()
+{
+    for(int i=1;i&lt;=n;i++)dis[i]=1e60;
+    dis[1]=0;q[0]=1;inq[1]=1;
+    int head=0,tail=1;
+    while(head!=tail)
+    {
+    int now=q[head];head++;if(head==100001)head=0;
+    for(int i=last[now];i;i=e[i].next)
+        if(dis[now]+e[i].v&lt;dis[e[i].to])
+        {
+	    dis[e[i].to]=dis[now]+e[i].v;
+	    if(!inq[e[i].to])
+	    {
+		inq[e[i].to]=1;
+		if(dis[e[i].to]&lt;dis[q[head]])
+		{
+		    head--;
+		    if(head==-1)head=100000;
+		    q[head]=e[i].to;
+		}
+		else q[tail++]=e[i].to;
+		if(tail==100001)tail=0;
+	    }
+        }
+    inq[now]=0;
+    }
+}
+void sol(int x,int y)
+{
+    for(int i=last[x];i;i=e[i].next)
+	if(dis[e[i].to]+e[i].v==dis[x])
+	{ans++;return;}
+}
+int main()
+{
+    n=read();m=read();k=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+	int u=read(),v=read(),w=read();
+	insert(u,v,w);
+    }
+    for(int i=1;i&lt;=k;i++)
+    {
+	t[i].x=read(),t[i].y=read();
+	ins(1,t[i].x,t[i].y);
+    }
+    spfa();
+    for(int i=1;i&lt;=k;i++)
+    {
+	int x=t[i].x,y=t[i].y;
+	if(mark[x]||y&gt;dis[x]){ans++;continue;}
+        else sol(x,y);
+	mark[x]=1;
+    }
+    printf("%d",ans);
+    return 0;
+}</code></pre></details><p>543B.Destroying Roads</p><p>n个结点,m条边的无向图(边权全为1),问最多能删掉多少条边使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>500</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></p><p>题解</p><p>其实就是问，至少需要多少条边，才能使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p>如果这两条路径不相交，那么答案为dis(s1,t1)+dis(s2,t2)。</p><p>如果相交部分为(p1,p2)，答案为p1,p2的最短路，加上p1,p2到其它4个点的最短路。</p><p>预处理任意点对距离，枚举两条路径重叠部分。</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n,m,cnt;
+int last[3005],q[3005],dis[3005][3005];
+int s1,t1,l1,s2,t2,l2;
+bool vis[3005];
+struct edge{
+    int to,next;    
+}e[6005];
+void insert(int u,int v)
+{
+    e[++cnt]=(edge){v,last[u]};last[u]=cnt;
+    e[++cnt]=(edge){u,last[v]};last[v]=cnt;
+}
+void bfs(int x)
+{
+    memset(vis,0,sizeof(vis));
+    int head=0,tail=1;
+    q[0]=x;vis[x]=1;
+    while(head!=tail)
+    {
+        int now=q[head];head++;
+        for(int i=last[now];i;i=e[i].next)
+            if(!vis[e[i].to])
+            {
+                vis[e[i].to]=1;
+                dis[x][e[i].to]=dis[x][now]+1;
+                q[tail++]=e[i].to;
+            }
+    }
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read();
+        insert(u,v);
+    }
+    for(int i=1;i&lt;=n;i++)bfs(i);
+    s1=read();t1=read();l1=read();
+    s2=read();t2=read();l2=read();
+    if(dis[s1][t1]&gt;l1||dis[s2][t2]&gt;l2){puts("-1");return 0;}
+    int ans=dis[s1][t1]+dis[s2][t2];
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=n;j++)
+        {
+            if(dis[s1][i]+dis[i][j]+dis[j][t1]&lt;=l1&amp;&amp;dis[s2][i]+dis[i][j]+dis[j][t2]&lt;=l2)
+                ans=min(ans,dis[s1][i]+dis[s2][i]+dis[i][j]+dis[j][t1]+dis[j][t2]);
+            if(dis[s1][j]+dis[i][j]+dis[i][t1]&lt;=l1&amp;&amp;dis[s2][i]+dis[i][j]+dis[j][t2]&lt;=l2)
+                ans=min(ans,dis[s1][j]+dis[s2][i]+dis[i][j]+dis[i][t1]+dis[j][t2]);
+        }
+    printf("%d\n",m-ans);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-5434"><strong>Paladin</strong>
+<small>2016-11-07 16:20</small><p>黄学长啊……510A那题应该是510C……</p><div class="old" id="comment-5437"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-11-07 18:20</small><p>ok</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8514" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

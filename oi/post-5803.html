@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1082」[SCOI2005] 栅栏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5803.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1082」[SCOI2005] 栅栏</h1><div class="muted">2014-12-24 · 题解 · 二分法 · 深度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>二分搜索+剪枝</p><p>将木板排序，二分可以切出木板的数量</p><p>当然是切最小的mid块</p><p>然后从大到小搜索每块木板用哪个木材切</p><p>剪枝就是当木材大小小于最小的木块则丢弃</p><p>记录当前丢弃的木材量，若加上mid块木板 &gt; 所有的木材 则不合法</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+	int f=1,x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+bool flag;
+int n,m,mid;
+int a[55],b[1005],bl[1005];
+ll sa;
+int sb[1005];
+void dfs(int ak,int bk,int w)
+{
+	if(bk==0)flag=1;
+	while(ak&lt;=n&amp;&amp;a[ak]&lt;b[1]){w+=a[ak];ak++;}
+	if(flag||ak&gt;n)return;
+	if(w+sb[mid]&gt;sa)return;
+	int t=ak,t1=ak,t2=bk,t3=w;
+	if(b[bk]==b[bk+1]&amp;&amp;bk!=mid)t=bl[bk+1];
+	for(int i=t;i&lt;=n;i++)
+		if(a[i]&gt;=b[bk])
+		{
+			bl[bk]=i;a[i]-=b[bk];
+			bk--;
+			dfs(ak,bk,w);
+			ak=t1;bk=t2;w=t3;a[i]+=b[t2];
+		}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	m=read();
+	for(int i=1;i&lt;=m;i++)b[i]=read();
+	sort(a+1,a+n+1);
+	sort(b+1,b+m+1);
+	while(b[m]&gt;a[n])m--;
+	int tot=0;
+	for(int i=1;i&lt;=n;i++)	
+		if(a[i]&gt;b[1])a[++tot]=a[i];
+	n=tot;
+	for(int i=1;i&lt;=n;i++)sa+=a[i];
+	for(int i=1;i&lt;=m;i++)sb[i]=sb[i-1]+b[i];
+	int l=1,r=m,ans=0;
+	while(l&lt;=r)
+	{
+		mid=(l+r)&gt;&gt;1;
+		flag=0;dfs(1,mid,0);
+		if(flag)ans=mid,l=mid+1;
+		else r=mid-1;
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5803" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

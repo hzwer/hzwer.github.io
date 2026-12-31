@@ -1,0 +1,267 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #161 (Div. 2) · CF263 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-263.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #161 (Div. 2) · CF263</h1><div class="muted">2015-06-05 · Codeforces · 模拟 · 深度搜索 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/263">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Beautiful Matrix <a class="problem" href="https://codeforces.com/contest/263/problem/A">原题 ↗</a></h2><p>模拟，求到中点的曼哈顿距离</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+	int x=0,f=1;char c=getchar();
+	while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+	while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+	return x*f;
+}
+int x;
+int main()
+{
+	for(int i=1;i&lt;=5;i++)
+		for(int j=1;j&lt;=5;j++)
+		{
+			int x=read();
+			if(x)printf(&quot;%d\n&quot;,abs(3-i)+abs(3-j));
+		}
+	return 0;
+}</code></pre></details><h2 id="b">B. Squares <a class="problem" href="https://codeforces.com/contest/263/problem/B">原题 ↗</a></h2><p>排序一下判断即可</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,K;
+int a[105];
+int main()
+{
+    n=read();K=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    sort(a+1,a+n+1,greater&lt;int&gt;());
+    bool flag=0;
+    if(K&lt;=n)
+    {
+        if(a[K+1]!=a[K])
+        {
+            printf(&quot;%d 0\n&quot;,a[K]);
+            flag=1;
+        }
+    }       
+    if(!flag)puts(&quot;-1&quot;);
+    return 0;
+}</code></pre></details><h2 id="c">C. Circle of Numbers <a class="problem" href="https://codeforces.com/contest/263/problem/C">原题 ↗</a></h2><p>如果一个点与俩个点都有连边，则它在这两个点的一侧</p><p>所以dfs依次确定一下即可</p><details class="code"><summary>展开代码 · 75 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+bool flag;
+int n,m;
+vector&lt;int&gt;e[100005];
+int ans[100005];
+bool vis[100005];
+bool dfs(int x,int f,int K)
+{
+    vis[x]=1;ans[K]=x;
+    if(K==n)return 1;
+    if(f==-1)
+    {
+        for(int i=0;i&lt;e[x].size();i++)
+            if(!vis[e[x][i]])
+               if(dfs(e[x][i],x,K+1))return 1;
+    }
+    else 
+    {
+        for(int i=0;i&lt;e[x].size();i++)
+            if(e[x][i]!=f)
+            {
+                int v=e[x][i],t1=0,t2=0;
+                for(int j=0;j&lt;e[v].size();j++)
+                    t1|=(e[v][j]==x),t2|=(e[v][j]==f);
+                if(t1&amp;&amp;t2&amp;&amp;!vis[v])
+                    if(dfs(v,x,K+1))return 1;
+            }
+    }
+    vis[x]=0;
+    return 0;
+}
+int main()
+{
+    n=read();m=n*2;
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read();
+        e[u].push_back(v);
+        e[v].push_back(u);
+    }
+    for(int i=1;i&lt;=n;i++)
+        if(e[i].size()!=4)
+        {
+            puts(&quot;-1&quot;);
+            return 0;
+        }   
+    if(!dfs(1,-1,1))
+    {
+        puts(&quot;-1&quot;);
+        return 0;
+    }
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%d &quot;,ans[i]);
+    return 0;
+}</code></pre></details><h2 id="d">D. Cycle in Graph <a class="problem" href="https://codeforces.com/contest/263/problem/D">原题 ↗</a></h2><p>感受了一下，觉得随便从一个点开始深搜即可。。。找出过这个点的所有环判断一下</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+bool flag;
+int n,m,K;
+vector&lt;int&gt;e[100005],ans;
+int vis[100005];
+void dfs(int x)
+{
+    if(flag)return;
+    ans.push_back(x);
+    vis[x]=ans.size();
+    for(int i=0;i&lt;e[x].size();i++)
+        if(vis[e[x][i]])
+        {
+            if(ans.size()-vis[e[x][i]]+1&gt;K&amp;&amp;!flag)
+            {
+                printf(&quot;%lu\n&quot;,ans.size()-vis[e[x][i]]+1);
+                for(int j=vis[e[x][i]]-1;j&lt;ans.size();j++)
+                    printf(&quot;%d &quot;,ans[j]);
+                flag=1;
+            }
+        }
+        else dfs(e[x][i]);
+    ans.pop_back();
+    vis[x]=0;
+}
+int main()
+{
+    n=read();m=read();K=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read();
+        e[u].push_back(v);
+        e[v].push_back(u);
+    }
+    dfs(1);
+    return 0;
+}</code></pre></details><h2 id="e">E. Rhombus <a class="problem" href="https://codeforces.com/contest/263/problem/E">原题 ↗</a></h2><p>其实是个模拟题。？QAQ</p><p>用二维前缀和优化下暴力，其实还是个暴力</p><p>确定x,y，把系数写出来，发现是若干个矩形叠加</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,m,K,a1,a2;
+ll mx,a[1005][1005],s[1005][1005];
+ll get(int x1,int y1,int x2,int y2)
+{
+	return s[x2][y2]+s[x1-1][y1-1]-s[x2][y1-1]-s[x1-1][y2];
+}
+void solve()
+{
+	for(int i=K;i+K&lt;=n+1;i++)
+		for(int j=K;j+K&lt;=m+1;j++)
+		{
+			ll tmp=0;
+			for(int k=1;k&lt;=K;k++)
+				tmp+=get(i-K+k,j-k+1,i+K-k,j+k-1);
+			if(tmp&gt;=mx)mx=tmp,a1=i,a2=j;
+		}
+}
+int main()
+{
+	n=read();m=read();K=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			a[i][j]=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			a[i][j]+=a[i-1][j];
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			s[i][j]=s[i][j-1]+a[i][j];
+	solve();
+	printf(&quot;%d %d\n&quot;,a1,a2);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-263" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

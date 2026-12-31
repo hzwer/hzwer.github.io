@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1045 / 1465」[HAOI2008] 糖果传递 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2656.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1045 / 1465」[HAOI2008] 糖果传递</h1><div class="muted">2014-04-15 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>首先，最终每个小朋友的糖果数量可以计算出来，等于糖果总数除以n，用ave表示。</p><p>假设标号为i的小朋友开始有Ai颗糖果，Xi表示第i个小朋友给了第i-1个小朋友Xi颗糖果，如果Xi&lt;0，说明第i-1个小朋友给了第i个小朋友Xi颗糖果，X1表示第一个小朋友给第n个小朋友的糖果数量。 所以最后的答案就是ans=|X1| + |X2| + |X3| + ……+ |Xn|。</p><p>对于第一个小朋友，他给了第n个小朋友X1颗糖果，还剩A1-X1颗糖果；但因为第2个小朋友给了他X2颗糖果，所以最后还剩A1-X1+X2颗糖果。根据题意，最后的糖果数量等于ave，即得到了一个方程：A1-X1+X2=ave。</p><p>同理，对于第2个小朋友，有A2-X2+X3=ave。最终，我们可以得到n个方程，一共有n个变量，但是因为从前n-1个方程可以推导出最后一个方程，所以实际上只有n-1个方程是有用的。</p><p>尽管无法直接解出答案，但可以用X1表示出其他的Xi，那么本题就变成了单变量的极值问题。</p><p>对于第1个小朋友，A1-X1+X2=ave  -&gt;  X2=ave-A1+X1 = X1-C1(假设C1=A1-ave，下面类似）</p><p>对于第2个小朋友，A2-X2+X3=ave  -&gt;  X3=ave-A2+X2=2ave-A1-A2+X1=X1-C2</p><p>对于第3个小朋友，A3-X3+X4=ave  -&gt;  X4=ave-A3+X3=3ave-A1-A2-A3+X1=X1-C3</p><p>……</p><p>对于第n个小朋友，An-Xn+X1=ave。</p><p>我们希望Xi的绝对值之和尽量小，即|X1| + |X1-C1| + |X1-C2| + ……+ |X1-Cn-1|要尽量小。注意到|X1-Ci|的几何意义是数轴上的点X1到Ci的距离，所以问题变成了：给定数轴上的n个点，找出一个到他们的距离之和尽量小的点，而这个点就是这些数中的中位数，证明略。</p><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+int n,a[1000001],c[1000001],ave;ll sum;
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%d&quot;,&amp;a[i]);
+		sum+=a[i];
+	}
+	ave=sum/n;
+	for(int i=2;i&lt;=n;i++)
+	   c[i]=c[i-1]+a[i]-ave;
+	sort(c+1,c+n+1);
+	ll ans=0;
+	int mid=c[(n&gt;&gt;1)+1];
+	for(int i=1;i&lt;=n;i++)
+	   ans+=abs(c[i]-mid);
+	printf(&quot;%lld&quot;,ans); 
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-7269"><strong>kczno1</strong>
+<small>2017-04-14 18:01</small><p>该程序有错
+c[i]会爆int
+造个数据 n=1e6 其中一半的a[i]=0,一半的a[i]=INT_MAX 于是就爆int了</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2656" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

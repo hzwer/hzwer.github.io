@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1604」[Usaco2008 Open] Cow Neighborhoods 奶牛的邻居 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4361.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1604」[Usaco2008 Open] Cow Neighborhoods 奶牛的邻居</h1><div class="muted">2014-09-11 · 题解 · STL · treap</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>将每个点变为（x+y,x-y）</p><p>这样两点的曼哈顿距离就是(|x1 - x2|，|y1 - y2|)</p><p>然后将所有点按x坐标排序</p><p>用一个队列，维护队列中元素x坐标的差小于c，不满足则左指针右移</p><p>对这个队列中元素的y坐标维护平衡树，如果新加入元素的前驱后继与它的y坐标差值不超过c，则用并查集将他们连在一起</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;set&gt;
+#define inf 10000000000LL
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,c,ans,mx;
+int fa[100005],tot[100005];
+struct data{ll x,y;int id;}a[100005];
+multiset &lt;data&gt; b;
+set &lt;data&gt;::iterator it;
+inline bool operator&lt;(data a,data b)
+{
+    return a.y&lt;b.y;
+}
+inline bool cmpx(data a,data b)
+{
+    return a.x&lt;b.x;
+}
+int find(int x)
+{
+    return x==fa[x]?x:fa[x]=find(fa[x]);
+}
+inline void un(int x,int y)
+{
+    int p=find(x),q=find(y);
+    if(p!=q)
+    {
+        fa[p]=q;
+        ans--;
+    }
+}
+void solve()
+{
+    b.insert((data){0,inf,0});b.insert((data){0,-inf,0});   
+    int now=1;b.insert(a[1]);
+    for(int i=2;i&lt;=n;i++)
+    {
+        while(a[i].x-a[now].x&gt;c)
+        {
+            b.erase(b.find(a[now]));
+            now++;
+        }
+        it=b.lower_bound(a[i]);
+        data r=*it,l=*--it;
+        if(a[i].y-l.y&lt;=c)
+            un(a[i].id,l.id);
+        if(r.y-a[i].y&lt;=c)
+            un(a[i].id,r.id);
+        b.insert(a[i]);
+    }
+}
+int main()
+{
+    n=read();c=read();ans=n;
+    for(int i=1;i&lt;=n;i++)fa[i]=i;
+    for(int i=1;i&lt;=n;i++)
+    {
+        int t1=read(),t2=read();
+        a[i].x=t1+t2,a[i].y=t1-t2;a[i].id=i;
+    }
+    sort(a+1,a+n+1,cmpx);
+    solve();
+    for(int i=1;i&lt;=n;i++)
+        tot[find(i)]++;
+    for(int i=1;i&lt;=n;i++)
+        mx=max(mx,tot[i]);
+    printf(&quot;%d %d\n&quot;,ans,mx);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4361" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,187 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1858」[SCOI2010] 序列操作 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2849.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1858」[SCOI2010] 序列操作</h1><div class="muted">2014-04-29 · 题解 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>本来想随便练练手的，以为就是处理多个标记的问题。。。结果坑进去了。。。</p><p>不过1A还是极好的</p><p>一开始看错题目了斯巴达，没看到操作4以为很水</p><p>后来突然意识到不仅上传很麻烦而且要写个合并。。。</p><p>然后乱改。。这样搞的常数很大</p><details class="code"><summary>展开代码 · 174 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define N 100005
+using namespace std;
+int n,m; 
+struct seg
+{
+    int l,r;
+    int l0,l1,r0,r1,mx0,mx1,sum0,sum1;
+    int rev,c,full;
+    }t[N&lt;&lt;2];
+void rev(int k)
+{
+    swap(t[k].l0,t[k].l1);
+    swap(t[k].r0,t[k].r1);
+    swap(t[k].mx0,t[k].mx1);
+    swap(t[k].sum0,t[k].sum1);
+    if(t[k].full!=-1)t[k].full^=1;
+}
+void color(int k,int v)
+{
+    t[k].rev=0;
+    int s=t[k].r-t[k].l+1;
+    if(v==0)
+    {
+       t[k].sum0=t[k].l0=t[k].r0=t[k].mx0=s;
+       t[k].sum1=t[k].l1=t[k].r1=t[k].mx1=0;
+    }
+    else
+    {
+       t[k].sum0=t[k].l0=t[k].r0=t[k].mx0=0;
+       t[k].sum1=t[k].l1=t[k].r1=t[k].mx1=s;
+    }
+    t[k].full=v;
+}
+seg merge(seg a,seg b) 
+{
+    seg tmp;tmp.l=a.l;tmp.r=b.r;
+    tmp.rev=0;tmp.c=-1;
+    tmp.l0=a.l0;tmp.l1=a.l1;
+    tmp.r0=b.r0;tmp.r1=b.r1;
+    tmp.mx0=max(a.mx0,b.mx0);
+    tmp.mx1=max(a.mx1,b.mx1);
+    tmp.mx0=max(tmp.mx0,a.r0+b.l0);
+    tmp.mx1=max(tmp.mx1,a.r1+b.l1);
+    tmp.sum0=a.sum0+b.sum0;
+    tmp.sum1=a.sum1+b.sum1;
+    if(a.full==0)tmp.l0=a.mx0+b.l0;
+    else if(a.full==1)tmp.l1=a.mx1+b.l1;
+    if(b.full==0)tmp.r0=b.mx0+a.r0;
+    else if(b.full==1)tmp.r1=b.mx1+a.r1;
+    if(a.full==b.full)
+       tmp.full=a.full;
+    else tmp.full=-1;
+    return tmp;
+}
+void pushup(int k)
+{
+    t[k]=merge(t[k&lt;&lt;1],t[k&lt;&lt;1|1]);
+}
+void pushdown(int k)
+{
+    if(t[k].l==t[k].r)return;
+    if(t[k].c!=-1)
+    {
+        t[k&lt;&lt;1].c=t[k&lt;&lt;1|1].c=t[k].c;
+        color(k&lt;&lt;1,t[k].c);color(k&lt;&lt;1|1,t[k].c);
+        t[k].c=-1;
+    }
+    if(t[k].rev)
+    {
+        t[k&lt;&lt;1].rev^=1;
+        t[k&lt;&lt;1|1].rev^=1;
+        rev(k&lt;&lt;1);rev(k&lt;&lt;1|1);
+        t[k].rev=0;
+    }
+}
+void build(int k,int l,int r)
+{
+    t[k].l=l;t[k].r=r;
+    t[k].c=-1;
+    if(l==r)
+    {
+        scanf(&quot;%d&quot;,&amp;t[k].full);
+        if(t[k].full)
+        {t[k].l1=t[k].r1=t[k].mx1=t[k].sum1=1;}
+        else
+        {t[k].l0=t[k].r0=t[k].mx0=t[k].sum0=1;}
+        return;
+    }
+    int mid=(l+r)&gt;&gt;1;
+    build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+    pushup(k);
+}
+void change(int k,int x,int y,int v)
+{
+    pushdown(k);
+    int l=t[k].l,r=t[k].r;
+    if(l==x&amp;&amp;r==y)
+    {
+        color(k,v);
+        t[k].c=v;
+        return;
+    }
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)change(k&lt;&lt;1,x,y,v);
+    else if(mid&lt;x)change(k&lt;&lt;1|1,x,y,v);
+    else
+    {
+        change(k&lt;&lt;1,x,mid,v);
+        change(k&lt;&lt;1|1,mid+1,y,v);
+    }
+    pushup(k);
+}
+void rever(int k,int x,int y)
+{
+    pushdown(k);
+    int l=t[k].l,r=t[k].r;
+    if(l==x&amp;&amp;r==y)
+    {
+        rev(k);
+        t[k].rev=1;
+        return;
+    }
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)rever(k&lt;&lt;1,x,y);
+    else if(mid&lt;x)rever(k&lt;&lt;1|1,x,y);
+    else
+    {
+        rever(k&lt;&lt;1,x,mid);
+        rever(k&lt;&lt;1|1,mid+1,y);
+    }
+    pushup(k);
+}
+seg ask(int k,int x,int y)
+{
+    pushdown(k);
+    int l=t[k].l,r=t[k].r;
+    if(l==x&amp;&amp;y==r)return t[k];
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)return ask(k&lt;&lt;1,x,y);
+    else if(mid&lt;x)return ask(k&lt;&lt;1|1,x,y);
+    else return merge(ask(k&lt;&lt;1,x,mid),ask(k&lt;&lt;1|1,mid+1,y));
+}
+int asksum(int k,int x,int y)
+{
+    pushdown(k);
+    int l=t[k].l,r=t[k].r;
+    if(l==x&amp;&amp;y==r)return t[k].sum1;
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)return asksum(k&lt;&lt;1,x,y);
+    else if(mid&lt;x)return asksum(k&lt;&lt;1|1,x,y);
+    else return asksum(k&lt;&lt;1,x,mid)+asksum(k&lt;&lt;1|1,mid+1,y);
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    build(1,1,n);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int f,x,y;
+        scanf(&quot;%d%d%d&quot;,&amp;f,&amp;x,&amp;y);
+        x++;y++;
+        switch(f)
+        {
+            case 0:change(1,x,y,0);break;
+            case 1:change(1,x,y,1);break;
+            case 2:rever(1,x,y);break;
+            case 3:printf(&quot;%d\n&quot;,asksum(1,x,y));break;
+            case 4:printf(&quot;%d\n&quot;,ask(1,x,y).mx1);break;
+        }
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2849" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

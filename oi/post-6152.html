@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ3693」Maximum repetition substring · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6152.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ3693」Maximum repetition substring</h1><div class="muted">2015-01-14 · 题解 · ST表 · 后缀数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>先穷举长度L，然后求长度为L 的子串最多能连续出现几次。首先连续出现1 次是肯定可以的，所以这里只考虑至少2 次的情况。假设在原字符串中连续出现2 次，记这个子字符串为S，那么S 肯定包括了字符r[0], r[L], r[L*2],r[L*3], ……中的某相邻的两个。所以只须看字符r[L*i]和r[L*(i+1)]往前和往后各能匹配到多远，记这个总长度为K，那么这里连续出现了K/L+1 次。</p><p>以上来自罗穗骞论文</p><p>往后匹配多远 r 用ST表求lcp即可。。。往前 l 就把串反过来再做一下。。</p><p>但是有可能求出来的最长串可以前移/后移几位</p><p>即开头可以在落在<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>i</mi><mo>&#x02212;</mo><mi>l</mi><mo>&#x0002C;</mo><mi>i</mi><mo>&#x02212;</mo><mi>l</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>l</mi><mo>&#x0002B;</mo><mi>r</mi><mo stretchy="false">&#x00029;</mo><mi>m</mi><mi>o</mi><mi>d</mi><mtext>&#x000A0;</mtext><mi>L</mi><mo stretchy="false">]</mo></mrow></math></p><p>区间内字典序最小的还要用ST表找rank区间最值</p><p>ps：此题数据很水，发现我代码若有漏洞请留言</p><details class="code"><summary>展开代码 · 131 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int n,mx,ans,ansl,ansr;
+int bin[30],Log[100005];
+int mn[100005][17];
+char ch[100005];
+void rmq(int mn[100005][17],int *a)
+{
+	for(int i=1;i&lt;=n;i++)mn[i][0]=a[i];
+	for(int i=1;i&lt;=Log[n];i++)
+		for(int j=1;j&lt;=n;j++)
+			if(j+bin[i]-1&lt;=n)
+				mn[j][i]=min(mn[j][i-1],mn[j+bin[i-1]][i-1]);
+			else break;
+}
+struct data{
+	int k,p,q;
+	int rk[2][100005],sa[2][100005],v[100005],a[100005];
+	int h[100005],mn[100005][17];	
+	void ini(){
+		memset(a,0,sizeof(a));
+		memset(v,0,sizeof(v));
+		memset(rk,0,sizeof(rk));
+	}
+	void cal(int *sa,int *rk,int *SA,int *RK){
+		for(int i=1;i&lt;=n;i++)v[rk[sa[i]]]=i;
+		for(int i=n;i;i--)
+			if(sa[i]&gt;k)
+				SA[v[rk[sa[i]-k]]--]=sa[i]-k;
+		for(int i=n-k+1;i&lt;=n;i++)
+			SA[v[rk[i]]--]=i;
+		for(int i=1;i&lt;=n;i++)
+			RK[SA[i]]=RK[SA[i-1]]+(rk[SA[i]]!=rk[SA[i-1]]||rk[SA[i]+k]!=rk[SA[i-1]+k]);
+		
+	}
+	void getsa(){
+		p=0,q=1;
+		for(int i=1;i&lt;=n;i++)v[a[i]]++;
+		for(int i=1;i&lt;=30;i++)v[i]+=v[i-1];
+		for(int i=1;i&lt;=n;i++)
+			sa[p][v[a[i]]--]=i;
+		for(int i=1;i&lt;=n;i++)
+			rk[p][sa[p][i]]=rk[p][sa[p][i-1]]+(a[sa[p][i]]!=a[sa[p][i-1]]);
+		for(k=1;k&lt;n;k&lt;&lt;=1,swap(p,q))
+			cal(sa[p],rk[p],sa[q],rk[q]);
+	}
+	void geth(){
+		k=0;
+		for(int i=1;i&lt;=n;i++)
+			if(rk[p][i]==1)h[rk[p][i]]=0;
+			else 
+			{
+				int j=sa[p][rk[p][i]-1];
+				while(a[i+k]==a[j+k])k++;
+				h[rk[p][i]]=k;if(k&gt;0)k--;
+			}
+	}
+	void pre(){
+		getsa();geth();rmq(mn,h);
+	}
+	int lcp(int x,int y){
+		x=rk[p][x],y=rk[p][y];
+		if(x&gt;y)swap(x,y);x++;
+		int t=Log[y-x+1];
+		return min(mn[x][t],mn[y-bin[t]+1][t]);
+	}
+}c[2];
+int query(int x,int y)
+{
+	int t=Log[y-x+1];
+	return min(mn[x][t],mn[y-bin[t]+1][t]);
+}
+void solve(int L)
+{
+	int l=0,r=0,t;
+	for(int i=1;i+L&lt;=n;i+=L)
+		if(ch[i]==ch[i+L])
+		{
+			r=c[0].lcp(i,i+L),l=c[1].lcp(n-i+2,n-i-L+2);
+			if((l+r)/L+1&gt;mx)
+				mx=(l+r)/L+1,ans=inf;
+			if((l+r)/L+1==mx)
+			{
+			    t=query(i-l,i-l+(l+r)%L);
+				if(t&lt;ans)
+				{
+					ans=t;
+					ansl=c[0].sa[c[0].p][t],ansr=ansl+mx*L-1;
+				}
+			}
+		}
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	Log[0]=-1;for(int i=1;i&lt;=100000;i++)Log[i]=Log[i/2]+1;
+	int tst=0;
+	while(scanf(&quot;%s&quot;,ch+1))
+	{
+		if(ch[1]==&#x27;#&#x27;)break;
+		tst++;printf(&quot;Case %d: &quot;,tst);
+		c[0].ini();c[1].ini();
+		n=strlen(ch+1);
+		for(int i=1;i&lt;=n;i++)c[0].a[i]=ch[i]-&#x27;a&#x27;+1;
+	    for(int i=1;i&lt;=n;i++)c[1].a[i]=ch[n-i+1]-&#x27;a&#x27;+1;
+		c[0].pre();c[1].pre();
+		rmq(mn,c[0].rk[c[0].p]);
+		mx=1;ans=inf;
+		for(int i=1;i&lt;=n;i++)
+			if(c[0].rk[c[0].p][i]&lt;ans)
+				ans=c[0].rk[c[0].p][i],ansl=ansr=i;
+		for(int i=1;i&lt;=n;i++)solve(i);
+		for(int i=ansl;i&lt;=ansr;i++)
+			putchar(ch[i]);
+		puts(&quot;&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-5442"><strong>cgh</strong>
+<small>2016-11-08 11:16</small><p>好羡慕黄学长的代码总能打的简洁
+Orz</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6152" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

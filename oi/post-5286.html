@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1042」[HAOI2008] 硬币购物 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5286.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1042」[HAOI2008] 硬币购物</h1><div class="muted">2014-11-30 · 题解 · 容斥原理 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>我想起了cf的某道题。。。</p><p>dp预处理+容斥原理</p><p>byvoid：</p><p>设F[i]为不考虑每种硬币的数量限制的情况下，得到面值i的方案数。则状态转移方程为</p><p>F[i]=Sum{F[i-C[k]] | i-C[k]&gt;=0 且 k=1..4}</p><p>为避免方案重复，要以k为阶段递推，边界条件为F[0]=1，这样预处理的时间复杂度就是O(S)。</p><p>接下来对于每次询问，奇妙的解法如下：根据容斥原理，答案为 得到面值S的超过限制的方案数 - 第1种硬币超过限制的方案数 - 第2种硬币超过限制的方案数 - 第3种硬币超过限制的方案数 - 第4种硬币超过限制的方案数 + 第1,2种硬币同时超过限制的方案数 + 第1,3种硬币同时超过限制的方案数 + ...... + 第1,2,3,4种硬币全部同时超过限制的方案数。</p><p>当第1种硬币超过限制时，只要要用到D[1]+1枚硬币，剩余的硬币可以任意分配，所以方案数为 F[ S - (D[1]+1)C[1] ]，当且仅当(S - (D[1]+1)C[1])&gt;=0，否则方案数为0。其余情况类似，每次询问只用问16次，所以询问的时间复杂度为O(1)。</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll ans,f[100005];
+int T;
+int c[5],d[5];
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+void dfs(int x,int k,int sum)
+{
+	if(sum&lt;0)return;
+	if(x==5)
+	{
+		if(k&amp;1)ans-=f[sum];
+		else ans+=f[sum];
+		return;
+	}
+    dfs(x+1,k+1,sum-(d[x]+1)*c[x]);
+	dfs(x+1,k,sum);
+}
+int main()
+{
+	for(int i=1;i&lt;=4;i++)c[i]=read();
+	T=read();
+	f[0]=1;
+	for(int i=1;i&lt;=4;i++)
+		for(int j=c[i];j&lt;=100000;j++)
+			f[j]+=f[j-c[i]];
+	for(int i=1;i&lt;=T;i++)
+	{
+		for(int k=1;k&lt;=4;k++)d[k]=read();
+		int x=read();
+		ans=0;
+		dfs(1,0,x);
+		printf(&quot;%lld\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-8451"><strong>orzhzw</strong>
+<small>2019-09-10 18:36</small><p>cf的某道题。。。请问是哪道题呀。。。。</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5286" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

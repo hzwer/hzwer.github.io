@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1529」[POI2005] ska Piggy banks · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3045.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1529」[POI2005] ska Piggy banks</h1><div class="muted">2014-05-17 · 题解 · 图的连通 · 并查集</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>这题本来想练练tarjan的。。。</p><p>就是缩点重构图后统计入度为0的连通块个数</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define N 1000005
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return f*x;
+}
+int n,cnt,ind,ans,top;
+int head[N],h[N],r[N];
+int scc,dfn[N],low[N],st[N],belong[N];
+bool inst[N];
+struct data{int to,next;}e[N],ed[N];
+void insert(int u,int v)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;}
+void ins(int u,int v)
+{ed[++cnt].to=v;ed[cnt].next=h[u];h[u]=cnt;r[v]++;}
+void tarjan(int x)
+{
+    int now=0;
+    ind++;dfn[x]=low[x]=ind;
+    st[++top]=x;
+    inst[x]=1;
+    for(int i=head[x];i;i=e[i].next)
+        if(inst[e[i].to])
+            low[x]=min(low[x],dfn[e[i].to]);
+        else if(!dfn[e[i].to])
+        {tarjan(e[i].to);low[x]=min(low[x],low[e[i].to]);}
+    if(dfn[x]==low[x])
+    {
+        scc++;
+        while(now!=x)
+        {
+            now=st[top--];
+            belong[now]=scc;
+            inst[now]=0;
+        }
+    }
+}
+void rebuild()
+{
+     cnt=0;
+     for(int i=1;i&lt;=n;i++)
+         for(int j=head[i];j;j=e[j].next)
+             if(belong[i]!=belong[e[j].to])
+                 ins(belong[e[j].to],belong[i]);
+}
+int main()
+{
+    n=read();   
+    for(int i=1;i&lt;=n;i++)
+        insert(i,read()); 
+    for(int i=1;i&lt;=n;i++)
+        if(!dfn[i])tarjan(i);
+    rebuild();
+    for(int i=1;i&lt;=scc;i++)
+        if(!r[i])ans++;
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details><p>但是此题会爆内存。。。</p><p>所以我们可以想到一种并查集的优越做法</p><p>合并完统计fa[i]=i的个数即可。。</p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define N 1000005
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,ans;
+int fa[N];
+int find(int x){return x==fa[x]?x:fa[x]=find(fa[x]);}
+int main()
+{
+    n=read();	
+    for(int i=1;i&lt;=n;i++)fa[i]=i;
+    for(int i=1;i&lt;=n;i++)
+	{
+		int x=read();
+		int p=find(i),q=find(x);
+		if(p!=q)fa[q]=i;
+    }
+	for(int i=1;i&lt;=n;i++)
+	    if(fa[i]==i)ans++;
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3045" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

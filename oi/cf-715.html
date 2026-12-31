@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #372 (Div. 1) · CF715 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-715.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #372 (Div. 1) · CF715</h1><div class="muted">2016-09-19 · Codeforces · dijkstra · 构造</div><p class="muted"><a href="https://codeforces.com/contest/715">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a></div>
+<div class="prose"><h2 id="a">A. Plus and Square Root <a class="problem" href="https://codeforces.com/contest/715/problem/A">原题 ↗</a></h2><p>推公式可得，可构造每次按完的数为 i * (i+1)</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+ll x=2;
+int main()
+{
+    n=read();
+    for(ll i=1;i&lt;=n;i++)
+    {
+        ll ans=(i+1)*(i+1)*i-x/i;
+//        cout&lt;&lt;ans&lt;&lt;&#x27; &#x27;&lt;&lt;(ll)sqrt(x+ans*i)&lt;&lt;endl;
+        x=i*(i+1);
+        cout&lt;&lt;ans&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="b">B. Complete The Graph <a class="problem" href="https://codeforces.com/contest/715/problem/B">原题 ↗</a></h2><p>给一张无向图，要求赋值一些边的边权，使得最终S到T的最短路为L</p><p>用f(i,j)表示从S到点i，经过j条无边权的边的最短路</p><p>选择一个最小的j，使得f(T,j) + j &lt;= L</p><p>更改这条路径上的边权，使得最短路为L，将其它无边权的边赋值为L</p><p>可以证明不会产生其它的最短路</p><p>似乎还可以采取一些暴力调整的做法，写起来会短一些</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 9000000000000000000LL
+#define ll long long
+#define pa pair&lt;ll,int&gt;
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,L,s,t;
+int a[1005][1005],p[1005][1005];
+ll dis[1005][1005];
+int u[10005],v[10005],w[10005];
+bool vis[1000005];
+priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt;q;
+void pre()
+{
+    for(int i=1;i&lt;=n;i++)
+        for(int j=0;j&lt;n;j++)
+            dis[i][j]=inf;
+    q.push(make_pair(0,(s-1)*n+1));
+    dis[s][0]=0;
+    while(!q.empty())
+    {
+        int now=q.top().second;q.pop();
+        int x=(now-1)/n+1,y=(now-1)%n;
+        if(vis[now])continue;vis[now]=1;
+        for(int i=1;i&lt;=n;i++)
+            if(i!=x)
+            {
+                int ny=y+(a[x][i]==0),id=(i-1)*n+ny+1;
+                if(a[x][i]!=-1&amp;&amp;dis[x][y]+a[x][i]&lt;dis[i][ny]&amp;&amp;!vis[id])
+                {
+                    dis[i][ny]=dis[x][y]+a[x][i];
+                    q.push(make_pair(dis[i][ny],id));
+                    p[i][ny]=x;
+                }
+            }
+    }
+}
+int flag=0;
+void dfs(int x,int y,int D)
+{
+    int fa=p[x][y];
+    if(x==s)return;
+    if(a[fa][x]==0)
+    {
+        y--;
+        if(flag==0)
+        {
+            flag=1;
+            a[fa][x]=a[x][fa]=D;
+        }
+        else a[fa][x]=a[x][fa]=1;
+    }
+    dfs(fa,y,D);
+}
+bool solve()
+{    
+    if(dis[t][0]&lt;L)return 0;
+    if(dis[t][0]==L)return 1;
+    for(int i=1;i&lt;n;i++)
+        if(dis[t][i]+i&lt;=L)
+        {
+            dfs(t,i,L-dis[t][i]-i+1);
+            return 1;
+        }
+    return 0;
+}
+int main()
+{
+    memset(a,-1,sizeof(a));
+    n=read();m=read();L=read();s=read();t=read();
+    s++;t++;
+    for(int i=1;i&lt;=m;i++)
+    {
+        u[i]=read();v[i]=read();w[i]=read();
+        u[i]++;v[i]++;
+        a[u[i]][v[i]]=a[v[i]][u[i]]=w[i];
+    }
+    pre();
+    if(!solve())
+    {
+        puts(&quot;NO&quot;);
+        return 0;
+    }
+    else puts(&quot;YES&quot;);
+    for(int i=1;i&lt;=m;i++)
+    {
+        w[i]=a[u[i]][v[i]];
+        if(!a[u[i]][v[i]])w[i]=L;
+        u[i]--;v[i]--;
+        cout&lt;&lt;u[i]&lt;&lt;&#x27; &#x27;&lt;&lt;v[i]&lt;&lt;&#x27; &#x27;&lt;&lt;w[i]&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-715" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,311 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Looksery Cup 2015 · CF549 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-549.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Looksery Cup 2015 · CF549</h1><div class="muted">2015-06-08 · Codeforces · 二分法 · 构造 · 模拟 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/549">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#g">G</a><a href="#h">H</a></div>
+<div class="prose"><h2 id="a">A. Face Detection <a class="problem" href="https://codeforces.com/contest/549/problem/A">原题 ↗</a></h2><p>模拟</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,m,ans;
+char a[105][105];
+map&lt;char,int&gt;mp;
+bool check(int x,int y)
+{
+	mp.clear();
+	mp[a[x][y]]++;mp[a[x+1][y+1]]++;
+	mp[a[x+1][y]]++;mp[a[x][y+1]]++;
+	if(!mp[&#x27;f&#x27;])return 0;
+	if(!mp[&#x27;a&#x27;])return 0;
+	if(!mp[&#x27;c&#x27;])return 0;
+	if(!mp[&#x27;e&#x27;])return 0;
+	return 1;
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+		scanf(&quot;%s&quot;,a[i]+1);
+	for(int i=1;i+1&lt;=n;i++)
+		for(int j=1;j+1&lt;=m;j++)
+			if(check(i,j))ans++;
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><h2 id="b">B. Looksery Party <a class="problem" href="https://codeforces.com/contest/549/problem/B">原题 ↗</a></h2><p>如果当前每个人还需要的信息数都非0，则已构造完</p><p>否则，找出为0的那个人，让其发一次信息（这个人之后一定&lt;0）</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,b[105];
+string a[105];
+vector&lt;int&gt;ans;
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)cin&gt;&gt;a[i];
+	for(int i=1;i&lt;=n;i++)b[i]=read();
+	bool flag=1;
+	while(flag)
+	{
+		flag=0;
+		for(int i=1;i&lt;=n;i++)
+			if(!b[i])
+			{
+				flag=1;
+				for(int j=1;j&lt;=n;j++)
+					if(a[i][j-1]==&#x27;1&#x27;)
+						b[j]--;
+				ans.push_back(i);
+			}
+	}
+	printf(&quot;%lu\n&quot;,ans.size());
+	for(int i=0;i&lt;ans.size();i++)
+		printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details><h2 id="c">C. The Game Of Parity <a class="problem" href="https://codeforces.com/contest/549/problem/C">原题 ↗</a></h2><p>如果奇数和偶数城市都足够多，那么最后一个操作的人一定能将局面变成他想要的</p><p>否则就考虑某一方想将奇数或偶数的城市先取完</p><p>还要特判一下n=K的情况</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,K;
+int A,B,a,b;
+string t1=&quot;Stannis&quot;,t2=&quot;Daenerys&quot;,ans;
+int main()
+{
+    n=read();K=read();K=n-K;
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x=read();
+        if(x&amp;1)A++;
+        else B++;
+    }
+    if(K==0)
+    {
+        if(A&amp;1)cout&lt;&lt;t1&lt;&lt;endl;
+        else cout&lt;&lt;t2&lt;&lt;endl;
+        return 0;
+    }
+    if(K&amp;1)
+	{
+		if(K/2&gt;=A)ans=t2;
+		else if(K/2&gt;=B&amp;&amp;!((n-K)&amp;1))ans=t2;
+		else ans=t1;
+	}
+	else 
+	{
+		if((K+1)/2&gt;=B&amp;&amp;(n-K)&amp;1)ans=t1;
+		else ans=t2;
+	}
+	cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="d">D. Haar Features <a class="problem" href="https://codeforces.com/contest/549/problem/D">原题 ↗</a></h2><p>考虑(n,m)，它只能做(n,m)变换得到</p><p>所以从右下角开始，贪心+暴力即可</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,m,ans;
+char a[105][105];
+int b[105][105];
+void solve(int x,int y,int val)
+{
+    if(!val)return;
+    ans++;
+    for(int i=1;i&lt;=x;i++)
+        for(int j=1;j&lt;=y;j++)
+            b[i][j]+=val;
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%s&quot;,a[i]+1);
+    if(a[n][m]==&#x27;B&#x27;)solve(n,m,1);
+    else solve(n,m,-1);
+    for(int i=n;i;i--)
+        for(int j=m;j;j--)
+            if(a[i][j]==&#x27;B&#x27;)
+                solve(i,j,1-b[i][j]);
+            else if(a[i][j]==&#x27;W&#x27;)
+                solve(i,j,-1-b[i][j]);
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="g">G. Happy Line <a class="problem" href="https://codeforces.com/contest/549/problem/G">原题 ↗</a></h2><p>将所有人按照其钱数+所处位置进行排序</p><p>得出的序列就是最终序列</p><p>再依次计算每个人最终钱数</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n,ans[200005];
+struct data{
+    int val,id;
+}a[200005];
+bool operator&lt;(data a,data b)
+{
+    return a.val+a.id&lt;b.val+b.id;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)a[i].val=read(),a[i].id=i;
+    sort(a+1,a+n+1);
+    for(int i=1;i&lt;=n;i++)ans[i]=a[i].val-(i-a[i].id);
+    for(int i=1;i&lt;=n;i++)
+        if(ans[i]&lt;ans[i-1])
+        {
+            puts(&quot;:(&quot;);
+            return 0;
+        }
+    for(int i=1;i&lt;=n;i++)       
+        printf(&quot;%d &quot;,ans[i]);
+    return 0;
+}</code></pre></details><h2 id="h">H. Degenerate Matrix <a class="problem" href="https://codeforces.com/contest/549/problem/H">原题 ↗</a></h2><p>二分答案，就能得出a*d，b*c的区间，判区间是否重合</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+double p[5];
+double min(double a,double b,double c,double d)
+{
+    return min(a,min(b,min(c,d)));
+}
+double max(double a,double b,double c,double d)
+{
+    return max(a,max(b,max(c,d)));
+}
+bool check(double mid)
+{
+    double l1,r1,l2,r2;
+    double a=p[1]-mid,b=p[1]+mid,c=p[4]-mid,d=p[4]+mid;
+    l1=min(a*c,a*d,b*c,b*d);
+    r1=max(a*c,a*d,b*c,b*d);
+    a=p[2]-mid,b=p[2]+mid,c=p[3]-mid,d=p[3]+mid;
+    l2=min(a*c,a*d,b*c,b*d);
+    r2=max(a*c,a*d,b*c,b*d);
+    return (l2&lt;=l1&amp;&amp;l1&lt;=r2)||(l2&lt;=r1&amp;&amp;r1&lt;=r2)||(l1&lt;=l2&amp;&amp;l2&lt;=r1)||(l1&lt;=r2&amp;&amp;r2&lt;=r1);
+}
+int main()
+{
+    for(int i=1;i&lt;=4;i++)p[i]=read();
+    double l=0,r=1000000000;
+    for(int i=1;i&lt;=100;i++)
+    {
+        double mid=(l+r)/2;
+        if(check(mid))r=mid;
+        else l=mid;
+    }
+    printf(&quot;%.10lf&quot;,l);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-2455"><strong>De℃,.: )</strong>
+<small>2015-06-08 14:34</small><p>黄学长怎么看H题的O(1)方法？</p><div class="old" id="comment-2457"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-06-08 17:17</small><p>请问是什么方法</p><div class="old" id="comment-2469"><strong>伪日常系LordNanoApe</strong>
+<small>2015-06-09 09:14</small><p>貌似可以证明最优解的A-B矩阵中，四个元素的绝对值一定相等。</p></div></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-549" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2527」[POI2011] Meteors · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6061.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2527」[POI2011] Meteors</h1><div class="muted">2015-01-07 · 题解 · 二分法 · 树状数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>这种做法似乎叫整体二分</p><p>写起来感觉有点像CDQ分治</p><p>离线操作，对于一个国家来说，其答案是可二分的</p><p>将所有的国家一起二分，用树状数组维护修改操作</p><p>执行1-mid修改操作，将达成任务的国家放到左边，未达成的放到右边</p><p>继续向下分治，左边二分l-mid，右边mid-r</p><details class="code"><summary>展开代码 · 104 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,K,T;
+int l[300005],r[300005],val[300005];
+int p[300005],id[300005],tmp[300005],ans[300005];
+vector&lt;int&gt; a[300005];
+bool mark[300005];
+ll t[300005];
+ll query(int x)
+{
+    ll tmp=0;
+    for(int i=x;i;i-=i&amp;-i)tmp+=t[i];
+    return tmp;
+}
+void add(int x,int val)
+{
+    if(x&gt;m)return;
+    for(int i=x;i&lt;=m;i+=i&amp;-i)t[i]+=val;
+}
+void opera(int k,int f)
+{
+    if(l[k]&lt;=r[k])
+        add(l[k],f*val[k]),add(r[k]+1,f*(-val[k]));
+    else
+    {
+        add(1,f*val[k]),add(r[k]+1,f*(-val[k]));
+        add(l[k],f*val[k]);
+    }
+}
+void solve(int l,int r,int L,int R)
+{
+    if(l&gt;r)return;
+    if(L==R)
+    {
+        for(int i=l;i&lt;=r;i++)
+            ans[id[i]]=L;
+        return;
+    }
+    int mid=(L+R)&gt;&gt;1;
+    while(T&lt;=mid)T++,opera(T,1);
+    while(T&gt;mid)opera(T,-1),T--;
+    int cnt=0,now;ll tot;
+    for(int i=l;i&lt;=r;i++)
+    {
+        tot=0;now=id[i];
+        for(int j=0;j&lt;a[now].size();j++)
+        {
+            tot+=query(a[now][j]);
+            if(tot&gt;=p[now])break;
+        }
+        if(tot&gt;=p[now])mark[now]=1,cnt++;
+        else mark[now]=0;
+    }
+    int l1=l,l2=l+cnt;
+    for(int i=l;i&lt;=r;i++)
+        if(mark[id[i]])tmp[l1++]=id[i];
+        else tmp[l2++]=id[i];
+    for(int i=l;i&lt;=r;i++)id[i]=tmp[i];
+    solve(l,l1-1,L,mid);
+    solve(l1,l2-1,mid+1,R);
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x=read();a[x].push_back(i);
+    }
+    for(int i=1;i&lt;=n;i++)p[i]=read();
+    K=read();
+    for(int i=1;i&lt;=K;i++)
+    {
+        l[i]=read(),r[i]=read(),val[i]=read();
+    }
+    K++;
+    l[K]=1;r[K]=m;val[K]=inf;
+    for(int i=1;i&lt;=n;i++)id[i]=i;
+    solve(1,n,1,K);
+    for(int i=1;i&lt;=n;i++)
+        if(ans[i]!=K)
+            printf(&quot;%d\n&quot;,ans[i]);
+        else puts(&quot;NIE&quot;);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-7161"><strong>谭海川</strong>
+<small>2017-03-14 20:49</small><p>黄学长，请问第60行和61行的变量T是干什么用的？</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6061" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,80 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1132」[POI2008] Tro · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4668.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1132」[POI2008] Tro</h1><div class="muted">2014-10-11 · 题解 · 几何</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>叉积求面积 ：abs（xi*yj - yi*xj） 所以去掉绝对值，把 xi 和 xj 提出来就可以求和了</p><p>每次把最左边的点当成原点，然后剩下的极角排序，接着枚举第二个点，求叉积之和……</p><p>坐标都是整数，用long long，最后再除2</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,sumx,sumy;
+ll ans;
+struct P{int x,y;}p[3005],t[3005];
+ll operator*(P a,P b)
+{
+    return a.x*b.y-a.y*b.x;
+}
+bool operator&lt;(P a,P b)
+{
+    return a.y&lt;b.y||(a.y==b.y&amp;&amp;a.x&lt;b.x);
+}
+bool cmp(P a,P b)
+{
+    return a*b&gt;0;
+}
+void solve()
+{
+    sort(p+1,p+n+1);
+    for(int i=1;i&lt;=n-2;i++)
+    {
+        int top=0;sumx=sumy=0;
+        for(int j=i+1;j&lt;=n;j++)
+        {
+            top++;
+            t[top].x=p[j].x-p[i].x;
+            t[top].y=p[j].y-p[i].y;
+        }
+        sort(t+1,t+top+1,cmp);
+        for(int j=1;j&lt;=top;j++)
+        {
+            sumx+=t[j].x;
+            sumy+=t[j].y;
+        }
+        for(int j=1;j&lt;=top;j++)
+        {
+            sumx-=t[j].x;
+            sumy-=t[j].y;
+            ans+=(ll)t[j].x*sumy-(ll)t[j].y*sumx;
+        }
+    }
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        p[i].x=read(),p[i].y=read();
+    solve();
+    if(ans&amp;1)printf(&quot;%lld.5&quot;,ans/2);
+    else printf(&quot;%lld.0&quot;,ans/2);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4668" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

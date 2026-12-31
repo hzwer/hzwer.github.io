@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3170」[TJOI2013] 松鼠聚会 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2640.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3170」[TJOI2013] 松鼠聚会</h1><div class="muted">2014-04-15 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>对于这题，我们可以得到d(i,j)=max(|xi-xj|,|yi-yj|)，</p><p>设x&#x27;=(x+y)/2,y&#x27;=(x-y)/2</p><p>那么d(i,j)=|xi&#x27;-xj&#x27;|+|yi&#x27;-yj&#x27;|</p><p>x，y轴可以分开统计</p><p>先是统计x轴，将所有松鼠的x&#x27;排序</p><p>用前缀和和后缀和求出某个松鼠到其他松鼠的X轴距离</p><p>Xi*(i-1)-sum(1..i-1)+sum(i+1..n)-(n-i)*Xi</p><p>y轴同理</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#define N 100005
+#define ll long long
+using namespace std;
+int n;
+struct point{ll x,y;int num;}a[N];
+double ans=1e20;
+ll sx,sy,ax[N],bx[N],ay[N],by[N];
+bool cmpx(point a,point b){return a.x&lt;b.x;}
+bool cmpy(point a,point b){return a.y&lt;b.y;}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	{
+	   ll x,y;
+	   scanf(&quot;%lld%lld&quot;,&amp;x,&amp;y);
+	   a[i].x=x+y;a[i].y=x-y;
+    }
+	sort(a+1,a+n+1,cmpy);
+	for(int i=1;i&lt;=n;i++)
+	{
+		ay[i]=ay[i-1]+a[i].y;
+		by[n-i+1]=by[n-i+2]-a[n-i+1].y;
+		a[i].num=i;
+	}
+	sort(a+1,a+n+1,cmpx);
+	for(int i=1;i&lt;=n;i++)
+	{
+		ax[i]=ax[i-1]+a[i].x;
+		bx[n-i+1]=bx[n-i+2]-a[n-i+1].x;
+	}
+	for(int i=1;i&lt;=n;i++)
+    {
+        ll tmp=0;
+        tmp+=ax[n]-ax[i]-(n-i)*(ax[i]-ax[i-1]);
+        tmp+=bx[1]-bx[i]-(i-1)*(bx[i]-bx[i+1]);
+        int j=a[i].num;
+        tmp+=ay[n]-ay[j]-(n-j)*(ay[j]-ay[j-1]);
+        tmp+=by[1]-by[j]-(j-1)*(by[j]-by[j+1]);
+        if(tmp&lt;ans)ans=tmp;
+    }
+    printf(&quot;%.0lf&quot;,ans/2);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2640" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

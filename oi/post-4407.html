@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1951」[SDOI2010] 古代猪文 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4407.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1951」[SDOI2010] 古代猪文</h1><div class="muted">2014-09-14 · 题解 · 快速幂 · 扩展欧几里得算法 · 排列组合 · 模线性方程组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>真是神题啊</p><p>求G^M mod P</p><p>M=∑ i|N C(N,i)</p><p>P=999911659</p><p>好像大概是这样，至于做法么。。。</p><p>G^M  mod P = G^(M mod (P-1) ) ( G != P)</p><p>所以只要得出 M mod (P-1) 即可用快速幂求出答案</p><p>N的约数可以在√n的时间内求出</p><p>所以问题转化为求C(N,i) mod (P-1)</p><p>发现p-1不是一个质数，P-1=2*3*4679*35617</p><p>只能求出C(N,i) mod 每个因数的值</p><p>得到4个取模方程，最后用合并模线性方程组</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define P 999911659
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int G,N,M[4];
+int fac[4][40005];
+int t[4]={2,3,4679,35617};
+int qpow(ll a,int b,int p)
+{
+	int ans=1;
+	for(int i=b;i;i&gt;&gt;=1,a=(a*a)%p)
+		if(i&amp;1)ans=(ans*a)%p;
+	return ans;
+}
+int C(int n,int m,int x)
+{
+	if(n&lt;m)return 0;
+	return fac[x][n]*qpow(fac[x][n-m]*fac[x][m],t[x]-2,t[x])%t[x];
+}
+int lucas(int n,int m,int x)
+{
+	if(m==0)return 1;
+	return C(n%t[x],m%t[x],x)*lucas(n/t[x],m/t[x],x)%t[x];
+}
+void exgcd(int a,int b,int &amp;x,int &amp;y)
+{
+	if(b==0){x=1;y=0;return;}
+	exgcd(b,a%b,x,y);
+	int t=x;x=y;y=t-a/b*y;
+}
+int solve()
+{
+	int a1,b1,a2,b2,a,b,c,x,y;
+	a1=t[0],b1=M[0];
+	for(int i=1;i&lt;4;i++)
+	{
+		a2=t[i],b2=M[i];
+		a=a1;b=a2;c=b2-b1;
+		exgcd(a,b,x,y);
+		x=((c*x)%b+b)%b;
+		b1=b1+a1*x;
+		a1=a1*b;
+	}
+	return b1;
+}
+int main()
+{
+	for(int i=0;i&lt;4;i++)
+	{
+		fac[i][0]=1;
+		for(int j=1;j&lt;=t[i];j++)
+			fac[i][j]=(fac[i][j-1]*j)%t[i];
+	}
+	N=read();G=read();
+	if(G==P){puts(&quot;0&quot;);return 0;}
+	G%=P;
+	for(int i=1;i*i&lt;=N;i++)
+		if(N%i==0)
+		{
+			int tmp=N/i;
+			for(int j=0;j&lt;4;j++)
+			{
+				if(tmp!=i)
+					M[j]=(M[j]+lucas(N,i,j))%t[j];
+				M[j]=(M[j]+lucas(N,tmp,j))%t[j];
+			}
+		}
+	printf(&quot;%d&quot;,qpow(G,solve(),P));
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-2307"><strong>gerw</strong>
+<small>2015-05-25 10:55</small><p>黄学长求教为什么一定要有G==P的特判</p><div class="old" id="comment-2308"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-05-25 11:35</small><p>费马小定理在指数和模数相等时不成立</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4407" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3289」Mato的文件管理 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5367.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3289」Mato的文件管理</h1><div class="muted">2014-12-03 · 题解 · 树状数组 · 莫队算法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>离线后用树状数组是最简单的做法吧</p><p>例如在区间末尾添加一个数就在树状数组中查询大于它的数的个数</p><p>主席树也是可以的</p><p>据说还有俩log的做法。。。</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define eps 1e-5
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+unsigned int now,ans[50005];
+int n,m;
+int a[50005],disc[50005],belong[50005];
+int t[50005];
+struct query{int l,r,id;}q[50005];
+bool operator&lt;(query a,query b)
+{
+	if(belong[a.l]==belong[b.l])return a.r&lt;b.r;
+	return belong[a.l]&lt;belong[b.l];
+}
+void add(int x,int val)
+{
+	for(int i=x;i&lt;=n;i+=i&amp;-i)
+		t[i]+=val;
+}
+unsigned int query(int x)
+{
+	unsigned int sum=0;
+	for(int i=x;i;i-=i&amp;-i)
+		sum+=t[i];
+	return sum;
+}
+void solve()
+{
+	sort(q+1,q+m+1);
+	int l=1,r=0;
+	for(int i=1;i&lt;=m;i++)
+	{
+		while(l&lt;q[i].l)
+			add(a[l],-1),now-=query(a[l]-1),l++;
+		while(r&gt;q[i].r)
+			add(a[r],-1),now-=r-l-query(a[r]),r--;
+		while(l&gt;q[i].l)
+			l--,add(a[l],1),now+=query(a[l]-1);
+		while(r&lt;q[i].r)
+			r++,add(a[r],1),now+=r-l+1-query(a[r]);
+		ans[q[i].id]=now;
+	}
+}
+int main()
+{
+	n=read();
+	int t=sqrt(n);
+	for(int i=1;i&lt;=n;i++)disc[i]=a[i]=read();
+	sort(disc+1,disc+n+1);
+	for(int i=1;i&lt;=n;i++)a[i]=lower_bound(disc+1,disc+n+1,a[i])-disc;
+	m=read();
+	for(int i=1;i&lt;=m;i++)
+		q[i].l=read(),q[i].r=read(),q[i].id=i;
+	for(int i=1;i&lt;=n;i++)
+		belong[i]=(i-1)/t+1;
+	solve();
+	for(int i=1;i&lt;=m;i++)
+		printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 4</summary><div class="old" id="comment-7892"><strong>ky</strong>
+<small>2017-10-12 10:42</small><p>做这道题，来看题解&amp;amp;%%% h学长</p></div><div class="old" id="comment-5390"><strong>Sky_sys</strong>
+<small>2016-10-31 19:40</small><p>主席树怎么做</p></div><div class="old" id="comment-1138"><strong>doubi</strong>
+<small>2014-12-08 21:46</small><p>求教两个log的做法</p><div class="old" id="comment-1141"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2014-12-09 08:20</small><p>我也不知道</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5367" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

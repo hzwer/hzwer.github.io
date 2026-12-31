@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3545」[ONTAK2010] Peaks · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4159.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3545」[ONTAK2010] Peaks</h1><div class="muted">2014-08-26 · 题解 · 离线处理 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>唉。。。</p><p>为啥我要作死的写线段树合并T T</p><p>谁告诉我这个复杂度是啥，为何比平衡树的启发式合并慢</p><p>做法就是离线后按照边权排序</p><p>不断合并连通块以及回答询问，每个连通块建权值线段树</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,q,sz;
+int disc[100005],fa[100005],h[100005],root[100005],ans[500005];
+int find(int x){return x==fa[x]?x:fa[x]=find(fa[x]);}
+struct data{int a,b,w,ans,id,f;}a[1000005];
+int ls[5000005],rs[5000005],sum[5000005];
+bool operator&lt;(data a,data b)
+{
+	return a.w&lt;b.w||(a.w==b.w&amp;&amp;a.f&lt;b.f);
+}
+void insert(int &amp;k,int l,int r,int val)
+{
+    if(!k)k=++sz;sum[k]=1;
+    if(l==r)return;
+    int mid=(l+r)&gt;&gt;1;
+    if(val&lt;=mid)insert(ls[k],l,mid,val);
+    else insert(rs[k],mid+1,r,val);
+}
+int query(int k,int l,int r,int rank)
+{
+    if(l==r)return l;
+    int mid=(l+r)&gt;&gt;1;
+    if(sum[ls[k]]&gt;=rank)return query(ls[k],l,mid,rank);
+    else return query(rs[k],mid+1,r,rank-sum[ls[k]]);
+}
+int merge(int x,int y)
+{
+    if(!x)return y;
+    if(!y)return x;
+    if(!ls[x]&amp;&amp;!rs[x])
+    {
+    	sum[x]=sum[x]+sum[y];
+    	return x;
+    }
+	ls[x]=merge(ls[x],ls[y]);
+    rs[x]=merge(rs[x],rs[y]);
+    sum[x]=sum[ls[x]]+sum[rs[x]];
+    return x;
+}
+void solve()
+{
+	for(int i=1;i&lt;=n;i++)insert(root[i],1,n,h[i]);
+	for(int i=1;i&lt;=m+q;i++)
+		if(!a[i].f)
+		{
+			int p=find(a[i].a),q=find(a[i].b);
+			if(p!=q)
+			{
+				fa[p]=q;
+				root[q]=merge(root[p],root[q]);
+			}
+		}
+		else 
+		{
+			int x=find(a[i].a);
+			if(sum[root[x]]&lt;a[i].b)ans[a[i].id]=-1;
+			else ans[a[i].id]=disc[query(root[x],1,n,sum[root[x]]-a[i].b+1)];
+		}
+}
+int main()
+{
+	n=read();m=read();q=read();
+	for(int i=1;i&lt;=n;i++)h[i]=read(),disc[i]=h[i];
+	sort(disc+1,disc+n+1);
+	for(int i=1;i&lt;=n;i++)h[i]=lower_bound(disc+1,disc+n+1,h[i])-disc;
+	for(int i=1;i&lt;=n;i++)fa[i]=i;
+	for(int i=1;i&lt;=m;i++)
+		a[i].f=0,a[i].a=read(),a[i].b=read(),a[i].w=read();
+	for(int i=m+1;i&lt;=m+q;i++)
+		a[i].f=1,a[i].id=i-m,a[i].a=read(),a[i].w=read(),a[i].b=read();
+	sort(a+1,a+m+q+1);
+	solve();
+	for(int i=1;i&lt;=q;i++)
+	    printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4159" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

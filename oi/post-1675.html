@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1913」数字梯形问题  · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1675.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS1913」数字梯形问题 </h1><div class="muted">2014-02-21 · 题解 · 费用流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>将蚯蚓的游戏略加改动</p><p>1、与蚯蚓的游戏规则一完全相同</p><p>2、规则二，由于可以共点，所以就不用拆点了，源点与上层继续保持容量为1，并一将底层与汇点的容量限制改为无穷大即可，其它类似，</p><p>3、规则三，由于边和节点都可以共用，此时没有必要把原网络销毁，直接在上一个规则的前提下修改每一条边的容量即可（注意源点与顶层节点之间的容量还是1，否则就无法满足是m条路径取得的最大值，其他边的容量改成无穷大即可）</p><details class="code"><summary>展开代码 · 115 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define X 1501
+#define N 3001
+#define M 50001 
+using namespace std;
+int n,m,k,ans,cnt=1,tot;
+struct data{int from,to,v,c,next;}e[M];
+int head[N],inq[N],from[N],dis[N],q[N],x[1001];
+void ins(int u,int v,int w,int c)
+{
+	cnt++;
+	e[cnt].to=v;e[cnt].from=u;
+	e[cnt].v=w;e[cnt].c=c;
+	e[cnt].next=head[u];head[u]=cnt;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+bool spfa()
+{
+	int t=0,w=1,i,now;
+	memset(dis,-1,sizeof(dis));
+	q[0]=dis[0]=0;inq[0]=1;
+	while(t!=w)
+    {
+    	now=q[t];t++;i=head[now];
+    	if(t==N)t=0;
+    	while(i)
+    	{
+    		if(e[i].v&gt;0&amp;&amp;dis[now]+e[i].c&gt;dis[e[i].to])
+    		{
+    			dis[e[i].to]=dis[now]+e[i].c;
+    			from[e[i].to]=i;
+    			if(!inq[e[i].to])
+				{q[w++]=e[i].to;if(w==N)w=0;inq[e[i].to]=1;}
+    		}
+    		i=e[i].next;
+    	}
+    	inq[now]=0;
+    }
+    if(dis[N-1]==-1)return 0;
+    return 1;
+}
+void mcf()
+{
+	int i,x=inf;
+	i=from[N-1];
+	while(i)
+	{
+		x=min(x,e[i].v);
+		i=from[e[i].from];
+	}
+	i=from[N-1];
+	while(i)
+	{
+		e[i].v-=x;e[i^1].v+=x;
+		ans+=x*e[i].c;
+		i=from[e[i].from];
+	}
+}
+void rebuild()
+{
+    cnt=1;tot=0;
+    memset(head,0,sizeof(head));
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=m+i-1;j++)
+       {
+          tot++;
+          if(i&lt;n)
+          {
+              insert(tot,tot+i+m,1,x[tot+i+m]);
+              insert(tot,tot+i+m-1,1,x[tot+i+m-1]); 
+          }
+      }
+    for(int i=1;i&lt;=m;i++)insert(0,i,1,x[i]);
+    for(int i=1;i&lt;=m+n-1;i++)insert(tot-i+1,N-1,inf,0);
+}
+void work1(){while(spfa())mcf();}
+void work2()
+{
+    rebuild();
+    while(spfa())mcf();
+}
+void work3()
+{
+    int t=cnt;
+    for(int i=2;i&lt;=t;i+=2)
+        if(e[i].from!=0){e[i].v=inf;e[i^1].v=0;}
+        else{e[i].v=1;e[i^1].v=0;}
+    while(spfa())mcf();
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;m,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=m+i-1;j++)
+       {
+          tot++;
+          scanf(&quot;%d&quot;,&amp;x[tot]);
+          insert(tot,tot+X,1,x[tot]);
+          if(i&lt;n)
+          {
+              insert(tot+X,tot+i+m,1,0);
+              insert(tot+X,tot+i+m-1,1,0); 
+          }
+      }
+    for(int i=1;i&lt;=m;i++)insert(0,i,1,0);
+    for(int i=1;i&lt;=m+n-1;i++)insert(tot-i+X+1,N-1,1,0);
+    ans=0;work1();printf(&quot;%d\n&quot;,ans);
+    ans=0;work2();printf(&quot;%d\n&quot;,ans);
+    ans=0;work3();printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1675" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

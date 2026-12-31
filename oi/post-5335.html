@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2298」[HAOI2011] problem a · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5335.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2298」[HAOI2011] problem a</h1><div class="muted">2014-12-01 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>100%的数据满足： 1≤n≤100000   0≤ai、bi≤n</p><p>求最多说真话的人数，答案即为n-ans</p><p>设dp[i]表示在前i名中最多有多少人说真话</p><p>dp[i] = max{dp[j-1]+sum[j][i]} 其中sum[j][i]表示名次区间为[j, i]的人数</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n;
+int f[100005];
+vector&lt;int&gt; q[100005];
+map&lt;pair&lt;int,int&gt;,int&gt; s;
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int a=read(),b=read();
+		int l=a+1,r=n-b;
+		if(l&gt;r)continue;
+		s[make_pair(l,r)]++;
+		if(s[make_pair(l,r)]==1)q[r].push_back(l);
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		f[i]=f[i-1];
+		for(int j=0;j&lt;q[i].size();j++)
+			f[i]=max(f[i],f[q[i][j]-1]+min(i-q[i][j]+1,s[make_pair(q[i][j],i)]));
+	}
+	printf(&quot;%d\n&quot;,n-f[n]);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-3967"><strong>LostMemory</strong>
+<small>2016-04-06 10:37</small><p>黄学长，这题如果同一个区间的个数超过了区间的长度那么那个区间只能取区间长度次。</p></div><div class="old" id="comment-3959"><strong>jisefk</strong>
+<small>2016-04-05 11:44</small><p>黄学长，请问这题能不用map做吗。。</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5335" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

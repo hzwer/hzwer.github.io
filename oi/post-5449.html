@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2819」Nim · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5449.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2819」Nim</h1><div class="muted">2014-12-09 · 题解 · dfs序 · 博弈论 · 树状数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>从kuribohG的博客摘录的</p><p>树链查询可以变成对某些点到根的查询的叠加，这样就只需要解决查询从根发出的树链即可。如果我们询问的是从根到X节点树链上的值，那么只有X节点或X节点的祖先可能影响到X节点的答案。也就是说，一个点修改以后，只会影响它为根的子树内的节点。这样我们把这个节点所在的子树区间[l,r]修改一下即可。查询的时候，如果查询的是X点，那么返回X节点所在DFS序中的那个位置的数即可。这样我们可以用线段树区间修改，单点查询来解决这个问题。当然也可以用BIT解决。解决方法是：修改X节点的时候，把l那个点在序列中的权值修改，把r+1那个点在序列中的权值修改。查询的时候返回1~l序列中的节点权值之和。</p><p>然后在bzoj下其实是不容易爆栈的</p><details class="code"><summary>展开代码 · 99 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;0&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int bin[20];
+int n,m,cnt;
+int t[500005];
+int ind,l[500005],r[500005],val[500005];
+int last[500005],deep[500005],fa[500005][20];
+struct edge{
+	int to,next;
+}e[1000005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void modify(int x,int val)
+{
+	for(int i=x;i&lt;=n;i+=i&amp;-i)
+		t[i]^=val;
+}
+int query(int x)
+{
+	int tmp=0;
+	for(int i=x;i;i-=i&amp;-i)
+		tmp^=t[i];
+	return tmp;
+}
+void dfs(int x)
+{
+	for(int i=1;i&lt;=18;i++)
+		if(deep[x]&gt;=bin[i])
+			fa[x][i]=fa[fa[x][i-1]][i-1];
+		else break;
+	l[x]=++ind;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa[x][0])
+		{
+			deep[e[i].to]=deep[x]+1;
+			fa[e[i].to][0]=x;
+			dfs(e[i].to);
+		}
+	r[x]=ind;
+}
+int lca(int x,int y)
+{
+	if(deep[x]&lt;deep[y])swap(x,y);
+	int t=deep[x]-deep[y];
+	for(int i=0;i&lt;=18;i++)
+		if(bin[i]&amp;t)x=fa[x][i];
+	for(int i=18;i&gt;=0;i--)
+		if(fa[x][i]!=fa[y][i])
+			x=fa[x][i],y=fa[y][i];
+	if(x==y)return x;
+	return fa[x][0];
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read();
+	for(int i=1;i&lt;=n;i++)val[i]=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	dfs(1);
+	for(int i=1;i&lt;=n;i++)
+		modify(l[i],val[i]),modify(r[i]+1,val[i]);
+	m=read();
+	while(m--)
+	{
+		char ch[2];
+		scanf(&quot;%s&quot;,ch);
+		int x=read(),y=read();
+		if(ch[0]==&#x27;Q&#x27;)
+		{
+			int t=lca(x,y);
+			int res=query(l[x])^query(l[y])^val[t];
+			if(res)puts(&quot;Yes&quot;);
+			else puts(&quot;No&quot;);
+		}
+		else 
+		{
+			modify(l[x],val[x]);modify(r[x]+1,val[x]);
+			val[x]=y;
+			modify(l[x],y);modify(r[x]+1,y);
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-2085"><strong>shijieyywd</strong>
+<small>2015-04-23 10:04</small><p>请问这题用lct会有什么问题吗？</p><div class="old" id="comment-2087"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-04-23 12:45</small><p>不会吧</p><div class="old" id="comment-2088"><strong>shijieyywd</strong>
+<small>2015-04-23 14:38</small><p>反正我交上去超时了。。。</p></div></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5449" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

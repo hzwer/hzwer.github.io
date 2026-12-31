@@ -1,0 +1,240 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #303 (Div. 2) · CF545 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-545.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #303 (Div. 2) · CF545</h1><div class="muted">2015-05-20 · Codeforces · STL · dijkstra · 模拟 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/545">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Toy Cars <a class="problem" href="https://codeforces.com/contest/545/problem/A">原题 ↗</a></h2><p>模拟</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[105][105];
+int main()
+{
+	n=read();
+	vector&lt;int&gt;ans;
+	for(int i=1;i&lt;=n;i++)
+	{
+		bool flag=0;
+		for(int j=1;j&lt;=n;j++)
+		{
+			a[i][j]=read();
+			if(a[i][j]==1||a[i][j]==3)flag=1;
+		}
+		if(!flag)ans.push_back(i);
+	}
+	printf(&quot;%lu\n&quot;,ans.size());
+	for(int i=0;i&lt;ans.size();i++)
+		printf(&quot;%d &quot;,ans[i]);
+	return 0;
+}</code></pre></details><h2 id="b">B. Equidistant String <a class="problem" href="https://codeforces.com/contest/545/problem/B">原题 ↗</a></h2><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,tot;
+char a[100005],b[100005];
+int main()
+{
+    scanf(&quot;%s%s&quot;,a+1,b+1);
+    n=strlen(a+1);
+    for(int i=1;i&lt;=n;i++)
+        if(a[i]!=b[i])tot++;
+    if(tot&amp;1)puts(&quot;impossible&quot;);
+    else 
+    {
+        int t=0;
+        for(int i=1;i&lt;=n;i++)
+            if(a[i]!=b[i])
+            {
+                if(t&lt;tot/2)t++,printf(&quot;%c&quot;,a[i]);
+                else printf(&quot;%c&quot;,b[i]);
+            }
+            else printf(&quot;%c&quot;,a[i]);
+    }
+    return 0;
+}</code></pre></details><h2 id="c">C. Woodcutters <a class="problem" href="https://codeforces.com/contest/545/problem/C">原题 ↗</a></h2><p>给n棵树在一维数轴上的坐标，以及它们的高度。现在要你砍倒这些树，树可以向左倒也可以向右倒，砍倒的树不能重合、当然也不能覆盖其他的树原来的位置，现在求最大可以砍倒的树的数目。</p><p>题解</p><p>第一棵树的左边和最后一棵树的右边没树，所以他们向两边倒，然后对于中间的树来说，首先先向左边倒，然后左边距离如果不够的话再向右边倒。</p><p>当然也可以dp</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int x[100005],h[100005];
+int main()
+{
+    n=read();
+    if(n==1)
+    {
+        puts(&quot;1&quot;);
+        return 0;
+    }
+    for(int i=1;i&lt;=n;i++)
+        x[i]=read(),h[i]=read();
+    int ans=2;
+    for(int i=2;i&lt;=n-1;i++)
+        if(abs(x[i]-x[i-1])&gt;h[i])ans++;
+        else if(abs(x[i]-x[i+1])&gt;h[i])
+            ans++,x[i]+=h[i];
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="d">D. Queue <a class="problem" href="https://codeforces.com/contest/545/problem/D">原题 ↗</a></h2><p>显然t小的放在前面考虑，依次贪心</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+int t[100005];
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)t[i]=read();
+    sort(t+1,t+n+1);
+    ll tot=0;
+    for(int i=1;i&lt;=n;i++)
+        if(tot&lt;=t[i])tot+=t[i],ans++;
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="e">E. Paths and Trees <a class="problem" href="https://codeforces.com/contest/545/problem/E">原题 ↗</a></h2><p>求最短路径树，裸题QAQ</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;ll,int&gt;
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt=1;
+int last[300005],pre[300005];
+bool mark[600005],vis[300005];
+ll dis[300005];
+struct edge{
+    int to,next,v;
+}e[600005];
+void insert(int u,int v,int w)
+{
+    e[++cnt]=(edge){v,last[u],w};last[u]=cnt;
+    e[++cnt]=(edge){u,last[v],w};last[v]=cnt;
+}
+priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt;q;
+void dijkstra(int x)
+{   
+    for(int i=1;i&lt;=n;i++)dis[i]=1e60;
+    dis[x]=0;q.push(make_pair(0,x));
+    while(!q.empty())
+    {
+        int now=q.top().second;q.pop();
+        if(vis[now])continue;vis[now]=1;
+        for(int i=last[now];i;i=e[i].next)
+            if(!vis[e[i].to]&amp;&amp;dis[now]+e[i].v&lt;=dis[e[i].to])
+            {
+                if(dis[now]+e[i].v&lt;dis[e[i].to])pre[e[i].to]=i;
+                else if(e[i].v&lt;e[pre[e[i].to]].v)pre[e[i].to]=i;
+                dis[e[i].to]=dis[now]+e[i].v;
+                q.push(make_pair(dis[e[i].to],e[i].to));
+            }
+    }
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read(),w=read();
+        insert(u,v,w);
+    }
+    int t=read();
+    dijkstra(t);
+    for(int i=1;i&lt;=n;i++)
+        mark[pre[i]]=1;
+    vector&lt;int&gt;ans;
+    ll tot=0;
+    for(int i=2;i&lt;=cnt;i+=2)
+        if(mark[i]||mark[i+1])
+        {
+            ans.push_back(i/2);
+            tot+=e[i].v;
+        }
+    printf(&quot;%I64d\n&quot;,tot);
+    for(int i=0;i&lt;ans.size();i++)
+        printf(&quot;%d &quot;,ans[i]);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-2776"><strong>xfause</strong>
+<small>2015-07-31 22:17</small><p>请问黄学长……C题是怎么个策略贪心的哦……？</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-545" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

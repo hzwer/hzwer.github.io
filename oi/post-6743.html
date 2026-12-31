@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1913」[Apio2010] signaling 信号覆盖 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6743.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1913」[Apio2010] signaling 信号覆盖</h1><div class="muted">2015-04-17 · 题解 · 几何 · 排列组合</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>pyc：</p><p>题目大意：一个平面上n个点，随机选3个点构成一个圆，问期望有多少个点在这个圆内和圆上。数据保证没有4点共圆、3点共线和重点。</p><p>算法讨论：考虑四边形，凸四边形对答案的贡献为2，凹四边形对答案的贡献为1。设凹四边形个数为a，凸四边形个数为b，那么b=C(n,4)-a。枚举凹四边形的中间点，以中间点为原点，把其他点按照极角排序，枚举极角差刚刚不小于π的两条边，那么这两条边之间的点和其中一条边上的点不包含中间点。由于按照极角排序，那么枚举的时间复杂度是O(n)。设p为不包含中间点的三角形个数，那么以该点为中间点的凹四边形个数为C(n-1,3)-p。最后的期望即为(a+2*b)/C(n,3)。</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define inf 2147483647
+#define ll long long 
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+ll A,B,n;
+struct P{
+	ll x,y;
+	double angel;
+	friend ll operator*(P a,P b){
+		return a.x*b.y-a.y*b.x;
+	}
+	friend P operator-(P a,P b){
+		return (P){a.x-b.x,a.y-b.y};
+	}
+	friend double atan2(P a){
+		return atan2(a.y,a.x);
+	}
+}a[1505],p[1505];
+bool operator&lt;(P a,P b)
+{
+	return a.angel&lt;b.angel;
+}
+ll solve(int x)
+{
+	ll tot=(n-1)*(n-2)*(n-3)/6;
+	int top=0;
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(i!=x)p[++top]=a[i];
+		else p[0]=a[i];
+	}
+	for(int i=1;i&lt;=top;i++)p[i].angel=atan2(p[i]-p[0]);
+	sort(p+1,p+top+1);
+	int R=2,t=0;
+	for(int i=1;i&lt;=top;i++)
+	{
+		while((p[i]-p[0])*(p[R]-p[0])&gt;=0)
+		{
+			R=R%top+1;t++;
+			if(R==i)break;
+		}
+		tot-=t*(t-1)/2;
+		t--;
+	}
+	return tot;
+}
+int main()
+{
+	n=read();
+	if(n==3){puts(&quot;3.00&quot;);return 0;}
+	for(int i=1;i&lt;=n;i++)
+		a[i].x=read(),a[i].y=read();
+	for(int i=1;i&lt;=n;i++)A+=solve(i);
+	B=n*(n-1)*(n-2)*(n-3)/24-A;
+	double ans=2*B+A;
+	ans/=n*(n-1)*(n-2)/6;
+	printf(&quot;%.6lf&quot;,ans+3);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6743" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,84 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3251」树上三角形 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4896.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3251」树上三角形</h1><div class="muted">2014-10-29 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>若路径上有两点的点权为x，y</p><p>则若有个点z且z&gt;abs(x-y)且z&lt;x+y，则可以构成三角形</p><p>类似斐波那契数列1 2 3 5 8 13 。。。</p><p>发现最好情况下int范围只有不到50个点满足无法构成三角形</p><p>那么只要路径点超过50个直接输出Y，否则暴力</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt;
+int q[100005],last[100005],v[100005],deep[100005],fa[100005];
+struct data{int to,next;}e[200005];
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void dfs(int x)
+{
+    for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa[x])	
+		{
+			fa[e[i].to]=x;
+			deep[e[i].to]=deep[x]+1;
+			dfs(e[i].to);
+		}
+}
+void query(int a,int b)
+{
+    int top=0;
+    while(top&lt;50&amp;&amp;a!=b)
+    {
+		if(deep[a]&gt;deep[b])q[++top]=v[a],a=fa[a];
+		else q[++top]=v[b],b=fa[b];
+    }
+    q[++top]=v[a];
+    if(top&gt;=50){puts(&quot;Y&quot;);return;}
+    sort(q+1,q+top+1);
+    for(int i=1;i&lt;=top-2;i++)
+		if((ll)q[i]+q[i+1]&gt;q[i+2]){puts(&quot;Y&quot;);return;}
+    puts(&quot;N&quot;);
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)v[i]=read();
+    for(int i=1;i&lt;n;i++)
+    {
+		int u=read(),v=read();
+		insert(u,v);insert(v,u);
+    }
+    dfs(1);
+    for(int i=1;i&lt;=m;i++)
+    {
+		int t=read(),a=read(),b=read();
+		if(!t)query(a,b);
+		else v[a]=b;
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4896" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

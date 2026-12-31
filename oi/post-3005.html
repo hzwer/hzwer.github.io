@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1016」[JSOI2008] 最小生成树计数 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3005.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1016」[JSOI2008] 最小生成树计数</h1><div class="muted">2014-05-13 · 题解 · kruskal · 深度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>就是不同的最小生成树方案，每种权值的边的数量是确定的，每种权值的边的作用是确定的</p><p>排序以后先做一遍最小生成树，得出每种权值的边使用的数量x</p><p>然后对于每一种权值的边搜索，得出每一种权值的边选择方案</p><p>然后乘法原理</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define mod 31011
+using namespace std;
+int n,m,cnt,tot,ans=1,sum;
+int fa[105];
+struct edge{int x,y,v;}e[1005];
+struct data{int l,r,v;}a[1005];
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+bool cmp(edge a,edge b){return a.v&lt;b.v;}
+int find(int x){return x==fa[x]?x:find(fa[x]);}
+void dfs(int x,int now,int k)
+{
+     if(now==a[x].r+1)
+     {
+         if(k==a[x].v)sum++;
+         return;
+     }
+     int p=find(e[now].x),q=find(e[now].y);
+     if(p!=q)
+     {
+         fa[p]=q;
+         dfs(x,now+1,k+1);
+         fa[p]=p;fa[q]=q;
+     }
+     dfs(x,now+1,k);
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+        fa[i]=i;
+    for(int i=1;i&lt;=m;i++)
+        e[i].x=read(),e[i].y=read(),e[i].v=read();
+    sort(e+1,e+m+1,cmp);
+    for(int i=1;i&lt;=m;i++)
+    {
+        if(e[i].v!=e[i-1].v){a[++cnt].l=i;a[cnt-1].r=i-1;}
+        int p=find(e[i].x),q=find(e[i].y);
+        if(p!=q){fa[p]=q;a[cnt].v++;tot++;}
+    }
+    a[cnt].r=m;
+    if(tot!=n-1){printf(&quot;0&quot;);return 0;}
+    for(int i=1;i&lt;=n;i++)
+        fa[i]=i;
+    for(int i=1;i&lt;=cnt;i++)
+    {
+        sum=0;
+        dfs(i,a[i].l,0);
+        ans=(ans*sum)%mod;
+        for(int j=a[i].l;j&lt;=a[i].r;j++)
+        {
+            int p=find(e[j].x),q=find(e[j].y);
+            if(p!=q)fa[p]=q;
+        }
+    }
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-700"><strong>啦啦啦</strong>
+<small>2014-10-14 21:54</small><p>笨笨的问一句,为什么不能路径压缩</p><div class="old" id="comment-705"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2014-10-15 14:12</small><p>合并连通块时压缩就不能方便地分开连通块</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3005" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

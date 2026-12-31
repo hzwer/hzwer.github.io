@@ -1,0 +1,304 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #373 (Div. 1) · CF718 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-718.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #373 (Div. 1) · CF718</h1><div class="muted">2016-11-07 · Codeforces · 哈希表 · 广度搜索 · 树形动规 · 模拟</div><p class="muted"><a href="https://codeforces.com/contest/718">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#c">C</a><a href="#d">D</a><a href="#e">E</a></div>
+<div class="prose"><h2 id="a">A. Efim and Strange Grade <a class="problem" href="https://codeforces.com/contest/718/problem/A">原题 ↗</a></h2><p>给一个长为n的小数，有t次操作，每次可以让小数点后的某一位向前四舍五入</p><p>问能最终能得到的最大的数</p><p>题解</p><p>考虑找到最前的一个大等于5的数字，从其开始考虑四舍五入</p><p>如果四舍五入到小数点，将小数点去掉</p><p>最后再处理一下整数位的进位问题</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,t,dot;
+char a[200005];
+int main()
+{
+    n=read();t=read();dot=n+1;
+    scanf(&quot;%s&quot;,a+1);
+    for(int i=1;i&lt;=n;i++)
+        if(a[i]==&#x27;.&#x27;)dot=i;
+    int p=-1;
+    for(int i=dot+1;i&lt;=n;i++)
+        if(a[i]&gt;=&#x27;5&#x27;&amp;&amp;a[i]&lt;=&#x27;9&#x27;)
+        {
+            p=i;break;
+        }
+    while(p&gt;dot&amp;&amp;t&gt;=1&amp;&amp;a[p]&gt;=&#x27;5&#x27;&amp;&amp;a[p]&lt;=&#x27;9&#x27;)
+    {
+        a[p]=0;
+        if(p-1!=dot)a[p-1]++;
+        else a[p-2]++;
+        t--;p--;
+    }
+    if(p==dot)a[p]=0,p--;
+    while(a[p]==&#x27;9&#x27;+1)
+    {
+        if(p==1)putchar(&#x27;1&#x27;);
+        a[p]=&#x27;0&#x27;,a[p-1]++;
+        p--;
+    }
+    printf(&quot;%s&quot;,a+1);
+    return 0;
+}</code></pre></details><h2 id="c">C. Sasha and Array <a class="problem" href="https://codeforces.com/contest/718/problem/C">原题 ↗</a></h2><p>给定一个长度为n的数列an，有两种操作</p><p>1、将L到R的加上X</p><p>2、询问<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mrow><mi>L</mi><mo>&#x02264;</mo><mi>i</mi><mo>&#x02264;</mo><mi>R</mi></mrow></msub><mi>F</mi><mo stretchy="false">&#x00028;</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>题解</p><p>考虑在线段树的每个结点维护一个斐波那契数列的转移矩阵</p><p>区间加法：就是将区间乘上v次的转移矩阵，标记下传同理</p><p>信息合并就是两个矩阵直接相加</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int a[100005];
+int ls[400005],rs[400005];
+struct Mat{
+    int v[4];
+    Mat(){
+        memset(v,0,sizeof(v));
+    }
+    friend Mat operator*(Mat a,Mat b){
+        Mat c;
+        c.v[0]=(1LL*a.v[0]*b.v[0]+1LL*a.v[1]*b.v[2])%mod;
+        c.v[1]=(1LL*a.v[0]*b.v[1]+1LL*a.v[1]*b.v[3])%mod;
+        c.v[2]=(1LL*a.v[2]*b.v[0]+1LL*a.v[3]*b.v[2])%mod;
+        c.v[3]=(1LL*a.v[2]*b.v[1]+1LL*a.v[3]*b.v[3])%mod;
+        return c;
+    }
+    friend Mat operator+(Mat a,Mat b){
+        for(int i=0;i&lt;4;i++)a.v[i]=(a.v[i]+b.v[i])%mod;
+        return a;
+    }
+    friend Mat operator^(Mat a,int b){
+        Mat ans;
+        ans.v[0]=ans.v[3]=1;
+        for(int i=b;i;i&gt;&gt;=1,a=a*a)
+            if(i&amp;1)ans=ans*a;
+        return ans;
+    }
+}T,F,M[400005],tag[400005];
+void build(int k,int l,int r)
+{
+    int mid=(l+r)&gt;&gt;1;
+    ls[k]=l;rs[k]=r;tag[k]=F;
+    M[k].v[1]=1;
+    if(l==r){M[k]=M[k]*(T^a[l]);return;}
+    build(k&lt;&lt;1,l,mid);
+    build(k&lt;&lt;1|1,mid+1,r);
+    M[k]=M[k&lt;&lt;1]+M[k&lt;&lt;1|1];
+}
+void pushdown(int k)
+{
+    if(ls[k]==rs[k])return;
+    tag[k&lt;&lt;1]=tag[k&lt;&lt;1]*tag[k];
+    tag[k&lt;&lt;1|1]=tag[k&lt;&lt;1|1]*tag[k];
+    M[k&lt;&lt;1]=M[k&lt;&lt;1]*tag[k];
+    M[k&lt;&lt;1|1]=M[k&lt;&lt;1|1]*tag[k];
+    tag[k]=F;
+}
+void add(int k,int x,int y,Mat v)
+{
+    pushdown(k);
+    int l=ls[k],r=rs[k],mid=(l+r)&gt;&gt;1;
+    if(x==l&amp;&amp;y==r)
+    {
+        tag[k]=tag[k]*v;M[k]=M[k]*v;
+        return;
+    }
+    if(x&lt;=mid)add(k&lt;&lt;1,x,min(y,mid),v);
+    if(y&gt;mid)add(k&lt;&lt;1|1,max(x,mid+1),y,v);
+    M[k]=M[k&lt;&lt;1]+M[k&lt;&lt;1|1];
+}
+int query(int k,int x,int y)
+{
+    pushdown(k);
+    int l=ls[k],r=rs[k],mid=(l+r)&gt;&gt;1,ans=0;
+    if(x==l&amp;&amp;y==r)return M[k].v[0];
+    if(x&lt;=mid)ans+=query(k&lt;&lt;1,x,min(y,mid));
+    if(y&gt;mid)ans+=query(k&lt;&lt;1|1,max(x,mid+1),y);
+    return ans%mod;
+}
+int main()
+{
+    T.v[1]=T.v[2]=T.v[3]=1;
+    F.v[0]=F.v[3]=1;
+    n=read();
+    m=read();
+    for(int i=1;i&lt;=n;i++)
+        a[i]=read();
+    build(1,1,n);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int f=read(),l=read(),r=read(),x;
+        if(f==1)x=read();
+        if(f==1)add(1,l,r,T^x);
+        else cout&lt;&lt;query(1,l,r)&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="d">D. Andrew and Chemistry <a class="problem" href="https://codeforces.com/contest/718/problem/D">原题 ↗</a></h2><p>给定一棵树，每个结点的度数小等于4</p><p>要在树上加一个结点，加完后度数依然小于4</p><p>问有多少不同构的加法</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></p><p>题解</p><p>树的同构有经典的哈希做法，我们设法通过预处理，快速求得『在每个结点上加上一个结点后，新树的哈希值』</p><p>在树形递推的时候加上记忆化，mp(x,y)表示y的子树x的哈希值</p><p>由于树的度数很小，可以直接把每个结点x的儿子的哈希值一起放在vector里排好序，再把vector放到map里编x的哈希值</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,cnt;
+int ans[100005];
+vector&lt;int&gt;e[100005];
+map&lt;int,int&gt; mp[100005];
+map&lt;vector&lt;int&gt;,int&gt; H;
+set&lt;int&gt; st;
+int dp(int x,int fa)
+{
+    if(mp[x][fa])return mp[x][fa];
+    vector&lt;int&gt; cur;
+    for(int i=0;i&lt;e[x].size();i++)
+        if(e[x][i]!=fa)            
+            cur.push_back(dp(e[x][i],x));
+    sort(cur.begin(),cur.end());
+    if(!H[cur])H[cur]=++cnt;
+    return mp[x][fa]=H[cur];
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;n;i++)
+    {
+        int u=read(),v=read();
+        e[u].push_back(v);
+        e[v].push_back(u);
+    }
+    for(int i=1;i&lt;=n;i++)
+        if(e[i].size()&lt;4)
+            st.insert(dp(i,0));
+    cout&lt;&lt;st.size()&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="e">E. Matvey&#x27;s Birthday <a class="problem" href="https://codeforces.com/contest/718/problem/E">原题 ↗</a></h2><p>给一个长为n的字符串，两个位置有连边当它们相邻或为相同字母，边权都为1</p><p>求图的直径以及直径的数量</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></p><p>题解</p><p>定义<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mi>i</mi><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo></mrow></math>为第i个位置到一个字符为c的位置的最短距离</p><p>定义<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo stretchy="false">&#x00028;</mo><mi>c</mi><mn>1</mn><mo>&#x0002C;</mo><mi>c</mi><mn>2</mn><mo stretchy="false">&#x00029;</mo></mrow></math>为字符为c2的位置到字符为c2的位置的最短距离</p><p>以上枚举所有字母为起点广搜可得</p><p>(每个位置向「相邻位置」和「相邻位置」的字母连边，每个字母与「该字母的所有位置」连边）</p><p>我们发现两个位置的距离为</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mi>i</mi><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false">&#x00028;</mo><mo stretchy="false">&#x0007C;</mo><mi>i</mi><mo>&#x02212;</mo><mi>j</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0002C;</mo><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false">&#x0007B;</mo><mi>d</mi><mi>i</mi><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>d</mi><mi>i</mi><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>j</mi><mo>&#x0002C;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007D;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>注意到<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mi>j</mi></msub><mo>&#x0002C;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02264;</mo><mi>d</mi><mi>i</mi><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>j</mi><mo>&#x0002C;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02264;</mo><mi>d</mi><mo stretchy="false">&#x00028;</mo><msub><mi>s</mi><mi>j</mi></msub><mo>&#x0002C;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mn>1</mn></mrow></math>，而<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo stretchy="false">&#x00028;</mo><mi>c</mi><mn>1</mn><mo>&#x0002C;</mo><mi>c</mi><mn>2</mn><mo stretchy="false">&#x00029;</mo></mrow></math>通过预处理求得</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mi>i</mi><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>j</mi><mo>&#x0002C;</mo><mi>c</mi><mo stretchy="false">&#x00029;</mo></mrow></math>就可以由一个8位二进制数加上<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>j</mi></msub></mrow></math>复原</p><p>也就是说，当我们枚举 i 来计算<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mi>i</mi><mi>s</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math>的时候，对于小于<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mo>&#x02212;</mo><mn>15</mn></mrow></math>的 j，就只需用<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo stretchy="false">&#x00028;</mo><mi>s</mi><mo>&#x0002C;</mo><mi>s</mi><mi>t</mi><mo stretchy="false">&#x00029;</mo></mrow></math>记录字母为s，状态为st的 j 的数量</p><details class="code"><summary>展开代码 · 90 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define N 100005
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+ll cnt;
+char a[N];
+int dis[N][8],d[8][8],c[8][256],msk[N];
+int q[N];
+void bfs(int x)
+{
+    int head=0,tail=0;
+    for(int i=1;i&lt;=n;i++)
+        if(a[i]==&#x27;a&#x27;+x)
+            dis[i][x]=0,q[tail++]=i;
+    dis[x+n+1][x]=0;
+    while(head!=tail)
+    {
+        int now=q[head];head++;
+        if(now&lt;=n)
+            for(int i=-1;i&lt;=1;i+=2)
+            {
+                int t=now+i;
+                if(dis[t][x]&gt;100&amp;&amp;1&lt;=t&amp;&amp;t&lt;=n)
+                {
+                    dis[t][x]=dis[now][x]+1,q[tail++]=t;
+                    int c=a[t]-&#x27;a&#x27;+n+1;
+                    if(dis[c][x]&gt;100)
+                        dis[c][x]=dis[now][x]+1,q[tail++]=c;
+                }
+            }
+        else
+            for(int i=1;i&lt;=n;i++)
+                if(a[i]==&#x27;a&#x27;+now-n-1&amp;&amp;dis[i][x]&gt;100)
+                    dis[i][x]=dis[now][x]+1,q[tail++]=i;
+    }
+}
+int main()
+{
+    n=read();
+    scanf(&quot;%s&quot;,a+1);
+    memset(dis,127/3,sizeof(dis));
+    for(int i=0;i&lt;8;i++)
+    {
+        bfs(i);
+        for(int j=0;j&lt;8;j++)d[j][i]=dis[j+n+1][i];
+    }
+    for(int i=1;i&lt;=n;i++)
+        for(int j=0;j&lt;8;j++)
+            msk[i]|=(dis[i][j]&gt;d[a[i]-&#x27;a&#x27;][j])&lt;&lt;j;
+    for(int i=1;i&lt;=n;i++)
+    {
+        for(int j=max(i-15,1);j&lt;i;j++)
+        {
+            int tmp=i-j;
+            for(int k=0;k&lt;8;k++)
+                tmp=min(tmp,dis[j][k]+dis[i][k]+1);
+            if(tmp&gt;ans)ans=tmp,cnt=0;
+            if(tmp==ans)cnt++;
+        }
+        int t=i-16;
+        if(t&gt;=1)c[a[t]-&#x27;a&#x27;][msk[t]]++;
+        for(int j=0;j&lt;8;j++)
+            for(int k=0;k&lt;256;k++)
+                if(c[j][k])
+                {
+                    int tmp=100;
+                    for(int p=0;p&lt;8;p++)
+                        tmp=min(tmp,d[j][p]+1+dis[i][p]+(k&amp;(1&lt;&lt;p)));
+                    if(tmp&gt;ans)ans=tmp,cnt=0;
+                    if(tmp==ans)cnt+=c[j][k];
+                }
+    }
+    cout&lt;&lt;ans&lt;&lt;&#x27; &#x27;&lt;&lt;cnt&lt;&lt;endl;
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-718" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

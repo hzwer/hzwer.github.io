@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1515」跳 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6089.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「CODEVS1515」跳</h1><div class="muted">2015-01-09 · 题解 · 乘法逆元 · 快速幂 · 排列组合 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>很容易发现代价是组合数，然后贪心</p><p>\[ans=max(n,m)+\sum_{d=1}^{min(n,m)}C_{n+m}^{d}\]</p><p>\[ans=max(n,m)+C_{n+m+1}^{min(n,m)}\]</p><p>这个数据范围比较怪T T</p><p>用lucas的话极限数据在我的机子也要十几秒。。。</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define P 1000000007
+#define ll long long
+using namespace std;
+inline ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+ll n,m;
+ll qpow(ll a,ll b)
+{
+	ll ans=1;
+	for(ll i=b;i;i&gt;&gt;=1,a=(a*a)%P)
+		if(i&amp;1)ans=ans*a%P;
+	return ans;
+}
+ll C(ll a,ll b)
+{
+	if(b&gt;a)return 0;
+	if(b&gt;a-b)b=a-b;
+	ll s1=1,s2=1;
+	for(ll i=1;i&lt;=b;i++)
+	{
+		s1=s1*(a-i+1)%P;
+		s2=s2*i%P;
+	}
+	return s1*qpow(s2,P-2)%P;
+}
+ll lucas(ll a,ll b)
+{
+	return C(a/P,b/P)*C(a%P,b%P);
+}
+int main()
+{
+	n=read();m=read();
+	printf(&quot;%lld&quot;,(lucas(n+m+1,min(n,m))+max(n,m))%P);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-6576"><strong>王煜伟</strong>
+<small>2017-02-28 17:35</small><p>黄学长，不用lacus能快一些，组合数可以直接O(min(n,m))求出，用高中数学里组合数的计算式。[(n-m+1)*(n-m)*...(一共min(n,m)项)]/m!，这样最大是10^6</p></div><div class="old" id="comment-3831"><strong>北港不夏</strong>
+<small>2016-03-16 21:23</small><p>黄学长你好，我知道带∑的算法怎么做，您是如何从题解里的第一个式子推到第二个的？</p><div class="old" id="comment-3833"><strong>QAQ</strong>
+<small>2016-03-17 15:11</small><p>可以用二项式的递推化简（高中刚刚学了组合数时候一般都会讲的例题。</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6089" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

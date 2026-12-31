@@ -1,0 +1,231 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ1741」Tree · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3460.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ1741」Tree</h1><div class="muted">2014-06-15 · 题解 · 点分治</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>复习了一下点分治，准确的说上次学的时候根本没有学会T T</p><p>发现确实比链分治简单不少</p><p>所谓点分治 对于一条树路径 只有经过或不经过一个点的情况</p><p>对于不经过的情况 把一棵树按这个点拆成好几棵分治就行了</p><p>考虑经过这个点的情况</p><p>对于这题 可以对这个点延伸出的几棵子树各做一次dfs</p><p>记录子树中出现的距离值</p><p>对于一棵树的距离值数组</p><p>把它排序求一次ans1</p><p>再对每棵子树分别求一个自己对自己的ans2</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><mn>1</mn><mo>&#x02212;</mo><mo>&#x02211;</mo><mi>a</mi><mi>n</mi><mi>s</mi><mn>2</mn></mrow></math>即为最后的ans</p><p>也可以用平衡树来维护信息</p><p>考虑经过根的路径，依次处理其子树，维护平衡树，对于第S棵子树其每个结点x，在平衡树中查询出发点为根，终点在S-1子树中，小于K-dis[x]+1的路径数量num，ans+=num</p><p>再用S更新平衡树</p><p>1.点分治+排序</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define inf 0x7fffffff
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,K,cnt,sum,ans,root;
+int head[10005],deep[10005],d[10005],f[10005],son[10005];
+bool vis[10005];
+struct data{int to,next,v;}e[20005];
+void ins(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;e[cnt].v=w;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,w);}
+void getroot(int x,int fa)
+{
+	son[x]=1;f[x]=0;
+	for(int i=head[x];i;i=e[i].next)
+	{
+		if(e[i].to==fa||vis[e[i].to])continue;
+		getroot(e[i].to,x);
+		son[x]+=son[e[i].to];
+		f[x]=max(f[x],son[e[i].to]);
+	}
+	f[x]=max(f[x],sum-son[x]);
+	if(f[x]&lt;f[root])root=x;
+}
+void getdeep(int x,int fa)
+{
+	deep[++deep[0]]=d[x];
+	for(int i=head[x];i;i=e[i].next)
+	{
+		if(e[i].to==fa||vis[e[i].to])continue;
+		d[e[i].to]=d[x]+e[i].v;
+		getdeep(e[i].to,x);
+	}
+}
+int cal(int x,int now)
+{
+	d[x]=now;deep[0]=0;
+	getdeep(x,0);
+	sort(deep+1,deep+deep[0]+1);
+	int t=0,l,r;
+	for(l=1,r=deep[0];l&lt;r;)
+	{
+		if(deep[l]+deep[r]&lt;=K){t+=r-l;l++;}
+        else r--;
+    }
+	return t;
+}
+void work(int x)
+{
+	ans+=cal(x,0);
+	vis[x]=1;
+	for(int i=head[x];i;i=e[i].next)
+	{
+		if(vis[e[i].to])continue;
+		ans-=cal(e[i].to,e[i].v);
+		sum=son[e[i].to];
+		root=0;
+		getroot(e[i].to,root);
+		work(root);
+	}
+}
+int main()
+{
+	while(1)
+	{
+		ans=0;root=0;cnt=0;
+		memset(vis,0,sizeof(vis));
+		memset(head,0,sizeof(head));
+	    n=read();K=read();
+		if(n==0)break;
+	    for(int i=1;i&lt;n;i++)
+     	{
+    		int u=read(),v=read(),w=read();
+    		insert(u,v,w);
+    	}
+    	sum=n;f[0]=inf;
+     	getroot(1,0);
+    	work(root);
+    	printf(&quot;%d\n&quot;,ans);
+    }
+	return 0;
+}</code></pre></details><p>2.点分治+treap</p><details class="code"><summary>展开代码 · 119 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;ctime&gt;
+#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#define ll long long 
+#define N 10005
+using namespace std;
+ll ans,K;
+int n,cnt,tot,rt;
+int last[N],f[N],size[N],val[N];
+bool vis[N];
+struct edge{
+	int to,next,v;
+}e[2*N];
+struct treap{
+	int cnt,rt;
+	int l[N],r[N],size[N],v[N],w[N],rnd[N];
+	void ini(){
+		cnt=rt=0;
+	}
+	void update(int k){
+		size[k]=size[l[k]]+size[r[k]]+w[k];
+	}
+	void rturn(int &amp;k){
+		int t=l[k];l[k]=r[t];r[t]=k;update(k);update(t);k=t;
+	}
+	void lturn(int &amp;k){
+		int t=r[k];r[k]=l[t];l[t]=k;update(k);update(t);k=t;
+	}
+	void insert(int &amp;k,int val){
+		if(!k)
+		{
+			k=++cnt;rnd[k]=rand();w[k]=size[k]=1;v[k]=val;
+			l[k]=r[k]=0;
+			return;
+		}
+		size[k]++;
+		if(val==v[k])w[k]++;
+		else if(val&lt;v[k]){insert(l[k],val);if(rnd[l[k]]&lt;rnd[k])rturn(k);}
+		else {insert(r[k],val);if(rnd[r[k]]&lt;rnd[k])lturn(k);}
+	}
+	int query(int k,int val){//求小于val的元素个数
+		if(!k)return 0;
+		if(v[k]==val)
+			return size[l[k]];
+		else if(v[k]&lt;val)
+			return size[l[k]]+w[k]+query(r[k],val);
+		else return query(l[k],val);
+	}
+}treap;
+void insert(int u,int v,int w)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+    e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void getrt(int x,int fa)//求重心
+{
+    size[x]=1;f[x]=0;
+    for(int i=last[x];i;i=e[i].next)
+        if(e[i].to!=fa&amp;&amp;!vis[e[i].to])
+        {
+            getrt(e[i].to,x);
+            f[x]=max(f[x],size[e[i].to]);
+            size[x]+=size[e[i].to];
+        }
+    f[x]=max(f[x],tot-size[x]);
+    if(f[x]&lt;f[rt])rt=x;
+}
+void getdis(int x,int fa,int flag)//加入or查询子树信息
+{
+    if(flag==0)treap.insert(treap.rt,val[x]);
+    else ans+=treap.query(treap.rt,K-val[x]+1);
+    for(int i=last[x];i;i=e[i].next)
+        if(e[i].to!=fa&amp;&amp;!vis[e[i].to])
+        {
+        	val[e[i].to]=val[x]+e[i].v;
+            getdis(e[i].to,x,flag);
+        }
+}
+void solve(int x)
+{
+	vis[x]=1;
+    treap.ini();
+    treap.insert(treap.rt,0);
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			val[e[i].to]=e[i].v;
+			getdis(e[i].to,x,1);//查询
+			getdis(e[i].to,x,0);//插入
+		}
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			tot=size[e[i].to];rt=0;
+			getrt(e[i].to,x);
+			solve(rt);
+		}
+}
+int main()
+{
+    while(scanf(&quot;%d%lld&quot;,&amp;n,&amp;K))
+    {
+        if(n==0)break;
+        memset(vis,0,sizeof(vis));
+        memset(last,0,sizeof(last));
+        ans=cnt=0;
+        for(int i=1;i&lt;n;i++)
+        {
+            int u,v,w;
+            scanf(&quot;%d%d%d&quot;,&amp;u,&amp;v,&amp;w);
+            insert(u,v,w);
+        }
+        tot=n;f[0]=n;rt=0;
+        getrt(1,0);
+        solve(rt);
+        cout&lt;&lt;ans&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 7</summary><div class="old" id="comment-3582"><strong>YXR童鞋</strong>
+<small>2016-01-24 22:40</small><p>黄学长QAQ 感觉您的重心找的不对啊 求轻喷</p><div class="old" id="comment-3583"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-01-25 20:10</small><p>分治的时候不太对，但是我觉得实际上也没什么关系
+楼下有人问了</p></div></div><div class="old" id="comment-1711"><strong>De℃,.: )</strong>
+<small>2015-02-22 22:48</small><p>学长博客前几天都打不开QAQ</p></div><div class="old" id="comment-1686"><strong>cjk_steps</strong>
+<small>2015-02-13 21:54</small><p>请问每次getroot()以后，需不需要把原来树中root的父结点的son值更新为sum-size[root]？因为getroot()以后原树中root的父结点会变为root的子结点。</p><div class="old" id="comment-1687"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-02-13 22:10</small><p>一般情况也影响不了运行时间，我测过 TAT</p><div class="old" id="comment-1707"><strong>蒻</strong>
+<small>2015-02-16 09:42</small><p>这个可以证明的吗。。还是可以构造卡掉？我一直没想通怎么可以卡掉orz求教育</p><div class="old" id="comment-1708"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-02-16 12:31</small><p>哦可以证明吧，即使能卡掉，同一棵树不同的写法也可能找出不同重心</p></div></div></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3460" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,265 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1972」[SDOI2010] 猪国杀 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2752.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1972」[SDOI2010] 猪国杀</h1><div class="muted">2014-04-23 · 题解 · 模拟</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>1.此题注意样例少了个J，且牌堆可能用完牌，若牌用完则不停取最后一张</p><p>2.在决斗时不会跳身份，如果加上了也是可以AC的</p><p>3.注意弃牌要弃装备</p><p>4.注意各种操作跳过已死的人</p><p>5.如果一个人打出无懈可击，则从他开始询问是否无懈无懈可击，网上有其它无懈顺序，但不会影响AC</p><p>6.一个人每打出一张牌（除桃），要重新从他的第一张手牌判断是否可以打出，因为aoe技能会导致一些人跳身份，决斗或者杀会影响距离，诸葛会使得可以用前面的杀</p><p>7.如果你有写整理玩家手中的牌，只需要在每位玩家的回合开始整理牌而不是在抽牌前，否则会导致在出牌阶段杀死反贼抽牌而整理牌</p><p>8.对他人决斗可能导致自己死亡，要及时终止出牌阶段</p><details class="code"><summary>展开代码 · 251 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,fnum,m,now,ed;
+char heck[2001];
+struct player
+{
+	bool f,jump,like;
+	int hp,num;
+	bool zhuge,used[2001];
+	char hd[2001];
+}a[11];
+bool mp(int k){if(k==0)return 1;return 0;}
+bool zp(int k){if(a[k].f==0&amp;&amp;k!=0)return 1;return 0;}
+bool fp(int k){if(a[k].f==1)return 1;return 0;}
+void discard(int k){a[k].num=a[k].zhuge=0;}
+void ini()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=0;i&lt;n;i++)
+	{
+		char ch[5];scanf(&quot;%s&quot;,ch);
+		if(ch[0]==&#x27;F&#x27;){a[i].f=1;fnum++;}
+		for(int j=1;j&lt;=4;j++)
+	       scanf(&quot; %c&quot;,&amp;a[i].hd[j]);
+        a[i].num=a[i].hp=4;
+	}
+	for(int i=0;i&lt;m;i++)
+	   scanf(&quot; %c&quot;,&amp;heck[i]);
+    if(!fnum)ed=1;
+}
+int dis(int x,int y)
+{
+	int d=1;
+	for(int i=(x+1)%n;i!=y;i=(i+1)%n)
+        if(a[i].hp)d++;
+    return d;
+}
+void reset(int k)
+{
+	int tot=0;
+	for(int i=1;i&lt;=a[k].num;i++)
+		if(!a[k].used[i])
+		{
+		   tot++;
+		   a[k].hd[tot]=a[k].hd[i];
+		   a[k].used[tot]=0;
+	    }
+	a[k].num=tot;
+}
+void showhand(int k)
+{
+	reset(k);
+    for(int i=1;i&lt;=a[k].num;i++)
+    {
+        printf(&quot;%c&quot;,a[k].hd[i]);
+        if(i!=a[k].num)printf(&quot; &quot;);
+    }
+    printf(&quot;\n&quot;);
+}
+void gethand(int k,int num)
+{
+	if(ed)return;
+	for(int i=1;i&lt;=num;i++)
+	{
+		a[k].num++;
+	    a[k].hd[a[k].num]=heck[now];
+	    a[k].used[a[k].num]=0;
+	    if(now&lt;m-1)now++;
+	}
+}
+void kill(int k,int from)
+{
+	if(mp(k)){ed=2;return;}
+    if(fp(k))
+    {
+   	   fnum--;
+   	   if(!fnum)ed=1;
+	   gethand(from,3);
+    }
+    if(zp(k)&amp;&amp;mp(from))discard(from);
+    }
+void jump(int k){a[k].jump=1;}
+bool usecard(int k,char c)
+{
+    for(int i=1;i&lt;=a[k].num;i++)
+       if(a[k].hd[i]==c&amp;&amp;!a[k].used[i])
+          {a[k].used[i]=1;return 1;}
+    return 0;
+}	
+bool sha(int k){return usecard(k,&#x27;K&#x27;);}
+bool shan(int k){return usecard(k,&#x27;D&#x27;);}
+bool tao(int k){return usecard(k,&#x27;P&#x27;);}
+bool wuxie(int k){if(usecard(k,&#x27;J&#x27;)){jump(k);return 1;}return 0;}
+void like(int k){if(!a[k].jump)a[k].like=1;}
+void wound(int k,int from)
+{
+   a[k].hp--;
+   if(a[k].hp==0)
+   {
+   	  if(tao(k))a[k].hp=1;
+      else kill(k,from);
+   }
+}
+bool askwuxie(int k,int f)
+{ 
+    int i=k;
+    while(1)
+    {
+    	if(a[i].hp)
+	        if(a[i].f==f)
+    	    	if(wuxie(i))
+                {  
+			        if(!askwuxie(i,f^1))return 1;
+                    return 0;
+                }
+        i=(i+1)%n;
+        if(i==k)return 0;
+    }
+}
+bool needwuxie(int k,int from)
+{
+	if(!a[k].jump&amp;&amp;!mp(k))return 0;
+    if(askwuxie(from,a[k].f))return 1;
+    return 0;
+}
+void aoe(int k,int f)
+{
+	for(int i=(k+1)%n;i!=k;i=(i+1)%n)if(a[i].hp)
+	{
+	   if(needwuxie(i,k))continue;
+	   if(f==1){if(!sha(i)){if(mp(i))like(k);wound(i,k);}}
+	   if(f==2){if(!shan(i)){if(mp(i))like(k);wound(i,k);}}
+	   if(ed)return;
+    }
+}
+int duel(int k,int from)
+{
+	if(zp(k)&amp;&amp;mp(from))return 1;
+	if(needwuxie(k,from))return 2;
+	while(1)
+	{
+		if(!sha(k))return 1;
+		if(!sha(from))return 0;
+	}
+}
+bool attack(int k,int f)
+{
+	if(fp(k))
+	{
+		if(dis(k,0)==1&amp;&amp;f==1){jump(k);if(!shan(0))wound(0,k);return 1;}
+		if(f==2)
+		{
+		    jump(k);
+		    int res=duel(0,k);
+			if(res==1)wound(0,k);
+			else if(res==0)wound(k,0);
+			return 1;
+		}
+	}
+	if(mp(k))
+	{
+       for(int i=(k+1)%n;i!=k;i=(i+1)%n)if(a[i].hp)
+	      if((fp(i)&amp;&amp;a[i].jump)||(a[i].like&amp;&amp;!a[i].jump))
+	      {
+	         if(dis(k,i)==1&amp;&amp;f==1)
+	         {
+                 if(!shan(i))wound(i,k);
+                 return 1;
+             }
+             if(f==2)
+		     {
+		         int res=duel(i,k);
+			     if(res==1)wound(i,k);
+			     else if(res==0)wound(k,i);
+		         return 1;
+		     }
+		 }
+	}
+	else for(int i=(k+1)%n;i!=k;i=(i+1)%n)if(a[i].hp)
+	   if((a[k].f^a[i].f)&amp;&amp;a[i].jump)
+	   {
+	      if(dis(k,i)==1&amp;&amp;f==1)
+	      {
+              jump(k);
+              if(!shan(i))
+              wound(i,k); 
+              return 1;
+          }
+          if(f==2)
+		  {
+	          jump(k);
+		      int res=duel(i,k);
+			  if(res==1)wound(i,k);
+              else if(res==0)wound(k,i);
+		      return 1;
+		  }
+	   }
+    return 0;
+}
+void move(int k)
+{   
+    reset(k);
+	gethand(k,2);
+	bool flag=0;
+	for(int i=1;i&lt;=a[k].num;i++)
+	{
+		if(ed||!a[k].hp)return;
+		if(a[k].used[i]==1)continue;
+		if(a[k].hd[i]==&#x27;P&#x27;&amp;&amp;a[k].hp&lt;4)
+  		    {a[k].used[i]=1;a[k].hp++;}
+        else if(a[k].hd[i]==&#x27;N&#x27;){a[k].used[i]=1;aoe(k,1);i=0;}
+        else if(a[k].hd[i]==&#x27;W&#x27;){a[k].used[i]=1;aoe(k,2);i=0;}
+        else if(a[k].hd[i]==&#x27;K&#x27;&amp;&amp;(!flag||a[k].zhuge))
+        {
+        	if(attack(k,1))
+			{   
+			   a[k].used[i]=1;
+			   flag=1;
+			   i=0;
+            }
+        }
+        else if(a[k].hd[i]==&#x27;F&#x27;)
+        {
+        	if(attack(k,2)){a[k].used[i]=1;i=0;}
+        }
+        else if(a[k].hd[i]==&#x27;Z&#x27;)
+		{a[k].used[i]=1;if(!a[k].zhuge){a[k].zhuge=1;i=0;}}
+	}
+}
+void solve()
+{
+	for(int i=0;i&lt;n;i++)
+       if(a[i].hp)move(i);
+}
+void print()
+{
+	if(ed==1)printf(&quot;MP\n&quot;);
+	else if(ed==2)printf(&quot;FP\n&quot;);
+	for(int i=0;i&lt;n;i++)
+	   if(!a[i].hp)printf(&quot;DEAD\n&quot;);
+       else showhand(i);
+}
+int main()
+{
+	ini();
+	while(!ed)solve();
+	print();
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-7440"><strong>zjq</strong>
+<small>2017-05-26 20:04</small><p>这题都写QAQ 我看见就跑了</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2752" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,367 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Round #584 · CF1209 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-1209.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Round #584 · CF1209</h1><div class="muted">2019-09-16 · Codeforces · 并查集 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/1209">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a><a href="#e1">E1</a><a href="#g1">G1</a></div>
+<div class="prose"><h2 id="a">A. Paint the Numbers <a class="problem" href="https://codeforces.com/contest/1209/problem/A">原题 ↗</a></h2><p>从小到大排序以后，每次贪心的把能被最小元素整除的划分到一起</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[105];
+bool mark[105];
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+        a[i] = read();
+    sort(a + 1, a + n + 1);
+    int ans = 0;
+    for(int i = 1; i &lt;= n; i++)
+        if(!mark[i])
+        {
+            for(int j = 1; j &lt;= n; j++)
+                if(a[j] % a[i] == 0)
+                    mark[j] = 1;
+            ans++;
+        }
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="b">B. Koala and Lights <a class="problem" href="https://codeforces.com/contest/1209/problem/B">原题 ↗</a></h2><p>因为 ab 都很小，枚举时间，暴力模拟灯的开关</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, mx;
+string str;
+int a[105], b[105], f[105];
+int main()
+{
+    n = read();
+    cin &gt;&gt; str;
+    for(int i = 1; i &lt;= n; i++)
+        a[i] = read(), b[i] = read();
+    for(int i = 1; i &lt;= n; i++)
+        f[i] = str[i - 1] - &#x27;0&#x27;;
+    for(int i = 0; i &lt;= 100000; i++)
+    {
+        int ans = 0;
+        for(int j = 1; j &lt;= n; j++)
+            ans += (f[j] == 1);
+        for(int j = 1; j &lt;= n; j++)
+            if((i - b[j]) % a[j] == 0 &amp;&amp; i - b[j] &gt;= 0)
+                f[j] ^= 1;
+        mx = max(mx, ans);
+    }
+    cout &lt;&lt; mx &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="c">C. Paint the Digits <a class="problem" href="https://codeforces.com/contest/1209/problem/C">原题 ↗</a></h2><p>枚举一下染色成 1 的最大值 x，则比 x 小的都染色成 1，再从右往左，直到第一个比 x 小的元素出现之前，把所有等于 x 的元素染色成 1</p><p>剩下的全染色成 2，check 一下是否合法</p><details class="code"><summary>展开代码 · 75 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, t;
+int a[200005], f[200005][10], c[200005];
+string str;
+bool check(int x)
+{
+    for(int i = 1; i &lt;= n; i++)
+        c[i] = 0;
+    int mx = 0, k = n + 1;
+    for(int i = 1; i &lt;= n; i++)
+        if(a[i] &lt; x)
+        {            
+            mx = max(mx, a[i]);
+            if(a[i] &lt; mx)return 0;
+            k = i;
+            c[i] = 1;
+        }
+    for(int i = k; i &lt;= n; i++)
+        if(a[i] == x)
+            c[i] = 1;
+    mx = x;
+    for(int i = 1; i &lt;= n; i++)
+        if(!c[i])
+        {
+            mx = max(mx, a[i]);            
+            if(a[i] &lt; mx)return 0;
+            k = i;
+            c[i] = 2;
+        }
+    return 1;
+}
+int main()
+{
+    t = read();
+    while(t--)
+    {
+        n = read();
+        cin &gt;&gt; str;
+        for(int i = 1; i &lt;= n; i++)
+            a[i] = str[i - 1] - &#x27;0&#x27;;
+        bool flag = 0;
+        for(int i = 0; i &lt;= 9; i++)
+            if(check(i))
+            {
+                for(int j = 1; j &lt;= n; j++)
+                    printf(&quot;%d&quot;, c[j]);
+                flag = 1;
+                break;
+            }
+        if(flag)puts(&quot;&quot;);
+        else puts(&quot;-&quot;);
+        continue;
+    }
+    return 0;
+}</code></pre></details><h2 id="d">D. Cow and Snacks <a class="problem" href="https://codeforces.com/contest/1209/problem/D">原题 ↗</a></h2><p>考虑计算最多能满足多少人，把零食建点，顾客建边，则每个连通块都存在一种贡献为连通块大小 - 1 的分配方式</p><p>连通块用并查集维护比较方便</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, k;
+int f[100005], size[100005];
+int find(int x)
+{
+    return x == f[x]? x: f[x] = find(f[x]);
+}
+int main()   
+{
+    n = read(); k = read();
+    for(int i = 1; i &lt;= n; i++)
+    {
+        f[i] = i;
+        size[i] = 1;
+    }
+    for(int i = 1; i &lt;= k; i++)
+    {
+        int x = read(), y = read();
+        int p = find(x), q = find(y);
+        if(p != q)
+        {
+            f[p] = q;
+            size[q] += size[p];
+        }
+    }
+    int ans = k;
+    for(int i = 1; i &lt;= n; i++)
+        if(find(i) == i)
+            ans -= size[i] - 1;
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="e1">E1. Rotate Columns (easy version) <a class="problem" href="https://codeforces.com/contest/1209/problem/E1">原题 ↗</a></h2><p>这个 hard 版本应该是能状压 dp，用 dp(i, s) 表示前 i 列已经被选择的行构成的集合状态是 s</p><p>需要一个关键的优化，按每列的最大值排序以后，只要考虑前 n 列即可</p><p>退役选手比赛只能写写 easy 的暴力</p><p>我写的搜索是这样的，可以从前 4n 大的元素中，选择 4 个，然后 check 一下能不能把它们转到不同的行上，时限还是比较宽的</p><details class="code"><summary>展开代码 · 95 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int t, n, m, mx;
+int r[105], sel[4];
+struct data{
+    int p, x, y;
+}a[505];
+bool cmp(data p, data q)
+{
+    return p.p &gt; q.p;
+}
+bool check()
+{
+    for(int i = 0; i &lt;= 3; i++)
+        for(int j = 0; j &lt;= 3; j++)
+            for(int k = 0; k &lt;= 3; k++)
+            {
+                if(n &gt;= 2)r[a[sel[1]].y] = i;
+                if(n &gt;= 3)r[a[sel[2]].y] = j;
+                if(n &gt;= 4)r[a[sel[3]].y] = k;
+                bool tmp[4] = {0};
+                for(int p = 1; p &lt;= n; p++)
+                    tmp[(a[sel[p]].x + r[a[sel[p]].y]) % n] = 1;
+                int tmp_cnt = 0;
+                for(int p = 0; p &lt; n; p++)
+                    if(tmp[p])
+                        tmp_cnt++;
+                if(tmp_cnt == n)
+                    return 1;
+            }
+    return 0;
+}
+int dfs(int i, int k)
+{
+    int mx = 0;
+    if(k == n)
+    {
+        if(check())
+        {
+            int sum = 0;
+            for(int p = 1; p &lt;= n; p++)                
+                sum += a[sel[p]].p;
+            return sum;
+        }
+        else
+            return 0;            
+    }
+    for(int j = i + 1; j &lt;= min(n * m, 30); j++)
+    {
+        sel[k + 1] = j;
+        int ans = dfs(j, k + 1);
+        mx = max(ans, mx);
+    }
+    return mx;
+}
+int main()
+{
+    t = read();
+    while(t--)
+    {
+        mx = 0;
+        n = read(); m = read();
+        int cnt = 0;
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= m; j++)
+            {
+                cnt++;
+                a[cnt].p = read();
+                a[cnt].x = i;
+                a[cnt].y = j;
+            }
+        sort(a + 1, a + cnt + 1, cmp);
+        cout &lt;&lt; dfs(0, 0) &lt;&lt; endl;
+    }    
+    return 0;
+}</code></pre></details><h2 id="g1">G1. Into Blocks (easy version) <a class="problem" href="https://codeforces.com/contest/1209/problem/G1">原题 ↗</a></h2><p>不带修改的版本，最后的 block 其实是确定的</p><p>预处理，对于每个元素求与它相等的元素中最右的一个，则它们俩一定是一个 block的</p><p>划分出所有的 block 后，每个 block 找众数</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, q, ans;
+int a[200005], cnt[200005], lst[200005], f[200005];
+int main()
+{
+    n = read(), q = read();
+    ans = n;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        a[i] = read();
+        cnt[a[i]]++;
+        lst[a[i]] = i;
+    }
+    for(int i = 1; i &lt;= n; i++)
+        f[i] = max(f[i - 1], lst[a[i]]);
+    int L = 1;
+    for(int i = 1; i &lt;= n; i++)
+        if(f[i] == i)
+        {
+            int mx = 0;
+            for(int j = L; j &lt;= i; j++)
+                mx = max(mx, cnt[a[j]]);
+            ans -= mx;
+            L = i + 1;
+        }
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-8463"><strong>WYCTSTF</strong>
+<small>2019-10-04 10:33</small><p>yyy想看黄学长切F</p></div><div class="old" id="comment-8461"><strong>LV24twx</strong>
+<small>2019-09-29 16:48</small><p>就打到easy  version 想看黄学长写后面的题解。。</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-1209" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

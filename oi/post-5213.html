@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3252」攻略 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5213.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3252」攻略</h1><div class="muted">2014-11-25 · 题解 · STL · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>首先显然每次取最大权和的链</p><p>bzoj上标签贴的是dfs序+线段树。。。</p><p>每次从底端选个最大权和点，将它到根的链取走，对于链上的每个点x，要将x子树内的叶节点的权值和减去x的权值，因为下次取x子树的叶节点不能再次得到x的权值，用dfs+线段树就可以实现每次找叶节点最大值，以及修改子树权值</p><p>我写的是另一种做法</p><p>发现每次一定是选取一个点，将它子树内权值和最大的链取走，以后就不会再选取链上的点</p><p>那么用堆维护这一过程，取最大值，删去链的所有点</p><p>复杂度都为nlogn</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;ext/pb_ds/priority_queue.hpp&gt;
+#define pa pair&lt;ll,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n,K,cnt;
+int v[200005],last[200005];
+ll mx[200005];
+__gnu_pbds::priority_queue&lt;pa &gt;::point_iterator id[200005];
+struct edge{int to,next;}e[200005];
+__gnu_pbds::priority_queue&lt;pa &gt;q;
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void dp(int x)
+{
+    for(int i=last[x];i;i=e[i].next)
+	{
+		dp(e[i].to);
+		mx[x]=max(mx[x],mx[e[i].to]);
+	}
+	mx[x]+=v[x];
+	id[x]=q.push(make_pair(mx[x],x));
+}
+void del(int x)
+{
+	q.erase(id[x]);
+	for(int i=last[x];i;i=e[i].next)
+		if(mx[e[i].to]==mx[x]-v[x])
+		{
+			del(e[i].to);
+			break;
+		}
+}
+int main()
+{
+	n=read();K=read();
+	for(int i=1;i&lt;=n;i++)v[i]=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	dp(1);
+	for(int i=1;i&lt;=K&amp;&amp;!q.empty();i++)
+	{
+		int x=q.top().second;
+		ans+=mx[x];
+		del(x);
+	}
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5213" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

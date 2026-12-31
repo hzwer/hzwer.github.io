@@ -1,0 +1,172 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1070」[SCOI2007] 修车 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2877.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1070」[SCOI2007] 修车</h1><div class="muted">2014-05-01 · 题解 · 费用流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>没写cnt=1调了半天、、、</p><p>N辆车，M个工人。</p><p>把每个工人拆成N个点。记为A[i,j]表示第i个工人修倒数第j辆车。</p><p>每个车跟所有N*M个工人拆出的点连边。流量为1，费用为time[i,j]*k。</p><p>源和每辆车连边，N*M个点和汇连边，流量都为1，费用同为0。</p><p>为什么这么构图呢？</p><p>考虑第i个工人，他修第j辆车只对后面要修的车有影响，而前面修过的车已经对当前没有影响了。</p><p>而这个影响就是后面每个将要修理的车都多等待了time的时间。</p><p>其他边流量都为1是显然的，每辆车修一次，每个工人一个时段只能修理一辆车。</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define T 1001
+using namespace std;
+int n,m,cnt=1,ans,t[61][10];
+int d[1005],q[1005],from[1005],head[1005];
+bool inq[1005];
+struct edge{int from,to,next,c,v;}e[100001];
+void ins(int u,int v,int w,int c)
+{
+    cnt++;
+    e[cnt].from=u;e[cnt].to=v;
+    e[cnt].next=head[u];head[u]=cnt;
+    e[cnt].c=c;e[cnt].v=w;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+bool spfa()
+{
+    for(int i=0;i&lt;=T;i++)d[i]=inf;
+    int t=0,w=1;d[0]=0;inq[0]=1;q[0]=0;
+    while(t!=w)
+    {
+        int now=q[t];t++;if(t==T)t=0;
+        for(int i=head[now];i;i=e[i].next)
+            if(e[i].v&amp;&amp;d[e[i].to]&gt;d[now]+e[i].c)
+            {
+                d[e[i].to]=d[now]+e[i].c;from[e[i].to]=i;
+                if(!inq[e[i].to])
+                {inq[e[i].to]=1;q[w++]=e[i].to;if(w==T)w=0;} 
+            }
+        inq[now]=0; 
+    }
+    if(d[T]==inf)return 0;
+    return 1;
+}
+void mcf()
+{
+    int x=inf;
+    for(int i=from[T];i;i=from[e[i].from])
+        x=min(x,e[i].v);
+    for(int i=from[T];i;i=from[e[i].from])
+        {e[i].v-=x;e[i^1].v+=x;ans+=e[i].c*x;}
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=m;i++)
+	    for(int j=1;j&lt;=n;j++)
+	   	    scanf(&quot;%d&quot;,&amp;t[i][j]);
+	for(int i=1;i&lt;=n*m;i++)
+	    insert(0,i,1,0);
+	for(int i=n*m+1;i&lt;=n*m+m;i++)
+	    insert(i,T,1,0);
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	      for(int k=1;k&lt;=m;k++)
+	         insert((i-1)*m+j,n*m+k,1,t[k][i]*j);
+	while(spfa())mcf();
+	printf(&quot;%.2lf&quot;,(double)ans/m);
+	return 0;
+}</code></pre></details><p>zkw快一些</p><details class="code"><summary>展开代码 · 86 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define T 601
+using namespace std;
+int n,m,cnt=1,ans,t[61][10];
+int d[605],q[605],from[605],head[605];
+bool mark[605];
+struct edge{int from,to,next,c,v;}e[100001];
+void ins(int u,int v,int w,int c)
+{
+    cnt++;
+    e[cnt].from=u;e[cnt].to=v;
+    e[cnt].next=head[u];head[u]=cnt;
+    e[cnt].c=c;e[cnt].v=w;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+bool spfa()
+{
+    memset(mark,0,sizeof(mark));
+    for(int i=0;i&lt;=T;i++)d[i]=inf;
+    int t=0,w=1;
+    d[T]=0;mark[T]=1;q[0]=T;
+    while(t!=w)
+    {
+        int now=q[t];t++;if(t==T)t=0;
+        for(int i=head[now];i;i=e[i].next)
+            if(e[i^1].v&amp;&amp;d[e[i].to]&gt;d[now]-e[i].c)
+            {
+                d[e[i].to]=d[now]-e[i].c;
+                if(!mark[e[i].to])
+                {mark[e[i].to]=1;q[w++]=e[i].to;if(w==T)w=0;} 
+            }
+        mark[now]=0;    
+    }
+    if(d[0]==inf)return 0;
+    return 1;
+}
+int dfs(int x,int f)
+{
+    if(x==T){mark[T]=1;return f;}
+    int used=0,w;
+    mark[x]=1;
+    for(int i=head[x];i;i=e[i].next)
+        if(!mark[e[i].to]&amp;&amp;e[i].v&amp;&amp;d[x]-e[i].c==d[e[i].to])
+        {
+            w=f-used;
+            w=dfs(e[i].to,min(e[i].v,w));
+            ans+=w*e[i].c;
+            e[i].v-=w;e[i^1].v+=w;
+            used+=w;if(used==f)return f;
+        }
+    return used;
+}
+void zkw()
+{
+    while(spfa())
+    {
+        mark[T]=1;
+        while(mark[T])
+        {
+            memset(mark,0,sizeof(mark));
+            dfs(0,inf);
+        }
+    }
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=m;i++)
+	    for(int j=1;j&lt;=n;j++)
+	   	    scanf(&quot;%d&quot;,&amp;t[i][j]);
+	for(int i=1;i&lt;=n*m;i++)
+	    insert(0,i,1,0);
+	for(int i=n*m+1;i&lt;=n*m+m;i++)
+	    insert(i,T,1,0);
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	      for(int k=1;k&lt;=m;k++)
+	         insert((i-1)*m+j,n*m+k,1,t[k][i]*j);
+	zkw();
+	printf(&quot;%.2lf&quot;,(double)ans/m);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 7</summary><div class="old" id="comment-4110"><strong>朱震霆</strong>
+<small>2016-05-02 17:26</small><p>啊……黄学长我有个问题啊……
+这个zkw费用流和普通费用流为什么看上去没啥区别啊……
+就是每次spfa算多条增广路吗…可是到T距离又不修改的话，不是只有几条最短路径不相交的时候才有优化吗……感觉和网上的zkw费用流完全不是一个风格（不过还是看不懂orz
+不过，讲道理的话距离真的不用修改吗……这样不会降低效率吗qwq</p><div class="old" id="comment-4112"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-05-02 20:29</small><p>其实。。。我从没看过网上的zkw费用流，是学长教我的，看起来就是改成了多路增广，有空我研究一下</p></div></div><div class="old" id="comment-4054"><strong>一个sb</strong>
+<small>2016-04-15 11:10</small><p>黄学长您t数组显然是开反了，，向我这种也开反了的那您的拍拍了一个小时还是挂啊</p></div><div class="old" id="comment-3876"><strong>糊涂</strong>
+<small>2016-03-23 09:55</small><p>请问题解中的（不是程序中）k是什么？</p></div><div class="old" id="comment-3637"><strong>蒟蒻</strong>
+<small>2016-02-05 15:41</small><p>可是我不明白：这道题为什么必须让cnt=1？</p></div><div class="old" id="comment-1779"><strong>322</strong>
+<small>2015-03-14 18:42</small><p>TAT为啥我觉得这道题的图可能有负环</p></div><div class="old" id="comment-1778"><strong>TAT</strong>
+<small>2015-03-14 18:42</small><p>TAT为啥我觉得这道题的图可能有负环</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2877" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

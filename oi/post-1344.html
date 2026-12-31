@@ -1,0 +1,261 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2013货车运输 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1344.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2013货车运输</h1><div class="muted">2014-04-09 · 题解 · kruskal · spfa · 树上倍增</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>这是一个求瓶颈路的问题首先对于30%的数据可以使用暴力，直接一个spfa算法，不断更新到每个结点的瓶颈路这是一个经典的问题，我们发现，最优解一定是在原图的最大生成森林上</p><p>因为不在最大生成森林上的路径一定是更劣的</p><p>那么如果我们只拿出最大生成森林做spfa的话，边的大小降为n，可以通过60%的数据</p><p>其实本题是模板题，询问森林中两个点的路径上的最小边权，连通性用并查集判一下</p><p>可以用树上倍增在logn的复杂度解决一棵树内的一次询问</p><p>预处理F(i,j)表示第i个点距离为2^j的祖先，这个可以深搜整棵树再递推一下，复杂度nlogn</p><p>G(i,j)表示第i个点到其距离为2^j的祖先上的最小权值，然后用倍增的思想俩个点往上跳一跳更新答案就行辣</p><p>30分 spfa</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define INF 0x7fffffff
+using namespace std;
+int n,m,q,ne;
+int head[10001];
+struct data{
+	int to,next,v;
+}e[100001];
+void insert(int u,int v,int w)
+{
+	ne++;
+	e[ne].to=v;
+	e[ne].v=w;
+	e[ne].next=head[u];
+	head[u]=ne;
+}
+void work(int x,int y)
+{
+	int q[10001],dis[10001],t=0,w=1;
+	int now,i;
+	bool inq[10001];
+	memset(inq,0,sizeof(inq));
+	memset(dis,-1,sizeof(dis));
+	q[0]=x;inq[x]=1;
+	dis[x]=INF;
+	while(t!=w)
+	{
+		now=q[t];t++;if(t==n)t=0;
+		i=head[now];
+		while(i)
+		{
+			if(dis[e[i].to]&lt;min(dis[now],e[i].v))
+			{
+				dis[e[i].to]=min(dis[now],e[i].v);
+				if(!inq[e[i].to])
+				{
+					inq[e[i].to]=1;
+					q[w]=e[i].to;
+					w++;if(w==n)w=0;
+				}           
+			}
+			i=e[i].next;
+		}
+		inq[now]=0;
+	}
+	printf(&quot;%d\n&quot;,dis[y]);
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {
+		int x,y,z;
+		scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;z);
+		insert(x,y,z);insert(y,x,z);
+	}
+    scanf(&quot;%d&quot;,&amp;q);
+    for(int i=1;i&lt;=q;i++)
+    {
+		int x,y;
+		scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+		work(x,y);
+	}
+    return 0;
+}</code></pre></details><p>60分 最大生成树+spfa</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define INF 0x7fffffff
+using namespace std;
+int n,m,q,ne;
+int head[10001],father[10001];
+struct data1{
+    int x,y,v;
+}ed[50001];
+struct data2{
+    int to,next,v;
+}e[100001];
+int find(int x){return x==father[x]? father[x]:father[x]=find(father[x]);}
+inline bool cp(data1 a,data1 b){return a.v&gt;b.v;}
+void insert(int u,int v,int w)
+{
+    ne++;
+    e[ne].to=v;
+    e[ne].v=w;
+    e[ne].next=head[u];
+    head[u]=ne;
+}
+void work(int x,int y)
+{
+    int q[10001],dis[10001],t=0,w=1;
+    int now,i;
+    bool inq[10001];
+    memset(inq,0,sizeof(inq));
+    memset(dis,-1,sizeof(dis));
+    q[0]=x;inq[x]=1;
+    dis[x]=INF;
+    while(t!=w)
+    {
+        now=q[t];t++;if(t==n)t=0;
+        i=head[now];
+        while(i)
+        {
+            if(dis[e[i].to]&lt;min(dis[now],e[i].v))
+            {
+                dis[e[i].to]=min(dis[now],e[i].v);
+                if(!inq[e[i].to])
+                {
+                    inq[e[i].to]=1;
+                    q[w]=e[i].to;
+                    w++;if(w==n)w=0;
+                }           
+            }
+            i=e[i].next;
+        }
+        inq[now]=0;
+    }
+    printf(&quot;%d\n&quot;,dis[y]);
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {scanf(&quot;%d%d%d&quot;,&amp;ed[i].x,&amp;ed[i].y,&amp;ed[i].v);}
+    sort(ed+1,ed+m+1,cp);
+    for(int i=1;i&lt;=n;i++)father[i]=i;
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x=ed[i].x,y=ed[i].y,v=ed[i].v;
+        if(find(x)!=find(y))
+        {
+            father[find(x)]=find(y);
+            insert(x,y,v);insert(y,x,v);
+        }
+    }
+    scanf(&quot;%d&quot;,&amp;q);
+    for(int i=1;i&lt;=q;i++)
+    {
+        int x,y;
+        scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+        work(x,y);
+    }
+    return 0;
+}</code></pre></details><p>2014.4.9：TAT我以前写最大生成树还写spfa干嘛。。。</p><details class="code"><summary>展开代码 · 97 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,m,q,cnt,tot,deep[10001],head[10001],f[10001],fa[10001][17],d[10001][17];
+bool vis[10001];
+struct edge{int x,y,v;}a[50001];
+struct e{int next,to,v;}e[20001];
+void ins(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;e[cnt].v=w;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,w);}
+int find(int x)
+{return f[x]==x?x:f[x]=find(f[x]);}
+bool cmp(edge a,edge b)
+{return a.v&gt;b.v;}
+void dfs(int x)
+{
+	vis[x]=1;
+	for(int i=1;i&lt;=16;i++)
+	{
+		if(deep[x]&lt;(1&lt;&lt;i))break;
+		fa[x][i]=fa[fa[x][i-1]][i-1];
+		d[x][i]=min(d[x][i-1],d[fa[x][i-1]][i-1]);
+	}
+	for(int i=head[x];i;i=e[i].next)
+	{
+		if(vis[e[i].to])continue;
+		fa[e[i].to][0]=x;
+		d[e[i].to][0]=e[i].v;
+		deep[e[i].to]=deep[x]+1;
+		dfs(e[i].to);
+	}
+}
+int lca(int x,int y)
+{
+	if(deep[x]&lt;deep[y])swap(x,y);
+	int t=deep[x]-deep[y];
+	for(int i=0;i&lt;=16;i++)
+		if((1&lt;&lt;i)&amp;t)x=fa[x][i];
+	for(int i=16;i&gt;=0;i--)
+	{
+		if(fa[x][i]!=fa[y][i])
+	    {x=fa[x][i];y=fa[y][i];}
+	}
+	if(x==y)return x;
+	return fa[x][0];
+}
+int ask(int x,int f)
+{
+	int mn=inf;
+	int t=deep[x]-deep[f];
+	for(int i=0;i&lt;=16;i++)
+	{
+		if(t&amp;(1&lt;&lt;i))
+		{
+		   mn=min(mn,d[x][i]);
+		   x=fa[x][i];
+		}
+	}
+	return mn;
+}
+int main()
+{
+	memset(d,127/3,sizeof(d));
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)f[i]=i;
+	for(int i=1;i&lt;=m;i++)
+	    scanf(&quot;%d%d%d&quot;,&amp;a[i].x,&amp;a[i].y,&amp;a[i].v);
+    sort(a+1,a+m+1,cmp);
+    for(int i=1;i&lt;=m;i++)
+    {
+    	int x=a[i].x,y=a[i].y;
+    	int p=find(a[i].x),q=find(a[i].y);
+    	if(p!=q)
+    	{
+    		f[p]=q;
+    		insert(x,y,a[i].v);
+            tot++;if(tot==n-1)break;
+    	}
+    }
+    for(int i=1;i&lt;=n;i++)if(!vis[i])dfs(i);
+    scanf(&quot;%d&quot;,&amp;q);
+    for(int i=1;i&lt;=q;i++)
+    {
+    	int x,y;scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+    	if(find(x)!=find(y)){printf(&quot;-1\n&quot;);continue;}
+    	else 
+    	{
+    		int t=lca(x,y);
+    		printf(&quot;%d\n&quot;,min(ask(x,t),ask(y,t)));
+    	}
+    }
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 6</summary><div class="old" id="comment-3043"><strong>asocsoan</strong>
+<small>2015-09-26 23:45</small><p>求问黄学长您的&amp;amp;是什么意思。。。</p><div class="old" id="comment-3044"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-09-26 23:47</small><p>位运算QAQ</p></div></div><div class="old" id="comment-2895"><strong>yudd</strong>
+<small>2015-08-26 19:01</small><p>代码插件怎么弄的？求教！谢谢</p></div><div class="old" id="comment-716"><strong>彼得大帝</strong>
+<small>2014-10-16 15:00</small><p>他叫你黄学长</p></div><div class="old" id="comment-711"><strong>wulala</strong>
+<small>2014-10-16 08:58</small><p>应该说树上倍增是求LCA的一种方法吧QAQ，强烈推荐去学tarjan的离线LCA求法</p><div class="old" id="comment-714"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2014-10-16 12:58</small><p>唉没写过太懒了</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1344" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
