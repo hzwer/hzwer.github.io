@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>LearningToPaint: an AI that paints | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/learning-to-paint.html">
+<script defer src="/views.js"></script>
+<style>
+article figure{margin:2em 0}
+article img{display:block;max-width:100%;height:auto;margin:auto}
+article figcaption{margin:10px auto 0;text-align:center;color:#526279;font:15px/1.55 Georgia,serif}
+.oi-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oi-pair.sketches{grid-template-columns:2fr 1fr}
+.oi-pair img{width:100%}
+article a>img{cursor:zoom-in;margin:1.2em auto}
+math{font-size:1.02em;max-width:100%;overflow-x:auto;vertical-align:middle}
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#what-makes-this-hard">What makes this hard?</a></li>
+<li><a href="#the-algorithm">The algorithm</a></li>
+<li><a href="#training-tricks">Training tricks</a></li>
+<li><a href="#results">Results</a></li>
+<li><a href="#related-work">Related work</a></li>
+<li><a href="#wrapping-up">Wrapping up</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>LearningToPaint: an AI that paints</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2019-04-08">Apr 08, 2019</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/61761901">[ICCV2019] LearningToPaint：一个绘画 AI</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2019-04-08%20%5BICCV2019%5D%20LearningToPaint%EF%BC%9A%E4%B8%80%E4%B8%AA%E7%BB%98%E7%94%BB%20AI.md">Source on GitHub</a></p>
+<p>Demo: <a href="https://www.youtube.com/watch?v=yAIdx-u_Eoo">YouTube</a></p>
+<p>arXiv: <a href="https://arxiv.org/abs/1903.04411">1903.04411</a></p>
+<p>GitHub: <a href="https://github.com/hzwer/LearningToPaint">hzwer/LearningToPaint</a> (try it online in Colab)</p>
+<p>How do you get a machine to make a beautiful painting in a few strokes, the way a painter can? Using deep reinforcement learning, we taught an AI to reproduce richly textured natural images in a few hundred brushstrokes. We didn’t need any human painting expertise or recordings of the strokes people make to train it.</p>
+<p>Take faces (CelebA), for example. On one GPU, training the stroke renderer took 10 hours and training the AI took 40. The AI painted millions of pictures in the process.</p>
+<p>Here’s how our AI did on different kinds of images. It eventually learned to sketch out the broad outlines first, then fill in the details.</p>
+<p><a href="images/selected/learning-to-paint-4.jpg"><img alt="Target images and successive steps of the agent’s painting process" src="images/selected/learning-to-paint-4.jpg" /></a></p>
+<p>It generalizes pretty well too. Enlarge the image, divide it into patches and touch up the details, and the results look even better.</p>
+<p><a href="images/selected/learning-to-paint-5.jpg"><img alt="A painting refined by dividing the image into smaller regions" src="images/selected/learning-to-paint-5.jpg" /></a></p>
+<h2 id="introduction">Introduction</h2>
+<p>When I was learning to draw as a kid, I thought my teachers were incredibly good. They could get such a good likeness, whether they were drawing a still life or a person. Later I came across some drawings online by artists like the German painter Albrecht Dürer and the young Picasso. That’s when I began to get some idea of what a master’s sketch looked like. Their drawings were so clean, the lines so expressive. With very few strokes and the simplest shading, they could bring a figure to life. Most amateur artists would struggle to imitate that no matter how much time they put in. It takes a deep understanding of the structure of what you’re drawing, control over your pencil and an extraordinary grasp of how the strokes relate to one another.</p>
+<p>On a computer, an image consists of n × n pixels. Three values, R, G and B, determine the color of each pixel. So the simplest way for a computer to copy a painting is to fill it in pixel by pixel. When people paint, though, we build up a picture stroke by stroke. How could we get a computer to paint the way people do? I got interested in that question soon after I started learning about deep learning.</p>
+<p>In reinforcement learning terms, we need to design an AI and give it a canvas and a target image. At each step the AI paints a stroke on the canvas. If the stroke makes the canvas look more like the target, we give it a reward so it learns. We can set a stroke budget and have the AI stop once it’s used up its strokes.</p>
+<p><a href="images/selected/learning-to-paint-6.jpg"><img alt="The agent, canvas, renderer and target image in the painting process" src="images/selected/learning-to-paint-6.jpg" /></a></p>
+<p>How the AI paints</p>
+<h2 id="what-makes-this-hard">What makes this hard?</h2>
+<ol>
+<li>The action space for a single stroke is huge. The AI has to choose its position, shape, color and opacity, with a great many options for each parameter. Forcing the action space to be discrete costs us precision and still leaves us with a combinatorial explosion: the numbers of choices for the individual parameters multiply. With conventional reinforcement learning, the AI has to work out how the environment behaves through a great deal of trial and error. That’s hard and time-consuming. If you’re interested, have a look at DeepMind’s SPIRAL. They put a lot of compute into solving this problem.</li>
+<li>If we actually hook the AI up to a painting program, rendering each brushstroke takes time. Collecting data gets expensive.</li>
+<li>It takes a lot of strokes to paint a natural image with rich textures. The AI needs to be pretty good at planning. It has to consider how to combine strokes, which ones will cover up others, and so on.</li>
+</ol>
+<h2 id="the-algorithm">The algorithm</h2>
+<p>Our baseline was Deep Deterministic Policy Gradient (DDPG). In a nutshell, DDPG uses an actor–critic framework that combines policy gradient and value function methods. The policy network is the actor and the value network is the critic. In our painting task, the actor paints one stroke at a time and the critic evaluates it. The actor wants a better evaluation. The critic wants to give a more accurate one. One advantage of DDPG is that it can make decisions in a continuous action space. We can use a k-dimensional vector <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>x</mi><mn>2</mn></msub><mo>&#x0002C;</mo><mo>&#x0002E;</mo><mo>&#x0002E;</mo><mo>&#x0002E;</mo><mo>&#x0002C;</mo><msub><mi>x</mi><mi>k</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math>, with each entry between 0 and 1, to control the properties of a stroke. For instance, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math> controls the coordinates of the starting point and <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><msub><mi>x</mi><mn>3</mn></msub><mo>&#x0002C;</mo><msub><mi>x</mi><mn>4</mn></msub><mo stretchy="false">&#x00029;</mo></mrow></math> those of the endpoint. DDPG also lets us train on previously collected experience. We can store the AI’s interactions with the environment in a buffer and sample from it during training, reusing each experience multiple times.</p>
+<p>To get around the difficulty of learning how the environment works through exploration, we pretrained a neural stroke renderer. Given the stroke parameters, it can quickly render the stroke on the canvas and run many such operations in parallel on a GPU.</p>
+<p><a href="images/selected/learning-to-paint-10.jpg"><img alt="Original DDPG and model-based DDPG architectures" src="images/selected/learning-to-paint-10.jpg" /></a></p>
+<p>The architectures of DDPG and model-based DDPG</p>
+<p>We can also plug the neural stroke renderer into the reinforcement learning framework itself to help train the AI. We turned DDPG into a model-based method and saw a substantial improvement in both training speed and performance, as shown below.</p>
+<p><a href="images/selected/learning-to-paint-11.jpg"><img alt="Training curves comparing DDPG and model-based DDPG" src="images/selected/learning-to-paint-11.jpg" /></a></p>
+<p>DDPG vs. model-based DDPG</p>
+<h2 id="training-tricks">Training tricks</h2>
+<ol>
+<li><strong>Action bundles.</strong> The actor decides on several strokes at once. Our experiments showed it could do this, and bundling explicitly lets it learn combinations of strokes. Fewer network evaluations also make things faster, and fewer steps help the critic converge sooner. Five strokes at a time worked well in our experiments. Ask for too many at once and you’re demanding more of the actor. Below are training curves for painting faces in 200 strokes, with 1, 2, 5 or 8 strokes per decision. The vertical axis is the L2 distance between the canvas and the target image when the AI finishes painting.</li>
+</ol>
+<p><a href="images/selected/learning-to-paint-12.jpg"><img alt="Training curves with different action bundle sizes" src="images/selected/learning-to-paint-12.jpg" /></a></p>
+<p>Training curves for different action bundle sizes</p>
+<ol start="2">
+<li>
+<p><strong>Wasserstein GAN loss.</strong> To define a reward, we need a measure of similarity between the canvas and the target. We found that WGAN loss worked better than Euclidean distance and gave us more detail in the finished paintings.</p>
+</li>
+<li>
+<p><strong>Network architecture.</strong> Both the actor and the critic use a version of ResNet-18 adapted for smaller inputs. Batch normalization (BN) speeds up training for the actor but makes little obvious difference to the critic. For the critic we use weight normalization with TReLU activations. In the renderer, replacing transposed convolutions with subpixel convolution greatly reduces checkerboard artifacts. The GAN discriminator uses an architecture similar to PatchGAN, again with weight normalization and TReLU. Our method isn’t particularly sensitive to hyperparameters. For the most part we used settings similar to those in other papers. See the paper for details.</p>
+</li>
+</ol>
+<h2 id="results">Results</h2>
+<p>We ran experiments on handwritten digits (MNIST), street numbers (SVHN), celebrity faces (CelebA) and natural images (ImageNet), with stroke budgets of 5, 40, 200 and 400 respectively.</p>
+<p><a href="images/selected/learning-to-paint-13.jpg"><img alt="Examples from MNIST, SVHN, CelebA and ImageNet" src="images/selected/learning-to-paint-13.jpg" /></a></p>
+<p>We compared portraits painted with budgets ranging from 100 to 1,000 strokes. The more strokes we allowed, the more detail the AI could recover.</p>
+<p><a href="images/selected/learning-to-paint-14.jpg"><img alt="Training curves for different numbers of strokes" src="images/selected/learning-to-paint-14.jpg" /></a></p>
+<p>Training curves for painting faces with different stroke budgets</p>
+<p>One fun thing we can do is design strokes of different shapes. You can get some very interesting results by letting the AI paint only circles, for instance, or only triangles.</p>
+<p><a href="images/selected/learning-to-paint-15.jpg"><img alt="Portraits made with different brush shapes" src="images/selected/learning-to-paint-15.jpg" /></a></p>
+<p>Painting faces with different kinds of strokes</p>
+<p><a href="images/selected/learning-to-paint-16.jpg"><img alt="Test error across training datasets" src="images/selected/learning-to-paint-16.jpg" /></a></p>
+<p>Training curves on different datasets</p>
+<h2 id="related-work">Related work</h2>
+<p>There’s a related task called stroke-based rendering. Most approaches choose each stroke greedily or do a lot of searching, and the results are excellent too. See some of Aaron Hertzmann’s papers. There’s also quite a bit of work in computer graphics on designing strokes, generating animations and so on.</p>
+<p>SPIRAL is close to our work, and we compare against it in the paper. At BMVC 2018, Doodle-SDQ used DQN to draw simple sketches. StrokeNet at ICLR 2019 proposed a similar stroke renderer. Before that there was the Sketch-RNN line of work. Using a neural network to model painting is a bit like <em>World Models</em> at NeurIPS 2018. David Ha even tweeted about our AI.</p>
+<p><a href="images/selected/learning-to-paint-17.jpg"><img alt="A post by hardmaru showing the painting process" src="images/selected/learning-to-paint-17.jpg" /></a></p>
+<h2 id="wrapping-up">Wrapping up</h2>
+<p>We used deep reinforcement learning to build an AI that seems to paint pretty well. All we need to change to adapt it to different datasets is the maximum number of strokes. Maybe I can make a living as a street artist with it someday. Hope you like it. We tried to keep the method clean and simple. I’m sure it still has plenty of shortcomings, so suggestions are very welcome.</p>
+<p>For the details of the algorithm, see our paper on arXiv. It also includes more comparisons and the formal definitions and derivations.</p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/61761901">Read in Chinese</a></footer>
+</body></html>

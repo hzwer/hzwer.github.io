@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>Was ResNet just a deep learning trick? | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/resnet.html">
+<script defer src="/views.js"></script>
+<style>
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#the-context-for-residual-connections">The context for residual connections</a></li>
+<li><a href="#imagenet-pretraining-takes-center-stage">ImageNet pretraining takes center stage</a></li>
+<li><a href="#deep-learning-took-off-faster-than-expected">Deep learning took off faster than expected</a></li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>Was ResNet just a deep learning trick?</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2024-11-23">Nov 23, 2024</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://www.zhihu.com/answer/38704918921">Resnet是否只是一个深度学习的trick？</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/answers/2024-11-23%20Resnet%E6%98%AF%E5%90%A6%E5%8F%AA%E6%98%AF%E4%B8%80%E4%B8%AA%E6%B7%B1%E5%BA%A6%E5%AD%A6%E4%B9%A0%E7%9A%84trick%EF%BC%9F.md">Source on GitHub</a></p>
+<p>ResNet recently passed 250,000 citations. I doubt even the most optimistic member of the ResNet team nine years ago could have imagined a number that ridiculous.</p>
+<p>I’ve heard a lot of people say ResNet is just a skip connection. Anybody could’ve done it.</p>
+<p>I’d like to churn out a few easy papers too. Could somebody teach me how to crank out a couple of CVPR papers with a thousand citations apiece first? I could use the confidence boost.</p>
+<p>With engineering problems and their solutions, timing matters enormously. If you want to make an impact and do something useful, you have to catch the right wave.</p>
+<p>Doing the right thing isn’t easy. You have to pick the right target, make good use of your resources and actively decide against doing a lot of other things you could do.</p>
+<p>I don’t know nearly enough to venture an opinion on which lines of theoretical research ResNet ties into. Let me look at it from a few other angles.</p>
+<h2 id="the-context-for-residual-connections">The context for residual connections</h2>
+<p>By 2015, a lot of people agreed we should be building bigger models. There were plenty of problems with that.</p>
+<p>Take VGG (130,000 citations as I write this). It already had a lot of parameters, but training was getting difficult. You had to train it layer by layer, and the marginal gains weren’t all that obvious.</p>
+<p>The Inception family (60,000 citations for v1) worked well, but the design space was getting more and more complicated. With people developing more and more operators, there were an awful lot of combinations to try.</p>
+<p>Could you fix underfitting in deep networks with better initialization or regularization? Or was the optimizer the problem? You could dream up any number of improvements.</p>
+<p>It took the ResNet team a lot of work to find a technique that was both useful and easy to pass on. From a report by <a href="https://www.zhihu.com/people/59ee4d25ff7a093ad6590f32bc9e4361">@新智元</a>:</p>
+<blockquote>
+<p>After months of research, Xiangyu Zhang came to the conclusion that the key to GoogLeNet was its 1 × 1 shortcut. “Put it this way. Strip it down to the bare minimum and you’ll find that GoogLeNet has just two paths. One is a 1 × 1. The other is a 1 × 1 followed by a 3 × 3.”<br />
+What exactly allowed GoogLeNet to perform so well at such low complexity?<br />
+Zhang suspected that depth determined its performance. For a 22-layer network like GoogLeNet to train successfully, there had to be a sufficiently short, direct path through it.<br />
+With that in mind, Zhang began designing a model by repeatedly branching out from a building block. The architecture could get very complicated, but however complicated it got, there would always be a direct path, and the network could go very deep. “I thought this structure would give us good enough accuracy and still be very easy to train. I called it a fractal network.”<br />
+Zhang discussed his results with Kaiming He. Kaiming He’s verdict: the structure was still too complicated.<br />
+“<strong>When things get complicated, you often miss the essence.</strong>” He put his finger on it and suggested reducing the model to a simpler form.<br />
+So Zhang took his earlier hypothesis a step further. The shortest path determines how easy the model is to optimize. The longest determines what the model can do. Could you make the shortest path as short as possible, all the way down to zero layers? Could you make the deepest path arbitrarily deep?<br />
+That was the idea behind ResNet. One path has no parameters at all. You can think of it as being zero layers deep.</p>
+</blockquote>
+<h2 id="imagenet-pretraining-takes-center-stage">ImageNet pretraining takes center stage</h2>
+<p>Pretrain a ResNet for classification, then fine-tune it as the backbone for a downstream task. Approaches along those lines also brought big improvements in object detection and semantic segmentation in 2015. A lot of that work came from teams connected with ResNet. Together, they made the approach hugely popular.</p>
+<p>From 2015 to 2020, pretrained ResNets were everywhere in downstream tasks. The models beating ResNet were variants of ResNet.</p>
+<p>All you had to do to give your existing model a powerful feature extractor was download a set of pretrained weights. As somebody put it in another answer, it helped an awful lot of master’s and PhD students graduate. It also gradually convinced people just how powerful end-to-end training could be.</p>
+<p>For a few years on either side of 2015, working on backbone models for image classification was arguably the most important job in computer vision. Even as late as CVPR 2021, Xiangyu published <em>RepVGG: Making VGG-Style ConvNets Great Again</em> (now at 2,000 citations).</p>
+<p>On the architecture side, it wasn’t until after 2020 that ViT started to look like a widespread replacement for ResNet. On the training side, it took work like CLIP in 2021 to make a convincing case for using much larger collections of labeled data. ResNet held its ground for years.</p>
+<h2 id="deep-learning-took-off-faster-than-expected">Deep learning took off faster than expected</h2>
+<p>I started college in 2016. Around that time Peking University was just starting to offer undergraduates a few courses in deep learning. Among the cohorts just ahead of me and just behind me, the proportion of students working on deep learning rose visibly year by year.</p>
+<p>For much of the past decade, computer vision also had the highest concentration of deep learning researchers. That only started to change after ChatGPT came out.</p>
+<p>These things really are hard to predict.</p>
+<p>There’s some luck involved in betting on an industry that takes off. Anyone can be wise after the fact. In real life it’s hard enough to pick one stock right.</p>
+<p>Looking back, ResNet got things right on several levels at once. That’s how it came to have such an outsized impact.</p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://www.zhihu.com/answer/38704918921">Read in Chinese</a></footer>
+</body></html>

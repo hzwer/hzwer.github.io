@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>Why have so many benchmark papers appeared since 2025? | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/benchmark-papers.html">
+<script defer src="/views.js"></script>
+<style>
+article figure{margin:2em 0}
+article img{display:block;max-width:100%;height:auto;margin:auto}
+article figcaption{margin:10px auto 0;text-align:center;color:#526279;font:15px/1.55 Georgia,serif}
+.oi-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oi-pair.sketches{grid-template-columns:2fr 1fr}
+.oi-pair img{width:100%}
+article a>img{cursor:zoom-in;margin:1.2em auto}
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="no-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+
+<article><h1>Why have so many benchmark papers appeared since 2025?</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2025-06-03">Jun 03, 2025</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://www.zhihu.com/answer/1913197046271283273">为什么2025年以来arxiv和会议上benchmark的论文显著增多?</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/answers/2025-06-03%20%E4%B8%BA%E4%BB%80%E4%B9%882025%E5%B9%B4%E4%BB%A5%E6%9D%A5arxiv%E5%92%8C%E4%BC%9A%E8%AE%AE%E4%B8%8Abenchmark%E7%9A%84%E8%AE%BA%E6%96%87%E6%98%BE%E8%91%97%E5%A2%9E%E5%A4%9A%EF%BC%9F.md">Source on GitHub</a></p>
+<p>In the age of large language models, it’s easier to make a contribution than to come up with something novel. You’re more likely to get something out of the work.</p>
+<p>If you’re developing a new method, you may not have enough compute to run solid experiments. You may not get a paper out of it. And there’s a very good chance that when you’re done, nobody will read it anyway.</p>
+<p>Design a good benchmark and people have little reason not to use it. Open up a good problem and the citations come pouring in. (Giving away a dataset was a standard way of building influence long before LLMs.)</p>
+<p>On the other hand, if you want to steer a team or even a whole field in the age of LLMs, getting the benchmarks right really does matter.</p>
+<p>I started working on large models two years ago. At first, everyone was trying to push up scores assigned directly by ChatGPT or scores on knowledge tests like C-Eval and MMLU. We ended up with some very lopsided models.</p>
+<p>It’s not that large models can’t learn. They get good at whatever you teach them, and then they go downhill fast on the abilities you aren’t measuring.</p>
+<p>For instance, the quickest way to get results on multiple-choice knowledge questions is to memorize the answer letters: A, B, C, A, B, C. Once the model has them down, the numbers shoot up and the model feels dumber by the day.</p>
+<p>That choice also locks you into a particular path. If you want to go back to getting the model to reason through things normally, the first thing you’ll see is a drop in scores.</p>
+<p>There’s quite an art to evaluation itself. You can get wildly different results from the same model depending on whether you’re using it properly.</p>
+<p>Even now, plenty of papers get the evaluation wrong. The community is already scoring over 90 on a benchmark, and the paper starts out with a baseline of 20 or 30 and builds a whole study on it.</p>
+<p>So one by one, LLM companies have been putting more resources into evaluation, lest their models go racing off in the wrong direction.</p>
+<p>Of course, the more people work on something, the more the quality varies. It’s research. You don’t get it right the first time just because you tried. We’ve all seen projects start with a bang and fizzle out.</p>
+<hr />
+<p>A little plug: we recently built a benchmark for story visualization.</p>
+<p>The task is to take character descriptions and a plot and generate a sequence of illustrations.</p>
+<p>GitHub: <a href="https://github.com/vistorybench/vistorybench">ViStoryBench</a></p>
+<p>My Zhihu column: <a href="https://zhuanlan.zhihu.com/p/1910384647860380964">Where Are My Pictures? We Built ViStoryBench, a Text-to-Image Benchmark for Story Visualization</a></p>
+<p>On a complex task like this, open-source models currently lose to specialized closed-source software, which in turn loses to general-purpose models like GPT-4o.</p>
+<p><a href="images/selected/benchmark-papers-3.png"><img alt="Benchmark results comparing models across a range of tasks" src="images/selected/benchmark-papers-3.png" /></a></p>
+<p>If we want to keep pushing up scores on this task, we’ll probably have to experiment on a very narrowly defined dataset with little practical use. Or we could come right out and admit we can’t beat GPT-4o, which would make the paper a tough sell. Or we could build an agent or a prompting framework on top of GPT-4o and invite another criticism: all we did was snap some building blocks together. How boring.</p>
+<p>If my company were training a model like GPT-4o, most of us wouldn’t be able to go in and change the model to run an experiment. Offer an opinion with nothing to back it up and nobody may listen. So how do you contribute? Build a reliable benchmark first. Show that the model performs poorly in a situation that matters. Once people agree on that, tracking the capability and improving it become much more feasible.</p></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://www.zhihu.com/answer/1913197046271283273">Read in Chinese</a></footer>
+</body></html>

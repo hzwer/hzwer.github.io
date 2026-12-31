@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Zhewei Huang">
+<title>PaCoRe: giving my 8B model two million reasoning tokens | Zhewei Huang</title>
+<link rel="canonical" href="https://hzwer.github.io/pacore.html">
+<script defer src="/views.js"></script>
+<style>
+article figure{margin:2em 0}
+article img{display:block;max-width:100%;height:auto;margin:auto}
+article figcaption{margin:10px auto 0;text-align:center;color:#526279;font:15px/1.55 Georgia,serif}
+.oi-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.oi-pair.sketches{grid-template-columns:2fr 1fr}
+.oi-pair img{width:100%}
+article a>img{cursor:zoom-in;margin:1.2em auto}
+math{font-size:1.02em;max-width:100%;overflow-x:auto;vertical-align:middle}
+body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
+a{color:#164e88;text-underline-offset:3px}
+nav,footer,.byline{font:15px/1.65 Arial,sans-serif;color:#565f6a}
+nav,footer{padding:22px 0;border-bottom:1px solid #bfc9d2}
+footer{border-top:1px solid #bfc9d2;border-bottom:0;margin-top:40px}
+h1,h2{font-weight:normal;line-height:1.2;color:#152d45;margin:1.2em 0 .5em}
+h1{font-size:clamp(30px,5vw,42px)}
+h2{font-size:28px}
+blockquote{border-left:3px solid #bfc9d2;padding-left:20px;margin:24px 0;color:#354759}
+.byline{margin-bottom:36px}
+nav{display:flex;gap:16px;flex-wrap:wrap}
+nav a:first-child{margin-right:auto}
+.contents{position:fixed;z-index:2;top:76px;right:max(20px,calc(50% - 675px));width:clamp(215px,22vw,260px);max-height:calc(100vh - 104px);overflow:auto;overscroll-behavior:contain;background:white;box-sizing:border-box;border-left:1px solid #dce1e5;padding:4px 14px;font:15px/1.45 Georgia,serif}
+.contents summary{cursor:pointer;color:#152d45;font-weight:bold}
+.toc ul{padding-left:1.25em;margin:8px 0 0}
+.toc li{margin:5px 0}
+.toc a{text-decoration:none}
+.toc a:hover{text-decoration:underline}
+article :is(h2,h3,h4,h5,h6){scroll-margin-top:22px}
+article :target{background:#fff4cb}
+@media(min-width:960px) and (max-width:1300px){body.has-toc{padding:0 0 48px;margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}}
+@media(max-width:959px){
+.contents{top:auto;bottom:18px;right:12px;width:auto;max-height:80vh;max-height:80dvh;border:1px solid #ccd5de;border-radius:8px;box-shadow:0 3px 16px #1835521a;padding:0}
+.contents summary{padding:10px 14px;position:sticky;top:0;background:white}
+.contents .toc{width:min(310px,78vw);padding:0 14px 18px;box-sizing:border-box}
+.toc li{margin:10px 0}
+body.has-toc{padding-bottom:90px}
+}
+pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
+</style></head><body class="has-toc">
+<nav><a href="/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
+<aside aria-label="Table of contents" class="contents">
+<details open><summary>Contents</summary><div class="toc">
+<ul>
+<li><a href="#pacore">PaCoRe</a><ul>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#method">Method</a></li>
+<li><a href="#21-inference-pipeline">2.1. Inference Pipeline</a></li>
+<li><a href="#22-training-process">2.2. Training Process</a></li>
+<li><a href="#experimental-results">Experimental Results</a></li>
+<li><a href="#related-work">Related Work</a></li>
+<li><a href="#conclusion-and-future-directions">Conclusion and Future Directions</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</details></aside>
+<script>
+const menu = document.querySelector('.contents details')
+const narrow = matchMedia('(max-width: 959px)')
+function placeMenu() { menu.open = !narrow.matches }
+placeMenu()
+narrow.addEventListener('change', placeMenu)
+document.addEventListener('click', event => {
+  if (narrow.matches && (!menu.contains(event.target) || event.target.closest('a'))) menu.open = false
+})
+document.addEventListener('keydown', event => {
+  if (narrow.matches && event.key === 'Escape' && menu.open) {
+    menu.open = false
+    menu.querySelector('summary').focus()
+  }
+})
+</script>
+<article><h1>PaCoRe: giving my 8B model two million reasoning tokens</h1>
+<p class="byline">Zhewei Huang · Originally published <time datetime="2025-12-10">Dec 10, 2025</time> · AI-assisted English translation<span data-visit hidden></span><br>
+<a lang="zh-CN" href="https://zhuanlan.zhihu.com/p/1982045414728427021">[大模型 61] PaCoRe：给我的 8B 小模型来 200 万推理 token</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2025-12-10%20%5B%E5%A4%A7%E6%A8%A1%E5%9E%8B%2061%5D%20PaCoRe%EF%BC%9A%E7%BB%99%E6%88%91%E7%9A%84%208B%20%E5%B0%8F%E6%A8%A1%E5%9E%8B%E6%9D%A5%20200%20%E4%B8%87%E6%8E%A8%E7%90%86%20token.md">Source on GitHub</a></p>
+<p>Previously in this column: <a href="https://zhuanlan.zhihu.com/p/1951321670942986841">From SGD and Adam to Muon: A Primer on Optimizers</a></p>
+<p>It’s been a while since I last wrote on Zhihu. Our group is open-sourcing a model, so I’m here to give it a plug.</p>
+<p>GitHub: <a href="https://github.com/stepfun-ai/PaCoRe">https://github.com/stepfun-ai/PaCoRe</a></p>
+<p>Data: <a href="https://huggingface.co/stepfun-ai/PaCoRe-Train-8k">https://huggingface.co/stepfun-ai/PaCoRe-Train-8k</a></p>
+<p>Model: <a href="https://huggingface.co/stepfun-ai/PaCoRe-8B">https://huggingface.co/stepfun-ai/PaCoRe-8B</a></p>
+<p>We’ll be running some additional experiments soon based on feedback from the community. More feedback is welcome!</p>
+<h2 id="pacore">PaCoRe</h2>
+<p>A year ago, when people talked about how reinforcement learning (RL) could improve a model’s capabilities, they’d often say that the model had a very high pass@64 (run inference 64 times, and it counts as a pass if you get it right once) but low accuracy, and that RL could bring accuracy closer to pass@n.</p>
+<p>In practice, though, as accuracy goes up, so does pass@64, and the gap between the two hasn’t narrowed much.</p>
+<p>On most tasks, voting for the most frequent answer helps a bit, but we’re missing a more reliable way to automatically pick out the best answer from a large number of inference runs.</p>
+<p>What we’ve put together is essentially a framework that uses RL for parallel thinking → message compression → coordinated reasoning.</p>
+<blockquote>
+<p>Abstract: We introduce <strong>Parallel Coordinated Reasoning (PaCoRe)</strong>, a training and inference framework designed to overcome a fundamental limitation of contemporary language models: their inability to scale test-time compute (TTC) far beyond what sequential reasoning allows under a fixed context window. PaCoRe breaks away from the traditional sequential paradigm by driving TTC through large-scale parallel exploration coordinated across multiple rounds via a message-passing architecture. Each round launches many parallel reasoning trajectories, compresses their findings into messages that fit within the context budget, and synthesizes these messages to guide the next round and ultimately produce a final answer. Trained end to end with large-scale, outcome-based reinforcement learning, the model masters the synthesis skills required by PaCoRe and scales effective TTC to millions of tokens without exceeding the context limit. The method delivers substantial improvements across domains, most notably in mathematics, where its reasoning performance surpasses that of frontier systems: an 8B model achieves 94.5% on HMMT 2025, outperforming GPT-5’s 93.2% by scaling effective TTC to roughly two million tokens. We open-source the model checkpoint, training data, and full inference pipeline to accelerate follow-up work.</p>
+</blockquote>
+<p><a href="images/selected/pacore-5.png"><img alt="PaCoRe accuracy and inference costs on math and programming tasks" src="images/selected/pacore-5.png" /></a></p>
+<h3 id="introduction">Introduction</h3>
+<p>Since CoT / o1 / R1, models’ reasoning chains have been getting noticeably longer, but ultimately they’re limited by the context window.</p>
+<blockquote>
+<p><strong>Long-horizon reasoning</strong>, which requires sustained exploration, cross-validation, and iterative self-correction, underpins some of the most challenging intellectual pursuits, from proving theorems to designing algorithms. Realizing these capabilities in AI requires substantial <strong>test-time compute (TTC)</strong>—the computation devoted to solving a single challenging instance.<br />
+The history of deep learning has repeatedly shown that progress on hard problems often comes from scaling test-time compute through search—in both depth (sequential) and breadth (parallel)—rather than relying on a single forward pass. For contemporary language models, however, a fixed context window places a hard ceiling on how much of this search-driven TTC can be expressed: standard sequential reasoning packs every intermediate state into a single extended chain, tightly coupling the amount of reasoning to context capacity. Once the window fills up, reasoning must stop.</p>
+</blockquote>
+<p>We have the model iteratively coordinate parallel reasoning trajectories and compress their outputs into compact messages. The messages from the previous round are then synthesized within the model’s context window, allowing reasoning to span multiple context windows.</p>
+<blockquote>
+<p>To address this problem, we introduce <strong>Parallel Coordinated Reasoning (PaCoRe)</strong>, a framework that decouples test-time compute scaling from context limits by shifting the main driver of reasoning from sequential depth alone to greater breadth through coordination. PaCoRe iteratively coordinates parallel reasoning trajectories and compresses their insights into compact messages. The messages from the previous round are then synthesized within the model’s context window to guide subsequent exploration and ultimately produce a final answer.</p>
+</blockquote>
+<p>But without RL training, it’s hard to get the model to do this kind of “reasoning synthesis.”</p>
+<blockquote>
+<p>The key to PaCoRe’s success is moving the model beyond simple aggregation and isolated problem-solving toward active coordination. On tasks with simply structured solutions, off-the-shelf reasoning models tend to rely on simple heuristics such as majority voting. In more varied domains (e.g., code generation and mathematical proofs), however, they frequently exhibit <strong>reasoning solipsism</strong>: despite receiving a wealth of insights from parallel branches, they ignore this context and attempt to solve the problem from scratch, wasting the test-time compute accumulated in previous rounds, as illustrated in Figure 1. To overcome this, we employ large-scale, outcome-based reinforcement learning to force the model to master <strong>reasoning synthesis</strong>: the ability to scrutinize parallel branches, reconcile conflicting evidence, and synthesize a unified solution that surpasses any individual trajectory.</p>
+</blockquote>
+<p>Even an 8B model can push its score up to 94.5% on HMMT.</p>
+<blockquote>
+<p>We evaluated PaCoRe on challenging benchmarks and observed substantial gains from scaling TTC far beyond the limits of standard decoding. The results are particularly striking in mathematics: on the HMMT 2025 competition benchmark, our PaCoRe-8B model scored 94.5%, surpassing the 93.2% achieved by GPT-5, a leading proprietary reasoning model. This performance was achieved by scaling effective TTC to nearly two million tokens per problem, with coordination taking place entirely within the model’s standard context window.<br />
+We summarize our main contributions as follows:<br />
+<strong>Introducing PaCoRe</strong>: A general framework that decouples the amount of reasoning from the model’s context capacity by coordinating parallel reasoning, bringing effective test-time compute into the millions of tokens.<br />
+<strong>The importance of large-scale, outcome-based reinforcement learning</strong>: It is critical to eliciting the synthesis skills required by the framework across a variety of challenging reasoning settings.<br />
+<strong>Open-source resources</strong>: These include the model checkpoint, training data, and inference pipeline to support rigorous evaluation and further research by the community.<br />
+With these contributions, PaCoRe provides a powerful framework for overcoming the limitations contemporary language models face in scaling test-time compute, paving the way for higher performance on a variety of challenging reasoning tasks.</p>
+</blockquote>
+<h3 id="method">Method</h3>
+<p><a href="images/selected/pacore-6.png"><img alt="Parallel exploration, message compression and coordinated reasoning in PaCoRe" src="images/selected/pacore-6.png" /></a></p>
+<p>Figure 2: Each round launches broad parallel exploration, compresses the resulting trajectories into compact messages, and passes these messages along with the problem to the model to coordinate the next round. Repeating this process <strong><em>R</em></strong> times yields millions of tokens of effective TTC while staying within the fixed context limit. The final compact message serves as the system’s answer.</p>
+<blockquote>
+<p>The framework consists of <strong>training</strong> and <strong>inference</strong> pipelines. The <strong>inference pipeline</strong> coordinates parallel exploration to scale test-time compute (TTC) far beyond the limits of sequential reasoning, independently of context constraints. The <strong>training process</strong> uses large-scale, outcome-based reinforcement learning to teach the model the skills it needs to synthesize insights from different trajectories and generate high-quality final answers.</p>
+</blockquote>
+<h3 id="21-inference-pipeline"><strong>2.1. Inference Pipeline</strong></h3>
+<blockquote>
+<p>Given a problem instance <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></strong>, the PaCoRe inference pipeline runs <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math></strong> rounds of coordinated reasoning. In each round <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi><mo>&#x02208;</mo><mo stretchy="false">&#x0007B;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><mi>R</mi><mo stretchy="false">&#x0007D;</mo></mrow></math></strong>, the system inherits a set of compact messages <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mrow><mi>r</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><msubsup><mi>m</mi><mrow><mi>r</mi><mo>&#x02212;</mo><mn>1</mn></mrow><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><msubsup><mo stretchy="false">&#x0007D;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><msub><mi>K</mi><mrow><mi>r</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></msubsup></mrow></math></strong> from the previous round and generates a new set of reasoning trajectories <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003A9;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><msubsup><mi>&#x003C9;</mi><mi>r</mi><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><msubsup><mo stretchy="false">&#x0007D;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><msub><mi>K</mi><mi>r</mi></msub></mrow></msubsup></mrow></math></strong> that explore the solution space in parallel. The final answer is the degenerate case where <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>K</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math></strong> in the last round. For convenience, we refer to the preceding coordinated reasoning process as consisting of <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover accent="true"><mrow><mi>R</mi></mrow><mo>&#x0005E;</mo></mover><mo>&#x0003D;</mo><mi>R</mi><mo>&#x02212;</mo><mn>1</mn></mrow></math></strong> rounds and call <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x1D40A;</mi><mo>&#x0003D;</mo><mo stretchy="false">[</mo><msub><mi>K</mi><mn>1</mn></msub><mo>&#x0002C;</mo><mi>&#x02026;</mi><mo>&#x0002C;</mo><msub><mi>K</mi><mrow><mover accent="true"><mrow><mi>R</mi></mrow><mo>&#x0005E;</mo></mover></mrow></msub><mo stretchy="false">]</mo></mrow></math></strong> the reasoning trajectory configuration.<br />
+For each problem <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></strong>, at the beginning of each round, the combined context <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>M</mi><mrow><mi>r</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></strong> is passed to the model to generate a set of parallel trajectories <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003A9;</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x0007B;</mo><msubsup><mi>&#x003C9;</mi><mi>r</mi><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><mo stretchy="false">&#x0007D;</mo></mrow></math></strong>. The message set <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mrow><mi>r</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></math></strong> provides compact summaries of the previous round’s reasoning trajectories. Each trajectory <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>&#x003C9;</mi><mi>r</mi><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup></mrow></math></strong> contains a complete reasoning chain followed by a final conclusion. Each round thus consists of two stages:<br />
+<strong>Synthesis and parallel exploration</strong>: The model receives the combined context <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>M</mi><mrow><mi>r</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></strong> and generates trajectories <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003A9;</mi><mi>r</mi></msub></mrow></math></strong>.<br />
+<strong>Message compression</strong>: The trajectories <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003A9;</mi><mi>r</mi></msub></mrow></math></strong> are compressed into a message set <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mi>r</mi></msub></mrow></math></strong> for the next round, enabling PaCoRe to scale effective TTC massively under a fixed context window.<br />
+We detail these two stages of coordinated reasoning below, outlining how PaCoRe constructs inputs, generates trajectories, and compresses them between rounds.</p>
+</blockquote>
+<p><strong>Synthesis and parallel exploration</strong>:</p>
+<blockquote>
+<p>At the beginning of each round <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>r</mi></mrow></math></strong>, the system uses a prompting function <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>M</mi><mrow><mi>r</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></strong> to serialize the problem and compact messages into a structured input sequence for the model.<br />
+Once the input has been constructed, the core reasoning model <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C0;</mi><mi>r</mi></msub></mrow></math></strong> is called in parallel to generate <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>K</mi><mi>r</mi></msub></mrow></math></strong> independent trajectories:<br />
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>&#x003C9;</mi><mi>r</mi><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><mi>&#x0007E;</mi><msub><mi>&#x003C0;</mi><mi>r</mi></msub><mo stretchy="false">&#x00028;</mo><mo>&#x000B7;</mo><mo stretchy="false">&#x0007C;</mo><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>M</mi><mrow><mi>r</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math><br />
+In our implementation, we use the same model weights across all rounds for operational simplicity. This parallel generation is the main driver of effective TTC: although the system can accumulate millions of tokens through parallel scaling, each round takes only <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><msub><mi>M</mi><mrow><mi>r</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00029;</mo></mrow></math></strong> as input, keeping the context cost nearly constant.</p>
+</blockquote>
+<p><strong>Message compression</strong>:</p>
+<blockquote>
+<p>To enable multi-round coordination while staying within a fixed context window, the full trajectories in <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003A9;</mi><mi>r</mi></msub></mrow></math></strong> must be compressed into a small set of messages. We apply a compression function:<br />
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>M</mi><mi>r</mi></msub><mo>&#x0003D;</mo><mi>C</mi><mo stretchy="false">&#x00028;</mo><msub><mi>&#x003A9;</mi><mi>r</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math><br />
+where <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi></mrow></math></strong> transforms the set of trajectories into a new set of compact messages.<br />
+In our implementation, we take advantage of the structure of the generated trajectories. Reasoning models typically produce detailed intermediate derivations (e.g., a chain of thought or “reasoning content”) followed by a final conclusion. We therefore implement <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi><mo stretchy="false">&#x00028;</mo><mo>&#x000B7;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></strong> as a trajectory-level extraction function <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>C</mi><mo stretchy="false">&#x00028;</mo><mo>&#x000B7;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></strong>: it parses each <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>&#x003C9;</mi><mi>r</mi><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><mo>&#x02208;</mo><msub><mi>&#x003A9;</mi><mi>r</mi></msub></mrow></math></strong>, retains only the final conclusion (yielding <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mi>m</mi><mi>r</mi><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><mo>&#x0003D;</mo><mi>C</mi><mo stretchy="false">&#x00028;</mo><msubsup><mi>&#x003C9;</mi><mi>r</mi><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><mo stretchy="false">&#x00029;</mo></mrow></math></strong>), and discards the intermediate steps. This ensures that the input length required for synthesis remains bounded (i.e., <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><mi>x</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0002B;</mo><msub><mo>&#x02211;</mo><mi>i</mi></msub><mo stretchy="false">&#x0007C;</mo><msubsup><mi>m</mi><mi>r</mi><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><mo stretchy="false">&#x0007C;</mo></mrow></math></strong> fits within the context window), even as effective TTC (the aggregate token count across all trajectories, <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mi>r</mi></msub><msub><mo>&#x02211;</mo><mi>i</mi></msub><mo stretchy="false">&#x0007C;</mo><msubsup><mi>&#x003C9;</mi><mi>r</mi><mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup><mo stretchy="false">&#x0007C;</mo></mrow></math></strong>) scales up massively.</p>
+</blockquote>
+<p><strong>Iterative coordination</strong>:</p>
+<blockquote>
+<p>This process repeats for all <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math></strong> rounds, with the compact messages gradually refining the model’s understanding of the problem. To ensure convergence, the last round uses a single trajectory (<strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>K</mi><mi>R</mi></msub><mo>&#x0003D;</mo><mn>1</mn></mrow></math></strong>) to generate one final compact message:<br />
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><msubsup><mi>m</mi><mi>R</mi><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></msubsup></mrow></math><br />
+This constitutes the output of the PaCoRe inference pipeline.</p>
+</blockquote>
+<h3 id="22-training-process"><strong>2.2. Training Process</strong></h3>
+<p>The main challenge in implementing this framework is a phenomenon we call <strong>reasoning solipsism</strong> (<strong>Reasoning Solipsism</strong>): despite receiving a wealth of insights from parallel branches in their context, untrained reasoning models tend to ignore them and attempt to solve the problem from scratch.</p>
+<blockquote>
+<p>The effectiveness of the PaCoRe framework depends fundamentally on the core model’s <strong>synthesis ability</strong>: its ability to critically evaluate the different perspectives in the input messages <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math></strong>, reconcile conflicting information, and generate new strategies of higher quality than any individual input.<br />
+To train this ability, we frame the synthesis stage of a single PaCoRe round as an <strong>episodic reinforcement learning environment</strong>, with the core model serving as the policy to be optimized. In each training episode, we sample from the training distribution <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></strong>, drawing a problem <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi></mrow></math></strong> and a corresponding set of input messages <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math></strong>:<br />
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>M</mi><mo stretchy="false">&#x00029;</mo><mi>&#x0007E;</mi><mi>D</mi></mrow></math><br />
+where <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math></strong> can be generated online or drawn from a cached pool. Given the sampled pair <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>M</mi><mo stretchy="false">&#x00029;</mo></mrow></math></strong>, the policy <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>&#x003C0;</mi><mi>&#x003B8;</mi></msub></mrow></math></strong> takes the formatted input <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>P</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>M</mi><mo stretchy="false">&#x00029;</mo></mrow></math></strong> and generates a reasoning trajectory <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C9;</mi></mrow></math></strong> and receives a sparse terminal reward <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi><mo stretchy="false">&#x00028;</mo><mi>&#x003C9;</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02208;</mo><mo stretchy="false">[</mo><mn>0</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></strong> at the end.</p>
+</blockquote>
+<p>ORZ: <a href="https://github.com/Open-Reasoner-Zero/Open-Reasoner-Zero">https://github.com/Open-Reasoner-Zero/Open-Reasoner-Zero</a></p>
+<p>We treat the synthesis stage as an episodic reinforcement learning environment. We use large-scale, outcome-based RL to teach the model <strong>reasoning synthesis (Reasoning Synthesis)</strong>: the ability to scrutinize parallel branches, reconcile conflicting evidence, and distill it all into a unified solution.</p>
+<blockquote>
+<p>We then apply large-scale, outcome-based reinforcement learning to elicit these advanced synthesis behaviors, using the PPO algorithm with GAE (<strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>&#x003B3;</mi><mo>&#x0003D;</mo><mn>1</mn></mrow></math></strong>), following the ORZ setup. Training takes place in challenging domains, where each trajectory is evaluated on the correctness of its extracted final conclusion (the compact message). To ensure that simple strategies such as majority voting or random selection won’t suffice, forcing the policy to develop synthesis skills to succeed, we discard training instances where the average accuracy of the message set <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math></strong> exceeds a predefined threshold.<br />
+PaCoRe represents a significant departure from standard reinforcement learning on static tasks with verifiable rewards. Because the input context <strong><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math></strong> consists of model-generated messages, the policy must operate in an implicit multi-agent environment rather than a fixed single-agent setting. Although the outcome-based reward is consistent with conventional RL formulations for optimizing chains of thought, PaCoRe requires a higher level of synthesis and coordination across agent outputs, offering an opportunity to study emergent collective behavior.<br />
+With this approach, the PaCoRe framework not only enables large-scale expansion of test-time compute during inference but also equips the model, through training, with the ability to coordinate and synthesize effectively on complex reasoning tasks.</p>
+</blockquote>
+<p><a href="images/selected/pacore-57.png"><img alt="Training rewards, response length and benchmark scores over training" src="images/selected/pacore-57.png" /></a></p>
+<p>Left: Training reward and response length increase steadily, demonstrating the stability and effectiveness of training. Right: Evaluation on HMMT 2025 and LiveCodeBench (2408–2505). The reported performance is based on a single round of coordinated reasoning in the PaCoRe inference setup, with <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mrow><mi>K</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mn>16</mn><mo stretchy="false">]</mo></mrow></math>.</p>
+<h3 id="experimental-results">Experimental Results</h3>
+<p><a href="images/selected/pacore-59.png"><img alt="Comparison of benchmark performance and test-time compute" src="images/selected/pacore-59.png" /></a></p>
+<blockquote>
+<p>We evaluated PaCoRe-8B (initialized from an in-house post-trained model based on Qwen3-8B-Base) against some of the most representative frontier reasoning models available today. Frontier-level performance: The results show that parallel coordination enables an 8B model to achieve substantial gains far beyond the limits of standard decoding by scaling TTC massively, outperforming state-of-the-art systems on some of the most challenging math and coding benchmarks.<br />
+Mathematics (HMMT 2025): In our high-compute setting (High, <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mover><mrow><mi>K</mi></mrow><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0003D;</mo><mo stretchy="false">[</mo><mn>32</mn><mo>&#x0002C;</mo><mn>4</mn><mo stretchy="false">]</mo></mrow></math>), PaCoRe-8B scored 94.5%. This surpasses the 93.2% achieved by GPT-5, a leading proprietary model. The result was achieved by scaling effective TTC to roughly 2 million tokens per problem.<br />
+Coding (LiveCodeBench 2408–2505): The model scored 78.2%, remaining competitive with much larger frontier models such as GLM-4.6 and Kimi-K2-Thinking.</p>
+</blockquote>
+<p><a href="images/selected/pacore-61.png"><img alt="Frequency of cross-checking and synthesis during training" src="images/selected/pacore-61.png" /></a></p>
+<p>We investigated the underlying mechanism of PaCoRe by tracking the prevalence of linguistic markers of “cross-checking” over the course of training. As the figure above shows, outcome-based reinforcement learning drove a steady increase in this behavior in both domains. The model explicitly learned to <strong>reference peer messages (Referencing peer messages)</strong>, a behavior almost entirely absent in models that hadn’t undergone PaCoRe training. This confirms that RL fundamentally changed the reasoning dynamics, enabling the model to make effective use of large-scale parallel computation.</p>
+<h3 id="related-work">Related Work</h3>
+<blockquote>
+<p><strong>Classic approaches to scaling TTC sequentially</strong>, such as <strong>chain of thought (CoT)</strong>, pack intermediate steps into a single extended chain. Even when enhanced by large-scale reinforcement learning, these approaches eventually saturate the context window, placing a strict upper bound on achievable TTC.<br />
+<strong>The shift toward parallel scaling</strong> has shown tremendous promise. Early approaches combined language models with broad parallel search using simple or task-specific rules, achieving strong performance in specific domains. However, coordination in these systems often relies on elaborate, task-specific scaffolding or domain-specific properties, limiting their general applicability.<br />
+This highlights the need for a general framework that can coordinate large-scale parallel exploration within the model’s context limits. Existing attempts at such coordination synthesize parallel outputs but lack mechanisms for message passing or context management and therefore run up against the same context limits. Alternative approaches focus on context management using compression rules but remain rooted in the sequential paradigm, limiting the efficiency of TTC scaling.<br />
+<strong>AggLM</strong> focuses on learning aggregation strategies that go beyond majority voting and reward-model ranking, whereas we introduce <strong>Parallel Coordinated Reasoning</strong>, which scales test-time compute beyond context limits through context compression. As a result, scaling up the trajectory configuration and the number of coordinated reasoning rounds yields substantial gains, even surpassing AggLM and GPT-5 in mathematics.<br />
+Recently, frontier proprietary systems have demonstrated exceptional reasoning performance, reportedly leveraging large-scale parallel TTC under current model architectures. While these systems demonstrate the power of this paradigm, their undisclosed technical details hinder broader scientific progress. <strong>PaCoRe</strong> bridges this gap by providing a transparent, effective, open-source framework for parallel coordinated reasoning, accelerating future research in the field.</p>
+</blockquote>
+<h3 id="conclusion-and-future-directions">Conclusion and Future Directions</h3>
+<blockquote>
+<p>PaCoRe opens up an unbounded path to large-scale test-time scaling. By building the reasoning architecture around “parallel coordination” and training for “synthesis ability,” we can scale test-time compute to millions of tokens, allowing smaller open-weight models to outperform proprietary frontier systems on complex tasks.<br />
+We will release the model weights, training data, and inference code to accelerate community research.<br />
+Looking ahead, we see PaCoRe as a foundational step toward the following broader goals:<br />
+<strong>Scaling the Extremes:</strong> We plan to apply PaCoRe to stronger base models, expand the range of task domains, and further scale both breadth (parallel trajectories) and depth (coordination rounds) to tackle challenges currently considered unsolvable.<br />
+<strong>Boosting Token Intelligence Density:</strong> While we currently scale through sheer volume, our goal is to maximize the utility of every unit of computation. This includes making parallel exploration more efficient through better organization, cooperation, and division of labor across trajectories.<br />
+<strong>Emergent Multi-Agent Intelligence:</strong> We’re interested in exploring joint training of the synthesis policy and the message-passing mechanism to build a minimalist yet rich collaborative multi-agent learning environment. This would be a valuable testbed for studying emergent communication, self-organization, and collective intelligence.<br />
+<strong>The “Ouroboros” Linking Pretraining and Post-Training:</strong> We intend to use the PaCoRe pipeline to develop advanced synthetic data generation techniques that feed back into and improve current pretraining and post-training processes, creating a virtuous cycle.</p>
+</blockquote></article>
+<footer><a href="/#writing">More writing</a> · <a href="https://zhuanlan.zhihu.com/p/1982045414728427021">Read in Chinese</a></footer>
+</body></html>
