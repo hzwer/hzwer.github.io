@@ -1,0 +1,747 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015程序设计实习之上机练习题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8607.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>2015程序设计实习之上机练习题</h1><div class="muted">2017-02-13 · 程序设计实习</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 20</summary><div><a href="#section-1">01:浮点数求高精度幂</a><a href="#section-2">02:Integer Inquiry</a><a href="#section-3">03:Communication System</a><a href="#section-4">04:判断闰年</a><a href="#section-5">05:生理周期</a><a href="#section-6">06:完美立方</a><a href="#section-7">07:画家问题</a><a href="#section-8">08:恼人的青蛙</a><a href="#section-9">09:放苹果</a><a href="#section-10">10:古代密码</a><a href="#section-11">11:棋盘问题</a><a href="#section-12">12:求平均年龄</a><a href="#section-13">13:拦截导弹</a><a href="#section-14">14:Flip Game</a><a href="#section-15">15:最大子矩阵</a><a href="#section-16">16:Tour</a><a href="#section-17">17:石头剪刀布</a><a href="#section-18">18:Eight</a><a href="#section-19">19:滑雪</a><a href="#section-20">20:买房子</a></div></details>
+<div class="prose"><h2 id="section-1">01:浮点数求高精度幂</h2><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+using namespace std;
+string R;
+int n;
+class D{
+    int l, pos;
+    int a[1005];
+public:
+    D(){
+        l = 1; pos = 0;
+        memset(a, 0, sizeof(a));
+    }
+    D(string x){
+        l = pos = 0;
+        for(int i = x.length() - 1; i &gt;= 0; i--)
+            if(x[i] == &#x27;.&#x27;)pos = x.length() - i - 1;
+            else a[++l] = x[i] - &#x27;0&#x27;;
+    }
+    int&amp; operator [](int x){
+        return a[x];
+    }
+    friend D operator *(D a, D b){
+        D c;
+        for(int i = 1; i &lt;= a.l; i++)
+            for(int j = 1; j &lt;= b.l; j++)
+                c[i + j - 1] += a[i] * b[j];
+        c.l = a.l + b.l - 1;
+        for(int i = 1; i &lt;= c.l; i++)
+            if(c[i] &gt;= 10)
+            {
+                c[i + 1] += c[i] / 10;
+                c[i] %= 10;
+                if(i == c.l)c.l++;
+            }
+        c.pos = a.pos + b.pos;
+        return c;
+    }
+    D operator ^(int n){
+        D ans = D(&quot;1&quot;);
+        while(n--)
+            ans = ans * (*this);
+        return ans;
+    }
+    friend ostream&amp; operator &lt;&lt;(ostream&amp; os, D a){
+        string ans = &quot;&quot;;
+        bool zero = 1;
+        for(int i = a.l; i; i--)
+        {
+            ans = ans + char(a[i] + &#x27;0&#x27;);
+            if(a[i])zero = 0;
+            if(i - 1 == a.pos)
+            {
+                ans += &#x27;.&#x27;;
+                if(zero)ans = &quot;.&quot;;
+            }
+        }
+        int l = a.l;
+        while(ans[l] == &#x27;0&#x27;)
+        {
+            ans.erase(l);
+            l--;
+        }        
+        if(ans[l] == &#x27;.&#x27;)
+        {
+            ans.erase(l);
+            l--;
+        }
+        cout &lt;&lt; ans;
+        return os;
+    }
+};
+int main()
+{
+    while(cin &gt;&gt; R &gt;&gt; n)
+        cout &lt;&lt; (D(R) ^ n) &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-2">02:Integer Inquiry</h2><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+using namespace std;
+struct Int{
+    int l;
+    int a[1005];
+public:
+    Int(){
+        l = 1;
+        memset(a, 0, sizeof(a));
+    }
+    Int(string x){
+        l = x.size();
+        memset(a, 0, sizeof(a));
+        for(int i = l - 1; i &gt;= 0; i--)
+            a[l - i] = x[i] - &#x27;0&#x27;;
+    }
+    int&amp; operator [](int x){
+        return a[x];
+    }
+    friend ostream&amp; operator &lt;&lt; (ostream&amp; os, Int a){
+        for(int i = a.l; i; i--)
+            cout &lt;&lt; a[i];
+        return os;
+    }
+    friend Int operator +(Int a, Int b){
+        Int c;
+        c.l = max(a.l, b.l);
+        for(int i = 1; i &lt;= c.l; i++)
+            c[i] = a[i] + b[i];
+        for(int i = 1; i &lt;= c.l; i++)
+            if(c[i] &gt;= 10)
+            {
+                if(i == c.l)c.l++;
+                c[i + 1] += c[i] / 10;
+                c[i] %= 10;
+            }
+        return c;
+    }
+}ans;
+int main()
+{
+    string str;
+    ans = Int(&quot;0&quot;);
+    while(cin &gt;&gt; str)
+    {
+        if(str == &quot;0&quot;)break;
+        ans = ans + Int(str);
+    }
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-3">03:Communication System</h2><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int t, n;
+int m[105], b[105][105], p[105][105];
+double ans;
+double cal(int x)
+{
+    int sum = 0;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        int mn = inf;
+        for(int j = 1; j &lt;= m[i]; j++)
+            if(b[i][j] &gt;= x)
+                mn = min(mn, p[i][j]);
+        if(mn == inf)return 0;
+        sum += mn;
+    }
+    return (double)x / sum;
+}
+int main()
+{
+    cin &gt;&gt; t;
+    while(t--)
+    {
+        cin &gt;&gt; n;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            cin &gt;&gt; m[i];
+            for(int j = 1; j &lt;= m[i]; j++)
+                cin &gt;&gt; b[i][j] &gt;&gt; p[i][j];
+        }
+        ans = 0;
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= m[i]; j++)
+                ans = max(ans, cal(b[i][j]));
+        printf(&quot;%.3lf\n&quot;, ans);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">04:判断闰年</h2><details class="code"><summary>展开代码 · 13 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int n;
+int main()
+{
+    cin &gt;&gt; n;
+    if(!(n % 400) || ((n % 100) &amp;&amp; !(n % 4)))puts(&quot;Y&quot;);
+    else puts(&quot;N&quot;);
+    return 0;
+}</code></pre></details><h2 id="section-5">05:生理周期</h2><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int p, e, I, d;
+int main()
+{
+    cin &gt;&gt; p &gt;&gt; e &gt;&gt; I &gt;&gt; d;
+    for(int i = d + 1; ; i++)
+        if(i % 23 == p % 23 &amp;&amp; i % 28 == e % 28 &amp;&amp; i % 33 == I % 33)
+        {
+            cout &lt;&lt; i - d &lt;&lt; endl;
+            break;
+        }
+    return 0;
+}</code></pre></details><h2 id="section-6">06:完美立方</h2><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int n;
+int p[105];
+int main()
+{
+    cin &gt;&gt; n;
+    for(int i = 1; i &lt;= 100; i++)
+        p[i] = i * i * i;
+    for(int a = 2; a &lt;= n; a++)
+        for(int b = 2; b &lt;= a; b++)
+            for(int c = b; c &lt;= a; c++)
+                for(int d = c; d &lt;= a; d++)
+                    if(p[a] == p[b] + p[c] + p[d])
+                        printf(&quot;Cube = %d, Triple = (%d,%d,%d)\n&quot;, a, b, c, d);
+    return 0;
+}</code></pre></details><h2 id="section-7">07:画家问题</h2><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+#define dfsnxt(x, y, num) y == n? dfs(x + 1, 1, num): dfs(x, y + 1, num)
+using namespace std;
+bool c[15][15];
+int n, ans = inf;
+string a[15];
+void print(int x, int y)
+{
+    c[x][y] ^= 1;
+    if(x &gt; 1)c[x - 1][y] ^= 1;
+    if(x &lt; n)c[x + 1][y] ^= 1;
+    if(y &gt; 1)c[x][y - 1] ^= 1;
+    if(y &lt; n)c[x][y + 1] ^= 1;
+}
+void dfs(int x, int y, int num)
+{
+    if(num &gt;= ans)return;
+    if(x == 1)
+    {
+        dfsnxt(x, y, num);
+        print(x, y);
+        dfsnxt(x, y, num + 1);
+        print(x, y);
+    }
+    else if(x == n + 1)
+    {       
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= n; j++)
+                if(!c[i][j])return;
+        ans = num;
+    }
+    else
+    {
+        if(!c[x - 1][y])
+        {
+            print(x, y);
+            dfsnxt(x, y, num + 1);
+            print(x, y);
+        }
+        else dfsnxt(x, y, num);
+    }
+}
+int main()
+{
+    cin &gt;&gt; n;
+    for(int i = 0; i &lt; n; i++)
+        cin &gt;&gt; a[i];
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= n; j++)
+            if(a[i - 1][j - 1] == &#x27;w&#x27;)
+                c[i][j] = 0;
+            else c[i][j] = 1;
+    dfs(1, 1, 0);
+    if(ans == inf )puts(&quot;inf&quot;);
+    else cout &lt;&lt; ans &lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="section-8">08:恼人的青蛙</h2><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int r, c, n;
+struct data{
+    int x, y;
+}p[5005];
+bool a[5005][5005];
+bool operator&lt;(data a, data b)
+{
+    if(a.x == b.x)return a.y &lt; b.y;
+    return a.x &lt; b.x;
+}
+inline bool check(int x, int y)
+{
+    if(x &lt; 1 || y &lt; 1 || x &gt; r || y &gt; c)return 0;
+    return 1;
+}
+int main()
+{
+    cin &gt;&gt; r &gt;&gt; c &gt;&gt; n;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        scanf(&quot;%d%d&quot;, &amp;p[i].x, &amp;p[i].y);
+        a[p[i].x][p[i].y] = 1;
+    }
+    int ans = 0;
+    sort(p + 1, p + n + 1);
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = i + 1; j &lt;= n; j++)
+        {
+            int x = p[i].x, y = p[i].y;
+            int dx = p[j].x - x, dy = p[j].y - y;
+            if(x + dx * ans &gt; r)break;
+            if(check(x - dx, y - dy))continue;
+            if(check(x + dx * ans, y + dy * ans))
+            {
+                int cnt = 0, flag = 1;
+                while(1)
+                {
+                    x += dx; y += dy;
+                    if(!check(x, y))break;
+                    else if(a[x][y])cnt++;
+                    else
+                    {
+                        flag = 0;
+                        break;
+                    }
+                }
+                if(flag)ans = max(ans, cnt);
+            }
+        }
+    if(ans &lt;= 2)puts(&quot;0&quot;);
+    else cout &lt;&lt; ans + 1 &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-9">09:放苹果</h2><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int t;
+int m, n, f[25][25];
+void dp()
+{
+    for(int i = 0; i &lt;= 10; i++)
+        for(int j = 1; j &lt;= 10; j++)
+            if(i == 0 || j == 1)f[i][j] = 1;
+            else if(i &gt;= j)f[i][j] = f[i][j - 1] + f[i - j][j];
+            else f[i][j] = f[i][j - 1];
+}
+int main()
+{
+    dp();
+    cin &gt;&gt; t;
+    while(t--)
+    {
+        cin &gt;&gt; m &gt;&gt; n;
+        cout &lt;&lt; f[m][n] &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-10">10:古代密码</h2><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+string a, b;
+int mp1[30], mp2[30];
+int main()
+{
+    cin &gt;&gt; a &gt;&gt; b;
+    for(int i = 0; i &lt; a.size(); i++)
+        mp1[a[i] - &#x27;A&#x27;]++;
+    for(int i = 0; i &lt; b.size(); i++)
+        mp2[b[i] - &#x27;A&#x27;]++;
+    sort(mp1, mp1 + 26);
+    sort(mp2, mp2 + 26);
+    bool equ = 1;
+    for(int i = 0; i &lt; 26; i++)
+        if(mp1[i] != mp2[i])equ = 0;
+    if(equ)puts(&quot;YES&quot;);
+    else puts(&quot;NO&quot;);
+    return 0;
+}</code></pre></details><h2 id="section-11">11:棋盘问题</h2><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 1000000000
+#define dfsnxt(x, y, k) y == n - 1? dfs(x + 1, 0, k): dfs(x, y + 1, k)
+using namespace std;
+int n, K, ans;
+string a[10];
+bool r[10], c[10];
+void dfs(int x, int y, int k)
+{
+    if(k == K)
+    {
+        ans++;
+        return;
+    }
+    if(x == n)return;
+    dfsnxt(x, y, k);
+    if(a[x][y] == &#x27;#&#x27; &amp;&amp; !r[x] &amp;&amp; !c[y])
+    {
+        r[x] = c[y] = 1;
+        dfsnxt(x, y, k + 1);
+        r[x] = c[y] = 0;
+    }
+}
+int main()
+{    
+    while(cin &gt;&gt; n &gt;&gt; K)
+    {
+        if(n == -1)break;
+        for(int i = 0; i &lt; n; i++)
+            cin &gt;&gt; a[i];
+        ans = 0;
+        dfs(0, 0, 0);
+        cout &lt;&lt; ans &lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-12">12:求平均年龄</h2><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int n;
+int main()
+{
+    cin &gt;&gt; n;
+    double x, ave = 0;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        cin &gt;&gt; x;
+        ave += x;
+    }
+    printf(&quot;%.2lf\n&quot;, ave / n);
+    return 0;
+}</code></pre></details><h2 id="section-13">13:拦截导弹</h2><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int n, a[30], f[30];
+int main()
+{
+    cin &gt;&gt; n;
+    for(int i = 1; i &lt;= n; i++)
+        cin &gt;&gt; a[i];
+    int ans = 0;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        for(int j = i + 1; j &lt;= n; j++)
+            if(a[j] &lt;= a[i])
+                f[j] = max(f[j], f[i] + 1);
+        ans = max(ans, f[i]);
+    }
+    cout &lt;&lt; ans + 1 &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-14">14:Flip Game</h2><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+#define dfsnxt(x, y, num) y == 4? dfs(x + 1, 1, num): dfs(x, y + 1, num)
+using namespace std;
+bool c[5][5];
+int ans = inf;
+string a[5];
+void print(int x, int y)
+{
+    c[x][y] ^= 1;
+    if(x &gt; 1)c[x - 1][y] ^= 1;
+    if(x &lt; 4)c[x + 1][y] ^= 1;
+    if(y &gt; 1)c[x][y - 1] ^= 1;
+    if(y &lt; 4)c[x][y + 1] ^= 1;
+}
+void dfs(int x, int y, int num)
+{
+    if(num &gt;= ans)return;
+    if(x == 5)
+    {       
+        for(int i = 1; i &lt;= 4; i++)
+            for(int j = 1; j &lt;= 4; j++)
+                if(c[i][j] != c[1][1])return;
+        ans = num;
+    }
+    else
+    {
+        dfsnxt(x, y, num);
+        print(x, y);
+        dfsnxt(x, y, num + 1);
+        print(x, y);
+    }
+}
+int main()
+{
+    for(int i = 0; i &lt; 4; i++)
+        cin &gt;&gt; a[i];
+    for(int i = 1; i &lt;= 4; i++)
+        for(int j = 1; j &lt;= 4; j++)
+            if(a[i - 1][j - 1] == &#x27;w&#x27;)
+                c[i][j] = 0;
+            else c[i][j] = 1;
+    dfs(1, 1, 0);
+    if(ans == inf )puts(&quot;Impossible&quot;);
+    else cout &lt;&lt; ans &lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="section-15">15:最大子矩阵</h2><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int n, a[105][105], s[105][105];
+int main()
+{
+    cin &gt;&gt; n;
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= n; j++)
+        {
+            cin &gt;&gt; a[i][j];
+            s[i][j] = s[i][j - 1] + a[i][j];
+        }
+    int ans = -inf;
+    for(int l = 1; l &lt;= n; l++)
+        for(int r = l; r &lt;= n; r++)
+        {
+            int sum = 0;
+            for(int k = 1; k &lt;= n; k++)
+            {
+                sum += s[k][r] - s[k][l - 1];
+                ans = max(ans, sum);
+                if(sum &lt; 0)sum = 0;
+            }
+        }
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-16">16:Tour</h2><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int n;
+double f[55][55];
+struct data{
+    int x, y;
+}p[55];
+double dis(data a, data b)
+{
+    return sqrt((a.x - b.x)*(a.x - b.x)+(a.y - b.y)*(a.y - b.y));
+}
+int main()
+{
+    while(cin &gt;&gt; n)
+    {
+        for(int i = 1; i &lt;= n; i++)
+            cin &gt;&gt; p[i].x &gt;&gt; p[i].y;
+        memset(f, 127, sizeof(f));
+        f[1][1] = 0;
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt; i; j++)
+            {
+                f[i][j] = min(f[i][j], f[i - 1][j] + dis(p[i - 1], p[i]));
+                f[i][i - 1] = min(f[i][i - 1], f[i - 1][j] + dis(p[j], p[i]));
+            }
+        printf(&quot;%.2lf\n&quot;, f[n][n-1] + dis(p[n-1], p[n]));
+    }
+    return 0;
+}</code></pre></details><h2 id="section-17">17:石头剪刀布</h2><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int n, na, nb;
+int cnt;
+int a[105], b[105];
+int cmp(int a, int b)
+{
+    if(a == b)return 0;
+    if(a == 0 &amp;&amp; b == 2)return 1;
+    if(a == 2 &amp;&amp; b == 5)return 1;
+    if(a == 5 &amp;&amp; b == 0)return 1;
+    return -1;
+}
+int main()
+{
+    cin &gt;&gt; n &gt;&gt; na &gt;&gt; nb;
+    for(int i = 0; i &lt; na; i++)
+        cin &gt;&gt; a[i];
+    for(int i = 0; i &lt; nb; i++)
+        cin &gt;&gt; b[i];
+    for(int i = 0; i &lt; n; i++)
+        cnt += cmp(a[i % na], b[i % nb]);
+    if(cnt &lt; 0)puts(&quot;B&quot;);
+    else if(cnt &gt; 0)puts(&quot;A&quot;);
+    else puts(&quot;draw&quot;);
+    return 0;
+}</code></pre></details><h2 id="section-18">18:Eight</h2><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;map&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+struct data{
+    int x, y;
+    string a, ans;
+}q[1000005];
+int head = 0, tail = 1;
+map&lt;string, bool&gt; mp;
+bool check(data x)
+{
+    for(int i = 0; i &lt; 8; i++)
+        if(x.a[i] != (i + &#x27;1&#x27;))
+            return 0;
+    return 1;
+}
+void move(data a, int x, int y, int _x, int _y, char dir)
+{
+    if(_x &lt; 0 || _y &lt; 0 || _x &gt; 2 || _y &gt; 2)return;
+    data c = a;
+    c.x = _x; c.y = _y;
+    c.ans += dir;
+    swap(c.a[x * 3 + y], c.a[_x * 3 + _y]);
+    if(!mp[c.a])
+    {
+        mp[c.a] = 1, q[tail++] = c;
+    }
+}
+void bfs()
+{
+    while(head != tail)
+    {
+        if(check(q[head]))
+        {
+            cout &lt;&lt; q[head].ans &lt;&lt; endl;
+            return;
+        }
+        int x = q[head].x, y = q[head].y;
+        move(q[head], x, y, x - 1, y, &#x27;u&#x27;);
+        move(q[head], x, y, x + 1, y, &#x27;d&#x27;);
+        move(q[head], x, y, x, y - 1, &#x27;l&#x27;);
+        move(q[head], x, y, x, y + 1, &#x27;r&#x27;);
+        head++;
+    }
+}
+int main()
+{
+    string str;
+    for(int i = 0; i &lt; 3; i++)
+        for(int j = 0; j &lt; 3; j++)
+        {
+            cin &gt;&gt; str;
+            q[0].a += str[0];
+            if(str[0] == &#x27;x&#x27;)
+                q[0].x = i, q[0].y = j;
+        }
+    bfs();
+    return 0;
+}</code></pre></details><h2 id="section-19">19:滑雪</h2><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int r, c, ans;
+int h[105][105], f[105][105];
+int xx[4] = {0, 0, 1, -1}, yy[4] = {1, -1, 0, 0};
+int dfs(int x, int y)
+{
+    if(x &lt; 1 || y &lt; 1 || x &gt; r || y &gt; c)return 0;
+    if(f[x][y] != -1)return f[x][y];
+    f[x][y] = 1;
+    for(int i = 0; i &lt; 4; i++)
+    {
+        int tx = x + xx[i], ty = y + yy[i];
+        if(h[tx][ty] &lt; h[x][y])
+            f[x][y] = max(f[x][y], dfs(tx,ty) + 1);
+    }
+    return f[x][y];
+}
+int main()
+{
+    memset(f, -1, sizeof(f));
+    cin &gt;&gt; r &gt;&gt; c;
+    for(int i = 1; i &lt;= r; i++)
+        for(int j = 1; j &lt;= c; j++)
+            cin &gt;&gt; h[i][j];
+    for(int i = 1; i &lt;= r; i++)
+        for(int j = 1; j &lt;= c; j++)
+            if(f[i][j] == -1)
+                ans=max(ans, dfs(i, j));
+    printf(&quot;%d\n&quot;, ans);
+    return 0;
+}</code></pre></details><h2 id="section-20">20:买房子</h2><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+double tot, price;
+double n, K;
+int main()
+{
+    cin &gt;&gt; n &gt;&gt; K;
+    price = 200; tot = n;
+    for(int i = 1; i &lt;= 20; i++)
+        if(tot &gt;= price)
+        {
+            cout &lt;&lt; i &lt;&lt; endl;            
+            return 0;
+        }
+        else
+        {
+            tot += n;
+            price = price * (1 + K / 100);
+        }
+    puts(&quot;Impossible&quot;);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8607" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

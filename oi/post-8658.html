@@ -1,0 +1,1517 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>程序设计实习实验班2017作业(C++ 作业2, 3, 6, 7) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8658.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>程序设计实习实验班2017作业(C++ 作业2, 3, 6, 7)</h1><div class="muted">2017-03-17 · 程序设计实习</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 34</summary><div><a href="#section-1">01:编程填空：学生信息处理程序</a><a href="#section-2">02:返回什么才好呢</a><a href="#section-3">03:第三周程序填空题2</a><a href="#section-4">05:第四周程序填空题1</a><a href="#section-5">06:第四周程序填空题3</a><a href="#section-6">07:第三周程序填空题4</a><a href="#section-7">08:别叫，这个大整数已经很简化了!</a><a href="#section-8">02:自己编写排序函数mysort</a><a href="#section-9">03:看上去像多态</a><a href="#section-10">04:Fun和Do</a><a href="#section-11">05:这是什么鬼delete</a><a href="#section-12">06:怎么又是Fun和Do</a><a href="#section-13">07:全面的MyString</a><a href="#section-14">08:继承自string的MyString</a><a href="#section-15">09:惊呆！Point竟然能这样输入输出</a><a href="#section-16">10:Big &amp; Base 封闭类问题</a><a href="#section-17">11:看上去好坑的运算符重载</a><a href="#section-18">12:为啥 while(cin &gt;&gt; n) 能成立？</a><a href="#section-19">13:这个模板并不难</a><a href="#section-20">14:排序，又见排序!</a><a href="#section-21">15:哭死！三维数组类模板增强版!</a><a href="#section-22">16:山寨版istream_iterator</a><a href="#section-23">01:简单的PrintArray</a><a href="#section-24">02:简单的SumArray</a><a href="#section-25">03:简单的foreach</a><a href="#section-26">04:简单的Filter</a><a href="#section-27">05:goodcopy</a><a href="#section-28">06:你真的搞清楚为啥 while(cin &gt;&gt; n) 能成立了吗？</a><a href="#section-29">07:按距离排序</a><a href="#section-30">08:自己实现bitset</a><a href="#section-31">09:很难蒙混过关的CArray3d三维数组模板类</a><a href="#section-32">1:高阶函数F(x)</a><a href="#section-33">2:高阶函数Combine</a><a href="#section-34">3:实现sharedptr</a></div></details>
+<div class="prose"><h2 id="section-1">01:编程填空：学生信息处理程序</h2><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;sstream&gt;
+#include &lt;cstdlib&gt;
+using namespace std;
+
+class Student {
+private:
+    string name;
+    int age, id;
+    int score[5];
+    double ave;
+public:
+    Student(){
+        name = &quot;&quot;;
+        memset(score, 0, sizeof(score));
+        age = id = ave = 0;
+    }
+    void input(){
+        string str;
+        int tmp = 0, num = 0;
+        getline(cin, str);
+        str += &#x27;,&#x27;;
+        for(int i = 0; i &lt; str.length(); i++)
+            if(str[i] == &#x27;,&#x27;)
+            {
+                if(num == 1)age = tmp;
+                if(num == 2)id = tmp;
+                if(num &gt; 2)score[num - 2] = tmp;
+                tmp = 0;
+                num++;
+            }
+            else
+            {
+                if(num == 0)name += str[i];
+                else tmp = tmp * 10 + str[i] - &#x27;0&#x27;;
+            }
+    }
+    void calculate(){
+        for(int i = 1; i &lt;= 4; i++)
+            ave += score[i];
+        ave /= 4;
+    }
+    void output(){
+        cout &lt;&lt; name &lt;&lt; &#x27;,&#x27; &lt;&lt; age &lt;&lt; &#x27;,&#x27; &lt;&lt; id &lt;&lt; &#x27;,&#x27; &lt;&lt; ave &lt;&lt; endl;
+    }
+};
+
+int main() {
+	Student student;        // 定义类的对象
+	student.input();        // 输入数据
+	student.calculate();    // 计算平均成绩
+	student.output();       // 输出数据
+}</code></pre></details><h2 id="section-2">02:返回什么才好呢</h2><p>this指针</p><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+class A {
+public:
+	int val;
+	A(int x = 123){
+        val = x;
+    }
+    A&amp; GetObj(){
+        return *this;
+    }
+};
+int main()
+{
+	int m,n;
+	A a;
+	cout &lt;&lt; a.val &lt;&lt; endl;
+	while(cin &gt;&gt; m &gt;&gt; n) {
+		a.GetObj() = m;
+		cout &lt;&lt; a.val &lt;&lt; endl;
+		a.GetObj() = A(n);
+		cout &lt;&lt; a.val&lt;&lt; endl;
+	}
+	return 0;
+}</code></pre></details><h2 id="section-3">03:第三周程序填空题2</h2><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+class A {
+public:
+    int val;
+    A(){
+        val = 0;
+    }
+    int&amp; GetObj(){
+        return val;
+    }
+};
+main()  {
+    A a;
+    cout &lt;&lt; a.val &lt;&lt; endl;
+    a.GetObj() = 5;
+    cout &lt;&lt; a.val &lt;&lt; endl;
+}</code></pre></details><h2 id="section-4">05:第四周程序填空题1</h2><details class="code"><summary>展开代码 · 30 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;cstdlib&gt;
+using namespace std;
+class Complex {
+private:
+    double r,i;
+public:
+    void Print() {
+        cout &lt;&lt; r &lt;&lt; &quot;+&quot; &lt;&lt; i &lt;&lt; &quot;i&quot; &lt;&lt; endl;
+    }
+    Complex&amp; operator=(const string&amp; x){
+        bool opt = 0;
+        this-&gt;r = this-&gt;i = 0;
+        for(int i = 0; i &lt; x.length(); i++)
+            if(x[i] == &#x27;+&#x27;)opt = 1;
+            else if(x[i] &gt;= &#x27;0&#x27; &amp;&amp; x[i] &lt;= &#x27;9&#x27;)
+            {
+                if(opt)this-&gt;i = this-&gt;i * 10 + x[i] - &#x27;0&#x27;;
+                else this-&gt;r = this-&gt;r * 10 + x[i] - &#x27;0&#x27;;
+            }
+        return *this;
+    }
+};
+int main() {
+    Complex a;
+    a = &quot;3+4i&quot;; a.Print();
+    a = &quot;5+6i&quot;; a.Print();
+    return 0;
+}</code></pre></details><h2 id="section-5">06:第四周程序填空题3</h2><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
+
+class Array2 {
+private:
+    int *a;
+    int i,j;
+public:
+    Array2(){a = NULL;}
+    Array2(int _i, int _j){
+        i = _i, j = _j;
+        a = new int[i * j];
+    }
+    Array2(Array2 &amp;t){
+        i = t.i;
+        j = t.j;
+        a = new int[i * j];
+        memcpy(a, t.a, sizeof(int) * i * j);
+    }
+    int* operator[](int _i){
+        return a + _i * j;
+    }
+    int operator()(int _i, int _j){
+        return a[_i * j + _j];
+    }
+};
+
+int main() {
+    Array2 a(3,4);
+    int i,j;
+    for(  i = 0;i &lt; 3; ++i )
+        for(  j = 0; j &lt; 4; j ++ )
+            a[i][j] = i * 4 + j;
+    for(  i = 0;i &lt; 3; ++i ) {
+        for(  j = 0; j &lt; 4; j ++ ) {
+            cout &lt;&lt; a(i,j) &lt;&lt; &quot;,&quot;;
+        }
+        cout &lt;&lt; endl;
+    }
+    cout &lt;&lt; &quot;next&quot; &lt;&lt; endl;
+    Array2 b;     b = a;
+    for(  i = 0;i &lt; 3; ++i ) {
+        for(  j = 0; j &lt; 4; j ++ ) {
+            cout &lt;&lt; b[i][j] &lt;&lt; &quot;,&quot;;
+        }
+        cout &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-6">07:第三周程序填空题4</h2><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+class Base {
+public:
+    int k;
+    Base(int n):k(n) { }
+};
+class Big  {
+public:
+    int v; Base b;
+public:
+    Big():b(0){}
+    Big(int x):v(x),b(x){}
+};
+int main()  {
+    Big a1(5);    Big a2 = a1;
+    cout &lt;&lt; a1.v &lt;&lt; &quot;,&quot; &lt;&lt; a1.b.k &lt;&lt; endl;
+    cout &lt;&lt; a2.v &lt;&lt; &quot;,&quot; &lt;&lt; a2.b.k &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-7">08:别叫，这个大整数已经很简化了!</h2><details class="code"><summary>展开代码 · 111 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt; 
+#include &lt;cstring&gt; 
+#include &lt;cstdlib&gt; 
+#include &lt;cstdio&gt; 
+using namespace std;
+const int MAX = 110; 
+class CHugeInt {
+private:
+    int *a, l;
+public:
+    CHugeInt(){
+        a = new int[MAX];
+        l = 1;
+        memset(a, 0, sizeof(int) * MAX);
+    }
+    CHugeInt(const CHugeInt&amp; x){
+        a = new int[MAX];
+        memset(a, 0, sizeof(int) * MAX);
+        l = x.l;
+        for(int i = 1; i &lt;= l; i++)
+            a[i] = x.a[i];
+    }
+    ~CHugeInt(){
+        if(a)delete [] a;
+    }
+    CHugeInt(int n){
+        a = new int[MAX];
+        memset(a, 0, sizeof(int) * MAX);
+        if(!n)l = 1;
+        else l = 0;
+        while(n){
+            a[++l] = n % 10;
+            n /= 10;
+        }
+    }
+    CHugeInt(char *c){
+        a = new int[MAX];
+        memset(a, 0, sizeof(int) * MAX);
+        l = strlen(c);
+        for(int i = l - 1; i &gt;= 0; i--)
+            a[l - i] = c[i] - &#x27;0&#x27;;        
+    }
+    int&amp; operator[](int x){
+        return a[x];
+    }
+    CHugeInt&amp; operator =(const CHugeInt&amp; x){
+        a = new int[MAX];
+        memset(a,0,sizeof(*a));
+        l = x.l;
+        for(int i = 1; i &lt;= l; i++)
+            a[i] = x.a[i];
+        return *this;
+    }
+    friend CHugeInt operator +(CHugeInt a, CHugeInt b){
+        CHugeInt c;
+        c.l = max(a.l, b.l);
+        for(int i = 1; i &lt;= c.l; i++)
+            c[i] = a[i] + b[i];
+        for(int i = 1; i &lt;= c.l; i++)
+            if(c[i] &gt;= 10)
+            {
+                if(i == c.l)c.l++;
+                c[i + 1] += c[i] / 10;
+                c[i] %= 10;
+            }
+        return c;
+    }
+    friend ostream&amp; operator &lt;&lt; (ostream&amp; os, CHugeInt x){
+        for(int i = x.l; i &gt;= 1; i--)
+            os &lt;&lt; x.a[i];
+        return os;
+    }
+    friend CHugeInt operator +(CHugeInt a, int b){    
+        return a + CHugeInt(b);
+    }
+    friend CHugeInt operator +(int a, CHugeInt b){
+        return CHugeInt(a) + b;
+    }
+    CHugeInt operator +=(int x){
+        *this = *this + CHugeInt(x);
+        return *this;
+    }
+    CHugeInt operator ++(){
+        *this = *this + CHugeInt(1);
+        return *this;
+    }
+    CHugeInt operator ++(int){
+        CHugeInt tmp = *this;
+        *this = CHugeInt(1) + *this;
+        return tmp;
+    }
+};
+int  main() 
+{ 
+	char s[210];
+	int n;
+
+	while (cin &gt;&gt; s &gt;&gt; n) {
+		CHugeInt a(s);
+		CHugeInt b(n);
+
+		cout &lt;&lt; a + b &lt;&lt; endl;
+		cout &lt;&lt; n + a &lt;&lt; endl;
+		cout &lt;&lt; a + n &lt;&lt; endl;
+		b += n;
+		cout  &lt;&lt; ++ b &lt;&lt; endl;
+		cout &lt;&lt; b++ &lt;&lt; endl;
+		cout &lt;&lt; b &lt;&lt; endl;
+	}
+	return 0;
+}</code></pre></details><h2 id="section-8">02:自己编写排序函数mysort</h2><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+struct A {
+	int nouse;
+        int n;
+    
+	A(int i):n(i) { };
+	A() { }
+};
+int mysort(void * a,int n,int w,
+	int (* compare)(const void * e1,const void * e2)) {
+    for(int i = 0; i &lt; n; i++)
+        for(int j = 0; j &lt; n - 1; j++)
+        {
+            char *t = (char*)a;
+            t += j * w;
+            if(compare(t, t + w) &gt; 0)
+            {
+                for(int k = 0; k &lt; w; k++)
+                    swap(*(t + k), *(t + w + k));
+            }
+        }
+}
+
+int MyCompare1( const void * e1,const void * e2) 
+{
+	int * p1 = (int * ) e1;
+	int * p2 = (int * ) e2;
+	return * p1 - * p2;
+}
+int MyCompare2( const void * e1,const void * e2) 
+{
+	int * p1 = (int * ) e1;
+	int * p2 = (int * ) e2;
+	return (* p1 %10) - (* p2 % 10);
+}
+int MyCompare3( const void * e1,const void * e2) 
+{
+	A * p1 = (A*) e1;
+	A * p2 = (A*) e2;
+	return p1-&gt;n - p2-&gt;n;
+}
+int a[20];
+A b[20];
+int main ()
+{	
+	int n;
+	while(cin &gt;&gt; n) {
+		for(int i = 0;i &lt; n; ++i) {
+			cin &gt;&gt; a[i];
+			b[i] = a[i];
+		}
+		mysort(a,n,sizeof(int),MyCompare1);
+		for(int i = 0;i &lt; n; ++i) 
+			cout &lt;&lt; a[i] &lt;&lt; &quot;,&quot; ;
+		cout &lt;&lt; endl;
+		mysort(a,n,sizeof(int),MyCompare2);
+		for(int i = 0;i &lt; n; ++i) 
+			cout &lt;&lt; a[i] &lt;&lt; &quot;,&quot; ;
+		cout &lt;&lt; endl;
+		mysort(b,n,sizeof(A),MyCompare3);
+		for(int i = 0;i &lt; n; ++i) 
+			cout &lt;&lt; b[i].n &lt;&lt; &quot;,&quot; ;
+		cout &lt;&lt; endl;
+	}
+	return 0;
+}</code></pre></details><h2 id="section-9">03:看上去像多态</h2><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+class B { 
+	private: 
+		int nBVal; 
+	public: 
+		void Print() 
+		{ cout &lt;&lt; &quot;nBVal=&quot;&lt;&lt; nBVal &lt;&lt; endl; } 
+		void Fun() 
+		{cout &lt;&lt; &quot;B::Fun&quot; &lt;&lt; endl; } 
+		B ( int n ) { nBVal = n;} 
+};
+class D : public B{
+private:
+    int nDVal;
+public:
+    D(int n):B(3 * n){
+        nDVal = n;
+    }
+    void Fun(){
+        cout &lt;&lt; &quot;D::Fun&quot; &lt;&lt; endl; } 
+    void Print(){
+        B::Print();
+        cout &lt;&lt; &quot;nDVal=&quot; &lt;&lt; nDVal &lt;&lt; endl; } 
+};
+int main() { 
+	B * pb; D * pd; 
+	D d(4); d.Fun(); 
+	pb = new B(2); pd = new D(8); 
+	pb -&gt; Fun(); pd-&gt;Fun(); 
+	pb-&gt;Print (); pd-&gt;Print (); 
+	pb = &amp; d; pb-&gt;Fun(); 
+	pb-&gt;Print(); 
+	return 0;
+}</code></pre></details><h2 id="section-10">04:Fun和Do</h2><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt; 
+using namespace std;
+class A { 
+	private: 
+	int nVal; 
+	public: 
+	void Fun() 
+	{ cout &lt;&lt; &quot;A::Fun&quot; &lt;&lt; endl; }; 
+	void Do() 
+	{ cout &lt;&lt; &quot;A::Do&quot; &lt;&lt; endl; } 
+}; 
+class B:public A { 
+	public: 
+	virtual void Do() 
+	{ cout &lt;&lt; &quot;B::Do&quot; &lt;&lt; endl;} 
+}; 
+class C:public B { 
+	public: 
+	void Do( ) 
+	{ cout &lt;&lt;&quot;C::Do&quot;&lt;&lt;endl; } 
+	void Fun() 
+	{ cout &lt;&lt; &quot;C::Fun&quot; &lt;&lt; endl; } 
+}; 
+void Call(
+class B&amp; p
+) { 
+	p.Fun(); p.Do(); 
+} 
+int main() { 
+	C c; 
+	Call( c); 
+	return 0;
+}</code></pre></details><h2 id="section-11">05:这是什么鬼delete</h2><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt; 
+using namespace std;
+class A 
+{ 
+public:
+	A() { }
+    virtual ~A() {
+        cout &lt;&lt; &quot;destructor A&quot; &lt;&lt; endl;
+    } 
+}; 
+class B:public A { 
+	public: 
+	~B() { cout &lt;&lt; &quot;destructor B&quot; &lt;&lt; endl; } 
+}; 
+int main() 
+{ 
+	A * pa; 
+	pa = new B; 
+	delete pa; 
+	return 0;
+}</code></pre></details><h2 id="section-12">06:怎么又是Fun和Do</h2><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+class A {
+	private:
+	int nVal;
+	public:
+	void Fun()
+	{ cout &lt;&lt; &quot;A::Fun&quot; &lt;&lt; endl; };
+	virtual void Do()
+	{ cout &lt;&lt; &quot;A::Do&quot; &lt;&lt; endl; }
+};
+class B:public A {
+	public:
+	virtual void Do()
+	{ cout &lt;&lt; &quot;B::Do&quot; &lt;&lt; endl;}
+};
+class C:public B {
+	public:
+	void Do( )
+	{ cout &lt;&lt;&quot;C::Do&quot;&lt;&lt;endl; }
+	void Fun()
+	{ cout &lt;&lt; &quot;C::Fun&quot; &lt;&lt; endl; }
+};
+void Call(
+A* p
+) {
+	p-&gt;Fun(); p-&gt;Do();
+}
+int main() {
+	Call( new A());
+	Call( new C());
+	return 0;
+}</code></pre></details><h2 id="section-13">07:全面的MyString</h2><details class="code"><summary>展开代码 · 133 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int strlen(const char * s) 
+{	int i = 0;
+	for(; s[i]; ++i);
+	return i;
+}
+void strcpy(char * d,const char * s)
+{
+	int i = 0;
+	for( i = 0; s[i]; ++i)
+		d[i] = s[i];
+	d[i] = 0;
+		
+}
+int strcmp(const char * s1,const char * s2)
+{
+	for(int i = 0; s1[i] &amp;&amp; s2[i] ; ++i) {
+		if( s1[i] &lt; s2[i] )
+			return -1;
+		else if( s1[i] &gt; s2[i])
+			return 1;
+	}
+	return 0;
+}
+void strcat(char * d,const char * s)
+{
+	int len = strlen(d);
+	strcpy(d+len,s);
+}
+class MyString
+{
+private:
+    char *p;
+public:
+    MyString(const char * s) {
+        p = new char[strlen(s) + 1];
+        strcpy(p, s);
+	}
+	~MyString() { if(p) delete [] p; }
+    MyString(const MyString&amp; a) {
+        p = new char[strlen(a.p) + 1];
+        strcpy(p, a.p);
+    }
+    MyString(){
+        p = new char[1];
+    }
+    char&amp; operator[](int x){
+        return p[x];
+    }
+    friend bool operator &lt;(MyString a, MyString b){
+        return (-1 == strcmp(a.p, b.p));
+    }
+    friend bool operator ==(MyString a, MyString b){
+        return (!strcmp(a.p, b.p));
+    }
+    friend bool operator &gt;(MyString a, MyString b){
+        return (1 == strcmp(a.p, b.p));
+    }
+    friend ostream &amp; operator &lt;&lt;(ostream &amp; os, MyString &amp; x){
+        int l = strlen(x.p);
+        for(int i = 0; i &lt; l; i++)
+            os &lt;&lt; x[i];
+        return os;
+    }
+    friend MyString operator +(MyString a, MyString b){
+        char *tmp = new char[strlen(a.p) + strlen(b.p) + 1];
+        strcpy(tmp, a.p);
+        strcat(tmp, b.p);
+        return MyString(tmp);
+    }
+    MyString operator +=(const char * c){
+        *this = *this + MyString(c);
+        return *this;
+    }
+    char* operator ()(int x, int y){
+        char *tmp = new char[y];
+        for(int i = 0; i &lt; y; i++)
+            tmp[i] = p[x + i];
+        return tmp;
+    }
+    MyString &amp; operator=(const MyString &amp;x){
+        p = new char[strlen(x.p) + 1];
+        strcpy(p, x.p);
+        return *this;
+    }
+};
+
+
+int CompareString( const void * e1, const void * e2)
+{
+	MyString * s1 = (MyString * ) e1;
+	MyString * s2 = (MyString * ) e2;
+	if( * s1 &lt; *s2 )
+	return -1;
+	else if( *s1 == *s2)
+	return 0;
+	else if( *s1 &gt; *s2 )
+	return 1;
+}
+int main()
+{
+	MyString s1(&quot;abcd-&quot;),s2,s3(&quot;efgh-&quot;),s4(s1);
+	MyString SArray[4] = {&quot;big&quot;,&quot;me&quot;,&quot;about&quot;,&quot;take&quot;};
+	cout &lt;&lt; &quot;1. &quot; &lt;&lt; s1 &lt;&lt; s2 &lt;&lt; s3&lt;&lt; s4&lt;&lt; endl;
+	s4 = s3;
+	s3 = s1 + s3;
+	cout &lt;&lt; &quot;2. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	cout &lt;&lt; &quot;3. &quot; &lt;&lt; s2 &lt;&lt; endl;
+	cout &lt;&lt; &quot;4. &quot; &lt;&lt; s3 &lt;&lt; endl;
+	cout &lt;&lt; &quot;5. &quot; &lt;&lt; s4 &lt;&lt; endl;
+	cout &lt;&lt; &quot;6. &quot; &lt;&lt; s1[2] &lt;&lt; endl;
+	s2 = s1;
+	s1 = &quot;ijkl-&quot;;
+	s1[2] = &#x27;A&#x27; ;
+	cout &lt;&lt; &quot;7. &quot; &lt;&lt; s2 &lt;&lt; endl;
+	cout &lt;&lt; &quot;8. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	s1 += &quot;mnop&quot;;
+	cout &lt;&lt; &quot;9. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	s4 = &quot;qrst-&quot; + s2;
+	cout &lt;&lt; &quot;10. &quot; &lt;&lt; s4 &lt;&lt; endl;
+	s1 = s2 + s4 + &quot; uvw &quot; + &quot;xyz&quot;;
+	cout &lt;&lt; &quot;11. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	qsort(SArray,4,sizeof(MyString),CompareString);
+	for( int i = 0;i &lt; 4;i ++ )
+	cout &lt;&lt; SArray[i] &lt;&lt; endl;
+	//s1的从下标0开始长度为4的子串
+	cout &lt;&lt; s1(0,4) &lt;&lt; endl;
+	//s1的从下标5开始长度为10的子串
+	cout &lt;&lt; s1(5,10) &lt;&lt; endl;
+	return 0;
+}</code></pre></details><h2 id="section-14">08:继承自string的MyString</h2><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+class MyString:public string
+{
+public:
+    MyString(){}
+    MyString(const char* x):string(x){}
+    MyString operator +(MyString x){
+        string str = (*this) + string(x);
+        return MyString(str.c_str());
+    }
+    MyString operator +(const char* x){
+        string str = (*this);
+        str += x;
+        return MyString(str.c_str());
+    }
+    friend MyString operator +(const char* a, const MyString b){
+        MyString str;
+        str += a + string(b);
+        return str; 
+    }
+    string operator()(int a, int b){
+        string str = &quot;&quot;;
+        for(int i = 0; i &lt; b; i++)
+            str += (*this)[a + i];
+        return str;
+    }
+};
+
+
+int main()
+{
+	MyString s1(&quot;abcd-&quot;),s2,s3(&quot;efgh-&quot;),s4(s1);
+	MyString SArray[4] = {&quot;big&quot;,&quot;me&quot;,&quot;about&quot;,&quot;take&quot;};
+	cout &lt;&lt; &quot;1. &quot; &lt;&lt; s1 &lt;&lt; s2 &lt;&lt; s3&lt;&lt; s4&lt;&lt; endl;
+	s4 = s3;
+	s3 = s1 + s3;
+	cout &lt;&lt; &quot;2. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	cout &lt;&lt; &quot;3. &quot; &lt;&lt; s2 &lt;&lt; endl;
+	cout &lt;&lt; &quot;4. &quot; &lt;&lt; s3 &lt;&lt; endl;
+	cout &lt;&lt; &quot;5. &quot; &lt;&lt; s4 &lt;&lt; endl;
+	cout &lt;&lt; &quot;6. &quot; &lt;&lt; s1[2] &lt;&lt; endl;
+	s2 = s1;
+	s1 = &quot;ijkl-&quot;;
+	s1[2] = &#x27;A&#x27; ;
+	cout &lt;&lt; &quot;7. &quot; &lt;&lt; s2 &lt;&lt; endl;
+	cout &lt;&lt; &quot;8. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	s1 += &quot;mnop&quot;;
+	cout &lt;&lt; &quot;9. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	s4 = &quot;qrst-&quot; + s2;
+	cout &lt;&lt; &quot;10. &quot; &lt;&lt; s4 &lt;&lt; endl;
+	s1 = s2 + s4 + &quot; uvw &quot; + &quot;xyz&quot;;
+	cout &lt;&lt; &quot;11. &quot; &lt;&lt; s1 &lt;&lt; endl;
+        sort(SArray,SArray+4);
+	for( int i = 0;i &lt; 4;i ++ )
+	cout &lt;&lt; SArray[i] &lt;&lt; endl;
+	//s1的从下标0开始长度为4的子串
+	cout &lt;&lt; s1(0,4) &lt;&lt; endl;
+	//s1的从下标5开始长度为10的子串
+	cout &lt;&lt; s1(5,10) &lt;&lt; endl;
+	return 0;
+}</code></pre></details><h2 id="section-15">09:惊呆！Point竟然能这样输入输出</h2><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt; 
+using namespace std;
+class Point { 
+	private: 
+		int x; 
+		int y; 
+	public: 
+		Point() { };
+friend istream&amp; operator &gt;&gt;(istream&amp; is, Point&amp; p){
+        cin &gt;&gt; p.x &gt;&gt; p.y;
+        return is;
+    }
+    friend ostream&amp; operator &lt;&lt;(ostream&amp; os, Point&amp; p){
+        cout &lt;&lt; p.x &lt;&lt; &#x27;,&#x27; &lt;&lt; p.y;
+        return os;
+    }
+}; 
+int main() 
+{ 
+ 	Point p;
+ 	while(cin &gt;&gt; p) {
+ 		cout &lt;&lt; p &lt;&lt; endl;
+	 }
+	return 0;
+}</code></pre></details><h2 id="section-16">10:Big &amp; Base 封闭类问题</h2><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+class Base {
+public:
+	int k;
+	Base(int n):k(n) { }
+};
+class Big
+{
+public:
+	int v;
+	Base b;
+Big(int n):v(n),b(Base(n)){}
+};
+int main()
+{
+	int n;
+	while(cin &gt;&gt;n) {
+		Big a1(n);
+		Big a2 = a1;
+		cout &lt;&lt; a1.v &lt;&lt; &quot;,&quot; &lt;&lt; a1.b.k &lt;&lt; endl;
+		cout &lt;&lt; a2.v &lt;&lt; &quot;,&quot; &lt;&lt; a2.b.k &lt;&lt; endl;
+	}
+}</code></pre></details><h2 id="section-17">11:看上去好坑的运算符重载</h2><details class="code"><summary>展开代码 · 30 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt; 
+using namespace std;
+class MyInt 
+{ 
+	int nVal; 
+	public: 
+	MyInt( int n) { nVal = n ;}
+MyInt&amp; operator-(int x){
+        nVal-=x;
+        return *this;
+    }
+    friend int Inc(MyInt x){
+        return x.nVal + 1;
+    }
+}; 
+int Inc(int n) {
+	return n + 1;
+}
+int main () { 
+	int n;
+	while(cin &gt;&gt;n) {
+		MyInt objInt(n); 
+		objInt-2-1-3; 
+		cout &lt;&lt; Inc(objInt);
+		cout &lt;&lt;&quot;,&quot;; 
+		objInt-2-1; 
+		cout &lt;&lt; Inc(objInt) &lt;&lt; endl;
+	}
+	return 0;
+}</code></pre></details><h2 id="section-18">12:为啥 while(cin &gt;&gt; n) 能成立？</h2><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+class MyCin
+{
+private:
+    bool flag;
+public:
+    MyCin(){
+        flag = 1;
+    }
+    MyCin&amp; operator &gt;&gt; (int&amp; p){
+        p = -1;
+        if(flag)cin &gt;&gt; p;
+        if(p == -1)flag = 0;
+        return (*this);
+    }
+    operator bool(){
+        return flag;
+    }
+};
+int main()
+{
+    MyCin m;
+    int n1,n2;
+    while( m &gt;&gt; n1 &gt;&gt; n2) 
+        cout  &lt;&lt; n1 &lt;&lt; &quot; &quot; &lt;&lt; n2 &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-19">13:这个模板并不难</h2><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;cstring&gt;
+using namespace std;
+template &lt;class T&gt;  
+class myclass {
+    int size;
+    T *p;
+public:
+    myclass(T *c, int size_){
+        p = new T[size_];
+        size = size_;
+        for(int i = 0; i &lt; size_; i++)
+            p[i] = c[i];
+    }
+~myclass( ) {
+		delete [] p;
+	}
+	void Show()
+	{
+		for( int i = 0;i &lt; size;i ++ ) {
+			cout &lt;&lt; p[i] &lt;&lt; &quot;,&quot;;
+		}
+		cout &lt;&lt; endl;
+	}
+};
+int a[100];
+int main() {
+	char line[100];
+	while( cin &gt;&gt; line ) {
+		myclass&lt;char&gt; obj(line,strlen(line));;
+		obj.Show();
+		int n;
+		cin &gt;&gt; n;
+		for(int i = 0;i &lt; n; ++i)
+			cin &gt;&gt; a[i];
+		myclass&lt;int&gt; obj2(a,n);
+		obj2.Show();
+	}
+	return 0;
+}</code></pre></details><h2 id="section-20">14:排序，又见排序!</h2><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+bool Greater2(int n1,int n2) 
+{
+	return n1 &gt; n2;
+}
+bool Greater1(int n1,int n2) 
+{
+	return n1 &lt; n2;
+}
+bool Greater3(double d1,double d2)
+{
+	return d1 &lt; d2;
+}
+
+template &lt;class T1,class T2&gt;
+void mysort(
+T1 l, T1 r, T2 cmp){
+    for(T1 i = l; i != r; i++)
+        for(T1 j = i + 1; j != r; j++)
+            if(cmp(*j, *i))swap(*i, *j);
+}
+#define NUM 5
+int main()
+{
+    int an[NUM] = { 8,123,11,10,4 };
+    mysort(an,an+NUM,Greater1); //从小到大排序 
+    for( int i = 0;i &lt; NUM; i ++ )
+       cout &lt;&lt; an[i] &lt;&lt; &quot;,&quot;;
+    mysort(an,an+NUM,Greater2); //从大到小排序 
+    cout &lt;&lt; endl;
+    for( int i = 0;i &lt; NUM; i ++ )
+        cout &lt;&lt; an[i] &lt;&lt; &quot;,&quot;; 
+    cout &lt;&lt; endl;
+    double d[6] = { 1.4,1.8,3.2,1.2,3.1,2.1};
+    mysort(d+1,d+5,Greater3); //将数组从下标1到下标4从小到大排序 
+    for( int i = 0;i &lt; 6; i ++ )
+         cout &lt;&lt; d[i] &lt;&lt; &quot;,&quot;; 
+	return 0;
+}</code></pre></details><h2 id="section-21">15:哭死！三维数组类模板增强版!</h2><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;iomanip&gt; 
+#include &lt;cstring&gt;
+using namespace std;
+template &lt;class T&gt;
+class CArray3D
+{
+    class CArray2D{
+    private:
+        int i, j;
+        T* a;  
+    public:
+        void ini(int _i, int _j){
+            i = _i; j = _j;
+            a = new T[i * j];
+        }
+        ~CArray2D(){
+            delete [] a;
+        }        
+        T* operator[](int _i){
+            return a + _i * j;
+        }
+        operator T*(){
+            return this-&gt;a;
+        }
+        void print(int id){
+            cout &lt;&lt; &quot;layer &quot; &lt;&lt; id &lt;&lt; &quot;:&quot; &lt;&lt; endl;
+            for(int x = 0; x &lt; i; x++)
+            {
+                for(int y = 0; y &lt; j; y++)
+                    cout &lt;&lt; (*this)[x][y] &lt;&lt; &#x27;,&#x27;;
+                cout&lt;&lt;endl;
+            }
+        }
+    };
+    int k;
+    CArray2D* a;
+public:
+    CArray3D(){}
+    ~CArray3D(){
+        delete [] a;
+    }
+    CArray3D(int _k, int _i, int _j):k(_k){
+        a = new CArray2D[k];
+        for(int i = 0; i &lt; k; i++)
+            a[i].ini(_i, _j);
+    }
+    CArray2D&amp; operator[](int _k) {
+        return a[_k];
+    }
+    void PrintAll(){
+        for(int i = 0; i &lt; k; i++)
+            (*this)[i].print(i);
+    }
+};
+
+int main()
+{
+	CArray3D&lt;int&gt; a(3,4,5);
+	int No = 0;
+	for( int i = 0; i &lt; 3; ++ i )
+		for( int j = 0; j &lt; 4; ++j )
+			for( int k = 0; k &lt; 5; ++k )
+				a[i][j][k] = No ++;
+	a.PrintAll();
+	memset(a[1],-1 ,20*sizeof(int));
+	a.PrintAll();
+	memset(a[1][1],0 ,5*sizeof(int));	
+	a.PrintAll();
+	CArray3D&lt;double&gt; b(3,2,2);
+	for( int i = 0; i &lt; 3; ++ i )
+		for( int j = 0; j &lt; 2; ++j )
+			for( int k = 0; k &lt; 2; ++k )
+				b[i][j][k] = 10.0/(i+j+k+1);
+	b.PrintAll(); 
+	return 0;
+}</code></pre></details><h2 id="section-22">16:山寨版istream_iterator</h2><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+using namespace std;
+template &lt;class T&gt;
+class CMyistream_iterator
+{
+private:
+    istream&amp; ist;
+    T now;
+public:
+    CMyistream_iterator(){}
+    CMyistream_iterator(istream &amp;ist_):ist(ist_){
+        cin &gt;&gt; now;
+    }
+    T operator*(){
+        return now;
+    }
+    void operator ++(int){
+        cin &gt;&gt; now;
+    }
+};
+
+
+
+int main()  
+{ 
+	int t;
+	cin &gt;&gt; t;
+	while( t -- ) {
+		 CMyistream_iterator&lt;int&gt; inputInt(cin);
+		 int n1,n2,n3;
+		 n1 = * inputInt; //读入 n1
+		 int tmp = * inputInt;
+		 cout &lt;&lt; tmp &lt;&lt; endl;
+		 inputInt ++;   
+		 n2 = * inputInt; //读入 n2
+		 inputInt ++;
+		 n3 = * inputInt; //读入 n3
+		 cout &lt;&lt; n1 &lt;&lt; &quot; &quot; &lt;&lt; n2&lt;&lt; &quot; &quot; &lt;&lt; n3 &lt;&lt; &quot; &quot;;
+		 CMyistream_iterator&lt;string&gt; inputStr(cin);
+		 string s1,s2;
+		 s1 = * inputStr;
+		 inputStr ++;
+		 s2 = * inputStr;
+		 cout &lt;&lt; s1 &lt;&lt; &quot; &quot; &lt;&lt; s2 &lt;&lt; endl;
+	}
+	 return 0;  
+}</code></pre></details><h2 id="section-23">01:简单的PrintArray</h2><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+template &lt;class T&gt;
+void PrintArray(
+T a, T b)
+{
+    for(T i = a; i != b; i++)
+        cout &lt;&lt; *i &lt;&lt; &#x27;,&#x27;;
+    cout &lt;&lt; endl;
+}
+int main() {
+	string array[4] = { &quot;Tom&quot;,&quot;Jack&quot;,&quot;Mary&quot;,&quot;John&quot;};
+	PrintArray(array,array+4);
+	int a[4] = { 1, 2, 3, 4};
+	PrintArray(a,a+4);
+	return 0;
+}</code></pre></details><h2 id="section-24">02:简单的SumArray</h2><details class="code"><summary>展开代码 · 19 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+template &lt;class T&gt;
+T SumArray(
+T* a, T* b)
+{
+    T sum = *a;
+    for(T* i = a + 1; i != b; i++)
+        sum = sum + *i;
+    return sum;
+}
+int main() {
+	string array[4] = { &quot;Tom&quot;,&quot;Jack&quot;,&quot;Mary&quot;,&quot;John&quot;};
+	cout &lt;&lt; SumArray(array,array+4) &lt;&lt; endl;
+	int a[4] = { 1, 2, 3, 4};  //提示：1+2+3+4 = 10
+	cout &lt;&lt; SumArray(a,a+4) &lt;&lt; endl;
+	return 0;
+}</code></pre></details><h2 id="section-25">03:简单的foreach</h2><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+template &lt;class T1, class T2&gt;
+void MyForeach(T1 l, T1 r, T2 f)
+{
+    for(T1 i = l; i != r; i++)
+        f(*i);
+}
+void Print(string s)
+{
+	cout &lt;&lt; s;
+}
+void Inc(int &amp; n)
+{
+	++ n;
+}
+string array[100];
+int a[100];
+int main() {
+	int m,n;
+	while(cin &gt;&gt; m &gt;&gt; n) {
+		for(int i = 0;i &lt; m; ++i)
+			cin &gt;&gt; array[i];
+		for(int j = 0; j &lt; n; ++j)
+			cin &gt;&gt; a[j];
+		MyForeach(array,array+m,Print);		 
+		cout &lt;&lt; endl;
+		MyForeach(a,a+n,Inc);		 
+		for(int i = 0;i &lt; n; ++i)
+			cout &lt;&lt; a[i] &lt;&lt; &quot;,&quot;;
+		cout &lt;&lt; endl;
+	}
+	return 0;
+}</code></pre></details><h2 id="section-26">04:简单的Filter</h2><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+using namespace std;
+template &lt;class T1, class T2&gt;
+T1 Filter(T1 l, T1 r, T1 con, T2 f)
+{// 返回尾指针
+    for(T1 i = l; i != r; i++)
+        if(f(*i))
+        {
+            *con = *i;
+            con++;
+        }
+    return con;
+}
+bool LargerThan2(int n)
+{
+	return n &gt; 2;
+}
+bool LongerThan3(string s) 
+{
+	return s.length() &gt; 3;
+}
+
+string as1[5] = {&quot;Tom&quot;,&quot;Mike&quot;,&quot;Jack&quot;,&quot;Ted&quot;,&quot;Lucy&quot;};
+string as2[5];
+int  a1[5] = { 1,2,3,4,5};
+int a2[5];
+int main() {
+	string * p = Filter(as1,as1+5,as2,LongerThan3);
+	for(int i = 0;i &lt; p - as2; ++i)
+		cout &lt;&lt; as2[i];
+	cout &lt;&lt; endl; 
+	int * p2 = Filter(a1,a1+5,a2,LargerThan2);
+	for(int i = 0;i &lt; p2-a2; ++i)
+		cout &lt;&lt; a2[i] &lt;&lt; &quot;,&quot;;
+	return 0;
+}</code></pre></details><h2 id="section-27">05:goodcopy</h2><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+
+
+template &lt;class T&gt;
+struct GoodCopy {
+void operator()(T* l, T* r, T* st){
+        T* p = new T[r - l + 2];
+        for(T* i = l; i != r; i++)
+            p[i - l] = *i;
+        for(int i = 0; i &lt;= r - l + 1; i++)
+            *(st + i) = p[i];
+        delete [] p;
+    }
+};
+
+int a[200];
+int b[200];
+string c[200];
+string d[200];
+
+template &lt;class T&gt;
+void Print(T s,T e) {
+	for(; s != e; ++s)
+		cout &lt;&lt; * s &lt;&lt; &quot;,&quot;;
+	cout &lt;&lt; endl;
+}
+
+int main()
+{
+	int t;
+	cin &gt;&gt; t;
+	while( t -- ) {
+		int m ;
+		cin &gt;&gt; m;
+		for(int i = 0;i &lt; m; ++i)
+			cin &gt;&gt; a[i];
+		GoodCopy&lt;int&gt;()(a,a+m,b);
+		Print(b,b+m);
+		GoodCopy&lt;int&gt;()(a,a+m,a+m/2);
+		Print(a+m/2,a+m/2 + m);
+
+		for(int i = 0;i &lt; m; ++i)
+			cin &gt;&gt; c[i];
+		GoodCopy&lt;string&gt;()(c,c+m,d);
+		Print(c,c+m);
+		GoodCopy&lt;string&gt;()(c,c+m,c+m/2);
+		Print(c+m/2,c+m/2 + m);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-28">06:你真的搞清楚为啥 while(cin &gt;&gt; n) 能成立了吗？</h2><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+class MyCin
+{
+private:
+    bool flag;
+public:
+    MyCin(){
+        flag = 1;
+    }
+    MyCin&amp; operator &gt;&gt; (int&amp; p){
+        if(flag)scanf(&quot;%d&quot;, &amp;p);
+        if(p == -1)flag = 0;
+        return (*this);
+    }
+    operator bool(){
+        return flag;
+    }
+};
+int main()
+{
+    MyCin m;
+    int n1,n2;
+    while( m &gt;&gt; n1 &gt;&gt; n2) 
+        cout  &lt;&lt; n1 &lt;&lt; &quot; &quot; &lt;&lt; n2 &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-29">07:按距离排序</h2><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cmath&gt;
+#include &lt;algorithm&gt;
+#include &lt;string&gt;
+using namespace std;
+template &lt;class T1,class T2&gt;
+struct Closer {
+private:
+    T1 bas;
+    T2 f;
+public:
+    Closer(){}
+    Closer(T1 bas_, T2 f_):bas(bas_),f(f_){}
+    bool operator()(const T1 &amp;a, const T1 &amp;b){
+        if(f(a, bas) == f(b, bas))
+            return a &lt; b;
+        else return f(a, bas) &lt; f(b, bas);
+    }
+};
+
+int Distance1(int n1,int n2) {
+	return abs(n1-n2);
+}
+int Distance2(const string &amp; s1, const string &amp; s2)
+{
+	return abs((int)s1.length()- (int) s2.length());
+}
+int a[10] = { 0,3,1,4,7,9,20,8,10,15};
+string b[6] = {&quot;American&quot;,&quot;Jack&quot;,&quot;To&quot;,&quot;Peking&quot;,&quot;abcdefghijklmnop&quot;,&quot;123456789&quot;};
+int main()
+{
+	int n;string s;
+	while( cin &gt;&gt; n &gt;&gt; s ) {
+		sort(a,a+10,Closer&lt;int ,int (*)(int ,int)&gt; (n,Distance1));
+		for(int i = 0;i &lt; 10; ++i)
+			cout &lt;&lt; a[i] &lt;&lt; &quot;,&quot; ;
+		cout &lt;&lt; endl;
+		sort(b,b+6,Closer&lt;string,int (*)(const string &amp;,const string &amp;  )&gt; (s,Distance2)); 
+		for(int i = 0;i &lt; 6; ++i)
+			cout &lt;&lt; b[i] &lt;&lt; &quot;,&quot; ;
+		cout &lt;&lt; endl;
+	}
+	return 0;
+}</code></pre></details><h2 id="section-30">08:自己实现bitset</h2><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+using namespace std;
+template &lt;int bitNum&gt;
+struct MyBitset 
+{
+	char a[bitNum/8+1];
+	MyBitset() { memset(a,0,sizeof(a));};
+	void Set(int i,int v) {
+		char &amp; c = a[i/8];
+		int bp = i % 8;
+		if( v ) 
+			c |= (1 &lt;&lt; bp);
+		else 
+			c &amp;= ~(1 &lt;&lt; bp);
+	}
+    class A{
+    public:
+        const int x;
+        char* a;
+        A(int _x, char *_a):x(_x), a(_a){}
+        A&amp; operator=(int v){
+            if(v)a[x / 8] |= (1 &lt;&lt; (x % 8));
+            else a[x / 8] &amp;= ~(1 &lt;&lt; (x % 8));
+            return *this;
+        }
+        operator bool(){
+            return 1 &amp; (a[x / 8] &gt;&gt; (x % 8));
+        }
+        A&amp; operator=(A&amp; p){
+            *this = bool(p);
+            return *this;
+        }
+    };
+    A operator[](int x){
+        return A(x, a);
+    }
+void Print() {
+		for(int i = 0;i &lt; bitNum; ++i) 
+			cout &lt;&lt; (*this) [i];
+		cout &lt;&lt; endl;
+	}
+
+};
+
+int main()
+{
+	int n;
+	int i,j,k,v;
+	while( cin &gt;&gt;  n) {
+		MyBitset&lt;20&gt; bs;
+		for(int i = 0;i &lt; n; ++i) {
+			int t;
+			cin &gt;&gt; t;
+			bs.Set(t,1);
+		}
+		bs.Print();
+		cin &gt;&gt; i &gt;&gt; j &gt;&gt; k &gt;&gt; v;
+		bs[k] = v;
+		bs[i] = bs[j] = bs[k];
+		bs.Print();
+		cin &gt;&gt; i &gt;&gt; j &gt;&gt; k &gt;&gt; v;
+		bs[k] = v;
+		(bs[i] = bs[j]) = bs[k];
+		bs.Print();
+	}
+	return 0;
+}</code></pre></details><h2 id="section-31">09:很难蒙混过关的CArray3d三维数组模板类</h2><details class="code"><summary>展开代码 · 101 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;iomanip&gt; 
+#include &lt;cstring&gt;
+using namespace std;
+template &lt;class T&gt;
+class CArray3D
+{
+  class CArray2D{
+    private:
+        int i, j;
+        T* a;  
+    public:
+        CArray2D(){}
+        void ini(int _i, int _j){
+            i = _i; j = _j;
+            a = new T[i * j];
+        }
+        ~CArray2D(){
+            delete [] a;
+        }        
+        T* operator[](int _i){
+            return a + _i * j;
+        }
+        operator T*(){
+            return this-&gt;a;
+        }
+    };
+private:
+    CArray2D* a;
+public:
+    CArray3D(){}
+    ~CArray3D(){
+        delete [] a;
+    }
+    CArray3D(int _k, int _i, int _j){
+        a = new CArray2D[_k];
+        for(int i = 0; i &lt; _k; i++)
+            a[i].ini(_i, _j);
+    }
+    CArray2D&amp; operator[](int _k) {
+        return a[_k];
+    }
+};
+
+CArray3D&lt;int&gt; a(3,4,5);
+CArray3D&lt;double&gt; b(3,2,2);
+void PrintA()
+{
+	for(int i = 0;i &lt; 3; ++i) {
+		cout &lt;&lt; &quot;layer &quot; &lt;&lt; i &lt;&lt; &quot;:&quot; &lt;&lt; endl;
+		for(int j = 0; j &lt; 4; ++j) {
+			for(int k = 0; k &lt; 5; ++k) 
+				cout &lt;&lt; a[i][j][k] &lt;&lt; &quot;,&quot; ;
+			cout &lt;&lt; endl;
+		}
+	}
+}
+void PrintB()
+{
+	for(int i = 0;i &lt; 3; ++i) {
+		cout &lt;&lt; &quot;layer &quot; &lt;&lt; i &lt;&lt; &quot;:&quot; &lt;&lt; endl;
+		for(int j = 0; j &lt; 2; ++j) {
+			for(int k = 0; k &lt; 2; ++k) 
+				cout &lt;&lt; b[i][j][k] &lt;&lt; &quot;,&quot; ;
+			cout &lt;&lt; endl;
+		}
+	}
+}
+
+int main()
+{
+
+	int No = 0;
+	for( int i = 0; i &lt; 3; ++ i ) {
+		a[i];
+		for( int j = 0; j &lt; 4; ++j ) {
+			a[j][i];
+			for( int k = 0; k &lt; 5; ++k )
+				a[i][j][k] = No ++;
+			a[j][i][i];	
+		}
+	}
+	PrintA();
+	memset(a[1],-1 ,20*sizeof(int));	
+	memset(a[1],-1 ,20*sizeof(int));
+	PrintA(); 
+	memset(a[1][1],0 ,5*sizeof(int));	
+	PrintA();
+
+	for( int i = 0; i &lt; 3; ++ i )
+		for( int j = 0; j &lt; 2; ++j )
+			for( int k = 0; k &lt; 2; ++k )
+				b[i][j][k] = 10.0/(i+j+k+1);
+	PrintB();
+	int n = a[0][1][2];
+	double f = b[0][1][1];
+	cout &lt;&lt; &quot;****&quot; &lt;&lt; endl;
+	cout &lt;&lt; n &lt;&lt; &quot;,&quot; &lt;&lt; f &lt;&lt; endl;
+		
+	return 0;
+}</code></pre></details><h2 id="section-32">1:高阶函数F(x)</h2><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+template &lt;class T1, class T2&gt;
+class f{
+    T1 a;
+public:
+    f(T1 _a):a(_a){}
+    T2 operator()(T2 b){
+        return b + a;
+    }
+};
+int main()
+{
+   cout &lt;&lt; f&lt;int,int&gt;(7)(9) &lt;&lt; endl;   //16
+   cout &lt;&lt; f&lt;string,string&gt; (&quot; hello!&quot;)(&quot;world&quot;)  &lt;&lt;endl; // world hello!
+   cout &lt;&lt; f&lt;char,string&gt; (&#x27;!&#x27;)(&quot;world&quot;) &lt;&lt; endl;
+   
+   
+   return 0;    //world!
+}</code></pre></details><h2 id="section-33">2:高阶函数Combine</h2><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+template &lt;class T1, class T2, class T3&gt;
+class combine{
+    T1 f;
+    T2 g;
+public:
+    combine(T1 _f, T2 _g):f(_f),g(_g){}
+    T3 operator()(T3 x){
+        return f(f(x) + g(x));
+    }
+};
+int main()
+{
+    auto Square = [] (double a) { return a * a; };
+    auto Inc = [] (double a) { return a + 1; };
+    cout &lt;&lt; combine&lt;decltype(Square),decltype(Inc),int&gt;(Square,Inc)(3) &lt;&lt; endl;
+    cout &lt;&lt; combine&lt;decltype(Inc),decltype(Square),double&gt;(Inc,Square)(2.5) &lt;&lt; endl;
+
+    return 0;
+}</code></pre></details><h2 id="section-34">3:实现sharedptr</h2><p>每个类用一段地址记录 cnt，派生类的 cnt 地址继承基类并将其 +1，改变类中指针的时候 new 一段新的 cnt 地址，原来的保留</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+
+using namespace std;
+//#define MySharedPtr shared_ptr
+
+template &lt;class T&gt; 
+struct MySharedPtr
+{
+    mutable int* cnt;
+    T *p;
+    void dec(){
+        if(cnt)
+        {
+            (*cnt)--;
+            if(*cnt == 0 &amp;&amp; p)(*p).~T();
+        }
+    }
+    void set(){
+        cnt = new int;
+        *cnt = 1;
+    }
+    MySharedPtr(const MySharedPtr&amp; a){
+        p = a.p;
+        cnt = a.cnt;
+        (*cnt)++;
+    }
+    MySharedPtr(T* _p){
+        set();
+        p = _p;        
+    }
+    MySharedPtr(){
+        cnt = NULL;
+        p = NULL;
+    }
+    ~MySharedPtr(){        
+        dec();
+    }
+    void operator=(const MySharedPtr&amp; a){
+        p = a.p;
+        cnt = a.cnt;
+        (*cnt)++;
+    }
+    void reset(T* _p = NULL){
+        dec();
+        set();
+        p = _p;
+    }
+    T* get(){return p;}
+    T* operator-&gt;(){return p;}
+    T&amp; operator*(){return *p;}
+    operator bool(){return (p != NULL);}
+};
+
+struct A   {    
+ 	 int n;
+	 A(int v = 0):n(v){ } 
+	 ~A() { cout &lt;&lt; n &lt;&lt; &quot; destructor&quot; &lt;&lt; endl; }
+};
+int main()
+{
+	MySharedPtr&lt;A&gt; sp1(new A(2)); 
+	MySharedPtr&lt;A&gt; sp2(sp1);        
+	cout &lt;&lt; &quot;1)&quot; &lt;&lt; sp1-&gt;n  &lt;&lt; &quot;,&quot; &lt;&lt; sp2-&gt;n &lt;&lt; endl; 
+	MySharedPtr&lt;A&gt; sp3;
+	A * p = sp1.get();  
+	cout &lt;&lt; &quot;2)&quot; &lt;&lt; p-&gt;n &lt;&lt; endl;
+	sp3 = sp1; 
+	cout &lt;&lt; &quot;3)&quot; &lt;&lt; (*sp3).n &lt;&lt; endl;  
+	sp1.reset();     
+	if( !sp1 )
+		cout &lt;&lt; &quot;4)sp1 is null&quot; &lt;&lt; endl; //会输出 
+	A * q = new A(3);
+	sp1.reset(q); // 
+	cout &lt;&lt; &quot;5)&quot; &lt;&lt; sp1-&gt;n &lt;&lt; endl;
+	MySharedPtr&lt;A&gt; sp4(sp1); 
+	MySharedPtr&lt;A&gt; sp5;
+	sp5.reset(new A(8));
+	sp1.reset();          
+	cout &lt;&lt; &quot;before end main&quot; &lt;&lt;endl;
+	sp4.reset();          
+	cout &lt;&lt; &quot;end main&quot; &lt;&lt; endl;
+	return 0; //程序结束，会delete 掉A(2)
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-7194"><strong>蒟蒻konjac</strong><small><a href="#comment-7194">2017-03-24 15:36</a></small><p>黄学长使用的是什么评论系统? /06</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8658" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

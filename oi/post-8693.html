@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>程序设计实习实验班2017作业(神奇的MyAny 作业14) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8693.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>程序设计实习实验班2017作业(神奇的MyAny 作业14)</h1><div class="muted">2017-04-12 · 程序设计实习</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p>
+<div class="prose"><details class="code"><summary>展开代码 · 85 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;string&gt;
+#include &lt;typeinfo&gt;
+using namespace std;
+class MyClass {	
+public:
+  int n;
+  MyClass(int m):n(m) { }
+	void f() { cout &lt;&lt; n &lt;&lt; &quot; func.&quot; &lt;&lt; endl; }
+};
+class MyAny{
+public:
+	class base{
+	public:
+		virtual ~base(){}
+	};
+	template&lt;class T&gt;
+	class V :public base{
+	public:
+		T* v;
+		V(const T &amp;_v){
+			v = new T(_v);
+		}
+		~V(){
+			delete v;
+		}
+	};
+	base *content;
+	template &lt;class T&gt;
+	MyAny(const T &amp;_v):content(new V&lt;T&gt;(_v)){}
+	~MyAny(){
+	}
+};
+template &lt;class T&gt;
+T MyAny_cast(const MyAny&amp; m)
+{
+	return *(static_cast &lt; MyAny::V&lt;T&gt;* &gt; (m.content))-&gt;v;
+}
+template &lt;class T&gt;
+T* MyAny_cast(MyAny* m)
+{
+	MyAny::V&lt;T&gt; *p;
+	p = (dynamic_cast &lt; MyAny::V&lt;T&gt;* &gt; (m-&gt;content));
+	if(!p)return NULL;
+	return p-&gt;v;
+}
+int main() 
+{
+	while(true) {
+		int n;
+		string s;
+		cin &gt;&gt;  n &gt;&gt; s;
+		if ( n == 0)
+			break;
+		MyAny a = n;
+	 	cout &lt;&lt; MyAny_cast&lt;int&gt;(a) &lt;&lt; endl;
+		a = s;
+		cout &lt;&lt; MyAny_cast&lt;string&gt;(a) &lt;&lt; endl;
+		a = MyClass(n+1);
+		MyAny b = n + 2;
+		MyAny * p = new MyAny(MyClass(n+3));
+		MyAny c = MyClass(n+4);
+	 	c = * p;
+	  	b = * p;
+		delete p;
+		MyAny d = b;
+		MyAny_cast&lt;MyClass&gt;(&amp;a)-&gt;f();
+		MyAny_cast&lt;MyClass&gt;(&amp;b)-&gt;f();	
+		MyAny_cast&lt;MyClass&gt;(&amp;c)-&gt;f();	
+		MyAny_cast&lt;MyClass&gt;(&amp;d)-&gt;f();		
+		c = s + &quot;OK&quot;;
+		cout &lt;&lt; MyAny_cast&lt;string&gt;(c) &lt;&lt; endl;	
+		int * pi = MyAny_cast&lt;int&gt; ( &amp; c);
+		if( pi == NULL)
+			cout &lt;&lt; &quot;not a int&quot; &lt;&lt; endl;
+		else
+			cout &lt;&lt; &quot;the int is &quot; &lt;&lt; * pi &lt;&lt; endl;
+		string * ps = MyAny_cast&lt;string&gt; ( &amp; c);
+		if( ps == NULL)
+			cout &lt;&lt; &quot;not a string&quot; &lt;&lt; endl;
+		else
+			cout &lt;&lt; &quot;the string is &quot; &lt;&lt; * ps &lt;&lt; endl;
+	}
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8693" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

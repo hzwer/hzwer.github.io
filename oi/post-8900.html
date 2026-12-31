@@ -1,0 +1,584 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>算法设计与分析讨论班上机作业 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8900.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%86%E6%9E%90#browse">北大课程 · 算法设计与分析</a><article><h1>算法设计与分析讨论班上机作业</h1><div class="muted">2018-04-02 · 算法设计与分析 · 递推与动规 · 区间动规 · 凸包</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 10</summary><div><a href="#section-1">A:Wall POJ1113</a><a href="#section-2">B:Scrambled Polygon POJ2007</a><a href="#section-3">A:Fourier’s Lines POJ1923</a><a href="#section-4">B:Tour POJ2677</a><a href="#section-5">C:Increasing Sequences POJ1239</a><a href="#section-6">D:Charlie’s Change POJ1787</a><a href="#section-7">E:Strange Towers of Hanoi POJ1958</a><a href="#section-8">F:Balanced Lineup POJ3274</a><a href="#section-9">G:Banal Tickets POJ1608</a><a href="#section-10">H:Stock Exchange POJ3903</a></div></details>
+<div class="prose"><p>凸包</p><h2 id="section-1">A:Wall POJ1113</h2><p>求凸包周长加一个圆</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;deque&gt;
+#include&lt;ctime&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 2000000000
+using namespace std;
+int n,R,top;
+struct P{
+    double x,y;
+}p[1005],s[1005];
+double dis(P a,P b)
+{
+    return (a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);
+}
+P operator-(P a,P b)
+{
+    P t;t.x=a.x-b.x;t.y=a.y-b.y;return t;
+}
+double operator*(P a,P b)
+{
+    return a.x*b.y-a.y*b.x;
+}
+bool operator&lt;(P a,P b)
+{
+    double t=(a-p[1])*(b-p[1]);
+    if(t==0)return dis(a,p[1])&lt;dis(b,p[1]);
+    return t&lt;0;
+}
+void graham()
+{
+    int k=1;
+    for(int i=2;i&lt;=n;i++)
+        if(p[k].y&gt;p[i].y||(p[k].y==p[i].y&amp;&amp;p[k].x&gt;p[i].x))
+            k=i;
+    swap(p[1],p[k]);
+    sort(p+2,p+n+1);
+    s[++top]=p[1];s[++top]=p[2];
+    for(int i=3;i&lt;=n;i++)
+    {
+        while(top&gt;1&amp;&amp;(p[i]-s[top-1])*(s[top]-s[top-1])&lt;=0)
+            top--;
+        s[++top]=p[i];
+    }
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;R);
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%lf%lf&quot;,&amp;p[i].x,&amp;p[i].y);
+    graham();
+    double ans=0;
+    s[0]=s[top];
+    for(int i=1;i&lt;=top;i++)
+        ans+=sqrt(dis(s[i],s[i-1]));
+    ans=ans+2*acos(-1)*R;
+    printf(&quot;%d\n&quot;,(int)round(ans));
+    return 0;
+}</code></pre></details><h2 id="section-2">B:Scrambled Polygon POJ2007</h2><p>排序凸包上的点</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;deque&gt;
+#include&lt;ctime&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 2000000000
+using namespace std;
+int n;
+struct P{
+    int x,y;
+}p[10005];
+int dis(P a,P b)
+{
+    return (a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);
+}
+P operator-(P a,P b)
+{
+    P t;t.x=a.x-b.x;t.y=a.y-b.y;return t;
+}
+int operator*(P a,P b)
+{
+    return a.x*b.y-a.y*b.x;
+}
+bool operator&lt;(P a,P b)
+{
+    int t=(a-p[1])*(b-p[1]);
+    return t&gt;0;
+}
+int main()
+{
+    n=1;
+    while(scanf(&quot;%d%d&quot;,&amp;p[n].x,&amp;p[n].y)!=EOF)
+        n++;
+    n--;
+    sort(p+2,p+n+1);
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;(%d,%d)\n&quot;,p[i].x,p[i].y);
+    return 0;
+}</code></pre></details><p>动态规划 G 题真的坑</p><h2 id="section-3">A:Fourier’s Lines POJ1923</h2><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;deque&gt;
+#include&lt;ctime&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 10000000000
+#define ll long long
+using namespace std;
+int n, m;
+int f[105][10005];
+int check(int n, int m)
+{
+        if(m &amp;&amp; (m &lt; n - 1 || m &gt; n * (n - 1) / 2))
+                return 0;
+        if(m == 0)return 1;
+        if(f[n][m] != -1)return f[n][m];        
+        f[n][m] = 0;
+        for(int i = 1; i &lt;= n; i++)
+                f[n][m] |= check(n - i, m - i * (n - i));
+        return f[n][m];
+}
+int main()
+{
+        memset(f, -1, sizeof(f));
+        int T = 0;
+        while(scanf(&quot;%d%d&quot;, &amp;n, &amp;m))
+        {
+                T++;
+                if(n == 0)break;
+                if(check(n, m))
+                        printf(&quot;Case %d: %d lines with exactly %d crossings can cut the plane into %d pieces at most.\n&quot;, T, n, m, n + m + 1);
+                else
+                        printf(&quot;Case %d: %d lines cannot make exactly %d crossings.\n&quot;, T, n, m);                        
+        }                
+        return 0;
+}</code></pre></details><h2 id="section-4">B:Tour POJ2677</h2><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int n;
+double f[55][55];
+struct data{
+    int x, y;
+}p[55];
+double dis(data a, data b)
+{
+    return sqrt((a.x - b.x)*(a.x - b.x)+(a.y - b.y)*(a.y - b.y));
+}
+int main()
+{
+    while(cin &gt;&gt; n)
+    {
+        for(int i = 1; i &lt;= n; i++)
+            cin &gt;&gt; p[i].x &gt;&gt; p[i].y;
+        memset(f, 127, sizeof(f));
+        f[1][1] = 0;
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt; i; j++)
+            {
+                f[i][j] = min(f[i][j], f[i - 1][j] + dis(p[i - 1], p[i]));
+                f[i][i - 1] = min(f[i][i - 1], f[i - 1][j] + dis(p[j], p[i]));
+            }
+        printf(&quot;%.2lf\n&quot;, f[n][n-1] + dis(p[n-1], p[n]));
+    }
+    return 0;
+}</code></pre></details><h2 id="section-5">C:Increasing Sequences POJ1239</h2><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int n;
+char s[105];
+int f[105][105]; // 某个数是[l, r], 其能获得的最小的末尾数是[f[l][r], n]
+vector&lt;string&gt; ans;
+bool cmp(int l1, int r1, int l2, int r2) // 1 &gt; 2?
+{
+   int p1 = l1, p2 = l2;
+    while(s[p1] == &#x27;0&#x27; &amp;&amp; p1 &lt;= r1)p1++;
+    while(s[p2] == &#x27;0&#x27; &amp;&amp; p2 &lt;= r2)p2++;
+    if(r1 - p1 - 1 != r2 - p2 - 1)
+        return (r1 - p1) &gt; (r2 - p2);
+    if(r1 - p1 + 1 == 0)return 0;
+    while(p1 &lt;= r1){
+        if(s[p1] &gt; s[p2])return 1;
+        if(s[p1] &lt; s[p2])return 0;
+        p1++;
+        p2++;
+    }
+    return 0;
+}
+int dp(int l, int r)
+{
+    if(r == n)f[l][r] = l;
+    if(f[l][r])return f[l][r];
+    f[l][r] = l;
+    for(int i = r + 1; i &lt;= n; i++)
+        if(dp(r + 1, i) &amp;&amp; cmp(r + 1, i, l, r))            
+            f[l][r] = max(f[l][r], f[r + 1][i]);
+    return f[l][r];
+}
+ 
+void print(int last, int x)
+{
+    if(x == n)return;
+    string dig = &quot;&quot;;
+    int pos = n;
+    for(int i = x + 1; i &lt;= n; i++)
+        if((!last || cmp(x + 1, i, last, x))
+           &amp;&amp;
+           (!cmp(f[x + 1][i], n, f[x + 1][pos], n)))
+            pos = i;
+           // 下一段是 [x + 1, pos]
+    for(int i = x + 1; i &lt;= pos; i++)
+        dig = dig + s[i];
+    ans.push_back(dig);
+    print(x + 1, pos);
+}
+int main()
+{    
+    while(scanf(&quot;%s&quot;, s + 1))
+    {
+        n = strlen(s + 1);
+        if(n == 1 &amp;&amp; s[1] == &#x27;0&#x27;)break;
+        memset(f, 0, sizeof(f));
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = i; j &lt;= n; j++)
+                dp(i, j);
+        ans.clear();
+        print(1, 0);
+        cout &lt;&lt; ans[0];
+        for(int i = 1; i &lt; ans.size(); i++)
+            cout &lt;&lt; &quot;,&quot; &lt;&lt; ans[i];
+        printf(&quot;\n&quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-6">D:Charlie’s Change POJ1787</h2><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int P;
+int f[5][10005], g[5][10005];
+int w[5] = {0, 1, 5, 10, 25}, num[5];
+int ans[5];
+int main()
+{
+        while(scanf(&quot;%d&quot;, &amp;P))
+        {
+                if(P == 0)return 0;
+                memset(f, -1, sizeof(f));
+                memset(g, 0, sizeof(g));
+                for(int i = 1; i &lt;= 4; i++)
+                        scanf(&quot;%d&quot;, &amp;num[i]);
+                f[0][0] = 1;
+                for(int i = 1; i &lt;= 4; i++)
+                        for(int j = 0; j &lt;= P; j++)
+                        {
+                                f[i][j] = f[i - 1][j];
+                                if(j &gt;= w[i] &amp;&amp; f[i][j - w[i]] != -1 &amp;&amp; f[i][j - w[i]] + 1 &gt; f[i][j] &amp;&amp; g[i][j - w[i]] + 1 &lt;= num[i])
+                                {
+                                        f[i][j] = f[i][j - w[i]] + 1;
+                                        g[i][j] = g[i][j - w[i]] + 1;
+                                }
+                        }
+                if(f[4][P] == -1)
+                {
+                        puts(&quot;Charlie cannot buy coffee.&quot;);
+                        continue;
+                }
+                for(int i = 4; i &gt;= 1; i--)
+                {
+                        ans[i] = g[i][P];
+                        P -= ans[i] * w[i];
+                }
+                printf(&quot;Throw in %d cents, %d nickels, %d dimes, and %d quarters.\n&quot;, ans[1], ans[2], ans[3], ans[4]);
+        }
+        return 0;
+}</code></pre></details><h2 id="section-7">E:Strange Towers of Hanoi POJ1958</h2><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int f[15];
+int main()
+{
+        f[1] = 1;
+        for(int i = 2; i &lt;= 12; i++)
+        {
+                f[i] = 10000;
+                for(int k = 1; k &lt;= i; k++)
+                        f[i] = min(f[i], 2 * f[i - k] + (int)pow(2, k) - 1);
+        }
+        for(int i = 1; i &lt;= 12; i++)
+                printf(&quot;%d\n&quot;, f[i]);
+        return 0;
+}</code></pre></details><h2 id="section-8">F:Balanced Lineup POJ3274</h2><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+using namespace std;
+int n,q,x,y,a[50001],mn[50001][16],mx[50001][16];
+void pre()
+{
+    for(int i=1;i&lt;=n;i++)
+        mx[i][0]=mn[i][0]=a[i];
+    int t=log(n)/log(2);
+    for(int i=1;i&lt;=t;i++)
+        for(int j=n;j&gt;0;j--)
+        {
+            mx[j][i]=mx[j][i-1];
+            if(j+(1&lt;&lt;(i-1))&lt;=n)
+                mx[j][i]=max(mx[j][i],mx[j+(1&lt;&lt;(i-1))][i-1]);
+        }
+    for(int i=1;i&lt;=t;i++)
+        for(int j=n;j&gt;0;j--)
+        {
+            mn[j][i]=mn[j][i-1];
+            if(j+(1&lt;&lt;(i-1))&lt;=n)
+                mn[j][i]=min(mn[j][i],mn[j+(1&lt;&lt;(i-1))][i-1]);
+        }
+}
+int rmq(int l,int r)
+{
+    int m=log(r-l+1)/log(2);
+    int a=max(mx[l][m],mx[r-(1&lt;&lt;m)+1][m]);
+    int b=min(mn[l][m],mn[r-(1&lt;&lt;m)+1][m]);
+    return a-b;
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;q);
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%d&quot;,&amp;a[i]);
+    pre();
+    while(q--)
+    {
+        scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+        printf(&quot;%d\n&quot;,rmq(x,y));
+    }
+    return 0;
+}</code></pre></details><h2 id="section-9">G:Banal Tickets POJ1608</h2><details class="code"><summary>展开代码 · 189 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+#define rad 100000000
+#define ll long long
+using namespace std;
+int n;
+char str[100];
+ll f[2][55][40][20][20], g[55][40][20][20]; // i 2 3 5 7 0?
+  
+struct data{
+    int l;ll v[20];
+    data(){
+        l=1;
+        memset(v,0,sizeof(v));
+    }
+    data(ll x){
+        memset(v,0,sizeof(v));
+        l=0;
+        while(x)
+        {
+            v[++l]=x%rad;
+            x/=rad;
+        }
+    }
+    ll&amp; operator[](int x){
+        return v[x];
+    }
+    friend data operator+(data a,data b){
+        if(a.l&lt;b.l)swap(a,b);
+        for(int i=1;i&lt;=b.l;i++)
+            a[i]+=b[i];
+        for(int i=1;i&lt;=a.l;i++)
+            if(a[i]&gt;=rad)
+            {
+                if(i==a.l)a.l++;
+                a[i+1]+=a[i]/rad;
+                a[i]%=rad;
+            }
+        return a;
+    }
+    friend data operator-(data a,data b){
+        for(int i=1;i&lt;=b.l;i++)
+            a[i]-=b[i];
+        for(int i=1;i&lt;=a.l;i++)
+            if(a[i]&lt;0)
+            {
+                a[i]+=rad;
+                a[i+1]--;
+            }
+        while(!a[a.l]&amp;&amp;a.l&gt;1)a.l--;
+        return a;
+    }
+    friend data operator*(data a,ll b){
+        for(int i=1;i&lt;=a.l;i++)
+            a[i]*=b;
+        for(int i=1;i&lt;=a.l;i++)
+            if(a[i]&gt;=rad)
+            {
+                a[i+1]+=a[i]/rad;
+                a[i]%=rad;
+                if(i==a.l)a.l++;
+            }
+        return a;
+    }
+    friend data operator*(data a,data b){
+        data c;
+        for(int i=1;i&lt;=a.l;i++)
+            for(int j=1;j&lt;=b.l;j++)
+                c[i+j-1]+=a[i]*b[j];
+        for(int i=1;i&lt;=a.l+b.l;i++)
+        {
+            if(c[i]&gt;=rad)
+            {
+                c[i+1]+=c[i]/rad;
+                c[i]%=rad;
+            }
+            if(c.v[i])c.l=i;
+        }
+        return c;
+    }
+    friend void print(data a){
+        printf(&quot;%lld&quot;,a[a.l]);
+        for(int i=a.l-1;i;i--)printf(&quot;%.8lld&quot;,a[i]);
+        puts(&quot;&quot;);
+    }
+};
+  
+void dp(int L, int R)
+{
+    memset(f, 0, sizeof(f));        
+    int p = 0, q = 1;
+    f[0][0][0][0][0] = 1;
+    for(int x = L - 1; x &lt;= R - 1; x++)
+    {
+        int l = x - L + 1;
+        char ch = str[x + 1];
+        for(int a = 0; a &lt;= 3 * l; a++)
+            for(int b = 0; b &lt;= 2 * l; b++)
+                for(int c = 0; c &lt;= l; c++)
+                    for(int d = 0; d &lt;= l; d++)
+                        if(f[p][a][b][c][d])
+                        {
+                            if(ch == &#x27;1&#x27; || ch == &#x27;?&#x27;)
+                                f[q][a][b][c][d] += f[p][a][b][c][d];
+                            if(ch == &#x27;2&#x27; || ch == &#x27;?&#x27;)
+                                f[q][a+1][b][c][d] += f[p][a][b][c][d];
+                            if(ch == &#x27;3&#x27; || ch == &#x27;?&#x27;)
+                                f[q][a][b+1][c][d] += f[p][a][b][c][d];
+                            if(ch == &#x27;4&#x27; || ch == &#x27;?&#x27;)
+                                f[q][a+2][b][c][d] += f[p][a][b][c][d];
+                            if(ch == &#x27;5&#x27; || ch == &#x27;?&#x27;)
+                                f[q][a][b][c+1][d] += f[p][a][b][c][d];
+                            if(ch == &#x27;6&#x27; || ch == &#x27;?&#x27;)
+                                f[q][a+1][b+1][c][d] += f[p][a][b][c][d];
+                            if(ch == &#x27;7&#x27; || ch == &#x27;?&#x27;)
+                                f[q][a][b][c][d+1] += f[p][a][b][c][d];
+                            if(ch == &#x27;8&#x27; || ch == &#x27;?&#x27;)
+                                f[q][a+3][b][c][d] += f[p][a][b][c][d];
+                            if(ch == &#x27;9&#x27; || ch == &#x27;?&#x27;)
+                                f[q][a][b+2][c][d] += f[p][a][b][c][d];
+                        }                
+        memset(f[p], 0, sizeof(f[p]));
+        swap(p, q);
+    }
+}
+data qpow(ll t, ll b)
+{
+    data ans = data(1);
+    data a = (data)(t);
+    for(ll i = b; i; i &gt;&gt;= 1, a = a * a)
+        if(i &amp; 1)ans = ans * a;
+    return ans;
+}
+data calzero()
+{
+    int ans1 = 0, ans2 = 0;
+    for(int i = 1; i &lt;= n; i++)
+        if(str[i] == &#x27;?&#x27;)ans1++;
+    for(int i = n + 1; i &lt;= 2 * n; i++)
+        if(str[i] == &#x27;?&#x27;)ans2++;
+    data t1 = qpow(10, ans1) - qpow(9, ans1);
+    data t2 = qpow(10, ans2) - qpow(9, ans2);
+    return t1 * t2;
+}
+int main()
+{
+    scanf(&quot;%d&quot;, &amp;n);
+    scanf(&quot;%s&quot;, str+1);
+    ll t1 = 0, t2 = 0, zl = 0, zr = 0;
+    for(int i = 1; i &lt;= 2 * n; i++)
+        if(str[i] == &#x27;?&#x27;)
+        {
+            if(i &lt;= n)t1++;
+            else t2++;
+        }
+        else if(str[i] == &#x27;0&#x27;)
+        {
+            if(i &lt;= n)zl = 1;
+            else zr = 1;
+        }
+    data ans;
+    if(zl || zr)
+    {
+        if(zl &amp;&amp; zr)
+            ans = qpow(10, t1 + t2);
+        else if(zl)
+            ans = qpow(10, t1) * (qpow(10, t2) - qpow(9, t2));
+        else ans = (qpow(10, t1) - qpow(9, t1)) * qpow(10, t2);
+    }
+    else
+    {
+        dp(1, n);
+        memcpy(g, f[n&amp;1], sizeof(f[n&amp;1]));
+        dp(n + 1, 2 * n);
+        for(int a = 0; a &lt;= 3 * n; a++)
+            for(int b = 0; b &lt;= 2 * n; b++)
+                for(int c = 0; c &lt;= n; c++)
+                    for(int d = 0; d &lt;= n; d++)
+                        ans = ans + (data)(g[a][b][c][d]) * (data)(f[n&amp;1][a][b][c][d]);
+        ans = ans + calzero();
+    }
+    print(ans);
+    print(qpow(10, t1 + t2) - ans);
+    return 0;
+}</code></pre></details><h2 id="section-10">H:Stock Exchange POJ3903</h2><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int n;
+int a[100005], f[100005];
+int main()
+{
+        while(scanf(&quot;%d&quot;, &amp;n) != EOF)
+        {
+                memset(f, 127, sizeof(f));
+                for(int i = 1; i &lt;= n; i++)
+                        scanf(&quot;%d&quot;, &amp;a[i]);
+                for(int i = 1; i &lt;= n; i++)
+                        *lower_bound(f, f + n, a[i]) = a[i];
+                printf(&quot;%d\n&quot;, lower_bound(f, f + n, inf) - f);
+        }
+        return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8900" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

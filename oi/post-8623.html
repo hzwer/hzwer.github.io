@@ -1,0 +1,456 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015程序设计实习实验班免修考试(校内) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8623.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>2015程序设计实习实验班免修考试(校内)</h1><div class="muted">2017-02-19 · 程序设计实习 · 广度搜索 · 递推与动规 · 线段树</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 7</summary><div><a href="#section-1">「poj1037」decorative fence</a><a href="#section-2">「poj1011」Sticks</a><a href="#section-3">「poj1286」Necklace of Beads</a><a href="#section-4">「poj1704」Georgia and Bob</a><a href="#section-5">「poj4105」拯救公主</a><a href="#section-6">「poj2528」Mayor&#x27;s poster</a><a href="#section-7">「poj3436」ACM Computer Factory</a></div></details>
+<div class="prose"><h2 id="section-1">「poj1037」decorative fence</h2><p>用f(i,j)表示长度为i，开头为j，开头为上升的序列</p><p>用g(i,j)表示长度为i，开头为j，开头为下降的序列</p><p>考虑在序列的第二位放一个数字，改变上升/下降</p><p>预处理完之后，一位位枚举贪心</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int T, n;
+ll C;
+ll f[25][25], g[25][25];
+int ans[25];
+bool vis[25];
+void dp()
+{
+    f[1][1] = g[1][1] = 1;
+    for(int i = 2; i &lt;= 20; i++)
+        for(int j = 1; j &lt;= i; j++)
+        {
+            for(int k = 1; k &lt;= j - 1; k++)
+                g[i][j] += f[i - 1][k];
+            for(int k = j; k &lt;= i - 1; k++)
+                f[i][j] += g[i - 1][k];
+        }
+}
+int main()
+{
+    dp();
+    cin &gt;&gt; T;
+    while(T--)
+    {
+        memset(vis, 0, sizeof(vis));
+        memset(ans, 0, sizeof(ans));
+        cin &gt;&gt; n &gt;&gt; C;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            int cnt = 0;
+            for(int j = 1; j &lt;= n; j ++)
+                if(!vis[j])
+                {
+                    ll tmp = C;
+                    cnt++;
+                    if(i == 1)
+                        C -= f[n][cnt] + g[n][cnt];
+                    else if(j &gt; ans[i - 1] &amp;&amp; (i == 2 || ans[i - 2] &gt; ans[i - 1]))C -= g[n - i + 1][cnt];
+                    else if(j &lt; ans[i - 1] &amp;&amp; (i == 2 || ans[i - 2] &lt; ans[i - 1]))C -= f[n - i + 1][cnt];
+                    if(C &lt;= 0)
+                    {
+                        ans[i] = j;
+                        vis[j] = 1;
+                        C = tmp;
+                        break;
+                    }
+                }
+        }
+        for(int i = 1; i &lt;= n; i++)
+            cout &lt;&lt; ans[i] &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">「poj1011」Sticks</h2><p>经典的搜索剪枝</p><p>1.长度取值范围是木棍的最长长度到长度总和之间。</p><p>2.长度总和一定可以整除原来的长度。</p><p>3.从大到小排序搜索。</p><p>4.某次组合时，如果不能加入某根木棍，同种长度的木棍也不再尝试。</p><p>5.如果在组合过程中，当前可选的第一根木棍没用上，返回。</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int n, Sum, mx;
+int a[65];
+int sum;
+bool flag, vis[65];
+void dfs(int sel, int len)
+{
+    if(len == sum)
+    {
+        len = 0;
+        sel++;
+        if(sel == Sum / sum)flag = 1;        
+    }
+    if(flag)return;
+    int last = 0;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        if(flag)return;
+        if(!vis[i] &amp;&amp; a[i] != last)
+        {
+            last = a[i];
+            if(len + a[i] &lt;= sum)
+            {
+                vis[i] = 1;     
+                dfs(sel, len + a[i]);
+                vis[i] = 0;
+                if(!len)return;
+            }
+        }
+    }
+}
+int main()
+{
+    while(cin &gt;&gt; n)
+    {
+        if(n == 0)break;
+       Sum = 0;
+        for(int i = 1; i &lt;= n; i++)
+            cin &gt;&gt; a[i];
+        for(int i = 1; i &lt;= n; i++)
+            Sum += a[i];
+        sort(a + 1, a + n + 1, greater&lt;int&gt;());
+        flag = 0;
+        for(sum = a[1]; sum &lt;= Sum; sum++)
+            if(Sum % sum == 0)
+            {
+                dfs(0, 0);
+                if(flag)
+                {
+                    printf(&quot;%d\n&quot;, sum);
+                    break;
+                }
+            }
+    }
+    return 0;
+}</code></pre></details><h2 id="section-3">「poj1286」Necklace of Beads</h2><p>Polya定理，考虑顺时针转i个珠子或按照某个对称轴翻折</p><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll n;
+ll ans;
+int main()
+{
+    while(cin &gt;&gt; n)
+    {
+        if(n == -1)break;
+        ans = 0;
+        for(ll i = 1; i &lt;= n; i++)            
+            ans += pow(3, __gcd(n, i));
+        if(n % 2 == 0)
+            ans += n / 2 * (pow(3, n / 2 + 1) +  pow(3, n / 2));
+        else ans += n * pow(3, n / 2 + 1);
+        ans /= 2 * n;
+        cout &lt;&lt; ans &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">「poj1704」Georgia and Bob</h2><p>阶梯博弈，把棋子按位置升序排列后，从后往前它们两两看成一对。</p><p>一对棋子中，如果一方移动前一个，另一方总能对后一个移动相同的步数。</p><p>于是只需要考虑同一对的两个棋子之间的空格数，转换为nim问题。</p><details class="code"><summary>展开代码 · 30 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;queue&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+using namespace std;
+int T, n;
+int p[1005];
+int main()
+{
+    cin &gt;&gt; T;
+    while(T--)
+    {
+        cin &gt;&gt; n;
+        for(int i = 1; i &lt;= n; i++)
+            cin &gt;&gt; p[i];
+        int ans = 0;
+        sort(p + 1, p + n + 1);
+        for(int i = n; i &gt; 0; i -= 2)
+            ans ^= p[i] - p[i - 1] - 1;
+        if(ans == 0)puts(&quot;Bob will win&quot;);
+        else puts(&quot;Georgia will win&quot;);
+
+    }
+    return 0;
+}</code></pre></details><h2 id="section-5">「poj4105」拯救公主</h2><p>状压宝石 bfs</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;queue&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+using namespace std;
+struct data{
+    int x, y, st, step;
+};
+int mp[205][205][64];
+int T, r, c, K;
+string a[205];
+vector&lt;pair&lt;int, int&gt; &gt;portal;
+queue&lt;data&gt; q;
+int xx[4] = {0, 0, 1, -1}, yy[4] = {1, -1, 0, 0};
+void bfs()
+{    
+    while(!q.empty())
+    {
+        data t = q.front();
+        q.pop();
+        for(int i = 0; i &lt; 4; i++)
+        {
+            int x = t.x + xx[i], y = t.y + yy[i], st = t.st, step = t.step;
+            if(x &lt; 1 || y &lt; 1 || x &gt; r || y &gt; c || a[x][y] == &#x27;#&#x27;)continue;
+            if(a[x][y] &gt;= &#x27;0&#x27; &amp;&amp; a[x][y] &lt;=&#x27;4&#x27;)
+                st |= (1 &lt;&lt; (a[x][y] - &#x27;0&#x27;));
+            if(mp[x][y][st] == -1)
+            {
+                mp[x][y][st] = step + 1;
+                q.push((data){x, y, st, step + 1});
+                if(a[x][y] == &#x27;$&#x27;)
+                    for(auto it: portal)
+                    {
+                        int x = it.first, y = it.second;
+                        if(mp[x][y][st] == -1)
+                        {
+                            mp[x][y][st] = step + 1;
+                            q.push((data){x, y, st, step + 1});
+
+                        }
+                    }
+            }
+        }
+    }
+}
+int main()
+{
+    cin &gt;&gt; T;
+    while(T--)
+    {
+        memset(mp, -1, sizeof(mp));
+        portal.clear();
+        cin &gt;&gt; r &gt;&gt; c &gt;&gt; K;
+        for(int i = 1; i &lt;= r; i++)
+        {
+            cin &gt;&gt; a[i];
+            a[i] = &quot; &quot; + a[i];
+        }
+        int ex, ey;
+        for(int i = 1; i &lt;= r; i++)
+            for(int j = 1; j &lt;= c; j++)
+                if(a[i][j] == &#x27;$&#x27;)
+                    portal.push_back(make_pair(i, j));
+                else if(a[i][j] == &#x27;S&#x27;)
+                {
+                    mp[i][j][0] = 0;
+                    q.push((data){i, j, 0, 0});
+                }
+                else if(a[i][j] == &#x27;E&#x27;)
+                    ex = i, ey = j;
+        bfs();
+        if(mp[ex][ey][(1 &lt;&lt; K) -1] == -1)
+            puts(&quot;oop!&quot;);
+        else cout &lt;&lt; mp[ex][ey][(1 &lt;&lt; K) -1] &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-6">「poj2528」Mayor&#x27;s poster</h2><p>离散化后线段树染色</p><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;queue&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+using namespace std;
+int T, n;
+int c[80005], x[10005], y[10005];
+bool mark[10005];
+vector&lt;int&gt; a;
+void pushdown(int k)
+{
+    c[k &lt;&lt; 1] = c[k];
+    c[k &lt;&lt; 1|1] = c[k];
+    c[k] = 0;
+}
+void update(int k, int l, int r, int x, int y, int id)
+{
+    if(c[k] &amp;&amp; l != r)pushdown(k);
+    if(l == x &amp;&amp; y == r)
+    {
+        c[k] = id;
+        return;        
+    }
+    int mid = (l + r) &gt;&gt; 1;
+    if(x &lt;= mid)
+        update(k &lt;&lt; 1, l, mid, x, min(y, mid), id);
+    if(y &gt; mid)
+        update(k &lt;&lt; 1 | 1, mid + 1, r, max(x, mid + 1), y, id);
+}
+int query(int k, int l, int r, int x)
+{
+    if(c[k] &amp;&amp; l != r)pushdown(k);
+    if(l == r)return c[k];
+    int mid = (l + r) &gt;&gt; 1;
+    if(x &lt;= mid)return query(k &lt;&lt; 1, l, mid, x);
+    else return query(k &lt;&lt; 1 | 1, mid + 1, r, x);
+}
+int main()
+{
+    cin &gt;&gt; T;
+    while(T--)
+    {
+        a.clear();
+        memset(mark, 0, sizeof(mark));
+        memset(c, 0, sizeof(c));
+        cin &gt;&gt; n;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            scanf(&quot;%d%d&quot;, &amp;x[i], &amp;y[i]);
+            a.push_back(x[i]);
+            a.push_back(y[i]);
+        }
+        sort(a.begin(), a.end());
+        for(int i = 1; i &lt;= n; i++)
+        {
+            x[i] = lower_bound(a.begin(), a.end(), x[i]) - a.begin() + 1;
+            y[i] = lower_bound(a.begin(), a.end(), y[i]) - a.begin() + 1;
+        }
+        for(int i = 1; i &lt;= n; i++)
+            update(1, 1, 2 * n, x[i], y[i], i);
+        int ans = 0; mark[0] = 1;
+        for(int i = 1; i &lt;= 2 * n; i++)
+        {
+            int t = query(1, 1, 2 * n, i);
+            if(!mark[t])
+                mark[t] = 1, ans++;
+        }
+        cout &lt;&lt; ans &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-7">「poj3436」ACM Computer Factory</h2><p>拆点+最大流</p><p>枚举每对机器，判断是否能够传输</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define T (2 * n + 1)
+using namespace std;
+int m, n, cnt = 1;
+int Q[55], h[55], q[55];
+int a[55][55], b[55][55], c[55][55];
+struct data{
+    int to, next, v;
+}e[10005];
+int last[55];
+void insert(int u, int v, int w)
+{
+    e[++cnt].to = v; e[cnt].next = last[u]; last[u] = cnt; e[cnt].v = w;
+    e[++cnt].to = u; e[cnt].next = last[v]; last[v] = cnt; e[cnt].v = 0;
+}
+bool bfs()
+{
+    int head = 0, tail = 1;
+    memset(h, -1, sizeof(h));
+    q[0] = 0; h[0] = 0;    
+    while(head != tail)
+    {
+        int now = q[head]; head++;
+        for(int i = last[now]; i; i = e[i].next)
+            if(h[e[i].to] == -1 &amp;&amp; e[i].v)
+            {
+                h[e[i].to] = h[now] + 1;
+                q[tail++] = e[i].to;
+            }
+    }
+    return h[T] != -1;
+}
+int dfs(int x, int f)
+{
+    if(x == T)return f;
+    int w, used = 0;
+    for(int i = last[x]; i; i = e[i].next)
+        if(h[e[i].to] == h[x] + 1)
+        {
+            w = dfs(e[i].to, min(f - used, e[i].v));
+            used += w;
+            e[i].v -= w; e[i ^ 1].v += w;
+            if(used == f)return f;
+        }
+    if(!used)h[x] = -1;
+    return used;
+}
+bool check(int x, int y)
+{
+    for(int i = 1; i &lt;= m; i++)
+        if(a[y][i] == 1 &amp;&amp; b[x][i] == 0)
+            return 0;
+        else if(a[y][i] == 0 &amp;&amp; b[x][i] == 1)
+            return 0;
+    return 1;
+}
+int main()
+{
+    cin &gt;&gt; m &gt;&gt; n;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        cin &gt;&gt; Q[i];
+        bool flag = 0;
+        for(int j = 1; j &lt;= m; j++)
+        {
+            cin &gt;&gt; a[i][j];
+            if(a[i][j] == 1)flag = 1;
+        }
+        if(!flag)insert(0, i, inf);
+        flag = 1;
+        for(int j = 1; j &lt;= m; j++)
+        {
+            cin &gt;&gt; b[i][j];
+            flag &amp;= b[i][j];
+        }
+        if(flag)insert(i + n, T, inf);
+    }
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= n; j++)
+            if(i != j &amp;&amp; check(i, j))
+            {
+                c[i][j] = cnt + 1;
+                insert(i + n, j, inf);
+            }
+    for(int i = 1; i &lt;= n; i++)
+        insert(i, i + n, Q[i]);
+    int ans = 0, ans2 = 0;
+    while(bfs())
+        ans += dfs(0,inf);
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= n; j++)
+            if(i!=j &amp;&amp; e[c[i][j] ^ 1].v)
+                ans2++;
+    cout &lt;&lt; ans &lt;&lt; &#x27; &#x27; &lt;&lt; ans2 &lt;&lt; endl;
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= n; j++)
+            if(i!=j &amp;&amp; e[c[i][j] ^ 1].v)
+                cout &lt;&lt; i &lt;&lt; &#x27; &#x27; &lt;&lt; j &lt;&lt; &#x27; &#x27; &lt;&lt; e[c[i][j] ^ 1].v &lt;&lt; endl;
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-8042"><strong>nervending</strong><small><a href="#comment-8042">2017-11-18 17:06</a></small><p>/01  /01 
+对于poj【poj2528】Mayor’s poster这道题...
+样例
+1
+1 10
+1 3
+6 10
+的答案应该是3 
+(1-3,4-5,6-10)而不是2</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8623" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

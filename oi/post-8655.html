@@ -1,0 +1,340 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>魔兽世界之一：备战 / 魔兽世界之二：装备 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8655.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>魔兽世界之一：备战 / 魔兽世界之二：装备</h1><div class="muted">2017-03-10 · 程序设计实习 · 模拟</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 2</summary><div><a href="#section-1">魔兽世界之一：备战</a><a href="#section-2">魔兽世界之二：装备</a></div></details>
+<div class="prose"><h2 id="section-1">魔兽世界之一：备战</h2><p>单看这题很简单，考虑到可扩展性，把司令部，武士，游戏进程设计成三个类</p><details class="code"><summary>展开代码 · 153 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;map&gt;
+#include &lt;vector&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int T, M;
+
+map&lt;string, int&gt; HP;
+class Samurai{
+    int hp;
+    int id;
+public:
+    Samurai(int _id, string type){
+        id = _id;
+        hp = HP[type];
+    }
+};
+
+class Headquarter{
+public:
+    bool stoped;
+    int hp;
+    int summon_id;
+    int Stot;
+    string color;
+    vector&lt;Samurai&gt; Sam;
+    map&lt;string, int&gt; Snum;
+    Headquarter(){}
+    Headquarter(string _color, int _hp):color(_color), hp(_hp){
+        stoped = 0;
+        summon_id = -1;
+        Stot = 0;
+        Sam.clear();
+        Snum.clear();
+    }
+    bool summon(string type);
+    bool summon_pre();
+    void stop();
+}RED, BLUE;
+
+class Game{
+public:
+    int t;
+    void reset(){
+        t = 0;
+    }
+    void modify(){
+        t++;
+    }
+    string show(){
+        string p = &quot;&quot;;
+        int x = t;
+        while(x)
+        {
+            p = char((x % 10) + &#x27;0&#x27;) + p;
+            x /= 10;
+        }
+        while(p.length() &lt; 3)
+            p = &#x27;0&#x27; + p;
+        return p;
+    }
+    void new_turn(){
+        for(int i = 0; i &lt; 6; i++)
+        {
+            if(i == 5)RED.stop();
+            else if(RED.summon_pre())break;
+        }
+        for(int i = 0; i &lt; 6; i++)
+        {
+            if(i == 5)BLUE.stop();
+            else if(BLUE.summon_pre())break;
+        }
+        modify();
+    }
+}game;
+
+void Headquarter::stop()
+{
+    if(!stoped)cout &lt;&lt; game.show() &lt;&lt;&#x27; &#x27;&lt;&lt; color &lt;&lt;&quot; headquarter stops making warriors\n&quot;;
+    stoped = 1;
+}
+void printinfo(string color, string type, int num, int tot)
+{
+    cout &lt;&lt; game.show() &lt;&lt;&#x27; &#x27;&lt;&lt; color &lt;&lt;&#x27; &#x27;&lt;&lt; type &lt;&lt;&#x27; &#x27;&lt;&lt; tot &lt;&lt;&quot; born with strength &quot;&lt;&lt; HP[type] &lt;&lt;&#x27;,&#x27;&lt;&lt; num &lt;&lt;&#x27; &#x27;&lt;&lt; type &lt;&lt;&quot; in &quot; &lt;&lt; color &lt;&lt;&quot; headquarter\n&quot;;
+}
+
+bool Headquarter::summon(string type)
+{
+    if(HP[type] &lt;= hp)
+    {
+        Samurai S = Samurai(summon_id, type);
+        Sam.push_back(S);
+        Snum[type]++;
+        Stot++;
+        printinfo(color, type, Snum[type], Stot);
+        hp -= HP[type];
+        return true;
+    }
+    else return false;
+}
+
+bool Headquarter::summon_pre()
+{
+    summon_id++;
+    if(color == &quot;red&quot;)
+    {
+        switch(summon_id % 5)
+        {
+        case 0:
+            return summon(&quot;iceman&quot;);
+        case 1:
+            return summon(&quot;lion&quot;);
+        case 2:
+            return summon(&quot;wolf&quot;);
+        case 3:
+            return summon(&quot;ninja&quot;);
+        case 4:
+            return summon(&quot;dragon&quot;);
+        }
+    }
+    else
+    {
+        switch(summon_id % 5)
+        {
+        case 0:
+            return summon(&quot;lion&quot;);
+        case 1:
+            return summon(&quot;dragon&quot;);
+        case 2:
+            return summon(&quot;ninja&quot;);
+        case 3:
+            return summon(&quot;iceman&quot;);
+        case 4:
+            return summon(&quot;wolf&quot;);
+        }
+    }
+}
+
+int main()
+{
+    cin &gt;&gt; T;
+    for(int cas = 1; cas &lt;= T; cas++)
+    {
+        game.reset();
+        cout &lt;&lt; &quot;Case:&quot; &lt;&lt; cas &lt;&lt; endl;
+        cin &gt;&gt; M;
+        RED = Headquarter(&quot;red&quot;, M);
+        BLUE = Headquarter(&quot;blue&quot;, M);
+        cin &gt;&gt; HP[&quot;dragon&quot;] &gt;&gt; HP[&quot;ninja&quot;] &gt;&gt; HP[&quot;iceman&quot;] &gt;&gt; HP[&quot;lion&quot;] &gt;&gt; HP[&quot;wolf&quot;];
+        while(game.t &lt; 10000)
+            game.new_turn();
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">魔兽世界之二：装备</h2><p>增加了一个武器类，但我指针用的不是很顺手，希望在司令部中能有个武士的vector和map，所以没有把各个武士设计成子类</p><details class="code"><summary>展开代码 · 175 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;map&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int T, M;
+string WTYPE[3] = {&quot;sword&quot;, &quot;bomb&quot;, &quot;arrow&quot;};
+map&lt;string, int&gt; SHP;
+
+class Weapon{
+public:
+    int atk;
+    string type;
+    Weapon(string _type, int _atk){
+        atk = _atk;
+        type = _type;
+    }
+};
+
+class Samurai{
+public:
+    int hp;
+    int id;
+    int loyalty;
+    string type;
+    double morale;
+    vector&lt;Weapon&gt; Wea;
+    Samurai(int _id, string _type, int hhp):type(_type){        
+        id = _id;
+        hp = SHP[type];
+        morale = loyalty = 0;
+        if(type == &quot;dragon&quot;)
+        {
+            Wea.push_back(Weapon(WTYPE[id % 3], 0));
+            morale = (double)hhp / SHP[&quot;dragon&quot;];
+        }
+        if(type == &quot;ninja&quot;)
+        {
+            Wea.push_back(Weapon(WTYPE[id % 3], 0));
+            Wea.push_back(Weapon(WTYPE[(id + 1) % 3], 0));
+        }
+        if(type == &quot;iceman&quot;)
+        {
+            Wea.push_back(Weapon(WTYPE[id % 3], 0));                        
+        }
+        if(type == &quot;lion&quot;)
+        {
+            loyalty = hhp;
+        }
+    }
+};
+
+class Headquarter{
+public:
+    bool stoped;
+    int hp;
+    int summon_type;
+    int Stot;
+    string color;
+    vector&lt;Samurai&gt; Sam;
+    map&lt;string, int&gt; Snum;
+    Headquarter(){}
+    Headquarter(string _color, int _hp):color(_color), hp(_hp){
+        stoped = summon_type = Stot = 0;
+        Sam.clear();
+        Snum.clear();
+    }
+    bool summon(string type);
+    bool summon_pre();
+    void stop();
+}RED, BLUE;
+
+class Game{
+public:
+    int t;
+    void reset(int cas);
+    void modify();
+    string show();
+    void nextturn();
+    void printinfo(Samurai S, string color, int num, int tot);
+}game;
+
+//==========游戏类函数
+void Game::reset(int cas)
+{
+    cout &lt;&lt; &quot;Case:&quot; &lt;&lt; cas &lt;&lt; endl;
+    t = 0;
+}
+void Game::modify()
+{
+    t++;
+}
+string Game::show()
+{
+    string p = &quot;&quot;;
+    int x = t;
+    while(x)
+    {
+        p = char((x % 10) + &#x27;0&#x27;) + p;
+        x /= 10;
+    }
+    while(p.length() &lt; 3)p = &#x27;0&#x27; + p;
+    return p;
+}
+void Game::nextturn(){
+    for(int i = 0; i &lt; 6; i++)
+    {
+        if(i == 5)RED.stop();
+        else if(RED.summon_pre())break;
+    }
+    for(int i = 0; i &lt; 6; i++)
+    {
+        if(i == 5)BLUE.stop();
+        else if(BLUE.summon_pre())break;
+    }
+    modify();
+}
+void Game::printinfo(Samurai S, string color, int num, int tot){
+    cout &lt;&lt; show() &lt;&lt;&#x27; &#x27;&lt;&lt; color &lt;&lt;&#x27; &#x27;&lt;&lt; S.type &lt;&lt;&#x27; &#x27;&lt;&lt; tot &lt;&lt;&quot; born with strength &quot;&lt;&lt; SHP[S.type] &lt;&lt;&#x27;,&#x27;&lt;&lt; num &lt;&lt;&#x27; &#x27;&lt;&lt; S.type &lt;&lt;&quot; in &quot; &lt;&lt; color &lt;&lt;&quot; headquarter\n&quot;;
+    if(S.type == &quot;dragon&quot;)
+        cout &lt;&lt; &quot;It has a &quot; &lt;&lt; S.Wea[0].type &lt;&lt; &quot;,and it&#x27;s morale is &quot; &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; S.morale &lt;&lt; endl;
+    if(S.type == &quot;ninja&quot;)
+        cout &lt;&lt; &quot;It has a &quot; &lt;&lt; S.Wea[0].type &lt;&lt; &quot; and a &quot; &lt;&lt; S.Wea[1].type &lt;&lt; endl;
+    if(S.type == &quot;iceman&quot;)
+        cout &lt;&lt; &quot;It has a &quot; &lt;&lt; S.Wea[0].type &lt;&lt; endl;
+    if(S.type == &quot;lion&quot;)
+        cout &lt;&lt; &quot;It&#x27;s loyalty is &quot; &lt;&lt; S.loyalty &lt;&lt; endl;
+}
+//==========
+//==========司令部类函数
+void Headquarter::stop()
+{
+    if(!stoped)cout &lt;&lt; game.show() &lt;&lt;&#x27; &#x27;&lt;&lt; color &lt;&lt;&quot; headquarter stops making warriors\n&quot;;
+    stoped = 1;
+}
+bool Headquarter::summon(string type)
+{
+    if(SHP[type] &lt;= hp)
+    {
+        hp -= SHP[type];
+        Snum[type]++;
+        Stot++;
+        Samurai S = Samurai(Stot, type, hp);
+        Sam.push_back(S);
+        game.printinfo(S, color, Snum[type], Stot);
+        return true;
+    }
+    else return false;
+}
+string RSam[] = {&quot;iceman&quot;, &quot;lion&quot;, &quot;wolf&quot;, &quot;ninja&quot;, &quot;dragon&quot;};
+string BSam[] = {&quot;lion&quot;, &quot;dragon&quot;, &quot;ninja&quot;, &quot;iceman&quot;, &quot;wolf&quot;};
+bool Headquarter::summon_pre()
+{
+    summon_type++;
+    if(color == &quot;red&quot;)return summon(RSam[(summon_type - 1) % 5]);
+    else return summon(BSam[(summon_type - 1) % 5]);
+}
+//==========
+
+int main()
+{
+    cin &gt;&gt; T;
+    for(int cas = 1; cas &lt;= T; cas++)
+    {
+        game.reset(cas);
+        cin &gt;&gt; M;
+        RED = Headquarter(&quot;red&quot;, M);
+        BLUE = Headquarter(&quot;blue&quot;, M);
+        cin &gt;&gt; SHP[&quot;dragon&quot;] &gt;&gt; SHP[&quot;ninja&quot;] &gt;&gt; SHP[&quot;iceman&quot;] &gt;&gt; SHP[&quot;lion&quot;] &gt;&gt; SHP[&quot;wolf&quot;];
+        while(game.t &lt; 10000)
+            game.nextturn();
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8655" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

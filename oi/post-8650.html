@@ -1,0 +1,754 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>程序设计实习实验班2017作业(算法 作业1, 5) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8650.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>程序设计实习实验班2017作业(算法 作业1, 5)</h1><div class="muted">2017-03-27 · 程序设计实习 · 广度搜索 · 递推与动规 · 深度搜索</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 15</summary><div><a href="#section-1">「Bailian4115」鸣人和佐助</a><a href="#section-2">「poj1190」生日蛋糕/泰国佛塔</a><a href="#section-3">「Bailian4119」复杂的整数划分问题</a><a href="#section-4">热血格斗场</a><a href="#section-5">「poj1290」Blocks</a><a href="#section-6">「poj1191」棋盘分割</a><a href="#section-7">「poj1724」ROADS</a><a href="#section-8">01:List</a><a href="#section-9">02:RPN Calculator</a><a href="#section-10">03:Set</a><a href="#section-11">04:字符串操作</a><a href="#section-12">05:热血格斗场</a><a href="#section-13">06:冷血格斗场</a><a href="#section-14">07:priority queue练习题</a><a href="#section-15">08:编程填空：数据库内的学生信息</a></div></details>
+<div class="prose"><h2 id="section-1">「Bailian4115」鸣人和佐助</h2><p>bfs的时候多一维记录查克拉</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int n, m, T;
+string a[205];
+struct data{
+    int x, y, step, energy;
+}q[400005];
+int xx[4] = {0, 0, 1, -1}, yy[4] = {1, -1, 0, 0};
+bool mp[205][205][15];
+int bfs()
+{
+    int head = 0, tail = 1;
+    while(head != tail)
+    {
+        data now = q[head]; head++;
+        for(int i = 0; i &lt; 4; i++)
+        {
+            int x = now.x + xx[i], y = now.y + yy[i], energy = now.energy, step = now.step + 1;
+            if(x &lt; 0 || y &lt; 0 || x == n || y == m)continue;
+            if(a[x][y] == &#x27;#&#x27;)energy --;
+            if(energy &lt; 0)continue;
+            if(a[x][y] == &#x27;+&#x27;)return step;
+            if(!mp[x][y][energy])
+            {
+                mp[x][y][energy] = 1;
+                q[tail++] = (data){x, y, step, energy};
+            }
+        }
+    }
+    return -1;
+}
+int main()
+{
+    cin &gt;&gt; n &gt;&gt; m &gt;&gt; T;
+    q[0].energy = T;
+    for(int i = 0; i &lt; n; i++)
+    {
+        cin &gt;&gt; a[i];
+        for(int j = 0; j &lt; m; j++)
+            if(a[i][j] == &#x27;@&#x27;)
+                q[0].x = i, q[0].y = j;
+    }
+    cout &lt;&lt; bfs() &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-2">「poj1190」生日蛋糕/泰国佛塔</h2><p>从下往上一层一层搜索，每一层枚举半径和高度（注意范围）</p><p>根据每一层半径和高度严格递减，进行一些剪枝：</p><p>1、剩下的若干层都放最小的圆柱，体积也不够</p><p>2、剩下的若干层都放最小的圆柱，得出的表面积比当前最优解劣</p><p>3、剩下的体积所需的最小表面积加上当前表面积比当前最优解劣</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;map&gt;
+#include &lt;cmath&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int n, m, ans;
+int sv[25], ss[25];
+void dfs(int v, int dep, int R, int H, int tot)
+{
+    if(dep == 0)
+    {
+        if(v == 0 &amp;&amp; tot &lt; ans)
+            ans = tot;
+        return;
+    }
+    if(v &lt; sv[dep] || tot + ss[dep] &gt;= ans || tot + v / R * 2 &gt;= ans)
+        return;
+    for(int r = R - 1; r &gt;= dep; r--)
+        for(int h = min(H - 1, (v - sv[dep - 1])/ r / r); h &gt;= dep; h--)
+        {
+            int tmp = tot + 2 * r * h;
+            if(dep == m)tmp += r * r;
+            if(v - r * r * h &gt;= 0)
+                dfs(v - r * r * h, dep - 1, r, h, tmp);
+        }
+}
+int main()
+{
+    for(int i = 1; i &lt;= 20; i++)
+    {
+        sv[i] = sv[i - 1] + i * i * i;
+        ss[i] = ss[i - 1] + 2 * i * i;
+    }
+    while(cin &gt;&gt; n &gt;&gt; m)
+    {
+        ans = inf;
+        dfs(n, m, sqrt(n) + 1, n + 1, 0);
+        if(ans == inf)puts(&quot;0&quot;);
+        else cout &lt;&lt; ans &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-3">「Bailian4119」复杂的整数划分问题</h2><p>令F1(i, j)为把i划分成j个正整数的方案数</p><p>1.划分出一个1,<math xmlns="<a href="http://www.w3.org/1998/Math/MathML" rel="noreferrer">http://www.w3.org/1998/Math/MathML</a>" display="inline"><mrow><mi>F</mi><mn>1</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo>&#x0003D;</mo><mi>F</mi><mn>1</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>2.将当前所有划分加1,<math xmlns="<a href="http://www.w3.org/1998/Math/MathML" rel="noreferrer">http://www.w3.org/1998/Math/MathML</a>" display="inline"><mrow><mi>F</mi><mn>1</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002B;</mo><mi>j</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo>&#x0003D;</mo><mi>F</mi><mn>1</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>令F2(i, j)为把i划分成j个不同正整数的方案数</p><p>1.将当前所有划分加1，并划分出一个1,<math xmlns="<a href="http://www.w3.org/1998/Math/MathML" rel="noreferrer">http://www.w3.org/1998/Math/MathML</a>" display="inline"><mrow><mi>F</mi><mn>2</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002B;</mo><mi>j</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo>&#x0003D;</mo><mi>F</mi><mn>2</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>2.将当前所有划分加1,<math xmlns="<a href="http://www.w3.org/1998/Math/MathML" rel="noreferrer">http://www.w3.org/1998/Math/MathML</a>" display="inline"><mrow><mi>F</mi><mn>2</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002B;</mo><mi>j</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo>&#x0003D;</mo><mi>F</mi><mn>2</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>令F3(i, j)为把i划分成j个奇正整数的方案数</p><p>1.划分出一个1,<math xmlns="<a href="http://www.w3.org/1998/Math/MathML" rel="noreferrer">http://www.w3.org/1998/Math/MathML</a>" display="inline"><mrow><mi>F</mi><mn>3</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo>&#x0003D;</mo><mi>F</mi><mn>3</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>2.将当前所有划分加2,<math xmlns="<a href="http://www.w3.org/1998/Math/MathML" rel="noreferrer">http://www.w3.org/1998/Math/MathML</a>" display="inline"><mrow><mi>F</mi><mn>3</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002B;</mo><mi>j</mi><mo>&#x0002B;</mo><mi>j</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo>&#x0003D;</mo><mi>F</mi><mn>3</mn><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int n, m;
+int f1[55][55], f2[55][55], f3[55][55];
+int main()
+{
+    f1[0][0] = 1;
+    for(int i = 0; i &lt;= 50; i++)
+        for(int j = 0; j &lt;= i; j++)
+        {
+            if(i + j &lt;= 50 &amp;&amp; j != 0)f1[i + j][j] += f1[i][j];
+            if(i + 1 &lt;= 50)f1[i + 1][j + 1] += f1[i][j];
+        }
+    f2[0][0] = 1;
+    for(int i = 0; i &lt;= 50; i++)
+        for(int j = 0; j &lt;= i; j++)
+        {
+            if(i + j &lt;= 50 &amp;&amp; j != 0)f2[i + j][j] += f2[i][j];
+            if(i + j + 1 &lt;= 50)f2[i + j + 1][j + 1] += f2[i][j];
+        }
+    f3[0][0] = 1;
+    for(int i = 0; i &lt;= 50; i++)
+        for(int j = 0; j &lt;= i; j++)
+            {
+                if(i + j * 2 &lt;= 50 &amp;&amp; j != 0)f3[i + j * 2][j] += f3[i][j];
+                if(i + 1 &lt;= 50)f3[i + 1][j + 1] += f3[i][j];
+            }
+    while(cin &gt;&gt; n &gt;&gt; m)
+    {
+        int ans2 = 0, ans3 = 0;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            ans2 += f2[n][i];
+            ans3 += f2[n][i];
+        }
+        cout &lt;&lt; f1[n][m] &lt;&lt; endl;
+        cout &lt;&lt; ans2 &lt;&lt; endl;
+        cout &lt;&lt; ans3 &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">热血格斗场</h2><p>经典set的应用</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int n;
+int main()
+{
+    set&lt;pair&lt;int, int&gt; &gt;st;
+    st.insert(make_pair(1000000000,1));
+    st.insert(make_pair(-1000000000,-1));
+    cin &gt;&gt; n;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        int id, x;
+        cin &gt;&gt; id &gt;&gt; x;
+        set&lt;pair&lt;int, int&gt; &gt;::iterator l = st.lower_bound(make_pair(x, id));
+        set&lt;pair&lt;int, int&gt; &gt;::iterator r = l; l--;
+        if(x - (l-&gt; first) &lt;= (r -&gt; first) - x)
+            cout &lt;&lt; id &lt;&lt;&#x27; &#x27;&lt;&lt; l-&gt; second &lt;&lt; endl;
+        else cout &lt;&lt; id &lt;&lt;&#x27; &#x27;&lt;&lt; r-&gt; second &lt;&lt; endl;
+        st.insert(make_pair(x, id));
+    }
+    return 0;
+}</code></pre></details><h2 id="section-5">「poj1290」Blocks</h2><p>先将相邻的同色块合并，记忆化搜索</p><p>F(l, r, len)表示将l到r消去的最大得分，此时r之后有一段长为len的方块与r同色</p><p>转移1：将r和len一起消除</p><p>转移2：在l到r-1中枚举一个和r同色的段i，那么i到r之间的就内部解决，即<math xmlns="<a href="http://www.w3.org/1998/Math/MathML" rel="noreferrer">http://www.w3.org/1998/Math/MathML</a>" display="inline"><mrow><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>r</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo></mrow></math>，和另一段<math xmlns="<a href="http://www.w3.org/1998/Math/MathML" rel="noreferrer">http://www.w3.org/1998/Math/MathML</a>" display="inline"><mrow><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>l</mi><mo>&#x0002C;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>n</mi><mi>u</mi><msub><mi>m</mi><mi>r</mi></msub><mo>&#x0002B;</mo><mi>l</mi><mi>e</mi><mi>n</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;map&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;iomanip&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int T;
+int n, m;
+int a[205], num[205];
+int f[205][205][205];
+int dp(int l, int r, int len)
+{
+    if(f[l][r][len] != -1)
+        return f[l][r][len];
+    int res = (len + num[r]);
+    res = res * res;
+    if(l == r)
+        return res;
+    if(l &gt; r)
+        return 0;
+    res += dp(l, r - 1, 0);
+    for(int i = l; i &lt;= r - 1; i++)
+        if(a[i] == a[r])
+            res = max(res, dp(l, i, num[r] + len) + dp(i + 1, r - 1, 0));
+    return f[l][r][len] = res;
+}
+int main()
+{
+    cin &gt;&gt; T;
+    for(int cas = 1; cas &lt;= T; cas++)
+    {
+        cout &lt;&lt; &quot;Case &quot; &lt;&lt; cas &lt;&lt; &quot;: &quot;;
+        memset(num, 0, sizeof(num));
+        memset(f, -1, sizeof(f));
+        m = 0;
+        cin &gt;&gt; n;
+        int x;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            cin &gt;&gt; x;
+            if(i == 1 || x != a[m])
+            {
+                m++;
+                a[m] = x;
+                num[m]++;
+            }
+            else num[m]++;
+        }
+        cout &lt;&lt; dp(1, m, 0) &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-6">「poj1191」棋盘分割</h2><p>维护二维前缀和，记忆化搜索</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;map&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int n;
+int a[10][10], sum[10][10];
+int dp[20][10][10][10][10];
+int S2(int x1, int y1, int x2, int y2)
+{
+    x1--; y1--;
+    int S = sum[x2][y2] + sum[x1][y1] - sum[x1][y2] - sum[x2][y1];
+    return S * S;
+}
+int f(int k, int x1, int y1, int x2, int y2)
+{
+    if(k == 0)
+        return S2(x1, y1, x2, y2);
+    if(dp[k][x1][y1][x2][y2] != -1)
+        return dp[k][x1][y1][x2][y2];
+    int mn = inf;
+    for(int x = x1; x &lt; x2; x++)
+    {
+        mn = min(mn, f(k - 1, x1, y1, x, y2) + S2(x + 1, y1, x2, y2));
+        mn = min(mn, S2(x1, y1, x, y2) + f(k - 1, x + 1, y1, x2, y2));
+    }
+    for(int y = y1; y &lt; y2; y++)
+    {
+        mn = min(mn, f(k - 1, x1, y1, x2, y) + S2(x1, y + 1, x2, y2));
+        mn = min(mn, S2(x1, y1, x2, y) + f(k - 1, x1, y + 1, x2, y2));                
+    }
+    dp[k][x1][y1][x2][y2] = mn;
+    return mn;
+}
+int main()
+{
+    memset(dp, -1, sizeof(dp));
+    cin &gt;&gt; n;
+    for(int i = 1; i &lt;= 8; i++)
+        for(int j = 1; j &lt;= 8; j++)
+        {
+            cin &gt;&gt; a[i][j];
+            sum[i][j] = sum[i - 1][j] + sum[i][j - 1] - sum[i - 1][j - 1] + a[i][j];
+        }
+    double S = sum[8][8], ans = f(n - 1, 1, 1, 8, 8);
+    ans = sqrt((ans - S * S / n) / n);
+    printf(&quot;%.3lf\n&quot;, ans);
+    return 0;
+}</code></pre></details><h2 id="section-7">「poj1724」ROADS</h2><p>用F(i,j)表示花费为i，走到点j的最短路</p><p>按照花费分层转移即可</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;map&gt;
+#include &lt;cmath&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#define inf 1000000000
+using namespace std;
+int K, n, m, cnt;
+int last[105];
+int f[10005][105];
+struct edge{
+    int to, next, w, c;
+}e[10005];
+void insert(int u, int v, int w, int c)
+{
+    e[++cnt].to = v; e[cnt].next = last[u]; last[u] = cnt; e[cnt].w = w; e[cnt].c = c;
+}
+int main()
+{
+    memset(f, 127 / 3, sizeof(f));
+    cin &gt;&gt; K &gt;&gt; n &gt;&gt; m;
+    for(int i = 1; i &lt;= m; i++)
+    {
+        int u, v, w, c;
+        cin &gt;&gt; u &gt;&gt; v &gt;&gt; w &gt;&gt; c;
+        insert(u, v, w, c);
+    }
+    f[0][1] = 0;
+    int ans = inf;
+    for(int i = 0; i &lt;= 10000; i++)
+    {
+        if(f[i][n] &lt;= K)
+        {
+            ans = i;
+            break;
+        }
+        for(int j = 1; j &lt;= n; j++)            
+            if(f[i][j] &lt;= K)
+                for(int x = last[j]; x; x = e[x].next)
+                    if(i + e[x].w &lt;= 10000)
+                        f[i + e[x].w][e[x].to] = min(f[i + e[x].w][e[x].to], f[i][j] + e[x].c);
+    }
+    if(ans == inf)puts(&quot;-1&quot;);
+    else cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-8">01:List</h2><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;map&gt;
+#include &lt;list&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int n;
+map&lt;int, list&lt;int&gt; &gt;mp;
+int main()
+{
+    cin &gt;&gt; n;
+    string opt;
+    int id1, id2;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        cin &gt;&gt; opt &gt;&gt; id1;
+        if(opt == &quot;new&quot;)
+            mp[id1] = list&lt;int&gt;{};
+        if(opt == &quot;add&quot;)
+        {
+            cin &gt;&gt; id2;
+            mp[id1].push_back(id2);
+        }
+        if(opt == &quot;merge&quot;)
+        {
+            cin &gt;&gt; id2;
+            mp[id1].merge(mp[id2]);
+        }
+        if(opt == &quot;unique&quot;)
+        {
+            mp[id1].sort();                        
+            mp[id1].unique();
+        }
+        if(opt == &quot;out&quot;)
+        {
+            mp[id1].sort();
+            for(auto j: mp[id1])
+                cout &lt;&lt; j &lt;&lt; &#x27; &#x27;;
+            cout &lt;&lt; endl;
+        }
+    }
+    return 0;
+}</code></pre></details><h2 id="section-9">02:RPN Calculator</h2><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;queue&gt;
+#include &lt;cmath&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int n;
+priority_queue&lt;double, vector&lt;double&gt;, greater&lt;double&gt; &gt;q;
+vector&lt;double&gt; st;
+void pop(double val)
+{
+    q.pop();
+    q.push(val);
+    printf(&quot;%e\n&quot;, val);
+}
+void cal(char c)
+{
+    double b = st.back(); st.pop_back();
+    if(c == &#x27;=&#x27;)
+    {
+        pop(b);
+        return;
+    }
+    double a = st.back(); st.pop_back();
+    if(c == &#x27;+&#x27;)
+        st.push_back(a + b);
+    if(c == &#x27;-&#x27;)
+        st.push_back(a - b);
+    if(c == &#x27;*&#x27;)
+        st.push_back(a * b);
+    if(c == &#x27;/&#x27;)
+        st.push_back(a / b);
+    if(c == &#x27;^&#x27;)
+        st.push_back(pow(a, b));
+}
+int main()
+{
+    scanf(&quot;%d&quot;, &amp;n);
+    double x;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        scanf(&quot;%lf&quot;, &amp;x);
+        q.push(x);
+    }
+    char ch[20];
+    while(scanf(&quot;%s&quot;, ch) != EOF)
+    {
+        if((ch[0] &gt;= &#x27;0&#x27; &amp;&amp; ch[0] &lt;= &#x27;9&#x27;) || (ch[0] == &#x27;-&#x27; &amp;&amp; strlen(ch) != 1))
+            st.push_back(atof(ch));
+        else cal(ch[0]);
+    }
+    puts(&quot;&quot;);
+    for(int i = 1; i &lt;= n; i++)
+    {
+        printf(&quot;%e &quot;, q.top());
+        if(i % 10 == 0)puts(&quot;&quot;);
+        q.pop();
+    }
+    return 0;
+}</code></pre></details><h2 id="section-10">03:Set</h2><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int n;
+multiset&lt;int&gt;st;
+map&lt;int, bool&gt;mp;
+int main()
+{
+    cin &gt;&gt; n;
+    string opt;
+    int x;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        cin &gt;&gt; opt &gt;&gt; x;
+        if(opt == &quot;add&quot;)
+        {
+            st.insert(x);
+            mp[x] = 1;
+            cout &lt;&lt; st.count(x) &lt;&lt; endl;
+        }
+        if(opt == &quot;del&quot;)
+        {
+            cout &lt;&lt; st.count(x) &lt;&lt; endl;
+            st.erase(st.lower_bound(x), st.upper_bound(x));
+        }
+        if(opt == &quot;ask&quot;)
+            cout &lt;&lt; mp[x] &lt;&lt; &#x27; &#x27; &lt;&lt; st.count(x) &lt;&lt; endl;
+                
+    }
+    return 0;
+}</code></pre></details><h2 id="section-11">04:字符串操作</h2><p>每次读入一个词之后，判断末尾的若干个词是否是一次操作，处理操作压栈</p><p>check 用于判断某个单词是否是操作</p><p>count 用于找到离末尾最近的一个操作</p><details class="code"><summary>展开代码 · 124 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;queue&gt;
+#include &lt;cmath&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+using namespace std;
+string str[25];
+string st[10005];
+int n, m;
+string copy(int N, int X, int L)
+{
+    string tmp = &quot;&quot;;
+    for(int i = 0; i &lt; L; i++)
+        tmp += str[N][X + i];
+    return tmp;
+}
+int s2i(string x)
+{
+    int val = 0;
+    for(int i = 0; i &lt; x.length(); i++)
+        if(&#x27;0&#x27; &lt;= x[i] &amp;&amp; x[i] &lt;= &#x27;9&#x27;)
+            val = val * 10 + (x[i] - &#x27;0&#x27;);
+        else return -1;
+    return val;
+}
+string Opt[] = {&quot;copy&quot;, &quot;add&quot;, &quot;find&quot;, &quot;rfind&quot;, &quot;insert&quot;, &quot;reset&quot;, &quot;print&quot;, &quot;printall&quot;};
+bool check(string opt)
+{
+    for(int i = 0; i &lt; 8; i++)
+        if(opt == Opt[i])return 1;
+    return 0;
+}
+int count()
+{
+    for(int i = 1; i &lt;= m; i++)
+        if(check(st[m - i + 1]))
+            return i;
+    return 0;
+}
+bool solve()
+{
+    string tmp;
+    if(count() == 4)
+    {
+        if(st[m - 3] == &quot;copy&quot;)
+        {
+            tmp = copy(s2i(st[m - 2]), s2i(st[m - 1]), s2i(st[m]));
+            m -= 4; st[++m] = tmp;
+            return 1;
+        }
+        if(st[m - 3] == &quot;insert&quot;)
+        {
+            int X = s2i(st[m]), N = s2i(st[m - 1]);
+            str[N].insert(X, st[m - 2]);
+            m -= 3;
+            return 1;
+        }
+    }
+    if(count() == 3)
+    {
+        if(st[m - 2] == &quot;add&quot;)
+        {
+            int b = s2i(st[m]), a = s2i(st[m - 1]);
+            if(0 &lt;= a &amp;&amp; a &lt;= 99999 &amp;&amp; 0 &lt;= b &amp;&amp; b &lt;= 99999)
+                tmp = to_string(a + b);
+            else tmp = st[m - 1] + st[m];
+            m -= 3; st[++m] = tmp;
+            return 1;        
+        }
+        if(st[m - 2] == &quot;find&quot;)
+        {
+            int N = s2i(st[m]);
+            int pos = str[N].find(st[m - 1]);
+            if(pos == -1)pos = str[N].length();
+            tmp = to_string(pos);
+            m -= 3; st[++m] = tmp;
+            return 1;        
+        }
+        if(st[m - 2] == &quot;rfind&quot;)
+        {
+            int N = s2i(st[m]);
+            int pos = str[N].rfind(st[m - 1]);
+            if(pos == -1)pos = str[N].length();        
+            tmp = to_string(pos);
+            m -= 3; st[++m] = tmp;
+            return 1;
+        }
+        if(st[m - 2] == &quot;reset&quot;)
+        {
+            int N = s2i(st[m]);
+            str[N] = st[m - 1];
+            m -= 2;
+            return 1;
+        }
+    }
+    if(count() == 2 &amp;&amp; st[m - 1] == &quot;print&quot;)
+    {
+        int N = s2i(st[m]);
+        cout &lt;&lt; str[N] &lt;&lt; endl;
+        m -= 2;
+        return 1;
+    }
+    if(count() == 1 &amp;&amp; st[m] == &quot;printall&quot;)
+    {
+        for(int i = 1; i &lt;= n; i++)
+            cout &lt;&lt; str[i] &lt;&lt; endl;
+        m--;
+        return 1;
+    }    
+    return 0;
+}
+int main()
+{
+    cin &gt;&gt; n;
+    for(int i = 1; i &lt;= n; i++)
+        cin &gt;&gt; str[i];
+    string x;
+    while(cin &gt;&gt; x)
+    {
+        if(x == &quot;over&quot;)break;
+        else st[++m] = x;
+        while(solve());
+    }
+    return 0;
+}</code></pre></details><h2 id="section-12">05:热血格斗场</h2><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;cstdio&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int n;
+int id[100005],v[100005];
+set&lt;pair&lt;int, int&gt; &gt;st;
+int main()
+{
+    scanf(&quot;%d&quot;, &amp;n);
+    st.insert(make_pair(1000000000,1));
+    st.insert(make_pair(-1000000000,1));
+    for(int i = 1; i &lt;= n; i++)
+    {
+        scanf(&quot;%d%d&quot;, &amp;id[i], &amp;v[i]);
+        auto l = st.lower_bound(make_pair(v[i], id[i])), r = l;
+        l--;
+        if(v[i] - (l-&gt;first) &lt;= (r-&gt;first) - v[i])
+            printf(&quot;%d %d\n&quot;, id[i], l-&gt;second);
+        else printf(&quot;%d %d\n&quot;, id[i], r-&gt;second);
+        st.insert(make_pair(v[i], id[i]));
+    }
+    return 0;
+}</code></pre></details><h2 id="section-13">06:冷血格斗场</h2><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;cstdio&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int n;
+int id[100005],v[100005];
+set&lt;pair&lt;int, int&gt; &gt;st;
+int main()
+{
+    scanf(&quot;%d&quot;, &amp;n);
+    st.insert(make_pair(1000000000,1));
+    st.insert(make_pair(-1000000000,1));
+    for(int i = 1; i &lt;= n; i++)
+    {
+        scanf(&quot;%d%d&quot;, &amp;id[i], &amp;v[i]);
+        auto l = st.lower_bound(make_pair(v[i], id[i])), r = l;
+        l--;
+        l = st.lower_bound(make_pair(l-&gt;first, 0));
+        if(make_pair(v[i] - l-&gt;first, l-&gt;second) &lt; make_pair(r-&gt;first - v[i], r-&gt;second))            
+            printf(&quot;%d %d\n&quot;, id[i], l-&gt;second);
+        else printf(&quot;%d %d\n&quot;, id[i], r-&gt;second);
+        st.insert(make_pair(v[i], id[i]));
+    }
+    return 0;
+}</code></pre></details><h2 id="section-14">07:priority queue练习题</h2><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;queue&gt;
+#include &lt;cstdio&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int n, cnt;
+int pri[10000005], num[10000005];
+bool mark[10000005];
+void pre()
+{
+    for(int i = 2; i &lt;= 10000000; i++)
+    {
+        if(!mark[i])
+        {
+            pri[++cnt] = i;
+            num[i] = 1;
+        }
+        for(int j = 1; pri[j] * i &lt;= 10000000 &amp;&amp; j &lt;= cnt; j++)
+        {
+            mark[pri[j] * i] = 1;
+            if(i % pri[j] == 0)
+            {
+                num[pri[j] * i] = num[i];
+                break;
+            }
+            else num[pri[j] * i] = num[i] + 1;
+        }
+    }
+    for(int i = 2; i &lt;= 10000000; i++)
+        if(!mark[i])num[i]--;
+}
+struct cmp1{
+    bool operator()(const int &amp;a, const int &amp;b){
+        if(num[a] == num[b])return a &lt; b;
+        return num[a] &lt; num[b];
+        }
+};
+struct cmp2{
+    bool operator()(const int &amp;a, const int &amp;b){
+        if(num[a] == num[b])return a &gt; b;
+        return num[a] &gt; num[b];
+        }
+};
+priority_queue&lt;int, vector&lt;int&gt;, cmp1&gt; q1;
+priority_queue&lt;int, vector&lt;int&gt;, cmp2&gt; q2;
+int main()
+{
+    pre();
+    cin &gt;&gt; n;
+    while(n--)
+    {
+        int x;
+        for(int i = 1; i &lt;= 10; i++)
+        {
+            cin &gt;&gt; x;
+            q1.push(x);
+            q2.push(x);
+        }
+        cout &lt;&lt; q1.top() &lt;&lt; &#x27; &#x27; &lt;&lt; q2.top() &lt;&lt; endl;
+        q1.pop(); q2.pop();
+    }
+    return 0;
+}</code></pre></details><h2 id="section-15">08:编程填空：数据库内的学生信息</h2><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;map&gt;
+#include &lt;iterator&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+template &lt;class T1, class T2, class T3 = greater&lt;T1&gt; &gt;
+class MyMultimap: public multimap&lt;T1, T2, T3&gt;{
+public:
+    void Set(T1 a, T2 b){
+        for(auto it = this-&gt;find(a); it-&gt;first == a; it++)
+            it-&gt;second = b;
+    }
+};
+template &lt;typename T1,typename T2&gt;
+ostream&amp; operator &lt;&lt;(ostream&amp; os, pair&lt;T1, T2&gt; p){
+    os &lt;&lt; &#x27;(&#x27; &lt;&lt; p.first &lt;&lt; &#x27;,&#x27; &lt;&lt; p.second &lt;&lt; &#x27;)&#x27;;
+    return os;
+}
+struct Student 
+{
+	string name;
+	int score;
+};
+template &lt;class T&gt;
+void Print(T first,T last) {
+	for(;first!= last; ++ first)
+		cout &lt;&lt; * first &lt;&lt; &quot;,&quot;;
+	cout &lt;&lt; endl;
+}
+int main()
+{
+	
+	Student s[] = { {&quot;Tom&quot;,80},{&quot;Jack&quot;,70},
+					{&quot;Jone&quot;,90},{&quot;Tom&quot;,70},{&quot;Alice&quot;,100} };
+	
+	MyMultimap&lt;string,int&gt; mp;
+	for(int i = 0; i&lt;5; ++ i)
+		mp.insert(make_pair(s[i].name,s[i].score));
+	Print(mp.begin(),mp.end()); //按姓名从大到小输出
+
+	mp.Set(&quot;Tom&quot;,78); //把所有名为&quot;Tom&quot;的学生的成绩都设置为78
+	Print(mp.begin(),mp.end());
+	
+	
+	
+	MyMultimap&lt;int,string,less&lt;int&gt; &gt; mp2;
+	for(int i = 0; i&lt;5; ++ i) 
+		mp2.insert(make_pair(s[i].score,s[i].name));
+	
+	Print(mp2.begin(),mp2.end()); //按成绩从小到大输出
+	mp2.Set(70,&quot;Error&quot;);          //把所有成绩为70的学生，名字都改为&quot;Error&quot;
+	Print(mp2.begin(),mp2.end());
+	cout &lt;&lt; &quot;******&quot; &lt;&lt; endl;
+	
+	mp.clear();
+	
+	string name;
+	string cmd;
+	int score;		
+	while(cin &gt;&gt; cmd ) {
+		if( cmd == &quot;A&quot;) {
+			cin &gt;&gt; name &gt;&gt; score;
+			if(mp.find(name) != mp.end() ) {
+				cout &lt;&lt; &quot;erroe&quot; &lt;&lt; endl;
+			}
+			mp.insert(make_pair(name,score));
+		}
+		else if(cmd == &quot;Q&quot;) {
+			cin &gt;&gt; name;
+			MyMultimap&lt;string,int&gt;::iterator p = mp.find(name);
+			if( p!= mp.end()) {
+				cout &lt;&lt; p-&gt;second &lt;&lt; endl;
+			}
+			else {
+				cout &lt;&lt; &quot;Not Found&quot; &lt;&lt; endl; 
+			}		
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 5</summary><div class="old" id="comment-7527"><strong>PM</strong><small><a href="#comment-7527">2017-06-23 17:44</a></small><p>黄学长，能详细解释一下字符串操作的代码吗 实在看不懂 Orz</p><div class="old" id="comment-7529"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-7529">2017-06-24 11:29</a></small><p>已经添加</p><div class="old" id="comment-7533"><strong>PM</strong><small><a href="#comment-7533">2017-06-25 14:31</a></small><p>非常感谢ヾ(≧▽≦*)o</p></div></div></div><div class="old" id="comment-7498"><strong>orz</strong><small><a href="#comment-7498">2017-06-13 16:50</a></small><p>学长，这些题目您在高中就已经会做，为什么上大学还要学这个</p><div class="old" id="comment-7503"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-7503">2017-06-15 22:53</a></small><p>OwO 复习复习丫</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8650" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,448 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016程序设计实习实验班免修考试(C++) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8637.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>2016程序设计实习实验班免修考试(C++)</h1><div class="muted">2017-02-22 · 程序设计实习</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 8</summary><div><a href="#section-1">1:编程填空：计算数列平方和</a><a href="#section-2">2:编程填空：MyString</a><a href="#section-3">3:编程填空：字符串排序</a><a href="#section-4">4:编程填空：人群的排序和分类</a><a href="#section-5">5:编程填空：数据库内的学生信息</a><a href="#section-6">6:编程填空：输出指定结果二</a><a href="#section-7">7:MyOstream_iterator</a><a href="#section-8">8:奇怪的输出</a></div></details>
+<div class="prose"><h2 id="section-1">1:编程填空：计算数列平方和</h2><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int sqr(int n);
+int sum(int *a, int n, int f(int))
+{
+    int ans = 0;
+    for(int i = 0; i &lt; n; i++)
+        ans += f(a[i]);
+    return ans;
+}
+int sqr(int n) {
+    return n * n;
+}
+int main() {
+    int t, n, a[0x100];
+    cin &gt;&gt; t;
+    for (int c = 0; c &lt; t; ++c) {
+        cin &gt;&gt; n;
+        for (int i = 0; i &lt; n; ++i) cin &gt;&gt; a[i];
+        cout &lt;&lt; sum(a, n, sqr) &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">2:编程填空：MyString</h2><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cstring&gt;
+#include &lt;cstdlib&gt;
+#include &lt;string&gt;
+#include &lt;iostream&gt;
+using namespace std;
+struct MyString{
+    string str;
+    MyString(){}
+    MyString(string _str):str(_str){}
+    MyString(char *c){
+        int l = strlen(c);
+        str = &quot;&quot;;
+        for(int i = 0; i &lt; l; i++)
+            str += c[i];
+    }
+    char&amp; operator[](int x){
+        return str[x];
+    }
+    string operator()(int x, int y){
+        string ans = &quot;&quot;;
+        for(int i = 0; i &lt; y; i++)
+            ans += str[i + x];
+        return ans;
+    }
+    string operator+=(MyString a){
+        return str += a.str;
+    }
+    friend string operator+(MyString a, MyString b){
+        return a.str + b.str;
+    }
+    friend bool operator&lt;(MyString a, MyString b){
+        return a.str &lt; b.str;
+    }
+    friend bool operator&gt;(MyString a, MyString b){
+        return a.str &gt; b.str;
+    }
+    friend bool operator==(MyString a, MyString b){
+        return a.str == b.str;
+    }
+    friend ostream&amp; operator &lt;&lt;(ostream&amp; os, MyString a){
+        os &lt;&lt; a.str;
+        return os;
+    }
+};
+int CompareString( const void * e1, const void * e2)
+{
+	MyString * s1 = (MyString * ) e1;
+	MyString * s2 = (MyString * ) e2;
+	if( * s1 &lt; *s2 )
+		return -1;
+	else if( *s1 == *s2)
+		return 0;
+	else if( *s1 &gt; *s2 )
+		return 1;
+}
+int main()
+{
+	MyString s1(&quot;abcd-&quot;),s2,s3(&quot;efgh-&quot;),s4(s1);
+	MyString SArray[4] = {&quot;big&quot;,&quot;me&quot;,&quot;about&quot;,&quot;take&quot;};
+	cout &lt;&lt; &quot;1. &quot; &lt;&lt; s1 &lt;&lt; s2 &lt;&lt; s3&lt;&lt; s4&lt;&lt; endl;
+	s4 = s3;
+	s3 = s1 + s3;
+	cout &lt;&lt; &quot;2. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	cout &lt;&lt; &quot;3. &quot; &lt;&lt; s2 &lt;&lt; endl;
+	cout &lt;&lt; &quot;4. &quot; &lt;&lt; s3 &lt;&lt; endl;
+	cout &lt;&lt; &quot;5. &quot; &lt;&lt; s4 &lt;&lt; endl;
+	cout &lt;&lt; &quot;6. &quot; &lt;&lt; s1[2] &lt;&lt; endl;
+	s2 = s1;
+	s1 = &quot;ijkl-&quot;;
+	s1[2] = &#x27;A&#x27; ;
+	cout &lt;&lt; &quot;7. &quot; &lt;&lt; s2 &lt;&lt; endl;
+	cout &lt;&lt; &quot;8. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	s1 += &quot;mnop&quot;;
+	cout &lt;&lt; &quot;9. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	s4 = &quot;qrst-&quot; + s2;
+	cout &lt;&lt; &quot;10. &quot; &lt;&lt; s4 &lt;&lt; endl;
+	s1 = s2 + s4 + &quot; uvw &quot; + &quot;xyz&quot;;
+	cout &lt;&lt; &quot;11. &quot; &lt;&lt; s1 &lt;&lt; endl;
+	qsort(SArray,4,sizeof(MyString),CompareString);
+	for( int i = 0;i &lt; 4;i ++ )
+	cout &lt;&lt; SArray[i] &lt;&lt; endl;
+	//s1的从下标0开始长度为4的子串
+	cout &lt;&lt; s1(0,4) &lt;&lt; endl;
+	//s1的从下标5开始长度为10的子串
+	cout &lt;&lt; s1(5,10) &lt;&lt; endl;
+	return 0;
+}</code></pre></details><h2 id="section-3">3:编程填空：字符串排序</h2><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;list&gt;
+using namespace std;
+
+class A{
+private:
+	string name;
+public:
+	A(string n) :name(n){}
+	friend bool operator &lt; (const class A&amp; a1, const class A &amp;a2);
+	friend bool operator == (const class A &amp;a1, const class A &amp;a2){
+		if (a1.name.size() == a2.name.size())
+			return true;
+		else
+			return false;
+	}
+	friend ostream &amp; operator &lt;&lt; (ostream &amp;o, const A &amp;a){
+		o &lt;&lt; a.name;
+		return o;
+	}
+	string get_name() const{
+		return name;
+	}
+	int get_size() const{
+		return name.size();
+	}
+};
+bool operator&lt;(const A &amp;a, const A &amp;b){
+    return a.get_size() &lt; b.get_size();
+}
+template &lt;class T&gt;
+class MyLarge{
+public:
+    bool operator()(const T &amp;a, const T &amp;b){
+        return a.get_name()[0] &lt; b.get_name()[0];
+    }
+};
+class Print{
+public:
+    void operator()(const string &amp;x){
+        cout &lt;&lt; x &lt;&lt; &#x27; &#x27;;
+    }
+};
+template &lt;class T&gt;
+void Show(T l, T r, Print f)
+{
+    while(l != r){
+        f((*l).get_name());
+        l++;
+    }
+}
+int main(int argc, char* argv[])
+{
+	list&lt;A&gt; lst;
+	int ncase, n, i = 1;
+	string s;
+	cin &gt;&gt; ncase;
+	while (ncase--){
+		cout &lt;&lt; &quot;Case: &quot;&lt;&lt;i++ &lt;&lt; endl;
+		cin &gt;&gt; n;
+		for (int i = 0; i &lt; n; i++){
+			cin &gt;&gt; s;
+			lst.push_back(A(s));
+		}
+		lst.sort();
+		Show(lst.begin(), lst.end(), Print());
+
+		cout &lt;&lt; endl;
+		lst.sort(MyLarge&lt;A&gt;());
+		Show(lst.begin(), lst.end(), Print());
+		cout &lt;&lt; endl;
+		lst.clear();
+
+	}
+	return 0;
+}</code></pre></details><h2 id="section-4">4:编程填空：人群的排序和分类</h2><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;set&gt;
+#include &lt;iterator&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+class A{
+public:
+    int k;
+    A(){}
+    A(int _k):k(_k){}
+    virtual void print(){
+        cout &lt;&lt; &#x27;A&#x27; &lt;&lt; &#x27; &#x27; &lt;&lt; k &lt;&lt; endl;
+    }
+};
+class B:public A{
+public:
+    B(int _k):A(_k){}
+    void print(){
+        cout &lt;&lt; &#x27;B&#x27; &lt;&lt; &#x27; &#x27; &lt;&lt; k &lt;&lt; endl;
+    }
+};
+class Comp{
+public:
+    bool operator()(const A* a, const A* b){
+        return a-&gt;k &lt; b-&gt;k;
+    }
+};
+void Print(A* a)
+{
+    a-&gt;print();
+}
+int main()
+{
+
+	int t;
+	cin &gt;&gt; t;
+	set&lt;A*,Comp&gt; ct;
+    while( t -- ) {
+        int n;
+        cin &gt;&gt; n;
+        ct.clear();
+        for( int i = 0;i &lt; n; ++i)	{
+            char c; int k;
+            cin &gt;&gt; c &gt;&gt; k;
+			
+            if( c == &#x27;A&#x27;)
+                ct.insert(new A(k));
+            else
+                ct.insert(new B(k));
+        }	
+        for_each(ct.begin(),ct.end(),Print);
+        cout &lt;&lt; &quot;****&quot; &lt;&lt; endl;
+    }
+}</code></pre></details><h2 id="section-5">5:编程填空：数据库内的学生信息</h2><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;map&gt;
+#include &lt;iterator&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+// 在此处补充你的代码
+template &lt;class T1, class T2, class T3 = greater&lt;T1&gt; &gt;
+class MyMultimap: public multimap&lt;T1, T2, T3&gt;{
+public:
+    void Set(T1 a, T2 b){
+        for(auto it = this-&gt;find(a); it-&gt;first == a; it++)
+            it-&gt;second = b;
+    }
+};
+template &lt;typename T1,typename T2&gt;
+ostream&amp; operator &lt;&lt;(ostream&amp; os, pair&lt;T1, T2&gt; p){
+    os &lt;&lt; &#x27;(&#x27; &lt;&lt; p.first &lt;&lt; &#x27;,&#x27; &lt;&lt; p.second &lt;&lt; &#x27;)&#x27;;
+    return os;
+}
+struct Student 
+{
+	string name;
+	int score;
+};
+template &lt;class T&gt;
+void Print(T first,T last) {
+	for(;first!= last; ++ first)
+		cout &lt;&lt; * first &lt;&lt; &quot;,&quot;;
+	cout &lt;&lt; endl;
+}
+int main()
+{
+	
+    Student s[] = { {&quot;Tom&quot;,80},{&quot;Jack&quot;,70},
+                    {&quot;Jone&quot;,90},{&quot;Tom&quot;,70},{&quot;Alice&quot;,100} };
+	
+    MyMultimap&lt;string,int&gt; mp;
+    for(int i = 0; i&lt;5; ++ i)
+        mp.insert(make_pair(s[i].name,s[i].score));
+    Print(mp.begin(),mp.end()); //按姓名从大到小输出
+
+    mp.Set(&quot;Tom&quot;,78); //把所有名为&quot;Tom&quot;的学生的成绩都设置为78
+    Print(mp.begin(),mp.end());
+	
+	
+	
+    MyMultimap&lt;int,string,less&lt;int&gt; &gt; mp2;
+    for(int i = 0; i&lt;5; ++ i) 
+        mp2.insert(make_pair(s[i].score,s[i].name));
+	
+    Print(mp2.begin(),mp2.end()); //按成绩从小到大输出
+    mp2.Set(70,&quot;Error&quot;);          //把所有成绩为70的学生，名字都改为&quot;Error&quot;
+    Print(mp2.begin(),mp2.end());
+    cout &lt;&lt; &quot;******&quot; &lt;&lt; endl;
+	
+    mp.clear();
+	
+    string name;
+    string cmd;
+    int score;		
+    while(cin &gt;&gt; cmd ) {
+        if( cmd == &quot;A&quot;) {
+            cin &gt;&gt; name &gt;&gt; score;
+            if(mp.find(name) != mp.end() ) {
+                cout &lt;&lt; &quot;erroe&quot; &lt;&lt; endl;
+            }
+            mp.insert(make_pair(name,score));
+        }
+        else if(cmd == &quot;Q&quot;) {
+            cin &gt;&gt; name;
+            MyMultimap&lt;string,int&gt;::iterator p = mp.find(name);
+            if( p!= mp.end()) {
+                cout &lt;&lt; p-&gt;second &lt;&lt; endl;
+            }
+            else {
+                cout &lt;&lt; &quot;Not Found&quot; &lt;&lt; endl; 
+            }		
+        }
+    }
+    return 0;
+}</code></pre></details><h2 id="section-6">6:编程填空：输出指定结果二</h2><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;map&gt;
+using namespace std;
+class A{
+public:
+    static int count;
+    int x;
+    A(){
+        count++;
+    }
+    virtual ~A(){
+        puts(&quot;A::destructor&quot;);
+        count--;
+    }
+    A(int _x):x(_x){
+        count++;
+    }    
+};
+class B: public A{
+public:
+    B(int _x):A(_x){
+    }
+    B(const B &amp;a){        
+    }
+    ~B(){
+        puts(&quot;B::destructor&quot;);
+    }
+};
+int A::count = 0;
+void func(B b) {  }
+int main()
+{
+	A a1(5),a2;
+	cout &lt;&lt; A::count &lt;&lt; endl;
+	B b1(4);
+	cout &lt;&lt; A::count &lt;&lt; endl;
+	func(b1);
+	cout &lt;&lt; A::count &lt;&lt; endl;
+	A * pa = new B(4);
+	cout &lt;&lt; A::count &lt;&lt; endl;
+	delete pa;
+	cout &lt;&lt; A::count &lt;&lt; endl;
+	return 0;
+}</code></pre></details><h2 id="section-7">7:MyOstream_iterator</h2><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;list&gt;
+using namespace std;
+template &lt;class T&gt;
+class MyOstream_iterator{
+public:
+    int p;
+    int&amp; operator*(){
+        return p;
+    }
+    void operator++(int x){
+        cout &lt;&lt; p &lt;&lt; &#x27;,&#x27;;
+    }
+};
+template &lt;class T1, class T2&gt;
+void MyCopy(T1 l, T1 r, T2 f)
+{
+    while(l != r)
+    {
+        *f = *l;
+        f++;
+        l++;
+    }
+}
+int main()
+{
+	int n;
+	int a[100];
+	while( cin &gt;&gt; n) {
+		MyOstream_iterator&lt;int&gt; o;
+		vector&lt;int&gt; v(n);
+		for(int i = 0;i &lt; n; ++i) 
+			cin &gt;&gt; a[i];
+		MyCopy(a,a+n,v.begin());
+		MyCopy(a,a+n,v.begin());
+		
+		MyCopy(v.begin(),v.end(),o);
+		cout &lt;&lt; endl;
+		list&lt;int&gt; ls(n);
+		MyCopy(v.begin(),v.end(),ls.begin());
+		MyCopy(v.begin(),v.end(),ls.begin());
+		MyCopy(ls.begin(),ls.end(),o);
+		cout &lt;&lt; endl;
+	}
+	return 0;
+}</code></pre></details><h2 id="section-8">8:奇怪的输出</h2><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;cstdlib&gt;
+#include &lt;cstring&gt;
+#include &lt;cstdio&gt;
+using namespace std;
+
+class A {
+public:
+    int v;
+    A(int n):v(n) { }
+    operator string(){
+        string ans = &quot;A:v=&quot;;
+        ans += char(v + &#x27;0&#x27;);
+        return ans;
+    }
+    friend ostream&amp; operator &lt;&lt;(ostream&amp; os, A a){
+        os &lt;&lt; a.v;
+        return os;
+    }
+};
+int main()
+{
+    A a(5),b(6);
+    cout &lt;&lt; (string)a &lt;&lt;  endl;
+    cout &lt;&lt;  b &lt;&lt;  endl;
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8637" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

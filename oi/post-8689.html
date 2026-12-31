@@ -1,0 +1,690 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>魔兽世界终极版(c++)(java) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8689.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>魔兽世界终极版(c++)(java)</h1><div class="muted">2017-04-07 · 程序设计实习</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 2</summary><div><a href="#section-1">c++：</a><a href="#section-2">java：</a></div></details>
+<div class="prose"><p>不是很熟悉继承，感觉也不是很有必要</p><p>所以我只分了武器、武士、司令部和游戏进程类</p><p>把 c++ 转成 java，大部分都是一样的，变量的作用域和类型转换上稍微麻烦一些</p><p>HashMap 可以替代 c++ 中的 map</p><p>对 double 的四舍五入不是非常了解，但是好像 OJ 上都能通过</p><h2 id="section-1">c++：</h2><details class="code"><summary>展开代码 · 336 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;map&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;iomanip&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+using namespace std;
+class SAM* C[25][2];
+int M, N, R, K, T;
+int chp[25], flag[25], lastwin[25], win[25];
+bool arr[25];
+map&lt;string, int&gt; HP, ATK;
+int offen(int x){
+	if(flag[x] != -1)return flag[x];
+	return !(x &amp; 1);
+}
+string int2str(int x){
+	string str = &quot;&quot;;
+	while(x)
+		str = char(x % 10 + &#x27;0&#x27;) + str, x /= 10;
+	return str;
+}
+class Weapon{
+public:
+	int atk;
+	Weapon(int type, int _atk){
+		if(type == 0)atk = _atk / 5;
+		if(type == 1)atk = 100;
+		if(type == 2)atk = 3;
+	}
+};
+class SAM{
+public:
+	int atk;
+	int hp;
+	int id;
+	int loyalty;
+	int step;
+	string color;
+	string type;
+	double morale;
+	Weapon* wea[3];
+	SAM(string _color, int _id, string _type, double hhp):color(_color), type(_type), id(_id){
+		step = morale = 0; loyalty = 100;
+		hp = HP[type];
+		atk = ATK[type];		 
+		memset(wea, 0 ,sizeof(wea));
+		auto WA = new Weapon(id % 3, atk), WB = new Weapon((id + 1) % 3, atk);
+		if(WA-&gt;atk == 0)WA = NULL;
+		if(WB-&gt;atk == 0)WB = NULL;
+		if(type == &quot;dragon&quot;){
+			wea[id % 3] = WA;
+			morale = (double)hhp / HP[&quot;dragon&quot;];
+		}
+		if(type == &quot;ninja&quot;)wea[id % 3] = WA, wea[(id + 1) % 3] = WB;
+		if(type == &quot;iceman&quot;)wea[id % 3] = WA;
+		if(type == &quot;lion&quot;)loyalty = hhp;
+	}
+	operator string(){
+		return color + &#x27; &#x27; + type + &#x27; &#x27; + int2str(id);
+	}
+	string attr(){
+		return &quot;with &quot; + int2str(hp) + &quot; elements and force &quot; + int2str(atk);
+	}
+	int getatk(bool);
+	int usesword(bool);
+};
+string Sam_type[2][5] = {
+	{&quot;iceman&quot;, &quot;lion&quot;, &quot;wolf&quot;, &quot;ninja&quot;, &quot;dragon&quot;},
+	{&quot;lion&quot;, &quot;dragon&quot;, &quot;ninja&quot;, &quot;iceman&quot;, &quot;wolf&quot;},
+};
+class HEA{
+public:
+	int hp;
+	int Stot;
+	int type;
+	int pos;
+	int rew;
+	string color;
+	HEA(){}
+	HEA(string _color, int _hp):color(_color), hp(_hp){
+		if(color == &quot;red&quot;)type = 0, pos = 0;
+		else type = 1, pos = N + 1;
+		Stot = 0;
+	}
+	void summon();
+}H[2];
+class Game{
+public:
+	int t;
+	void reset(int cas);
+	void turn();
+	void escape();
+	void move();
+	void gethp();
+	void shoot();
+	void usebomb();
+	void war();
+	void print15(SAM);
+}game;
+void Game::reset(int cas){
+	printf(&quot;Case %d:\n&quot;, cas);
+	t = 0;
+	for(int i = 0; i &lt;= N + 1; i++){
+		C[i][0] = C[i][1] = NULL;
+		flag[i] = lastwin[i] = -1;
+		chp[i] = 0;
+	}
+}
+void Game::escape(){
+	for(int i = 0; i &lt;= N + 1; i++)
+		for(int j = 0; j &lt; 2; j++)
+			if(C[i][j] &amp;&amp; C[i][j]-&gt;loyalty &lt;= 0 &amp;&amp; i != H[j ^ 1].pos){
+				printf(&quot;%03d:05 %s ran away\n&quot;, game.t / 60, string(*C[i][j]).c_str()), 
+				C[i][j] = NULL;
+			}
+}
+void Game::move(){
+	bool end = 0;
+	int d[2] = {-1, 1};
+	SAM *tmp[25][2] = {NULL};
+	for(int i = 0; i &lt;= N + 1; i++)		   
+		for(int j = 0; j &lt; 2; j++){
+			int u = i + d[j];
+			if(i ==  H[j ^ 1].pos)tmp[i][j] = C[i][j];
+			if(C[u][j]){
+				if(u &lt; 0 || u &gt; N + 1)continue;
+				SAM *S = C[u][j];
+				if(!(++S-&gt;step &amp; 1) &amp;&amp; S-&gt;type == &quot;iceman&quot;)S-&gt;atk += 20, S-&gt;hp = max(1, S-&gt;hp - 9);
+				tmp[i][j] = S;
+				if(i == H[j ^ 1].pos){
+					printf(&quot;%03d:10 %s reached %s headquarter %s\n&quot;, game.t / 60, string(*S).c_str(), H[j ^ 1].color.c_str(), S-&gt;attr().c_str());
+					if(C[i][j]){
+						printf(&quot;%03d:10 %s headquarter was taken\n&quot;, game.t / 60, H[j ^ 1].color.c_str());
+						end = 1;
+					}
+				}
+				else printf(&quot;%03d:10 %s marched to city %d %s\n&quot;, game.t / 60, string(*S).c_str(), i, S-&gt;attr().c_str());
+			}
+		}
+	for(int i = 0; i &lt;= N + 1; i++)
+		for(int j = 0; j &lt; 2; j++)
+			C[i][j] = tmp[i][j];
+	if(end)game.t = -1;
+}
+void Game::gethp(){
+	for(int i = 1; i &lt;= N ; i++)
+		for(int j = 0; j &lt; 2; j++)
+			if(C[i][j] &amp;&amp; !C[i][j ^ 1]){
+				H[j].hp += chp[i];
+				printf(&quot;%03d:30 %s earned %d elements for his headquarter\n&quot;, game.t / 60, string(*C[i][j]).c_str(), chp[i]);
+				chp[i] = 0;
+			}
+}
+void Game::shoot(){
+	memset(arr, 0, sizeof(arr));
+	for(int i = 0; i &lt;= N + 1; i++)
+		for(int j = 0; j &lt; 2; j++){
+			SAM *u = C[i][j], *v = NULL;
+			int p;
+			if(j == 0)p = i + 1;
+			else p = i - 1;
+			if(p &gt;= 0 &amp;&amp; p &lt;= N + 1)v = C[p][j ^ 1];
+			if(!u || !v || !u-&gt;wea[2])continue;
+			v-&gt;hp -= R;
+			u-&gt;wea[2]-&gt;atk--;
+			if(!u-&gt;wea[2]-&gt;atk)u-&gt;wea[2] = NULL;
+			if(v-&gt;hp &gt; 0)printf(&quot;%03d:35 %s shot\n&quot;, game.t / 60, string(*u).c_str());
+			else{
+				printf(&quot;%03d:35 %s shot and killed %s\n&quot;, game.t / 60, string(*u).c_str(), string(*v).c_str());
+				arr[p] = 1;
+			}
+		}
+}
+void Game::usebomb(){
+	for(int i = 1; i &lt;= N; i++){
+		int p = offen(i);
+		auto &amp;u = C[i][p], &amp;v = C[i][p ^ 1];
+		if(!u || !v || arr[i])continue;
+		if(v-&gt;wea[1] &amp;&amp; u-&gt;getatk(0) &gt;= v-&gt;hp){
+			printf(&quot;%03d:38 %s used a bomb and killed %s\n&quot;, game.t / 60, string(*v).c_str(), string(*u).c_str());
+			u = v = NULL;
+		}
+		else if(u-&gt;wea[1] &amp;&amp; u-&gt;getatk(0) &lt; v-&gt;hp &amp;&amp; v-&gt;getatk(1) &gt;= u-&gt;hp &amp;&amp; v-&gt;type != &quot;ninja&quot;){
+			printf(&quot;%03d:38 %s used a bomb and killed %s\n&quot;, game.t / 60, string(*u).c_str(), string(*v).c_str());
+			u = v = NULL;
+		}
+	}
+}
+void fight(int pos, int p, bool defense){
+	auto &amp;u = C[pos][p], &amp;v = C[pos][p ^ 1];
+	int tmp = max(0, v-&gt;hp);
+	if(u-&gt;hp &gt; 0 &amp;&amp; v-&gt;hp &gt; 0)
+		if(!defense || u-&gt;type != &quot;ninja&quot;){
+			v-&gt;hp -= u-&gt;getatk(defense);
+			u-&gt;usesword(1);
+			if(defense)
+				printf(&quot;%03d:40 %s fought back against %s in city %d\n&quot;, game.t / 60, string(*u).c_str(), string(*v).c_str(), pos);
+			else printf(&quot;%03d:40 %s attacked %s in city %d %s\n&quot;, game.t / 60, string(*u).c_str(), string(*v).c_str(), pos, u-&gt;attr().c_str());
+		}
+	if(v-&gt;hp &lt;= 0 &amp;&amp; u-&gt;hp &gt; 0){
+		if(!arr[pos])
+			printf(&quot;%03d:40 %s was killed in city %d\n&quot;, game.t / 60, string(*v).c_str(), pos);
+		win[pos] = p;
+		if(v-&gt;type == &quot;lion&quot;)u-&gt;hp += tmp;
+		if(u-&gt;type == &quot;wolf&quot;)
+			for(int i = 0; i &lt; 3; i++)
+				if(!u-&gt;wea[i])u-&gt;wea[i] = v-&gt;wea[i];
+	}
+}
+void Game::war(){
+	memset(win, -1, sizeof(win));
+	H[0].rew = H[0].hp / 8;
+	H[1].rew = H[1].hp / 8;
+	for(int i = 1; i &lt;= N; i++)
+		if(C[i][0] &amp;&amp; C[i][1]){
+			int p = offen(i);
+			fight(i, p, 0);
+			fight(i, p ^ 1, 1);
+			if(C[i][p]-&gt;morale &gt; 0.8 &amp;&amp; C[i][p]-&gt;hp &gt; 0)
+				printf(&quot;%03d:40 %s yelled in city %d\n&quot;, game.t / 60, string(*C[i][p]).c_str(), i);
+			if(win[i] != -1){
+				int w = win[i];
+				printf(&quot;%03d:40 %s earned %d elements for his headquarter\n&quot;, game.t / 60, string(*C[i][w]).c_str(), chp[i]);
+				H[w].hp += chp[i]; chp[i] = 0;
+				if(lastwin[i] == w &amp;&amp; flag[i] != w){
+					flag[i] = w;
+					printf(&quot;%03d:40 %s flag raised in city %d\n&quot;, game.t / 60, H[w].color.c_str(), i);
+				}
+				lastwin[i] = w; 
+			}
+			for(int j = 0; j &lt; 2; j++)
+				if(C[i][j]-&gt;type == &quot;dragon&quot;){
+					if(j == win[i])C[i][j]-&gt;morale += 0.2;
+					else C[i][j]-&gt;morale -= 0.2;
+				}
+			if(C[i][0]-&gt;hp &gt; 0 &amp;&amp; C[i][1]-&gt;hp &gt; 0){
+				for(int j = 0; j &lt; 2; j++)
+					if(C[i][j]-&gt;type == &quot;lion&quot;)C[i][j]-&gt;loyalty -= K;
+				lastwin[i] = -1;
+			}
+		}
+	for(int i = 1; i &lt;= N; i++)
+		for(int j = 0; j &lt; 2; j++)
+			if(C[i][j] &amp;&amp; C[i][j]-&gt;hp &lt;= 0)C[i][j] = NULL;
+	for(int i = N; i &amp;&amp; H[0].rew; i--)
+		if(win[i] == 0){
+			H[0].hp -= 8; H[0].rew--;
+			C[i][0]-&gt;hp += 8;
+		}
+	for(int i = 1; i &lt;= N &amp;&amp; H[1].rew; i++)
+		if(win[i] == 1){
+			H[1].hp -= 8; H[1].rew--;
+			C[i][1]-&gt;hp += 8;
+		}
+}
+void Game::turn(){
+	int M = t % 60;
+	if(M == 0)H[0].summon(), H[1].summon();
+	if(M == 5)escape();
+	if(M == 10)move();
+	if(t == -1)return;
+	if(M == 20)for(int i = 1; i &lt;= N; i++)chp[i] += 10;
+	if(M == 30)gethp();
+	if(M == 35)shoot();
+	if(M == 38)usebomb();
+	if(M == 40)war();
+	if(M == 50)
+		for(int i = 0; i &lt; 2; i++)
+			printf(&quot;%03d:50 %d elements in %s headquarter\n&quot;, game.t / 60, H[i].hp, H[i].color.c_str());
+	if(M == 55){
+		for(int i = 0; i &lt;= N + 1; i++)
+			if(C[i][0])print15(*C[i][0]);
+		for(int i = 0; i &lt;= N + 1; i++)
+			if(C[i][1])print15(*C[i][1]);				 
+	}
+	t++;
+}
+void Game::print15(SAM S){
+	printf(&quot;%03d:55 %s has &quot;, game.t / 60, string(S).c_str());
+	if(S.wea[2]){
+		printf(&quot;arrow(%d)&quot;, S.wea[2]-&gt;atk);
+		if(S.wea[1] || S.wea[0])putchar(&#x27;,&#x27;);
+		else putchar(&#x27;\n&#x27;);
+	}
+	if(S.wea[1]){
+		printf(&quot;bomb&quot;);
+		if(S.wea[0])putchar(&#x27;,&#x27;);
+		else putchar(&#x27;\n&#x27;);
+	}
+	if(S.wea[0])printf(&quot;sword(%d)\n&quot;, S.wea[0]-&gt;atk);
+	if(!S.wea[0] &amp;&amp; !S.wea[1] &amp;&amp; !S.wea[2])puts(&quot;no weapon&quot;);
+}
+int SAM::usesword(bool con){
+	auto &amp;x = wea[0];
+	if(!x)return 0;
+	int res = x-&gt;atk;
+	if(con){
+		x-&gt;atk = (int)(x-&gt;atk * 0.8);
+		if(!x-&gt;atk)x = NULL;
+	}
+	return res;
+}
+int SAM::getatk(bool defense){
+	if(defense)return atk / 2 + usesword(0);
+	else return atk + usesword(0);
+}
+void HEA::summon(){
+	string Stype = Sam_type[type][Stot % 5];
+	if(HP[Stype] &lt;= hp){
+		hp -= HP[Stype];
+		Stot++;
+		SAM* S = new SAM(color, Stot, Stype, hp);
+		C[pos][type] = S;
+		printf(&quot;%03d:00 %s born\n&quot;, game.t / 60, string(*S).c_str());
+		if(S-&gt;type == &quot;dragon&quot;)
+			printf(&quot;Its morale is %.2lf\n&quot;, S-&gt;morale);
+		if(S-&gt;type == &quot;lion&quot;)
+			printf(&quot;Its loyalty is %d\n&quot;, S-&gt;loyalty);
+	}
+}
+int main(){
+	int tot;
+	cin &gt;&gt; tot;
+	for(int cas = 1; cas &lt;= tot; cas++){
+		cin &gt;&gt; M &gt;&gt; N &gt;&gt; R &gt;&gt; K &gt;&gt; T;
+		game.reset(cas);
+		H[0] = HEA(&quot;red&quot;, M);
+		H[1] = HEA(&quot;blue&quot;, M);
+		cin &gt;&gt; HP[&quot;dragon&quot;] &gt;&gt; HP[&quot;ninja&quot;] &gt;&gt; HP[&quot;iceman&quot;] &gt;&gt; HP[&quot;lion&quot;] &gt;&gt; HP[&quot;wolf&quot;];
+		cin &gt;&gt; ATK[&quot;dragon&quot;] &gt;&gt; ATK[&quot;ninja&quot;] &gt;&gt; ATK[&quot;iceman&quot;] &gt;&gt; ATK[&quot;lion&quot;] &gt;&gt; ATK[&quot;wolf&quot;];
+		while(game.t &lt;= T &amp;&amp; game.t != -1)
+			game.turn();
+	}
+	return 0;
+}</code></pre></details><h2 id="section-2">java：</h2><details class="code"><summary>展开代码 · 342 行</summary><button class="copy" type="button">复制代码</button><pre><code>import java.util.*;
+import java.io.*;
+import java.math.*;
+import java.util.HashMap;
+
+class Weapon{
+	static int R;
+	int atk;
+	Weapon(int type, int _atk){
+		if(type == 0)atk = _atk / 5;
+		if(type == 1)atk = 100;
+		if(type == 2)atk = 3;
+	}
+}
+class SAM{
+	int atk;
+	int hp;
+	int id;
+	int loyalty;
+	int step;
+	String color;
+	String type;
+	double morale;
+	Weapon[] wea = new Weapon[3];
+	static HashMap&lt;String, Integer&gt; HP = new HashMap&lt;String, Integer&gt;();
+	static HashMap&lt;String, Integer&gt; ATK = new HashMap&lt;String, Integer&gt;();
+	SAM(String _color, int _id, String _type, int hhp){
+		color = _color;
+		id = _id;		
+		type = _type;
+		step = 0;
+		morale = 0;
+		loyalty = 100;
+		hp = HP.get(type);
+		atk = ATK.get(type);		
+		Weapon WA = new Weapon(id % 3, atk);
+		Weapon WB = new Weapon((id + 1) % 3, atk);
+		if(WA.atk == 0)WA = null;
+		if(WB.atk == 0)WB = null;
+		if(type == &quot;dragon&quot;){
+			wea[id % 3] = WA;
+			morale = (double)hhp / HP.get(&quot;dragon&quot;);
+		}
+		if(type == &quot;ninja&quot;){
+			wea[id % 3] = WA;
+			wea[(id + 1) % 3] = WB;
+		}
+		if(type == &quot;iceman&quot;)wea[id % 3] = WA;
+		if(type == &quot;lion&quot;)loyalty = hhp;
+	}
+	String S2str(){
+		return color + &quot; &quot; + type + &quot; &quot; + Integer.toString(id);
+	}
+	String attr(){
+		return &quot;with &quot; + Integer.toString(hp) + &quot; elements and force &quot; + Integer.toString(atk);
+	}
+	int usesword(boolean con){
+		Weapon x = wea[0];
+		if(x == null)return 0;
+		int res = x.atk;
+		if(con){
+			x.atk = (int)(x.atk * 0.8);
+			if(x.atk == 0)wea[0] = null;
+		}
+		return res;
+	}
+	int getatk(boolean defense){
+		if(defense)return atk / 2 + usesword(false);
+		else return atk + usesword(false);
+	}
+}
+class HEA{
+	static String[][] Sam_type = {
+		{&quot;iceman&quot;, &quot;lion&quot;, &quot;wolf&quot;, &quot;ninja&quot;, &quot;dragon&quot;},
+		{&quot;lion&quot;, &quot;dragon&quot;, &quot;ninja&quot;, &quot;iceman&quot;, &quot;wolf&quot;},
+	};
+	int hp;
+	int Stot;
+	int type;
+	int pos;
+	int rew;
+	String color;
+	HEA(){}
+	HEA(String _color, int _hp, int _pos){
+		color = _color;
+		hp = _hp;
+		pos = _pos;
+		if(color == &quot;red&quot;)type = 0;
+		else type = 1;
+		Stot = 0;
+	}
+	void summon(){
+		String Stype = Sam_type[type][Stot % 5];
+		if(SAM.HP.get(Stype) &lt;= hp){
+			hp -= SAM.HP.get(Stype);
+			Stot++;
+			SAM S = new SAM(color, Stot, Stype, hp);
+			Game.C[pos][type] = S;			
+			System.out.printf(&quot;%03d:00 %s born\n&quot;, Game.t / 60, S.S2str());
+			if((S.type) == &quot;dragon&quot;)
+				System.out.printf(&quot;Its morale is %.2f\n&quot;, S.morale);
+			if((S.type) == &quot;lion&quot;)
+				System.out.printf(&quot;Its loyalty is %d\n&quot;, S.loyalty);
+		}
+	}
+};
+class Game{
+	static boolean[] arr = new boolean[25];
+	static int t, M, N, R, K, T;
+	int[] chp = new int[25];
+	int[] flag = new int[25];
+	int[] lastwin = new int[25];
+	int[] win = new int[25];
+	HEA H[] = new HEA[2];
+	static SAM[][] C = new SAM[25][2];
+	int offen(int x){
+		if(flag[x] != -1)return flag[x];
+		if(x % 2 == 0)return 1;
+		else return 0;
+	}
+	void reset(int cas){
+		System.out.printf(&quot;Case %d:\n&quot;, cas);
+		t = 0;
+		for(int i = 0; i &lt;= N + 1; i++){
+			C[i][0] = C[i][1] = null;
+			flag[i] = lastwin[i] = -1;
+			chp[i] = 0;
+		}
+	}
+	void escape(){
+		for(int i = 0; i &lt;= N + 1; i++)
+			for(int j = 0; j &lt; 2; j++)
+				if(C[i][j] != null &amp;&amp; C[i][j].loyalty &lt;= 0 &amp;&amp; i != H[j ^ 1].pos){
+					System.out.printf(&quot;%03d:05 %s ran away\n&quot;, t / 60, C[i][j].S2str());
+					C[i][j] = null;
+				}
+	}
+	void move(){
+		boolean end = false;
+		int[] d = {-1, 1};
+		SAM[][] tmp = new SAM[25][2];
+		for(int i = 0; i &lt;= N + 1; i++)
+			for(int j = 0; j &lt; 2; j++){
+				int u = i + d[j];
+				if(i ==  H[j ^ 1].pos)tmp[i][j] = C[i][j];
+				if(u &gt;= 0 &amp;&amp; u &lt;= N + 1 &amp;&amp; C[u][j] != null){
+					SAM S = C[u][j];
+					S.step++;
+					if(S.step % 2 == 0 &amp;&amp; S.type == &quot;iceman&quot;){
+						S.atk += 20; S.hp = Math.max(1, S.hp - 9);
+					}
+					tmp[i][j] = S;
+					if(i == H[j ^ 1].pos){
+						System.out.printf(&quot;%03d:10 %s reached %s headquarter %s\n&quot;, t / 60, S.S2str(), H[j ^ 1].color, S.attr());
+						if(C[i][j] != null){
+							System.out.printf(&quot;%03d:10 %s headquarter was taken\n&quot;, t / 60, H[j ^ 1].color);
+							end = true;
+						}
+					}
+					else System.out.printf(&quot;%03d:10 %s marched to city %d %s\n&quot;, t / 60, S.S2str(), i, S.attr());
+				}
+			}
+		for(int i = 0; i &lt;= N + 1; i++)
+			for(int j = 0; j &lt; 2; j++)
+				C[i][j] = tmp[i][j];
+		if(end)t = -1;
+	}
+	void gethp(){
+		for(int i = 1; i &lt;= N ; i++)
+			for(int j = 0; j &lt; 2; j++)
+				if(C[i][j] != null &amp;&amp; C[i][j ^ 1] == null){
+					H[j].hp += chp[i];
+					System.out.printf(&quot;%03d:30 %s earned %d elements for his headquarter\n&quot;, t / 60, C[i][j].S2str(), chp[i]);
+					chp[i] = 0;
+				}
+	}
+	void shoot(){
+		for(int i = 1; i &lt;= N; i++)arr[i] = false;
+		for(int i = 0; i &lt;= N + 1; i++)
+			for(int j = 0; j &lt; 2; j++){
+				SAM u = C[i][j], v = null;
+				int p;
+				if(j == 0)p = i + 1;
+				else p = i - 1;
+				if(p &gt;= 0 &amp;&amp; p &lt;= N + 1)v = C[p][j ^ 1];
+				if(u == null || v == null || u.wea[2] == null)continue;
+				v.hp -= R;
+				u.wea[2].atk--;
+				if(u.wea[2].atk == 0)u.wea[2] = null;
+				if(v.hp &gt; 0)System.out.printf(&quot;%03d:35 %s shot\n&quot;, t / 60, u.S2str());
+				else{
+					System.out.printf(&quot;%03d:35 %s shot and killed %s\n&quot;, t / 60, u.S2str(), v.S2str());
+					arr[p] = true;
+				}
+			}
+	}
+	void usebomb(){
+		for(int i = 1; i &lt;= N; i++){
+			int p = offen(i);
+			SAM u = C[i][p], v = C[i][p ^ 1];
+			if(u == null || v == null || arr[i] == true)continue;
+			if(v.wea[1] != null &amp;&amp; u.getatk(false) &gt;= v.hp){
+				System.out.printf(&quot;%03d:38 %s used a bomb and killed %s\n&quot;, t / 60, v.S2str(), u.S2str());
+				C[i][p] = C[i][p ^ 1] = null;
+			}
+			else if(u.wea[1] != null &amp;&amp; u.getatk(false) &lt; v.hp &amp;&amp; v.getatk(true) &gt;= u.hp &amp;&amp; v.type != &quot;ninja&quot;){
+				System.out.printf(&quot;%03d:38 %s used a bomb and killed %s\n&quot;, t / 60, u.S2str(), v.S2str());
+				C[i][p] = C[i][p ^ 1] = null;
+			}
+		}
+	}
+	void fight(int pos, int p, boolean defense){
+		SAM u = C[pos][p], v = C[pos][p ^ 1];
+		int tmp = Math.max(0, v.hp);
+		if(u.hp &gt; 0 &amp;&amp; v.hp &gt; 0)
+			if(!defense || u.type != &quot;ninja&quot;){
+				v.hp -= u.getatk(defense);
+				u.usesword(true);
+				if(defense)
+					System.out.printf(&quot;%03d:40 %s fought back against %s in city %d\n&quot;, t / 60, u.S2str(), v.S2str(), pos);
+				else System.out.printf(&quot;%03d:40 %s attacked %s in city %d %s\n&quot;, t / 60, u.S2str(), v.S2str(), pos, u.attr());
+			}
+		if(v.hp &lt;= 0 &amp;&amp; u.hp &gt; 0){
+			if(!arr[pos])
+				System.out.printf(&quot;%03d:40 %s was killed in city %d\n&quot;, t / 60, v.S2str(), pos);
+			win[pos] = p;
+			if(v.type == &quot;lion&quot;)u.hp += tmp;
+			if(u.type == &quot;wolf&quot;)
+				for(int i = 0; i &lt; 3; i++)
+					if(u.wea[i] == null)u.wea[i] = v.wea[i];
+		}
+	}
+	void war(){
+		for(int i = 1; i &lt;= N; i++)win[i] = -1;
+		H[0].rew = H[0].hp / 8;
+		H[1].rew = H[1].hp / 8;
+		for(int i = 1; i &lt;= N; i++)
+			if(C[i][0] != null &amp;&amp; C[i][1] != null){
+				int p = offen(i);
+				fight(i, p, false);
+				fight(i, p ^ 1, true);
+				if(C[i][p].morale &gt; 0.8 &amp;&amp; C[i][p].hp &gt; 0)
+					System.out.printf(&quot;%03d:40 %s yelled in city %d\n&quot;, t / 60, C[i][p].S2str(), i);
+				if(win[i] != -1){
+					int w = win[i];
+					System.out.printf(&quot;%03d:40 %s earned %d elements for his headquarter\n&quot;, t / 60, C[i][w].S2str(), chp[i]);
+					H[w].hp += chp[i]; chp[i] = 0;
+					if(lastwin[i] == w &amp;&amp; flag[i] != w){
+						flag[i] = w;
+						System.out.printf(&quot;%03d:40 %s flag raised in city %d\n&quot;, t / 60, H[w].color, i);
+					}
+					lastwin[i] = w; 
+				}
+				for(int j = 0; j &lt; 2; j++)
+					if(C[i][j].type == &quot;dragon&quot;){
+						if(j == win[i])C[i][j].morale += 0.2;
+						else C[i][j].morale -= 0.2;
+					}
+				if(C[i][0].hp &gt; 0 &amp;&amp; C[i][1].hp &gt; 0){
+					for(int j = 0; j &lt; 2; j++)
+						if(C[i][j].type == &quot;lion&quot;)C[i][j].loyalty -= K;
+					lastwin[i] = -1;
+				}
+			}
+		for(int i = 1; i &lt;= N; i++)
+			for(int j = 0; j &lt; 2; j++)
+				if(C[i][j] != null &amp;&amp; C[i][j].hp &lt;= 0)C[i][j] = null;
+		for(int i = N; i &gt; 0 &amp;&amp; H[0].rew &gt; 0; i--)
+			if(win[i] == 0){
+				H[0].hp -= 8; H[0].rew--;
+				C[i][0].hp += 8;
+			}
+		for(int i = 1; i &lt;= N &amp;&amp; H[1].rew &gt; 0; i++)
+			if(win[i] == 1){
+				H[1].hp -= 8; H[1].rew--;
+				C[i][1].hp += 8;
+			}
+	}
+	void print15(SAM S){
+		System.out.printf(&quot;%03d:55 %s has &quot;, t / 60, S.S2str());
+		if(S.wea[2] != null){
+			System.out.printf(&quot;arrow(%d)&quot;, S.wea[2].atk);
+			if(S.wea[1] != null || S.wea[0] != null)System.out.printf(&quot;,&quot;);
+			else System.out.printf(&quot;\n&quot;);
+		}
+		if(S.wea[1] != null){
+			System.out.printf(&quot;bomb&quot;);
+			if(S.wea[0] != null)System.out.printf(&quot;,&quot;);
+			else System.out.printf(&quot;\n&quot;);
+		}
+		if(S.wea[0] != null)System.out.printf(&quot;sword(%d)\n&quot;, S.wea[0].atk);
+		if(S.wea[0] == null &amp;&amp; S.wea[1] == null &amp;&amp; S.wea[2] == null)System.out.println(&quot;no weapon&quot;);
+	}
+	void turn(){
+		int M = t % 60;
+		if(M == 0){
+			H[0].summon();
+			H[1].summon();
+		}
+		if(M == 5)escape();
+		if(M == 10)move();
+		if(t == -1)return;
+		if(M == 20)for(int i = 1; i &lt;= N; i++)chp[i] += 10;
+		if(M == 30)gethp();
+		if(M == 35)shoot();
+		if(M == 38)usebomb();
+		if(M == 40)war();
+		if(M == 50)
+			for(int i = 0; i &lt; 2; i++)
+				System.out.printf(&quot;%03d:50 %d elements in %s headquarter\n&quot;, t / 60, H[i].hp, H[i].color);
+		if(M == 55){
+			for(int i = 0; i &lt;= N + 1; i++)
+				if(C[i][0] != null)print15(C[i][0]);
+			for(int i = 0; i &lt;= N + 1; i++)
+				if(C[i][1] != null)print15(C[i][1]);				 
+		}
+		t++;
+	}
+	void run(boolean debug){
+		Scanner sc = new Scanner(System.in);
+		int tot = sc.nextInt();
+		for(int cas = 1; cas &lt;= tot; cas++){
+			
+			M = sc.nextInt(); N = sc.nextInt(); R = sc.nextInt(); K = sc.nextInt(); T = sc.nextInt();
+			reset(cas);
+			H[0] = new HEA(&quot;red&quot;, M, 0);
+			H[1] = new HEA(&quot;blue&quot;, M, N + 1);
+			String tmp[] = {&quot;dragon&quot;,&quot;ninja&quot;,&quot;iceman&quot;,&quot;lion&quot;,&quot;wolf&quot;};
+			for(int i = 0; i &lt; 5; i++)
+				SAM.HP.put(tmp[i], sc.nextInt());
+			for(int i = 0; i &lt; 5; i++)
+				SAM.ATK.put(tmp[i], sc.nextInt());
+			while(t &lt;= T &amp;&amp; t != -1)turn();
+		}
+	}
+}
+public class Main{
+    public static void main(String[] args){
+        Game game = new Game();
+		game.run(true);
+    }
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-8274"><strong>宋海贝</strong><small><a href="#comment-8274">2018-01-21 00:07</a></small><p>Java直接用list和lambda写更好？速度会慢一些</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8689" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

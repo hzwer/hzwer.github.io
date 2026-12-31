@@ -1,0 +1,188 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016程序设计实习实验班免修考试(算法) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8596.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>2016程序设计实习实验班免修考试(算法)</h1><div class="muted">2017-02-10 · 程序设计实习 · 树状数组 · floyd · 最大流</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 4</summary><div><a href="#section-1">02:热血格斗场</a><a href="#section-2">05:MPI Maelstrom</a><a href="#section-3">06:Ultra-QuickSort</a><a href="#section-4">08:Drainage Ditches</a></div></details>
+<div class="prose"><h2 id="section-1">02:热血格斗场</h2><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;cstdio&gt;
+#include &lt;iostream&gt;
+using namespace std;
+int n;
+int id[100005],v[100005];
+set&lt;pair&lt;int, int&gt; &gt;st;
+int main()
+{
+    scanf(&quot;%d&quot;, &amp;n);
+    st.insert(make_pair(1000000000,1));
+    st.insert(make_pair(-1000000000,1));
+    for(int i = 1; i &lt;= n; i++)
+    {
+        scanf(&quot;%d%d&quot;, &amp;id[i], &amp;v[i]);
+        auto l = st.lower_bound(make_pair(v[i], id[i])), r = l;
+        l--;
+        if(v[i] - (l-&gt;first) &lt;= (r-&gt;first) - v[i])
+            printf(&quot;%d %d\n&quot;, id[i], l-&gt;second);
+        else printf(&quot;%d %d\n&quot;, id[i], r-&gt;second);
+        st.insert(make_pair(v[i], id[i]));
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">05:MPI Maelstrom</h2><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x = 0; char ch = getchar();
+    while(ch &lt; &#x27;0&#x27; || ch &gt; &#x27;9&#x27;){if(ch == &#x27;x&#x27;)return -1; ch = getchar();}
+    while(ch &gt;= &#x27;0&#x27; &amp;&amp; ch &lt;= &#x27;9&#x27;){x = x * 10 + ch - &#x27;0&#x27;; ch = getchar();}
+    return x;
+}
+int n, m;
+int dis[105][105];
+int main()
+{
+    scanf(&quot;%d&quot;, &amp;n);
+    memset(dis, 127/3, sizeof(dis));
+    for(int i = 2; i &lt;= n; i++)
+        for(int j = 1; j &lt; i; j++)
+        {
+            int x = read();
+            if(x != -1)dis[i][j] = dis[j][i] = x;
+        }
+    for(int k = 1; k &lt;= n; k++)
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= n; j++)
+                dis[i][j] = min(dis[i][k] + dis[k][j], dis[i][j]);
+    int ans = 0;
+    for(int i = 1; i &lt;= n; i++)
+        ans = max(ans, dis[1][i]);
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-3">06:Ultra-QuickSort</h2><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int n;
+int a[500005], b[500005], t[500005];
+vector&lt;int&gt;ve;
+void add(int x)
+{
+    for(int i = x; i &lt;= n; i += i&amp;(-i))
+        t[i]++;
+}
+int query(int x)
+{
+    int ans = 0;
+    for(int i = x; i; i -= i&amp;(-i))
+        ans += t[i];
+    return ans;
+}
+int main()
+{
+    while(scanf(&quot;%d&quot;, &amp;n))
+    {
+        if(n == 0)break;
+        ve.clear();
+        memset(t, 0 , sizeof(t));
+        for(int i = 1; i &lt;= n; i++)
+        {
+            int x;
+            scanf(&quot;%d&quot;, &amp;a[i]);
+            ve.push_back(a[i]);
+        }
+        sort(ve.begin(), ve.end());
+        for(int i = 1; i &lt;= n; i++)
+            b[i] = lower_bound(ve.begin(), ve.end(), a[i]) - ve.begin() + 1;
+        long long ans = 0;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            add(b[i]);
+            ans += i - query(b[i]);
+        }
+        cout &lt;&lt; ans &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">08:Drainage Ditches</h2><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;cstdio&gt;
+#include &lt;vector&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int n, m, cnt;
+int h[205], last[205], q[205];
+struct edge{
+    int to, next, v;
+}e[1005];
+void insert(int u, int v, int w)
+{
+    e[++cnt] = (edge){v, last[u], w}; last[u] = cnt;
+    e[++cnt] = (edge){u, last[v], 0}; last[v] = cnt;
+}
+bool bfs()
+{
+    int head = 0, tail = 1;
+    memset(h, -1, sizeof(h));
+    q[0] = 1; h[1] = 0;
+    while(head != tail)
+    {
+        int now = q[head]; head++;
+        for(int i = last[now]; i; i = e[i].next)
+            if(e[i].v &amp;&amp; h[e[i].to] == -1)
+            {
+                h[e[i].to] = h[now] + 1;
+                q[tail++] = e[i].to;
+            }
+    }
+    return h[m] != -1;
+}
+int dfs(int x, int f)
+{
+    int w, used = 0;
+    if(x == m)return f;
+    for(int i = last[x]; i; i = e[i].next)
+        if(h[e[i].to] == h[x] + 1)
+        {
+            w = dfs(e[i].to, min(e[i].v, f - used));
+            used += w;
+            e[i].v -= w; e[i ^ 1].v += w;
+            if(used == f)return used;
+        }
+    if(!used)h[x] = -1;
+    return used;
+}
+int main()
+{
+    while(scanf(&quot;%d%d&quot;, &amp;n ,&amp;m) != EOF)
+    {
+        memset(last, 0, sizeof(last));
+        cnt = 1;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            int u, v, w;
+            scanf(&quot;%d%d%d&quot;, &amp;u, &amp;v, &amp;w);
+            insert(u, v, w);
+        }
+        int ans = 0;
+        while(bfs())
+            ans += dfs(1, inf);
+        cout &lt;&lt; ans &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8596" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

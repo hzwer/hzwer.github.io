@@ -1,0 +1,456 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>程序设计实习实验班2017作业(算法 作业19, 20, 21) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8716.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>程序设计实习实验班2017作业(算法 作业19, 20, 21)</h1><div class="muted">2017-06-24 · 程序设计实习 · 博弈论 · 树状数组 · 状压动规</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 7</summary><div><a href="#section-1">A Funny Stone Game</a><a href="#section-2">nnim</a><a href="#section-3">一个水水的序列</a><a href="#section-4">「poj1523」SPF</a><a href="#section-5">BZOJ 4006: [JLOI2015]管道连接 Channel</a><a href="#section-6">更大的轮状病毒</a><a href="#section-7">Mobile phones</a></div></details>
+<div class="prose"><p>一些以前做过的就不再贴了</p><h2 id="section-1">A Funny Stone Game</h2><p>发现每一堆的每个石子之间都是相互独立的</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;ctime&gt;
+#include &lt;queue&gt;
+#include &lt;string&gt;
+#include &lt;cstring&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 100000
+using namespace std;
+int n;
+int s[1005];
+int sg[25];
+int pre(int x)
+{
+	if(sg[x] != -1)return sg[x];
+	if(x == n)
+		sg[x] = 0;
+	else
+	{
+		bool vis[505] = {0};
+		for(int i = x + 1; i &lt;= n; i++)
+			for(int j = i; j &lt;= n; j++)
+				vis[pre(i) ^ pre(j)] = 1;
+		for(int i = 0; ; i++)
+			if(!vis[i])
+			{
+				sg[x] = i;
+				break;
+			}
+	}
+	return sg[x];
+}
+int main()
+{
+	int T = 0;
+	while(scanf(&quot;%d&quot;, &amp;n))
+	{
+		if(n == 0)break;
+		T++;
+		printf(&quot;Game %d: &quot;, T);
+		memset(sg, -1, sizeof(sg));
+		pre(1);
+		int ans = 0;
+		for(int i = 1; i &lt;= n; i++)
+		{
+			scanf(&quot;%d&quot;, &amp;s[i]);
+			if(s[i] &amp; 1)
+				ans ^= sg[i];
+		}
+		for(int i = 1; i &lt;= n; i++)
+			if(s[i])
+				for(int j = i + 1; j &lt;= n; j++)
+					for(int k = j; k &lt;= n; k++)
+						if(ans == (sg[i] ^ sg[j] ^ sg[k]))
+						{
+							printf(&quot;%d %d %d\n&quot;, i - 1, j - 1, k - 1);
+							ans = -1;
+						}
+		if(ans == 0)puts(&quot;-1 -1 -1&quot;);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-2">nnim</h2><p>n 阶 nim 和，在二进制下，每一位求和后对 (n+1) 取模</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;ctime&gt;
+#include &lt;queue&gt;
+#include &lt;string&gt;
+#include &lt;cstring&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 100000
+using namespace std;
+int T, n, m;
+int a[100005];
+int cnt[30];
+void add(int x)
+{
+	for(int i = 0; i &lt; 30; i++)
+		if(x &amp; (1 &lt;&lt; i))
+			cnt[i]++;
+}
+int main()
+{
+	scanf(&quot;%d&quot;, &amp;T);
+	while(T--)
+	{
+		scanf(&quot;%d%d&quot;, &amp;m, &amp;n);
+		memset(cnt, 0, sizeof(cnt));
+		for(int i = 1; i &lt;= m; i++)
+			scanf(&quot;%d&quot;, &amp;a[i]);
+		for(int i = 1; i &lt;= m; i++)
+			add(a[i]);
+		bool flag = 0;
+		for(int i = 0; i &lt; 30; i++)
+			if(cnt[i] % (n + 1) != 0)
+				flag = 1;
+		if(flag)puts(&quot;Yes&quot;);
+		else puts(&quot;No&quot;);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-3">一个水水的序列</h2><p>在建操作树的过程中就能顺便维护信息</p><p>每次新加入节点的时候维护一下这个点的倍增数组，询问的时候直接向上倍增</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;ctime&gt;
+#include &lt;queue&gt;
+#include &lt;string&gt;
+#include &lt;cstring&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+int lastans;
+int T, n, cnt;
+int anc[100005][17];
+int rt[100005], val[100005], dep[100005];
+int main()
+{
+	scanf(&quot;%d&quot;, &amp;T);
+	while(T--)
+	{
+		lastans = 0, cnt = 0;
+		scanf(&quot;%d&quot;, &amp;n);
+		int a, b, id = 0;
+		while(n--)
+		{
+			scanf(&quot;%d%d&quot;, &amp;a, &amp;b);
+			a ^= lastans, b ^= lastans;
+			if(a == 1)
+			{
+				id++;
+				rt[id] = ++cnt;
+				val[cnt] = b;
+				anc[cnt][0] = rt[id - 1];
+				dep[cnt] = dep[rt[id - 1]] + 1;
+				for(int j = 1; j &lt;= 16; j++)
+					anc[cnt][j] = anc[anc[cnt][j - 1]][j - 1];
+			}
+			if(a == 2)
+			{
+				id++;
+				rt[id] = rt[id - b - 1];
+			}
+			if(a == 3)
+			{
+				int x = rt[id];
+				for(int j = 0; j &lt;= 16; j++)
+					if((1 &lt;&lt; j) &amp; (dep[x] - b))
+						x = anc[x][j];
+				lastans = val[x];
+				printf(&quot;%d\n&quot;, lastans);
+			}			
+		}
+	}
+	return 0;
+}</code></pre></details><h2 id="section-4">「poj1523」SPF</h2><p>求割点，并且求删去割点后的连通分量个数</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+int n, ind, tes;
+int low[1005], dfn[1005], blo[1005];
+vector&lt;int&gt; e[1005];
+int tarjan(int x)
+{
+	low[x] = dfn[x] = ++ind;
+	for(int i = 0; i &lt; e[x].size(); i++)
+		if(!dfn[e[x][i]])
+		{
+			tarjan(e[x][i]);
+			low[x] = min(low[x], low[e[x][i]]);
+			if(dfn[x] &lt;= low[e[x][i]])
+				blo[x]++;
+		}
+		else low[x] = min(low[x], dfn[e[x][i]]);
+}
+int main()
+{
+	int x, y;
+	while(scanf(&quot;%d&quot;, &amp;x) != EOF)
+	{
+		if(x == 0)break;
+		n = 0;
+		memset(dfn, 0, sizeof(dfn));
+		memset(low, 0, sizeof(low));
+		scanf(&quot;%d&quot;, &amp;y);
+		n = max(n, max(x, y));
+		e[x].push_back(y);
+		e[y].push_back(x);
+		while(scanf(&quot;%d&quot;, &amp;x) &amp;&amp; x)
+		{			
+			scanf(&quot;%d&quot;, &amp;y);
+			e[x].push_back(y);
+			e[y].push_back(x);
+			n = max(n, max(x, y));
+		}
+		for(int i = 1; i &lt;= n; i++)blo[i] = 1; blo[1] = 0;
+		tarjan(1);
+		printf(&quot;Network #%d\n&quot;, ++tes);
+		bool flag = 0;
+		for(int i = 1; i &lt;= n; i++)
+			if(blo[i] &gt; 1)
+			{
+				printf(&quot;  SPF node %d leaves %d subnets\n&quot;,i , blo[i]);
+				flag = 1;
+			}
+		if(!flag)printf(&quot;  No SPF nodes\n&quot;);
+		puts(&quot;&quot;);
+		for(int i = 1; i &lt;= n; i++)
+			e[i].clear();
+	}
+	return 0;
+}</code></pre></details><h2 id="section-5">BZOJ 4006: [JLOI2015]管道连接 Channel</h2><p>求斯坦纳树森林，先预处理出任意子集的斯坦纳树，其实就是一般的斯坦纳树做法</p><p>然后状压 dp，具体见注释</p><details class="code"><summary>展开代码 · 102 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;int,int&gt;
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, m, p, cnt;
+bool vis[1005];
+int last[1005];
+int c[15], d[15];
+int f[1005][1024], cs[1024], g[1024];
+struct data{
+	int to, next, v;
+}e[1000005];
+void insert(int u, int v, int w)
+{
+	e[++cnt].to = v; e[cnt].next = last[u]; last[u] = cnt; e[cnt].v = w;
+	e[++cnt].to = u; e[cnt].next = last[v]; last[v] = cnt; e[cnt].v = w;
+}
+priority_queue&lt;pa, vector&lt;pa&gt;, greater&lt;pa&gt; &gt;q;
+void dijkstra(int st)
+{
+	memset(vis, 0, sizeof(vis));
+	for(int i = 1; i &lt;= n; i++)
+		if(f[i][st] &lt; inf)q.push(make_pair(f[i][st], i));
+	while(!q.empty())
+	{
+		int now = q.top().second; q.pop();
+		if(vis[now])continue; vis[now] = 1;
+		for(int i = last[now]; i; i = e[i].next)
+			if(f[now][st] + e[i].v &lt; f[e[i].to][st])
+			{
+				f[e[i].to][st] = f[now][st] + e[i].v;
+				q.push(make_pair(f[e[i].to][st], e[i].to));
+			}
+	}
+}
+void solve()
+{
+	memset(f, 127 / 2, sizeof(f));
+	memset(g, 127 / 2, sizeof(g));
+	memset(cs, 0, sizeof(cs));
+	for(int i = 1; i &lt;= n; i++)
+		f[i][0] = 0;
+	for(int i = 1; i &lt;= p; i++)
+		f[d[i]][1 &lt;&lt; (i - 1)] = 0;
+	for(int S = 1; S &lt; (1 &lt;&lt; p); S++) //S 为情报站状态
+	{
+		for(int i = 1; i &lt;= n; i++)
+			for(int st = (S - 1) &amp; S; st; st = (st - 1) &amp; S)
+				f[i][S] = min(f[i][S], f[i][st] + f[i][S - st]);
+		dijkstra(S);
+	}
+	for(int S = 1; S &lt; 1024; S++) //S 为频道状态
+	{
+		for(int i = 1; i &lt;= p; i++)
+			if((1 &lt;&lt; (c[i] - 1)) &amp; S)
+				cs[S] += (1 &lt;&lt; (i - 1));
+		for(int i = 1; i &lt;= n; i++)
+			g[S] = min(g[S], f[i][cs[S]]);
+	}
+	//将 S 中的频道建成一棵斯坦纳树，至少要包含情报站 cs[S]
+	for(int S = 1; S &lt; 1024; S++) //S 为频道状态
+		for(int st = (S - 1) &amp; S; st; st = (st - 1) &amp; S)
+			g[S] = min(g[S], g[st] + g[S - st]);						
+}
+int main()
+{
+	while(1)
+	{
+		n = read(), m = read(), p = read();
+		if(n == 0)break;
+		cnt = 0;
+		memset(last, 0, sizeof(last));
+		for(int i = 1; i &lt;= m; i++)
+		{
+			int u = read(), v = read(), w = read();
+			insert(u, v, w);
+		}
+		for(int i = 1; i &lt;= p; i++)
+			c[i] = read(), d[i] = read();
+		solve();
+		printf(&quot;%d\n&quot;, g[1023]);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-6">更大的轮状病毒</h2><p>得到递推式后矩阵乘法</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;int,int&gt;
+#define mod 10007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll n;
+struct M{
+	int a[3][3];
+	M(){
+		memset(a, 0, sizeof(a));
+	}
+	M operator*(M b){
+		M c;
+		for(int i = 0; i &lt; 3; i++)
+			for(int j = 0; j &lt; 3; j++)
+			{
+				for(int k = 0; k &lt; 3; k++)
+					c.a[i][j] += a[i][k] * b.a[k][j];
+				c.a[i][j] = (c.a[i][j] % mod + mod) % mod;
+			}
+		return c;
+	}
+};
+int main()
+{
+	while(scanf(&quot;%lld&quot;, &amp;n) != EOF)
+	{
+		if(n == 1)
+		{
+			puts(&quot;1&quot;);
+			continue;
+		}
+		if(n == 2)
+		{
+			puts(&quot;5&quot;);
+			continue;
+		}
+		n -= 2;
+		M a, tr, ans;
+		a.a[0][0] = 3; a.a[0][1] = -1; a.a[0][2] = 2;
+		a.a[1][0] = 1; a.a[2][2] = 1;
+		for(int i = 0; i &lt; 3; i++)
+			tr.a[i][i] = 1;
+		for(ll i = n; i; i &gt;&gt;= 1, a = a * a)
+			if(i &amp; 1)tr = tr * a;
+		ans.a[0][0] = 5; ans.a[1][0] = 1; ans.a[2][0] = 1;
+		ans = tr * ans;
+		printf(&quot;%d\n&quot;, ans.a[0][0]);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-7">Mobile phones</h2><p>二维树状数组模板</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;int,int&gt;
+#define mod 10007
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int t[2005][2005];
+void add(int x, int y, int v)
+{
+	for(int i = x; i &lt;= n; i += i &amp; -i)
+		for(int j = y; j &lt;= n; j += j &amp; -j)
+			t[i][j] += v;
+}
+int query(int x, int y)
+{
+	int ans = 0;
+	for(int i = x; i; i -= i &amp; -i)
+		for(int j = y; j; j -= j &amp; -j)
+			ans += t[i][j];
+	return ans;
+}
+int main()
+{
+	int opt, x, y, l, r, v;
+	opt = read(); n = read();
+	memset(t, 0, sizeof(t));
+	while(1)
+	{
+		opt = read();
+		if(opt == 3)break;
+		if(opt == 1)
+		{
+			x = read(), y = read(), v = read();
+			add(x + 1, y + 1, v);
+		}
+		else
+		{
+			x = read(), y = read(), l = read(), r = read();
+			printf(&quot;%d\n&quot;, query(l + 1, r + 1) - query(l + 1, y) - query(x, r + 1) + query(x, y));
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8716" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

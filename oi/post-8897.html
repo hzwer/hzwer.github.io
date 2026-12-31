@@ -1,0 +1,152 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>算法设计与分析上机作业 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8897.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%AE%97%E6%B3%95%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%86%E6%9E%90#browse">北大课程 · 算法设计与分析</a><article><h1>算法设计与分析上机作业</h1><div class="muted">2018-03-26 · 算法设计与分析 · 二分法 · STL</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 3</summary><div><a href="#section-1">poj2299 1:Ultra-QuickSort2</a><a href="#section-2">2:最近点对问题</a><a href="#section-3">exercise 2.12 3:集合求交</a></div></details>
+<div class="prose"><h2 id="section-1">poj2299 1:Ultra-QuickSort2</h2><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;deque&gt;
+#include&lt;ctime&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 2000000000
+#define ll long long
+using namespace std;
+int n;
+int a[500005], tmp[500005];
+ll mergeSort(int l, int r)
+{
+    if(l == r)return 0;
+    int mid = (l + r) &gt;&gt; 1;    
+    ll ans = 0;
+    ans = mergeSort(l, mid) + mergeSort(mid + 1, r);
+    int p1 = l, p2 = mid + 1, p = l;
+    while(p &lt;= r)
+    {
+        if(p2 &gt; r || (p1 &lt;= mid &amp;&amp; a[p1] &lt; a[p2]))
+            tmp[p++] = a[p1++];
+        else {
+            tmp[p++] = a[p2++];
+            ans += (mid - p1 + 1);
+        }
+    }
+    for(int i = l; i &lt;= r; i++)
+        a[i] = tmp[i];
+    return ans;
+}
+int main()
+{
+    while(scanf(&quot;%d&quot;, &amp;n) != EOF)
+    {
+        if(!n)break;
+        for(int i = 1; i &lt;= n; i++)
+            scanf(&quot;%d&quot;, &amp;a[i]);
+        printf(&quot;%lld\n&quot;, mergeSort(1, n));
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">2:最近点对问题</h2><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;deque&gt;
+#include&lt;ctime&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 10000000000
+#define ll long long
+using namespace std;
+int n;
+struct data{
+    double x, y;
+    friend bool operator &lt; (data a, data b){
+        return a.y &lt; b.y;
+    }
+}a[200005], tmp[200005];
+bool cmpx(data a, data b){
+    return a.x &lt; b.x;
+}
+double dis(data a, data b){
+    return sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+}
+double solve(int l, int r)
+{
+    if(l == r)return inf;
+    int mid = (l + r) &gt;&gt; 1;
+    int lx = a[mid].x;
+    double ans = min(solve(l, mid), solve(mid + 1, r));
+    int p1 = l, p2 = mid + 1, p = l;
+    while(p &lt;= r)
+    {
+        if(p2 &gt; r || (p1 &lt;= mid &amp;&amp; a[p1] &lt; a[p2]))
+            tmp[p++] = a[p1++];
+        else tmp[p++] = a[p2++];
+    }
+    p = l;
+    for(int i = l; i &lt;= r; i++)
+    {
+        a[i] = tmp[i];
+        if(abs(a[i].x - lx) &lt; ans)
+            tmp[p++] = a[i];
+    }
+    for(int i = l; i &lt; p; i++)
+        for(int j = 1; j &lt;= 12 &amp;&amp; i + j &lt; p; j++)
+            ans = min(ans, dis(tmp[i], tmp[i + j]));
+    return ans;
+}
+int main()
+{
+    scanf(&quot;%d&quot;, &amp;n);
+    for(int i = 1; i &lt;= n; i++)
+        scanf(&quot;%lf%lf&quot;, &amp;a[i].x, &amp;a[i].y);
+    sort(a + 1, a + n + 1, cmpx);
+    printf(&quot;%.3lf\n&quot;, solve(1, n));
+    return 0;
+}</code></pre></details><h2 id="section-3">exercise 2.12 3:集合求交</h2><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;deque&gt;
+#include&lt;ctime&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 10000000000
+#define ll long long
+using namespace std;
+map&lt;int, int&gt;mp;
+int n, m, ans;
+int main()
+{
+    scanf(&quot;%d%d&quot;, &amp;n, &amp;m);
+    int x;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        scanf(&quot;%d&quot;, &amp;x);
+        mp[x] = 1;
+    }
+    for(int i = 1; i &lt;= m; i++)
+    {
+        scanf(&quot;%d&quot;, &amp;x);
+        if(mp[x])ans++;        
+    }
+    printf(&quot;%d\n&quot;, ans);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8897" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

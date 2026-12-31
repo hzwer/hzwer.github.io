@@ -1,0 +1,259 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2013PKU计算概论入学测试 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8153.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E8%AE%A1%E7%AE%97%E6%A6%82%E8%AE%BA#browse">北大课程 · 计算概论</a><article><h1>2013PKU计算概论入学测试</h1><div class="muted">2016-06-28 · 计算概论 · 模拟 · 贪心 · 树形动规</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 5</summary><div><a href="#section-1">OpenJ_Bailian3254.约瑟夫问题2</a><a href="#section-2">poj2393.Yogurt factory</a><a href="#section-3">poj1321.棋盘问题</a><a href="#section-4">poj2576.Tug of War</a><a href="#section-5">poj1974.Rebuilding Roads</a></div></details>
+<div class="prose"><h2 id="section-1">OpenJ_Bailian3254.约瑟夫问题2</h2><p>模拟，用vector比较方便</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,p,m;
+vector&lt;int&gt; a;
+int main()
+{
+    while(scanf(&quot;%d%d%d&quot;,&amp;n,&amp;p,&amp;m)!=EOF)
+    {
+        if(!n)return 0;
+        for(int i=1;i&lt;=n;i++)a.push_back(i);
+        int t=p-1;
+        for(int i=1;i&lt;=n;i++)
+        {
+            t=(t+m-1)%a.size();
+            if(i!=n)printf(&quot;%d,&quot;,a[t]);
+            else printf(&quot;%d\n&quot;,a[t]);
+            a.erase(a.begin()+t);           
+        }
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">poj2393.Yogurt factory</h2><p>求出将酸奶保存到某一天的最小代价贪心</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,S;
+ll c[10005],y[10005];
+ll ans,now;
+int main()
+{
+    n=read();S=read();
+    for(int i=1;i&lt;=n;i++)
+        c[i]=read(),y[i]=read();
+    now=inf;
+    for(int i=1;i&lt;=n;i++)
+    {
+        ans+=min(now,c[i])*y[i];
+        now=min(now,c[i])+S;
+    }
+    cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="section-3">poj1321.棋盘问题</h2><p>回溯裸题</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define ll long long
+#define inf 2147483647
+#define next(x,y,z) y==n?dfs(x+1,1,z):dfs(x,y+1,z)
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,K,ans;
+bool r[15],c[15];
+char a[15][15];
+void dfs(int x,int y,int now)
+{
+    if(now==K)
+    {
+        ans++;
+        return;
+    }
+    if(x==n+1)return;
+    next(x,y,now);
+    if(a[x][y]==&#x27;#&#x27;&amp;&amp;!r[x]&amp;&amp;!c[y])
+    {
+        r[x]=c[y]=1;
+        next(x,y,now+1);
+        r[x]=c[y]=0;
+    }
+}
+int main()
+{
+    while(scanf(&quot;%d%d&quot;,&amp;n,&amp;K))
+    {
+        if(n==-1)return 0;
+        ans=0;
+        memset(r,0,sizeof(r));
+        memset(c,0,sizeof(c));
+        for(int i=1;i&lt;=n;i++)
+            scanf(&quot;%s&quot;,a[i]+1);
+        dfs(1,1,0);
+        printf(&quot;%d\n&quot;,ans);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">poj2576.Tug of War</h2><p>f(i,j,k)表示前i个选j个能不能凑成k，第一维滚动</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define ll long long
+#define inf 2147483647
+#define next(x,y,z) y==n?dfs(x+1,1,z):dfs(x,y+1,z)
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans=inf;
+int a[105];
+int f[55][45005],g[55][45005];
+int tot;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        a[i]=read();
+        tot+=a[i];
+    }
+    f[0][0]=1;
+    for(int i=0;i&lt;=n;i++)
+    {
+        for(int j=0;j&lt;=min(i,n/2);j++)
+            for(int k=0;k&lt;=tot;k++)
+                if(f[j][k])
+                {
+                    if(i==n&amp;&amp;j==n/2)
+                        ans=min(ans,abs(tot-2*k));
+                    g[j+1][k+a[i+1]]=1;
+                    g[j][k]=1;
+                }
+        for(int j=0;j&lt;=min(i,n/2);j++)
+            for(int k=0;k&lt;=tot;k++)
+            {
+                swap(f[j][k],g[j][k]);
+                g[j][k]=0;
+            }
+    }
+    printf(&quot;%d %d\n&quot;,(tot-ans)/2,(tot+ans)/2);
+    return 0;
+}</code></pre></details><h2 id="section-5">poj1974.Rebuilding Roads</h2><p>用f(i,j)表示子树i，剩j个结点需要至少删多少条边</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define ll long long
+#define inf 1000000000
+#define next(x,y,z) y==n?dfs(x+1,1,z):dfs(x,y+1,z)
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,P,ans=inf,rt;
+vector&lt;int&gt;e[205];
+bool deg[205];
+int f[205][205];
+void dp(int x)
+{
+    f[x][1]=e[x].size();
+    for(int i=0;i&lt;e[x].size();i++)
+    {
+        int y=e[x][i];
+        dp(y);
+        for(int j=n;j&gt;=1;j--)
+            for(int k=1;k&lt;=n;k++)
+                if(f[x][j]!=inf&amp;&amp;f[y][k]!=inf)
+                    f[x][j+k]=min(f[x][j+k],f[x][j]+f[y][k]-1);
+    }
+    if(x==rt&amp;&amp;f[x][P]&lt;ans)ans=f[x][P];
+    if(x!=rt&amp;&amp;f[x][P]+1&lt;ans)ans=f[x][P]+1;
+        
+}
+int main()
+{
+    n=read();P=read();
+    for(int i=1;i&lt;n;i++)
+    {
+        int u=read(),v=read();
+        e[u].push_back(v);
+        deg[v]=1;       
+    }
+    for(int i=1;i&lt;=n;i++)
+        if(!deg[i])rt=i;
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=n;j++)
+            f[i][j]=inf;
+    dp(rt);
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-4341"><strong>读者</strong><small><a href="#comment-4341">2016-07-05 13:15</a></small><p>2576代码错了？</p><div class="old" id="comment-4342"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4342">2016-07-05 19:08</a></small><p>已更正</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8153" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

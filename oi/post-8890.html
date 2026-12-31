@@ -1,0 +1,381 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>北京大学计算概论A 2018年期中考试 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8890.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E8%AE%A1%E7%AE%97%E6%A6%82%E8%AE%BA#browse">北大课程 · 计算概论</a><article><h1>北京大学计算概论A 2018年期中考试</h1><div class="muted">2018-11-04 · 计算概论</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 9</summary><div><a href="#section-1">1.短信计费</a><a href="#section-2">2.集体照</a><a href="#section-3">3.1020 跳格问题</a><a href="#section-4">4.配对碱基链</a><a href="#section-5">5.打鱼还是晒网</a><a href="#section-6">6.优先队列</a><a href="#section-7">7.护林员盖房子</a><a href="#section-8">8.汽车限行</a><a href="#section-9">9.人工智能</a></div></details>
+<div class="prose"><p>监考的时候顺便做了一遍题</p><h2 id="section-1">1.短信计费</h2><p>用手机发短信，一般一条短信资费为0.1元，但限定每条短信的内容在70个字以内（包括70个字）。如果你所发送的一条短信超过了70个字，则大多数手机会按照每70个字一条短信的限制把它分割成多条短信发送。假设已经知道你当月所发送的每条短信的字数，试统计一下你当月短信的总资费。</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int n;
+int main()
+{
+    cin &gt;&gt; n;
+    double ans = 0;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        int x;
+        cin &gt;&gt; x;
+        ans = ans + ((x - 1) / 70 + 1) * 0.1;
+    }
+    printf(&quot;%.1lf\n&quot;, ans);
+    return 0;
+}</code></pre></details><h2 id="section-2">2.集体照</h2><p>医学部口腔3班n位同学约定拍集体照，n大于1且不超过100。摄影师要求同学按照身高站成两排，保证第二排的人身高都要大于等于第一排的人，且第二排的人数和第一排的人数相等或者比第一排多一个人。</p><p>输入n位同学的身高，请问第二排中身高最矮的人的身高是多少？</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int n;
+int a[105];
+int main()
+{
+    while(scanf(&quot;%d&quot;, &amp;n))
+    {
+        if(n == 0)return 0;
+        for(int i = 1; i &lt;= n; i++)
+            cin &gt;&gt; a[i];
+        sort(a + 1, a + n + 1);
+        cout &lt;&lt; a[n / 2 + 1] &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-3">3.1020 跳格问题</h2><p>有一种游戏，在纸上画有很多小方格，第一个方格为起点(S)，最后一个方格为终点。有一个棋子，初始位置在起点上，棋子每次可移动一次，棋子在起点时，可向前移动一个格子到第二个方格内；棋子在其他方格内时，可根据方格内的数字Ni进行移动。如果Ni大于零，就向前移动Ni个格子；如果Ni小于零，就向后移动-Ni个格子；如果Ni等于零，则此次原地不动一次，在下一步移动时可向前移动一步到下一个格子。显然，如果仅按此方案，会出现棋子永远移动不到终点的情形。为防止这种情况发生，我们规定，当棋子再次来到它曾经到过的方格时，它需要原地不动一次，在下一步移动时可向前移动一步到下一个格子。按此方案，棋子总能够走到终点(F)。如果给定一个方格图，试求棋子要走多少步才能从起点走到终点。（注：当然还可能会出现向前移动Ni个格子就跑过终点了，则把棋子放到终点上。如果Ni太小，使得棋子向后移动跑过了起点，则把棋子放到起点上。）（如图所示，其中S代表起点，F代表终点）（只有离开后再次来到一个方格时，才算来到它曾经到过的方格，包括起点S）</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int n, ans;
+int a[105];
+bool vis[105];
+void dfs(int x)
+{
+    if(x &lt; 1)
+        x = 1;
+    if(x &gt; n + 2)
+        x = n + 2;    
+    if(vis[x])
+    {
+        if(a[x])ans += 2;
+        else ans += 1;
+        dfs(x + 1);
+    }
+    else
+    {
+        vis[x] = 1;
+        if(x == n + 2)return;
+        ans++;
+        dfs(x + a[x]);
+    }
+}
+int main()
+{
+    scanf(&quot;%d&quot;, &amp;n);
+    a[1] = 1;
+    for(int i = 2; i &lt;= n + 1; i++)
+        cin &gt;&gt; a[i];
+    dfs(1);
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-4">4.配对碱基链</h2><p>脱氧核糖核酸（DNA）由两条互补的碱基链以双螺旋的方式结合而成。而构成DNA的碱基共有4种，分别为腺瞟呤（A）、鸟嘌呤（G）、胸腺嘧啶（T）和胞嘧啶（C）。我们知道，在两条互补碱基链的对应位置上，腺瞟呤总是和胸腺嘧啶配对，鸟嘌呤总是和胞嘧啶配对。你的任务就是根据一条单链上的碱基序列，给出对应的互补链上的碱基序列。</p><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int n;
+string x;
+int main()
+{
+    scanf(&quot;%d&quot;, &amp;n);
+    for(int i = 1; i &lt;= n; i++)
+    {
+        cin &gt;&gt; x;
+        for(int j = 0; j &lt; x.length(); j++)
+        {
+            if(x[j] == &#x27;T&#x27;)
+                x[j] = &#x27;A&#x27;;
+            else if(x[j] == &#x27;A&#x27;)
+                x[j] = &#x27;T&#x27;;
+            else if(x[j] == &#x27;C&#x27;)
+                x[j] = &#x27;G&#x27;;
+            else
+                x[j] = &#x27;C&#x27;;
+        }
+        cout &lt;&lt; x &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-5">5.打鱼还是晒网</h2><p>中国有句俗语叫“三天打鱼两天晒网”。某人从1990年1月1日起开始“三天打鱼两</p><p>天晒网”，问这个人在以后的某一天中是“打鱼”还是“晒网”。</p><p>注意要区分闰年和不是闰年的两种情况</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int y, m, d;
+int mm[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+int tot;
+int main()
+{
+    cin &gt;&gt; y &gt;&gt; m &gt;&gt; d;
+    for(int i = 1990; i &lt; y; i++)
+        if((i % 4 == 0 &amp;&amp; i % 100 != 0) || i % 400 == 0)
+            tot += 366;
+        else tot += 365;
+    for(int i = 1; i &lt; m; i++)
+        if(((y % 4 == 0 &amp;&amp; y % 100 != 0) || y % 400 == 0) &amp;&amp; i == 2)
+            tot += 29;
+        else
+            tot += mm[i - 1];
+    tot += (d - 1);
+    if(tot % 5 &lt;= 2)
+        puts(&quot;fishing&quot;);
+    else
+        puts(&quot;sleeping&quot;);
+    return 0;
+}</code></pre></details><h2 id="section-6">6.优先队列</h2><p>给定一个初始数字集合，对其做如下两种操作：</p><p>1. 添加一个新的数字</p><p>2. 将集合中当前最小的数字取出（输出并删除），如果最小的数字有多个，只取出其中一个。</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;queue&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int n, m;
+struct data{
+    int a[200005];
+    int cnt;
+    bool empty(){
+        return cnt == 0;
+    }
+    void push(int x){
+        a[++cnt] = x;
+        int p = cnt;
+        while(p &gt; 1 &amp;&amp; a[p] &lt; a[p / 2])
+        {
+            swap(a[p], a[p / 2]);
+            p = p / 2;
+        }
+    }
+    int top(){
+        return a[1];
+    }
+    void down(int x){
+        int t = x &lt;&lt; 1;
+        if(t &gt; cnt)return;
+        if(t + 1 &lt;= cnt &amp;&amp; a[t + 1] &lt; a[t])
+            t++;
+        if(a[t] &lt; a[x])
+        {
+            swap(a[t], a[x]);
+            down(t);
+        }            
+    }
+    void pop(){
+        a[1] = a[cnt];
+        cnt--;
+        down(1);
+    }
+}q;
+int main()
+{
+    cin &gt;&gt; n;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        int x;
+        cin &gt;&gt; x;        
+        q.push(x);
+    }
+    cin &gt;&gt; m;
+    char opt[15];
+    for(int i = 1; i &lt;= m; i++)
+    {
+        scanf(&quot;%s&quot;, opt);
+        if(opt[0] == &#x27;E&#x27;)
+        {
+            if(q.empty())
+                puts(&quot;NULL&quot;);
+            else
+            {
+                cout &lt;&lt; q.top() &lt;&lt; endl;
+                q.pop();
+            }
+        }
+        else
+        {
+            int x;
+            cin &gt;&gt; x;
+            q.push(x);
+        }
+    }
+    return 0;
+}</code></pre></details><h2 id="section-7">7.护林员盖房子</h2><p>在一片保护林中，护林员想要盖一座房子来居住，但他不能砍伐任何树木。</p><p>现在请你帮他计算：保护林中所能用来盖房子的矩形空地的最大面积。</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;queue&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int n, m;
+int ans;
+int v[25][25];
+bool check(int a, int b, int c, int d)
+{
+    for(int i = a; i &lt;= c; i++)
+        for(int j = b; j &lt;= d; j++)
+            if(v[i][j])return 0;
+    return 1;
+}
+int main()
+{
+    cin &gt;&gt; n &gt;&gt; m;
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= m; j++)
+            cin &gt;&gt; v[i][j];
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= m; j++)
+            for(int k = i; k &lt;= n; k++)
+                for(int l = j; l &lt;= m; l++)
+                    if(check(i, j, k, l))
+                        ans = max(ans, (k - i + 1) * (l - j + 1));
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-8">8.汽车限行</h2><p>为了缓解交通压力、减少空气污染，B市市政府决定在工作日（周一至周五）对机动车进行限行，每辆机动车每周将有一个工作日不能出行，但周末不限行。假设该政策从2000年1月1日起开始执行。限行安排为：</p><p>尾号为1和6：周一限行</p><p>尾号为2和7：周二限行</p><p>尾号为3和8：周三限行</p><p>尾号为4和9：周四限行</p><p>尾号为5、0和字母：周五限行</p><p>已知2000年1月1日为周六，现在给出一些日期和车牌号，求问该机动车在该天是否限行。</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int T;
+int y, m, d;
+int mm[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+int main()
+{
+    cin &gt;&gt; T;
+    while(T--)
+    {
+        char ch;
+        cin &gt;&gt; y &gt;&gt; ch &gt;&gt;  m &gt;&gt; ch &gt;&gt; d;
+        string s;
+        cin &gt;&gt; s;
+        int day, tot = 0;
+        if(s[5] &gt; &#x27;9&#x27; || s[5] &lt; &#x27;0&#x27;)day = 5;        
+        else day = (s[5] - &#x27;0&#x27;) % 5;
+        if(day == 0)day = 5;
+        for(int i = 2000; i &lt; y; i++)
+            if((i % 4 == 0 &amp;&amp; i % 100 != 0) || i % 400 == 0)
+                tot += 366;
+            else tot += 365;
+        for(int i = 1; i &lt; m; i++)
+            if(((y % 4 == 0 &amp;&amp; y % 100 != 0) || y % 400 == 0) &amp;&amp; i == 2)
+                tot += 29;
+            else
+                tot += mm[i - 1];
+        tot += (d - 1);
+        if((tot + 6 - 1) % 7 + 1 == day)
+            puts(&quot;yes&quot;);
+        else
+            puts(&quot;no&quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-9">9.人工智能</h2><p>人工智能一直是计算机学所追求的一个很高的境界，全世界的计算机学家们至今仍在不断努力力求达到这个境界。</p><p>这道题也跟“人工智能”有关。</p><p>学过初中物理的同学都应该知道物理学中的这个公式P（功率）= U（电压）* I（电流）。如果给定其中的任意两个值，第三个值都是很容易求的，这个就是本题的任务。</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;vector&gt;
+#include &lt;cstdio&gt;
+#include &lt;string&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define inf 2147483647
+using namespace std;
+int T;
+string s;
+map&lt;char, double&gt; mp;
+double get(int x)
+{
+    double v = 0, t = 1;
+    for(int i = x; i &lt; s.length(); i++)
+        if(s[i] &gt;= &#x27;0&#x27; &amp;&amp; s[i] &lt;= &#x27;9&#x27;)
+        {
+            if(t == 1)
+                v = v * 10 + s[i] - &#x27;0&#x27;;
+            else
+            {
+                v = v + (s[i] - &#x27;0&#x27;) * t;
+                t *= 0.1;
+            }
+        }
+        else if(s[i] == &#x27;.&#x27;)
+            t = 0.1;
+        else if(s[i] == &#x27;m&#x27;)
+            v *= 0.001;
+        else if(s[i] == &#x27;k&#x27;)
+            v *= 1000;
+        else if(s[i] == &#x27;M&#x27;)
+            v *= 1000000;
+        else break;
+    return v;
+}
+int main()
+{
+    cin &gt;&gt; T;
+    char ch;
+    ch = getchar();
+    for(int t = 1; t &lt;= T; t++)
+    {
+        printf(&quot;Problem #%d\n&quot;, t);
+        getline(cin, s);
+        mp[&#x27;I&#x27;] = mp[&#x27;U&#x27;] = mp[&#x27;P&#x27;] = -1;
+        for(int i = 0; i &lt; s.length(); i++)
+            if(s[i] == &#x27;=&#x27;)
+                mp[s[i - 1]] = get(i + 1);
+        if(mp[&#x27;I&#x27;] == -1)
+            printf(&quot;I=%.2lfA\n&quot;, mp[&#x27;P&#x27;] / mp[&#x27;U&#x27;]);
+        if(mp[&#x27;U&#x27;] == -1)
+            printf(&quot;U=%.2lfV\n&quot;, mp[&#x27;P&#x27;] / mp[&#x27;I&#x27;]);        
+        if(mp[&#x27;P&#x27;] == -1)
+            printf(&quot;P=%.2lfW\n&quot;, mp[&#x27;U&#x27;] * mp[&#x27;I&#x27;]);        
+        }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8890" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

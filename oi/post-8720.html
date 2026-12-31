@@ -1,0 +1,592 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>程序设计实习实验班2017推荐习题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8720.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>程序设计实习实验班2017推荐习题</h1><div class="muted">2017-06-24 · 程序设计实习 · 递推与动规 · 快速幂 · 高斯消元</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 7</summary><div><a href="#section-1">区间众数问题</a><a href="#section-2">「BZOJ3659」Which Dreamed It 神奇钥匙</a><a href="#section-3">「bzoj4031」[HEOI2015]小Z的房间</a><a href="#section-4">POJ2373 Dividing the Path</a><a href="#section-5">Squares</a><a href="#section-6">CF449D Jzzhu and Numbers</a><a href="#section-7">SRM518 NIM</a></div></details>
+<div class="prose"><h2 id="section-1">区间众数问题</h2><p>这题写莫队是最容易的，可以对于每种出现次数的数字维护一个堆，用于删除时维护答案</p><details class="code"><summary>展开代码 · 118 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 0x7fffffff
+#define ll long long
+#define pa pair&lt;int,int&gt;
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,blo=200;
+int nl,nr;
+int v[50005],bl[50005],st[50005],ans[50005],cnt[50005];
+struct query{
+	int l,r,id;
+}q[50005];
+struct data{
+	int cnt,v;
+}ANS;
+bool operator&lt;(data a, data b)
+{
+	if(a.cnt != b.cnt)return a.cnt &lt; b.cnt;
+	else return a.v &gt; b.v;
+}
+priority_queue&lt;data,vector&lt;data&gt; &gt;heap[50005];
+bool operator&lt;(query a,query b)
+{
+	if(bl[a.l]!=bl[b.l])return bl[a.l]&lt;bl[b.l];
+	if(bl[a.l]&amp;1)return a.r&lt;b.r;
+	else return a.r&gt;b.r;
+}
+void add(int x)
+{
+	cnt[v[x]]++;
+	ANS.cnt=cnt[ANS.v];
+	int tmp=cnt[v[x]];
+	auto d=(data){tmp,v[x]};
+	heap[tmp].push(d);
+	if(ANS&lt;d)ANS=d;   
+}
+void del(int x)
+{
+	cnt[v[x]]--;
+	ANS.cnt=cnt[ANS.v];
+	heap[cnt[v[x]]].push((data){cnt[v[x]],v[x]});
+	for(int k=0;k&lt;2;k++)
+	{
+		int tmp=cnt[v[x]]+k;
+		while(heap[tmp].size())
+		{
+			auto top=heap[tmp].top();
+			if(top.cnt!=cnt[top.v])heap[tmp].pop();
+			else
+			{
+				if(ANS&lt;top)ANS=top;
+				break;
+			}
+		}
+	}
+}
+void query(int l,int r)
+{
+	while(nr&lt;r)
+	{
+		nr++;
+		add(nr);
+	}
+	while(nl&gt;l)
+	{
+		nl--;
+		add(nl);
+	}
+	while(nr&gt;r)
+	{
+		del(nr);
+		nr--;
+	}
+	while(nl&lt;l)
+	{
+		del(nl);
+		nl++;
+	}
+}
+int main()
+{
+	n=read();
+	nl=1;nr=0;
+	for(int i=1;i&lt;=n;i++)
+		v[i]=st[i]=read();
+	sort(st+1,st+n+1);
+	for(int i=1;i&lt;=n;i++)
+		v[i]=lower_bound(st+1,st+n+1,v[i])-st;
+	for(int i=1;i&lt;=n;i++)
+		bl[i]=(i-1)/blo+1;
+	for(int i=1;i&lt;=n;i++)
+		q[i].l=read(),q[i].r=read(),q[i].id=i;
+	sort(q+1,q+n+1);
+	for(int i=1;i&lt;=n;i++)
+	{
+		query(q[i].l,q[i].r);
+		ans[q[i].id]=st[ANS.v];
+	}
+	for(int i=1;i&lt;=n;i++)
+		printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details><h2 id="section-2">「BZOJ3659」Which Dreamed It 神奇钥匙</h2><p>求以1为起点的欧拉回路的个数乘1的度数</p><p>BEST theorem</p><details class="code"><summary>展开代码 · 89 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;int,int&gt;
+#define mod 1000003
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[105][105];
+int deg[105];
+ll fac[mod + 1];
+int gauss(int n)
+{
+    if(n &lt; 0)return 0;
+    ll det = 1;
+    int flag = 1;
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= n; j++)
+            a[i][j] = (a[i][j] % mod + mod) % mod;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        for(int j = i + 1; j &lt;= n; j++)
+            while(a[j][i])
+            {
+                ll tmp = a[i][i] / a[j][i];
+                for(int k = i; k &lt;= n; k++)
+                    a[i][k] = ((a[i][k] - a[j][k] * tmp) % mod + mod) % mod;
+                swap(a[i], a[j]);
+                flag = -flag;
+            }        
+        if(!a[i][i])return 0;
+        det = det * a[i][i] % mod;
+    }
+    if(flag == -1)return mod - det;
+    return det;
+}
+int main()
+{
+    fac[0] = 1;
+    for(int i = 1; i &lt;= mod; i++)
+        fac[i] = fac[i - 1] * i % mod;
+    while(1)
+    {
+        memset(a, 0, sizeof(a));
+        memset(deg, 0, sizeof(deg));
+        n = read();
+        if(!n)break;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            deg[i] = read();
+            for(int j = 1; j &lt;= deg[i]; j++)
+            {
+                int x = read();
+                a[i][x]++;
+            }
+        }
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= n; j++)
+                if(i == j)a[i][j] = deg[i] - a[i][j];
+                else a[i][j] = -a[i][j];
+        if(n == 1 &amp;&amp; !deg[1])puts(&quot;1&quot;);
+        else
+        {
+            ll ans = 1;
+            for(int i = 1; i &lt;= n; i++)
+                ans = ans * fac[deg[i] - 1] % mod;
+            ans = ans * gauss(n - 1) % mod;
+            ans = ans * deg[1] % mod;
+            cout &lt;&lt; ans &lt;&lt; endl;
+        }
+    }
+    return 0;
+}</code></pre></details><h2 id="section-3">「bzoj4031」[HEOI2015]小Z的房间</h2><p>矩阵树定理</p><p>推荐阅读 算法合集之《欧几里得算法的应用》</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;int,int&gt;
+#define mod 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll a[105][105];
+int n, m, id[15][15];
+char ch[15][15];
+int xx[4] = {1, -1, 0, 0}, yy[4] = {0, 0, 1, -1};
+int gauss(int n)
+{
+    if(n &lt; 0)return 0;
+    ll det = 1;
+    int flag = 1;
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= n; j++)
+            a[i][j] = (a[i][j] % mod + mod) % mod;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        for(int j = i + 1; j &lt;= n; j++)
+            while(a[j][i])
+            {
+                ll tmp = a[i][i] / a[j][i];
+                for(int k = i; k &lt;= n; k++)
+                    a[i][k] = ((a[i][k] - a[j][k] * tmp) % mod + mod) % mod;
+                swap(a[i], a[j]);
+                flag = -flag;
+            }        
+        if(!a[i][i])return 0;
+        det = det * a[i][i] % mod;
+    }
+    if(flag == -1)return mod - det;
+    return det;
+}
+int main()
+{
+    while(1)
+    {
+        memset(a, 0, sizeof(a));
+        n = read(); m = read();
+        if(n == 0)break;
+        for(int i = 1; i &lt;= n; i++)
+            scanf(&quot;%s&quot;, ch[i] + 1);
+        int tmp = 0;
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= m; j++)
+                if(ch[i][j] != &#x27;*&#x27;)
+                    id[i][j] = ++tmp;
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= m; j++)
+                if(ch[i][j] != &#x27;*&#x27;)
+                    for(int k = 0; k &lt; 4; k++)
+                    {
+                        int x = i + xx[k], y = j + yy[k];
+                        int u = id[i][j], v = id[x][y];
+                        if(x &gt; 0 &amp;&amp; y &gt; 0 &amp;&amp; x &lt;= n &amp;&amp; y &lt;= m &amp;&amp; ch[x][y] != &#x27;*&#x27;)
+                            a[u][v]--, a[u][u]++;
+                    }
+        cout &lt;&lt; gauss(tmp - 1) &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">POJ2373 Dividing the Path</h2><p>用 dp(i) 表示覆盖到 i 的最小喷水装置数，单调队列优化 dp</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;deque&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;int,int&gt;
+#define mod 1000003
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, l;
+int A, B;
+int dp[1000005];
+bool mark[1000005];
+struct data{
+    int x, y;
+    friend bool operator&lt;(data a, data b){
+        if(a.x == b.x)return a.y &lt; b.y;
+        return a.x &lt; b.x;
+    }
+}a[1005];
+deque&lt;int&gt;q;
+int main()
+{
+    n = read(); l = read();
+    A = read(); B = read();
+    for(int i = 1; i &lt;= n; i++)
+        a[i].x = read() + 1, a[i].y = read() - 1;
+    sort(a + 1, a + n + 1);
+    int now = 0;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        now = max(now, a[i].x);
+        while(now &lt;= a[i].y)
+        {
+            mark[now] = 1;
+            now++;
+        }
+    }
+    dp[0] = 0;
+    for(int i = 1; i &lt;= l; i++)
+    {        
+        if(i &gt;= 2 * A)
+        {
+            while(q.size() &amp;&amp; dp[q.back()] &gt; dp[i - 2 * A])
+                q.pop_back();
+            q.push_back(i - 2 * A);
+        }
+        while(q.size() &amp;&amp; i - q.front() &gt; 2 * B)q.pop_front();
+        if(mark[i] || (i &amp; 1))dp[i] = inf;
+        else
+        {
+            if(q.size())
+            {
+                int x = q.front();
+                dp[i] = dp[x] + 1;
+            }
+            else dp[i] = inf;
+        }
+    }
+    if(dp[l] &gt;= inf)puts(&quot;-1&quot;);
+    else cout &lt;&lt; dp[l] &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-5">Squares</h2><p>预处理每个点向右和向下延伸的线段长度，枚举每个正方形左上角的点和边长</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;deque&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;int,int&gt;
+#define mod 1000003
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, m;
+int D[1505][1505], R[1505][1505];
+int main()
+{
+    while(scanf(&quot;%d%d&quot;, &amp;n, &amp;m) != EOF)
+    {
+        memset(D, 0, sizeof(D));
+        memset(R, 0, sizeof(R));
+        char opt[2];
+        while(m--)
+        {
+            scanf(&quot;%s&quot;, opt);
+            int x = read(), y = read(), k = read();
+            if(opt[0] == &#x27;H&#x27;)
+            {
+                R[x][y] = k;
+            }
+            else D[x][y] = k;
+        }
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= n; j++)
+            {
+                D[i][j] = max(D[i][j], D[i - 1][j] - 1);
+                R[i][j] = max(R[i][j], R[i][j - 1] - 1);
+            }
+        int ans = 0;
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= n; j++)
+                for(int k = 1; k &lt;= min(D[i][j], R[i][j]); k++)
+                    if(R[i + k][j] &gt;= k &amp;&amp; D[i][j + k] &gt;= k)
+                        ans++;
+        cout &lt;&lt; ans &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-6">CF449D Jzzhu and Numbers</h2><p>膜zmx（洵老师233）：</p><p>直接做不好做，考虑容斥，求出f[s]表示选出若干个数字and起来之后对应于s二进制表示中为1的那些位置必须是1的方案。</p><p>考虑and的FWT的过程。</p><p>当前只考虑选出1个数字的话，令g[s]表示给定的数中s出现次数。</p><p>tf (g ) = (tf (g 0 + g 1), tf (g 1))</p><p>事实上就是处理了最高位的情况!这样继续分治下去做就可以弄出只选出1个数字时的f[s]。</p><p>考虑取若干个的情况，那么f[s]对应的可选集合{x1, x2, · · · , xf [s]}中的数任选，最后and出来都能保证对应于s的那些位置仍然为1。</p><p>令ans[s] = 2^f[s]，这里的ans[s]即为选若干个数使得它们and起来对应s的位置必须是1的方案数。</p><p>考虑FWT的“意义”。</p><p>g[s]表示了and起来恰好是s的方案数，那么做了一次FWT之后求得</p><p>了and起来至少是s的方案数tf (g)。 那么IFWT的意义就和FWT相反。</p><p>ans[s]表示and起来至少是s的方案数，那么做了一次IFWT之后求得 了and起来恰好是s的方案数utf (ans)。</p><p>所求答案就是utf (ans)[0]。</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;deque&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+#define pa pair&lt;int,int&gt;
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+int n, m, L;
+ll A[1048576];
+ll qpow(ll a, ll b)
+{
+    ll ans = 1;
+    for(ll i = b; i; i &gt;&gt;= 1, a = a * a % mod)
+        if(i &amp; 1)ans = ans * a % mod;
+    return ans;
+}
+void fwtand(ll *A, int n)
+{
+    if(n == 1)return;
+    int h = n &gt;&gt; 1;
+    fwtand(A, h); fwtand(A + h, h);
+    for(int i = 0; i &lt; h; i++)
+    {
+        ll u = A[i], v = A[i + h];
+        A[i] = (u + v) % mod;
+        A[i + h] =  v % mod;
+    }
+}
+void ifwtand(ll *A, int n)
+{
+    if(n == 1)return;
+    int h = n &gt;&gt; 1;
+    for(int i = 0; i &lt; h; i++)
+    {
+        ll u = A[i], v = A[i + h];
+        A[i] = (u - v) % mod;
+        A[i + h] = v % mod % mod;
+    }
+    ifwtand(A, h); ifwtand(A + h, h);
+}
+int main()
+{
+    T = read();
+    while(T--)
+    {
+        memset(A, 0, sizeof(A));
+        n = read();
+        for(int i = 1; i &lt;= n; i++)
+        {
+            int x = read();
+            A[x]++;
+        }
+        for(L = 1; L &lt;= 1000000; L &lt;&lt;= 1);
+        fwtand(A, L);
+        for(int i = 0; i &lt; L; i++)A[i] = qpow(2, A[i]);
+        ifwtand(A, L);
+        cout &lt;&lt; A[0] &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-7">SRM518 NIM</h2><p>FWT xor 卷积</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;deque&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+#define pa pair&lt;int,int&gt;
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+int n, m, L;
+ll ine;
+bool mark[50005];
+ll A[65536];
+ll qpow(ll a, ll b)
+{
+    ll ans = 1;
+    for(ll i = b; i; i &gt;&gt;= 1, a = a * a % mod)
+        if(i &amp; 1)ans = ans * a % mod;
+    return ans;
+}
+void fwt(ll *A, int n)
+{
+    if(n == 1)return;
+    int h = n &gt;&gt; 1;
+    fwt(A, h); fwt(A + h, h);
+    for(int i = 0; i &lt; h; i++)
+    {
+        ll u = A[i], v = A[i + h];
+        A[i] = (u + v) % mod;
+        A[i + h] = (u - v + mod) % mod;
+    }
+}
+void ifwt(ll *A, int n)
+{
+    if(n == 1)return;
+    int h = n &gt;&gt; 1;
+    for(int i = 0; i &lt; h; i++)
+    {
+        ll u = A[i], v = A[i + h];
+        A[i] = (u + v) * ine % mod;
+        A[i + h] = ((u - v + mod) % mod) * ine % mod;
+    }
+    ifwt(A, h); ifwt(A + h, h);
+}
+int main()
+{
+    mark[1] = 1;
+    for(int i = 2; i &lt;= 50000; i++)
+        if(!mark[i])
+            for(int j = i + i; j &lt;= 50000; j += i)
+                mark[j] = 1;
+    T = read();
+    ine = qpow(2, mod - 2);
+    while(T--)
+    {
+        memset(A, 0, sizeof(A));
+        n = read(); m = read();
+        for(L = 1; L &lt;= m; L &lt;&lt;= 1);
+        for(int i = 1; i &lt;= m; i++)
+            if(!mark[i])A[i] = 1;
+        fwt(A, L);
+        for(int i = 0; i &lt; L; i++)A[i] = qpow(A[i], n);
+        ifwt(A, L);
+        cout &lt;&lt; A[0] &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-7540"><strong>Chouti</strong><small><a href="#comment-7540">2017-06-29 21:32</a></small><p>黄学长怎么区间众数强行多个log啊 不太行吧</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8720" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

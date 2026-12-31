@@ -1,0 +1,632 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PKU2019数据结构与算法实习模板 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-9108.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84%E4%B8%8E%E7%AE%97%E6%B3%95#browse">北大课程 · 数据结构与算法</a><article><h1>PKU2019数据结构与算法实习模板</h1><div class="muted">2019-12-29 · 数据结构与算法 · 并查集 · 线段树 · 图的连通</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><p class="muted">2019 数算实习　<a href="post-9034.html">作业 1–10</a>　<a href="post-9127.html">作业 11–21</a>　<a href="post-9129.html">作业 22–30</a>　<b>模板</b>　<a href="post-9136.html">期末考试</a></p><details class="contents"><summary>题目目录 · 7</summary><div><a href="#section-1">POJ1182 食物链</a><a href="#section-2">POJ1860 Currency Exchange</a><a href="#section-3">POJ2186 Popular Cows</a><a href="#section-4">POJ2528 Mayor&#x27;s posters</a><a href="#section-5">多模式串字符串匹配模板题</a><a href="#section-6">POJ2112 Optimal Milking</a><a href="#section-7">POJ3450 Corporate Identity</a></div></details>
+<div class="prose"><p>本文包括：</p><p>并查集 最短路 强连通分量 线段树 AC自动机(Trie) 网络流 后缀数组</p><h2 id="section-1">POJ1182 食物链</h2><p>如果并查集中 X 向 Y 连边长为 1 的边，代表 X 吃 Y</p><p>这题如果用按秩合并并查集比较好想，带路径压缩的话，需要考虑重新连边的时候，边权的设置</p><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, k, ans;
+int fa[50005], w[50005];
+int getfa(int x)
+{
+    if(x == fa[x])return x;
+    int t = fa[x]; fa[x] = getfa(fa[x]);
+    w[x] = (w[x] + w[t]) % 3;
+    return fa[x];
+}
+int main()
+{
+    n = read(); k = read();
+    for(int i = 1; i &lt;= n; i++)
+        fa[i] = i;        
+    for(int i = 1; i &lt;= k; i++)
+    {
+        int d = read(), x = read(), y = read();
+        if(x &gt; n || y &gt; n || (x == y &amp;&amp; d == 2))
+            ans++;
+        else
+        {
+            int fx = getfa(x), fy = getfa(y);
+            if(fx == fy)
+            {
+                if(d == 1 &amp;&amp; w[x] != w[y])ans++;
+                else if(d == 2 &amp;&amp; (w[x] + 1) % 3 != w[y])ans++;
+            }
+            else
+            {
+                fa[fy] = fx;
+                w[fy] = (d - 1 + w[x] - w[y] + 3) % 3;
+            }
+        }
+    }
+    printf(&quot;%d\n&quot;, ans);
+    return 0;
+}</code></pre></details><h2 id="section-2">POJ1860 Currency Exchange</h2><p>最短路模板</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, m, s, cnt;
+double V, dis[105];
+int q[105], last[105];
+bool inq[105];
+struct data{
+    int to, next;
+    double r, c;
+}e[205];
+void insert(int u, int v, double r, double c)
+{
+    e[++cnt] = (data){v, last[u], r, c}; last[u] = cnt;
+}
+bool spfa()
+{   
+    int head = 0, tail = 1;
+    dis[s] = V; q[0] = s; inq[s] = 1;
+    while(head != tail)
+    {
+        int x = q[head]; head++; if(head == 100)head = 0;
+        for(int i = last[x]; i; i = e[i].next)
+            if((dis[x] - e[i].c) * e[i].r &gt; dis[e[i].to])
+            {
+                if(e[i].to == s)return 1;
+                dis[e[i].to] = (dis[x] - e[i].c) * e[i].r;
+                if(!inq[e[i].to])
+                {
+                    q[tail++] = e[i].to;
+                    inq[e[i].to] = 1;
+                }
+                if(tail == 100)tail = 0;
+            }        
+        inq[x] = 0;
+    }
+    return 0;
+}
+int main()    
+{
+    n = read(); m = read(); s = read(); scanf(&quot;%lf&quot;, &amp;V);
+    for(int i = 1; i &lt;= m; i++)
+    {
+        int u = read(), v = read();
+        double R, C;
+        scanf(&quot;%lf%lf&quot;, &amp;R, &amp;C);
+        insert(u, v, R, C);
+        scanf(&quot;%lf%lf&quot;, &amp;R, &amp;C);
+        insert(v, u, R, C);
+    }
+    if(spfa())
+        puts(&quot;YES&quot;);
+    else
+        puts(&quot;NO&quot;);
+    return 0;
+}</code></pre></details><h2 id="section-3">POJ2186 Popular Cows</h2><p>如果 X 喜欢 Y，Y 向 X 连边。缩点以后，计算每个强连通块的入度，唯一的入度为 0 的块大小就是答案。</p><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, m, ind, top, scc, ans;
+int dfn[10005], low[10005], inq[10005], q[10005], bl[10005], size[10005], d[10005];
+int u[50005], v[50005];
+vector&lt;int&gt; e[10005];
+void tarjan(int x)
+{
+    dfn[x] = low[x] = ++ind;
+    q[++top] = x;
+    inq[x] = 1;
+    for(int i = 0; i &lt; e[x].size(); i++)
+        if(!dfn[e[x][i]])
+        {
+            tarjan(e[x][i]);
+            low[x] = min(low[x], low[e[x][i]]);
+        }
+        else if(inq[e[x][i]])
+            low[x] = min(low[x], dfn[e[x][i]]);
+    if(dfn[x] == low[x])
+    {
+        int now = -1; scc++;
+        while(now != x)
+        {
+            now = q[top]; top--;
+            inq[now] = 0;
+            bl[now] = scc;
+            size[scc]++;
+        }
+    }
+}
+int main()
+{
+    n = read(); m = read();
+    for(int i = 1; i &lt;= m; i++)
+    {
+        u[i] = read(), v[i] = read();
+        e[v[i]].push_back(u[i]);
+    }
+    for(int i = 1; i &lt;= n; i++)
+        if(!dfn[i])
+            tarjan(i);
+    for(int i = 1; i &lt;= m; i++)
+        if(bl[u[i]] != bl[v[i]])
+            d[bl[u[i]]]++;
+    for(int i = 1; i &lt;= scc; i++)
+    {
+        if(d[i] == 0)
+        {
+            if(ans)
+            {
+                ans = 0;
+                break;
+            }
+            ans = size[i];            
+        }
+    }
+    printf(&quot;%d\n&quot;, ans);
+    return 0;
+}</code></pre></details><h2 id="section-4">POJ2528 Mayor&#x27;s posters</h2><p>离散化后用线段树实现区间染色，最后 dfs 一遍</p><details class="code"><summary>展开代码 · 101 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T, n, ans;
+int x[10005], y[10005], a[20005], vis[10005];
+int l[100005], r[100005], c[100005];
+void build(int k, int x, int y)
+{
+    int mid = (x + y) &gt;&gt; 1;    
+    c[k] = 0; l[k] = x; r[k] = y;
+    if(x == y)return;
+    build(k &lt;&lt; 1, x, mid);
+    build(k &lt;&lt; 1 | 1, mid + 1, y);
+}
+void modify(int k, int x, int y, int v)
+{
+    int L = l[k], R = r[k], mid = (L + R) &gt;&gt; 1;
+    if(c[k] &amp;&amp; L != R)
+    {
+        c[k &lt;&lt; 1] = c[k];
+        c[k &lt;&lt; 1 | 1] = c[k];
+        c[k] = 0;
+    }
+    if(L == x &amp;&amp; y == R)
+    {
+        c[k] = v;
+        return;
+    }
+    if(x &lt;= mid)
+        modify(k &lt;&lt; 1, x, min(mid, y), v);
+    if(y &gt; mid)
+        modify(k &lt;&lt; 1 | 1, max(x, mid + 1), y, v);
+}
+int query(int k, int x)
+{
+    int L = l[k], R = r[k], mid = (L + R) &gt;&gt; 1;
+    if(c[k] || L == R)
+        return c[k];
+    if(x &lt;= mid)
+        return query(k &lt;&lt; 1, x);
+    else return query(k &lt;&lt; 1 | 1, x);
+}
+void dfs(int k)
+{
+    if(c[k])
+    {
+        if(!vis[c[k]])
+        {
+            ans++;
+            vis[c[k]] = 1;
+        }
+        return;
+    }
+    if(l[k] == r[k])return;
+    dfs(k &lt;&lt; 1);
+    dfs(k &lt;&lt; 1 | 1);
+}
+int main()  
+{
+    T = read();
+    while(T--)        
+    {
+        n = read();
+        memset(vis, 0, sizeof(vis));
+        for(int i = 1; i &lt;= n; i++)
+        {
+            x[i] = read(), y[i] = read();
+            a[2 * i] = x[i];
+            a[2 * i - 1] = y[i];
+        }
+        sort(a + 1, a + 2 * n + 1);
+        for(int i = 1; i &lt;= n; i++)
+        {
+            x[i] = lower_bound(a + 1, a + 2 * n + 1, x[i]) - a;
+            y[i] = lower_bound(a + 1, a + 2 * n + 1, y[i]) - a;
+        }
+        build(1, 1, 2 * n);
+        for(int i = 1; i &lt;= n; i++)
+            modify(1, x[i], y[i], i);
+        ans = 0;
+        dfs(1);
+        cout &lt;&lt; ans &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-5">多模式串字符串匹配模板题</h2><p><a href="http://dapractise.openjudge.cn/2019hwall/010/" rel="noreferrer">http://dapractise.openjudge.cn/2019hwall/010/</a></p><p>AC自动机</p><details class="code"><summary>展开代码 · 88 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, m, cnt = 1;
+char s[1005];
+int t[200005][26], q[200005], danger[200005], fail[200005];
+void insert(int l)
+{
+    int now = 1;
+    for(int i = 0; i &lt; l; i++)
+    {
+        int x = s[i] - &#x27;a&#x27;;
+        if(!t[now][x])
+            t[now][x] = ++cnt;
+        now = t[now][x];
+    }
+    danger[now] = 1;
+}
+void buildfail()
+{
+    int head = 0, tail = 1;
+    q[0] = 1; fail[1] = 0;
+    for(int i = 0; i &lt; 26; i++)
+        t[0][i] = 1;
+    while(head != tail)
+    {
+        int x = q[head]; head++;
+        for(int i = 0; i &lt; 26; i++)
+        {
+            int y = t[x][i], k = fail[x];
+            if(!y)continue;
+            while(!t[k][i])
+                k = fail[k];
+            fail[y] = t[k][i];
+            q[tail++] = y;
+        }
+        danger[x] |= danger[fail[x]];
+    }    
+}
+bool query(int l)
+{
+    int now = 1;
+    for(int i = 0; i &lt; l; i++)
+    {
+        int x = s[i] - &#x27;a&#x27;;
+        while(!t[now][x])
+            now = fail[now];
+        now = t[now][x];
+        if(danger[now])return 1;
+    }
+    return 0;
+}
+int main()
+{
+    n = read();
+    for(int i = 1; i &lt;= n; i++)
+    {
+        scanf(&quot;%s&quot;, s);
+        insert(strlen(s));
+    }
+    buildfail();
+    m = read();
+    for(int i = 1; i &lt;= m; i++)
+    {
+        scanf(&quot;%s&quot;, s);
+        if(query(strlen(s)))puts(&quot;YES&quot;);
+        else puts(&quot;NO&quot;);
+    }    
+    return 0;
+}</code></pre></details><h2 id="section-6">POJ2112 Optimal Milking</h2><p>网络流模板</p><details class="code"><summary>展开代码 · 106 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, K, C, M, cnt, ans;
+int h[305], last[305], q[305];
+int a[305][305];
+struct data{
+    int to, next, v;
+}e[1000005];
+void insert(int u, int v, int w)
+{
+    e[++cnt].to = v; e[cnt].next = last[u]; last[u] = cnt; e[cnt].v = w;
+    e[++cnt].to = u; e[cnt].next = last[v]; last[v] = cnt; e[cnt].v = 0;
+}
+bool bfs()
+{
+    int head = 0, tail = 1;
+    memset(h, 0, sizeof(h));
+    h[0] = 1; 
+    while(head != tail)
+    {
+        int x = q[head]; head++;
+        for(int i = last[x]; i; i = e[i].next)
+            if(e[i].v &amp;&amp; !h[e[i].to])
+            {
+                h[e[i].to] = h[x] + 1;
+                q[tail++] = e[i].to;
+            }
+    }
+    return h[n + 1];
+}
+int dfs(int x, int f)
+{
+    int w, used = 0;
+    if(x == n + 1)return f;
+    for(int i = last[x]; i; i = e[i].next)
+        if(h[e[i].to] == h[x] + 1)
+        {
+            w = dfs(e[i].to, min(e[i].v, f - used));
+            e[i].v -= w; e[i ^ 1].v += w;
+            used += w;
+            if(used == f)return f;
+        }
+    if(!used)h[x] = 0;
+    return used;
+}
+bool check(int x)
+{
+    memset(last, 0, sizeof(last));
+    cnt = 1;
+    for(int i = 1; i &lt;= K; i++)
+        for(int j = K + 1; j &lt;= n; j++)
+            if(a[i][j] &lt;= x)
+                insert(i, j, inf);
+    for(int i = 1; i &lt;= K; i++)
+        insert(0, i, M);
+    for(int i = 1; i &lt;= C; i++)
+        insert(K + i, n + 1, 1);
+    ans = 0;
+    while(bfs())
+        ans += dfs(0, inf);
+    return ans == C;
+}
+int main()
+{
+    memset(a, 127 / 3, sizeof(a));
+    K = read(); C = read(); M = read();
+    n = K + C;
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = 1; j &lt;= n; j++)
+        {
+            int x = read();
+            if(x)a[i][j] = x;
+        }
+    for(int k = 1; k &lt;= n; k++)
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= n; j++)
+                a[i][j] = min(a[i][j], a[i][k] + a[k][j]);
+    int l = 0, r = 1000000, mid, ans = -1;
+    while(l &lt;= r)
+    {
+        mid = (l + r) &gt;&gt; 1;
+        if(check(mid))ans = mid, r = mid - 1;
+        else l = mid + 1;
+    }
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-7">POJ3450 Corporate Identity</h2><p>这个后缀数组模板是从课程 ppt 上拷贝下来的</p><details class="code"><summary>展开代码 · 120 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, m, K;
+int height[1000005], Rank[1000005], s[1000005], pos[1000005];
+char ans[205];
+int wa[1000005], wb[1000005], wv[1000005], Ws[1000005];
+int sa[1000005];
+bool vis[4005];
+void BuildSA() {
+    int i, j, p, *pm = wa, *k2sa = wb, *t;
+    for (i = 0; i&lt;m; i++) Ws[i] = 0;
+    for (i = 0; i&lt;n; i++) Ws[pm[i] = s[i]]++;
+    for (i = 1; i&lt;m; i++) Ws[i] += Ws[i - 1];
+    for (i = n - 1; i &gt;= 0; i--) sa[--Ws[pm[i]]] = i; for (j = p = 1; p &lt; n; j &lt;&lt;= 1, m = p) {
+        for (p = 0, i = n - j; i &lt; n; i++) k2sa[p++] = i;
+        for (i = 0; i &lt; n; i++) if (sa[i] &gt;= j) k2sa[p++] = sa[i] - j; for (i = 0; i &lt; m; i++) Ws[i] = 0;
+        for (i = 0; i &lt; n; i++) Ws[wv[i] = pm[k2sa[i]]]++;
+        for (i = 1; i &lt; m; i++) Ws[i] += Ws[i - 1];
+        for (i = n - 1; i &gt;= 0; i--) sa[--Ws[wv[i]]] = k2sa[i];
+        for (t = pm, pm = k2sa, k2sa = t, pm[sa[0]] = 0, p = i = 1; i&lt;n; i++) { int a = sa[i - 1], b = sa[i];
+            if (k2sa[a] == k2sa[b] &amp;&amp; a + j &lt; n &amp;&amp; b + j &lt; n &amp;&amp; k2sa[a + j] == k2sa[b + j])
+                pm[sa[i]] = p - 1;
+            else
+                pm[sa[i]] = p++;
+        }
+    }
+    return;
+}
+void BuildHeight() {    
+    int i, j, k;
+    for(int i = 0; i &lt; n; ++i)
+        Rank[sa[i]] =  i;
+    height[0] = 0;
+    for (i = k = 0; i &lt; n - 1; height[Rank[i++]] = k)
+        for (k ? k-- : 0, j = sa[Rank[i] - 1];
+                  s[i+k]==s[j+k]; k++);
+}
+bool check(int mid)
+{
+    memset(vis, 0, sizeof(vis));
+    int cnt = 0;
+    for(int i = 1; i &lt; n; i++)
+    {
+        if(height[i] &lt; mid)
+        {
+            memset(vis, 0, sizeof(vis));
+            cnt = 0;
+            continue;
+        }
+        if(!vis[pos[sa[i]]])vis[pos[sa[i]]] = 1, cnt++;
+        if(!vis[pos[sa[i - 1]]])vis[pos[sa[i - 1]]] = 1, cnt++;
+        if(cnt == K)
+        {
+            for(int j = 0; j &lt; mid; j++)
+                ans[j] = s[sa[i] + j] + &#x27;a&#x27; - 1;
+            return 1;
+        }
+    }
+    return 0;
+}
+int main()
+{
+    while(1)
+    {
+        K = read();
+        if(!K)break;
+        n = 0; m = 27;
+        char str[205];
+        for(int i = 1; i &lt;= K; i++)
+        {
+            scanf(&quot;%s&quot;, str);
+            int l = strlen(str);
+            for(int j = 0; j &lt; l; j++)
+            {
+                pos[n] = i;
+                s[n++] = str[j] - &#x27;a&#x27; + 1;
+            }
+            pos[n] = i;
+            s[n++] = m++;
+        }
+        s[n++] = 0;
+        BuildSA();
+        BuildHeight();
+        int l = 0, r = 200, ansl = 0;
+        while(l &lt;= r)
+        {
+            int mid = (l + r) &gt;&gt; 1;
+            if(check(mid))ansl = mid, l = mid + 1;
+            else r = mid - 1;
+        }
+        if(!ansl)
+            puts(&quot;IDENTITY LOST&quot;);
+        else
+        {
+            for(int i = 0; i &lt; ansl; i++)
+                printf(&quot;%c&quot;, ans[i]);
+            cout &lt;&lt; endl;
+        }
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-9108" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

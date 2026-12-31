@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>程序设计实习实验班2017作业(python 作业11) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8682.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a>　<a class="back" href="/oi/?type=%E5%8C%97%E5%A4%A7%E8%AF%BE%E7%A8%8B&amp;course=%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1%E5%AE%9E%E4%B9%A0#browse">北大课程 · 程序设计实习</a><article><h1>程序设计实习实验班2017作业(python 作业11)</h1><div class="muted">2017-03-31 · 程序设计实习</div>
+<p class="muted">按当年原文整理，代码未重新评测。</p><details class="contents"><summary>题目目录 · 3</summary><div><a href="#section-1">1:热血格斗场</a><a href="#section-2">2:拯救行动</a><a href="#section-3">3:拨钟问题</a></div></details>
+<div class="prose"><h2 id="section-1">1:热血格斗场</h2><p>暴力可过。。。</p><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>import bisect
+
+inf = 1000000000
+    
+set = []
+bisect.insort(set, [inf, 1])
+bisect.insort(set, [-inf, -1])
+n = int(input())
+for i in range(n):
+    id, x = map(int, input().split())
+    p = [x, id]
+    r = bisect.bisect(set, p)
+    l = r - 1
+    if(x - set[l][0] &lt;= set[r][0] - x):
+        print(id, set[l][1])
+    else:
+        print(id, set[r][1])
+    bisect.insort(set, p)</code></pre></details><h2 id="section-2">2:拯救行动</h2><p>bfs</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>a = [&#x27;&#x27;] * 200
+xx = [0, 0, 1, -1]
+yy = [-1, 1, 0, 0]
+qx = [0] * 80000
+qy = [0] * 80000
+g = [0] * 80000
+dis = [0] * 80000
+mp = []
+
+def bfs(bx, by):
+    head = 0
+    tail = 1
+    qx[0] = bx
+    qy[0] = by
+    while head != tail:            
+        x, y, st, d = qx[head], qy[head], g[head], dis[head]
+        head = head + 1
+        if st == 1:
+            qx[tail] = x
+            qy[tail] = y
+            dis[tail] = d + 1
+            g[tail] = 0
+            tail = tail + 1
+            continue
+        for i in range(4):
+            tx = x + xx[i]
+            ty = y + yy[i]
+            if tx &lt; 0 or ty &lt; 0 or tx &gt;= n or ty &gt;= m or a[tx][ty] == &#x27;#&#x27;:
+                continue
+            if mp[tx][ty] == 0:
+                if a[tx][ty] == &#x27;a&#x27;:
+                    return d + 1
+                mp[tx][ty] = 1
+                qx[tail] = tx
+                qy[tail] = ty
+                g[tail] = (a[tx][ty] == &#x27;x&#x27;)
+                dis[tail] = d + 1
+                tail = tail + 1
+    return -1
+
+t = int(input())
+for test in range(t):
+    mp.clear()
+    n, m = map(int, input().split())
+    for i in range(n):
+        mp.append([0] * 200)
+        a[i] = input()
+        for j in range(m):
+            if(a[i][j] == &#x27;r&#x27;):
+                bx, by = i, j
+    ans = bfs(bx, by)
+    if ans == -1:
+        print(&#x27;Impossible&#x27;)
+    else:
+        print(ans)</code></pre></details><h2 id="section-3">3:拨钟问题</h2><p>python递归传参简直是玄学</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>f = [[0,1,3,4],[0,1,2],[1,2,4,5],[0,3,6],[1,3,4,5,7],[2,5,8],[3,4,6,7],[6,7,8],[4,5,7,8]]
+mn = 100
+ans = [0] * 40
+st = []
+
+a = list(map(int, input().split()))
+b = list(map(int, input().split()))
+c = list(map(int, input().split()))
+now = a + b + c
+
+def dfs(step):
+    global mn, now, ans, st
+    if(len(st) &gt;= mn):
+        return;
+    if(now.count(0) == 9):
+        mn = len(st)
+        ans = st[:]
+        return
+    if(step == 9):
+        return;
+    for i in range(4):
+        dfs(step + 1)
+        for j in f[step]:
+            now[j] = (now[j] + 1) % 4
+        st.append(step)
+    for i in range(4):
+        st.pop()
+
+dfs(0)
+for i in ans:
+    print(i + 1, end = &#x27; &#x27;)</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8682" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
