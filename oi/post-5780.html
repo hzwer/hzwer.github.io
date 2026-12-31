@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2333」[SCOI2011] 棘手的操作 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5780.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,57 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2333」[SCOI2011] 棘手的操作</h1><div class="muted">2014-12-23 · 题解 · STL · 可并堆</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>离线+线段树。。。？？</p><p>不我怎么弱当然只会直接模拟。。。</p><p>给连通块增加一个值以及合并连通块，维护最大值</p><p>我们需要一个手写的可并堆，斜堆极好。。。</p><p>然后还要维护全局最大值，支持修改结点。。。</p><p>唔再来个可并堆也行，因为我比较偷懒，所以用了个set</p><p>其实用pb_ds的配对堆似乎更优越</p><p>U 找到x，y所在堆的堆顶，较小的从set中删除，合并两个堆</p><p>A1 处理x祖先的标记，把x所在堆顶删出set，把x从堆中取出，加完v再放进去，堆顶放入set</p><p>A2 x所在堆顶删出set，堆顶打标记，改权值后放回set</p><p>A3 开个变量存起来TAT</p><p>F1 处理x祖先的标记，输出</p><p>F2 输出x所在堆顶</p><p>F3 输出set中最大值</p><p>嘴巴上AC果然简单。。。</p><p>嫌我写的太sb的话大家还是看pyc神犇的blog吧</p><p>我会告诉你我对拍半天的错误数据是。。。？如下</p><p>input</p><p>2</p><p>0 0</p><p>3</p><p>U 1 2</p><p>A1 1 -8</p><p>F3</p><p>output</p><p>0</p><p>。。。我负数乱做。。。跪烂了</p><p>顺便附sb的数据生成器</p><p>数据生成器</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「BZOJ2333」[SCOI2011] 棘手的操作</h1><div class="muted">2014-12-23 · 题解 · STL · 可并堆</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+有N个节点，标号从1到N，这N个节点一开始相互不连通。第i个节点的初始权值为a[i]，接下来有如下一些操作：
+
+U x y: 加一条边，连接第x个节点和第y个节点
+
+A1 x v: 将第x个节点的权值增加v
+
+A2 x v: 将第x个节点所在的连通块的所有节点的权值都增加v
+
+A3 v: 将所有节点的权值都增加v
+
+F1 x: 输出第x个节点当前的权值
+
+F2 x: 输出第x个节点所在的连通块中，权值最大的节点的权值
+
+F3: 输出所有节点中，权值最大的节点的权值
+<div class="problem-label">Input</div>
+输入的第一行是一个整数N，代表节点个数。
+
+接下来一行输入N个整数，a[1], a[2], …, a[N]，代表N个节点的初始权值。
+
+再下一行输入一个整数Q，代表接下来的操作数。
+
+最后输入Q行，每行的格式如题目描述所示。
+<div class="problem-label">Output</div>
+对于操作F1, F2, F3，输出对应的结果，每个结果占一行。
+<div class="problem-label">Sample Input</div>
+3
+0 0 0
+8
+A1 3 -20
+A1 2 20
+U 1 3
+A2 1 10
+F1 3
+F2 3
+A3 -10
+F3
+<div class="problem-label">Sample Output</div>
+-10
+10
+10
+<div class="problem-label">HINT</div>
+对于30%的数据，保证 N&lt;=100，Q&lt;=10000
+
+对于80%的数据，保证 N&lt;=100000，Q&lt;=100000
+
+对于100%的数据，保证 N&lt;=300000，Q&lt;=300000
+
+对于所有的数据，保证输入合法，并且 -1000&lt;=v, a[1], a[2], …, a[N]&lt;=1000</div></details><div class="prose"><p>离线+线段树。。。？？</p><p>不我怎么弱当然只会直接模拟。。。</p><p>给连通块增加一个值以及合并连通块，维护最大值</p><p>我们需要一个手写的可并堆，斜堆极好。。。</p><p>然后还要维护全局最大值，支持修改结点。。。</p><p>唔再来个可并堆也行，因为我比较偷懒，所以用了个set</p><p>其实用pb_ds的配对堆似乎更优越</p><p>U 找到x，y所在堆的堆顶，较小的从set中删除，合并两个堆</p><p>A1 处理x祖先的标记，把x所在堆顶删出set，把x从堆中取出，加完v再放进去，堆顶放入set</p><p>A2 x所在堆顶删出set，堆顶打标记，改权值后放回set</p><p>A3 开个变量存起来TAT</p><p>F1 处理x祖先的标记，输出</p><p>F2 输出x所在堆顶</p><p>F3 输出set中最大值</p><p>嘴巴上AC果然简单。。。</p><p>嫌我写的太sb的话大家还是看pyc神犇的blog吧</p><p>我会告诉你我对拍半天的错误数据是。。。？如下</p><p>input</p><p>2</p><p>0 0</p><p>3</p><p>U 1 2</p><p>A1 1 -8</p><p>F3</p><p>output</p><p>0</p><p>。。。我负数乱做。。。跪烂了</p><p>顺便附sb的数据生成器</p><p>数据生成器</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;ctime&gt;
 #include&lt;cstring&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3000」Big Number · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4028.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,23 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ3000」Big Number</h1><div class="muted">2014-08-12 · 短解</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>用Stirling公式求近似值</p><p>位数＝logk(n!)+1</p><p>≈ logk(sqrt(2πn)*(n/e)^n)+1</p><p>= logk( sqrt(2πn))+log[(n/e)^n]+1</p><p>=1/2*logk( 2πn)+nlog(n/e)+1</p><p>=0.5*logk ( 2πn)+nlog(n/e)+1</p><p>=0.5*logk ( 2πn)+nlog(n)-nlog(e)+1</p><p>PS:pi=acos(-1.0),e=exp(1)</p><p>PS2:eps的存在是为了防止n=2,k=2这样刚好的情况出现，这个时候向上取整要多取1位</p><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+给你两个整数N和K，要求你输出N！的K进制的位数。
+<div class="problem-label">Input</div>
+有多组输入数据，每组输入数据各一行，每行两个数——N，K
+<div class="problem-label">Output</div>
+每行一个数为输出结果
+<div class="problem-label">Sample Input</div>
+2 5
+2 10
+10 10
+100 200
+<div class="problem-label">Sample Output</div>
+1
+1
+7
+69
+对于100%的数据，有2≤N≤2^31， 2≤K≤200，数据组数T≤200。</div></details><div class="prose"><p>用Stirling公式求近似值</p><p>位数＝logk(n!)+1</p><p>≈ logk(sqrt(2πn)*(n/e)^n)+1</p><p>= logk( sqrt(2πn))+log[(n/e)^n]+1</p><p>=1/2*logk( 2πn)+nlog(n/e)+1</p><p>=0.5*logk ( 2πn)+nlog(n/e)+1</p><p>=0.5*logk ( 2πn)+nlog(n)-nlog(e)+1</p><p>PS:pi=acos(-1.0),e=exp(1)</p><p>PS2:eps的存在是为了防止n=2,k=2这样刚好的情况出现，这个时候向上取整要多取1位</p><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 using namespace std;
 const long double pi=acos(-1.0),e=exp(1),eps=1e-10;

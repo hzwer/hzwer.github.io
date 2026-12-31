@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「CODEVS1515」跳 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6089.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,53 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「CODEVS1515」跳</h1><div class="muted">2015-01-09 · 题解 · 乘法逆元 · 快速幂 · 排列组合 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>很容易发现代价是组合数，然后贪心</p><p>\[ans=max(n,m)+\sum_{d=1}^{min(n,m)}C_{n+m}^{d}\]</p><p>\[ans=max(n,m)+C_{n+m+1}^{min(n,m)}\]</p><p>这个数据范围比较怪T T</p><p>用lucas的话极限数据在我的机子也要十几秒。。。</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「CODEVS1515」跳</h1><div class="muted">2015-01-09 · 题解 · 乘法逆元 · 快速幂 · 排列组合 · 贪心</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>题目描述 Description</div>
+<div>
+<p>邪教喜欢在各种各样空间内跳。</p>
+<p>现在，邪教来到了一个二维平面。在这个平面内，如果邪教当前跳到了(x,y)，那么他下一步可以选择跳到以下4个点：(x-1,y), (x+1,y), (x,y-1), (x,y+1)。</p>
+<p>而每当邪教到达一个点，他需要耗费一些体力，假设到达(x,y)需要耗费的体力用C(x,y)表示。</p>
+<p>对于C(x,y)，有以下几个性质：</p>
+<p>1、若x=0或者y=0，则C(x,y)=1。</p>
+<p>2、若x&gt;0且y&gt;0，则C(x,y)=C(x,y-1)+C(x-1,y)。</p>
+<p>3、若x&lt;0且y&lt;0，则C(x,y)=无穷大。</p>
+<p>现在，邪教想知道从(0,0)出发到(N,M)，最少花费多少体力（到达(0,0)点花费的体力也需要被算入）。</p>
+<p>由于答案可能很大，只需要输出答案对10^9+7取模的结果。</p>
+</div>
+</div>
+<div>
+<div>输入描述 Input Description</div>
+<div>
+<p>读入两个整数N，M，表示邪教想到达的点。</p>
+</div>
+</div>
+<div>
+<div>输出描述 Output Description</div>
+<div>
+<p>输出仅一个整数，表示邪教需要花费的最小体力对10^9+7取模的结果。</p>
+</div>
+</div>
+<div>
+<div>样例输入 Sample Input</div>
+<div>
+<p>1 2</p>
+</div>
+</div>
+<div>
+<div>样例输出 Sample Output</div>
+<div>
+<p>6</p>
+</div>
+</div>
+<div>
+<div>数据范围及提示 Data Size &amp; Hint</div>
+<div>
+<p>对于10%的数据，满足N, M&lt;=20；</p>
+<p>对于30%的数据，满足N, M&lt;=100；</p>
+<p>对于60%的数据，满足min(N,M)&lt;=100；</p>
+<p>对于100%的数据，满足0&lt;=N, M&lt;=10^12，N*M&lt;=10^12。</p>
+<p></p></div></div></div></details><div class="prose"><p>很容易发现代价是组合数，然后贪心</p><p>\[ans=max(n,m)+\sum_{d=1}^{min(n,m)}C_{n+m}^{d}\]</p><p>\[ans=max(n,m)+C_{n+m+1}^{min(n,m)}\]</p><p>这个数据范围比较怪T T</p><p>用lucas的话极限数据在我的机子也要十几秒。。。</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #include&lt;cmath&gt;

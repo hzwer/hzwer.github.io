@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「JoyOI1982」武器分配 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1719.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,56 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「JoyOI1982」武器分配</h1><div class="muted">2014-02-25 · 题解 · 费用流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>费用流，裸题</p><p>每人一个机枪一个防弹衣，就像是一个二分图最大匹配，所以直接在所有机枪和所有防弹衣之间连上有向边，边的费用为(a[i]-b[j])^2，容量为1。</p><p>再加上超级源和超级汇，费用为0，容量为1。</p><p>最后再加一个第二汇点，超级汇和第二汇点相连，费用为0，容量为n，进行人数限制。</p><p>最后来一次最小费用最大流就可以了。</p><details class="code"><summary>展开代码 · 75 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「JoyOI1982」武器分配</h1><div class="muted">2014-02-25 · 题解 · 费用流</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+<div>
+<div class="problem-label">描述 Description</div>
+后勤部队运来一批武器（机枪和盔甲）。你要把这些武器分配给手下的marine们（每人一部机枪，一套盔甲）。可是问题来了。。。
+这些武器的型号不相同（武器是由出价最低的承包商制造的），把一部m型的机枪和一套n型的盔甲分配给一个marine得到的不满意值为(m-n)^2（每个marine当然希望自己得到的武器是同一型号的）。
+你的任务就是把a部机枪和b套盔甲分配给手下n个marine。使他们的不满意值之和最小。</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输入格式 InputFormat</div>
+第一行：3 个正整数 n , a , b (1&lt;=n&lt;=a,b&lt;=80)
+第二行：a 个数表示每部机枪的型号
+第三行：b 个数表示每套盔甲的型号
+0&lt;=型号值&lt;=10000</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输出格式 OutputFormat</div>
+输出一个数：最小不满意值。</div>
+</div>
+</div>
+</div>
+<div>
+<div class="problem-label">样例输入 SampleInput</div>
+<pre>Sample 1：
+2 3 3
+9 10 20
+0 10 11
+Sample 2：
+3 4 4
+3 9 7 4
+4 2 5 5</pre>
+</div>
+<div>
+<div class="problem-label">样例输出 SampleOutput</div>
+<pre>Sample 1： 2
+
+Sample 2： 5</pre>
+</div></div></details><div class="prose"><p>费用流，裸题</p><p>每人一个机枪一个防弹衣，就像是一个二分图最大匹配，所以直接在所有机枪和所有防弹衣之间连上有向边，边的费用为(a[i]-b[j])^2，容量为1。</p><p>再加上超级源和超级汇，费用为0，容量为1。</p><p>最后再加一个第二汇点，超级汇和第二汇点相连，费用为0，容量为n，进行人数限制。</p><p>最后来一次最小费用最大流就可以了。</p><details class="code"><summary>展开代码 · 75 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #define inf 0x7fffffff
 using namespace std;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2400」SPOJ 839 Optimal Marks · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5845.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,45 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2400」SPOJ 839 Optimal Marks</h1><div class="muted">2014-12-27 · 题解 · 最小割</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>考虑用最小割解决问题，考虑二进制每一位</p><p>设残量网络中S可到达的点为0，可到达T的点为1</p><p>显然S到确定为0的点连inf，确定为1的点向T连inf</p><p>然后再建给出的无向边。。。</p><details class="code"><summary>展开代码 · 122 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2400」SPOJ 839 Optimal Marks</h1><div class="muted">2014-12-27 · 题解 · 最小割</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>定义无向图中的一条边的值为：这条边连接的两个点的值的异或值。</div>
+<div>定义一个无向图的值为：这个无向图所有边的值的和。</div>
+<div>给你一个有n个结点m条边的无向图。其中的一些点的值是给定的，而其余的点的值由你决定（但要求均为非负数），使得这个无向图的值最小。在无向图的值最小的前提下，使得无向图中所有点的值的和最小。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行，两个数n，m，表示图的点数和边数。</div>
+<div>接下来n行，每行一个数，按编号给出每个点的值（若为负数则表示这个点的值由你决定，值的绝对值大小不超过10^9）。</div>
+<div>接下来m行，每行二个数a，b，表示编号为a与b的两点间连一条边。（保证无重边与自环。）</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>    第一行，一个数，表示无向图的值。</div>
+<div>    第二行，一个数，表示无向图中所有点的值的和。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span> 3 2
+2
+-1
+0
+1 2
+2 3
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span> 2
+2
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+数据约定
+n&lt;=500，m&lt;=2000
+样例解释
+2结点的值定为0即可。
+
+</div></div></details><div class="prose"><p>考虑用最小割解决问题，考虑二进制每一位</p><p>设残量网络中S可到达的点为0，可到达T的点为1</p><p>显然S到确定为0的点连inf，确定为1的点向T连inf</p><p>然后再建给出的无向边。。。</p><details class="code"><summary>展开代码 · 122 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;

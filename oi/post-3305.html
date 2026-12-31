@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」某种数列问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3305.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,37 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」某种数列问题</h1><div class="muted">2014-06-01 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>f[i][j][0/1]表示前i个取j段最后一个取或不取的最大值</p><p>或者可以参看「bzoj2288」「POJ Challenge」生日礼物</p><p>对于m&gt;3的更一般的做法</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」某种数列问题</h1><div class="muted">2014-06-01 · 题解 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>众所周知，czy97有无数的妹子(阿掉！&gt;_&lt;)，而且他还有很多恶趣味的问题，继上次纠结于一排妹子的排法以后，今天他有非(chi)常(bao)认(cheng)真(zhe)去研究一个奇怪的问题。有一堆他的妹子站成一排，然后对于每个妹子有一个美丽度，当然美丽度越大越好，chenzeyu97妹子很多，但是质量上不容乐观，经常出现很多美丽度为负数的妹子(喜闻乐见)，czy97希望从一排妹子里找出3队连续的妹子，使她们的美丽度和最大。注意，一个妹子不能被编入多个队伍而且一定要拿出三队，不然czy会闲着没事做~。</div>
+<div>简单滴说就是：</div>
+<div>给定一个数列，从中找到3个无交集的连续子数列使其和最大。</div>
+</div>
+<div class="problem-label">输入</div>
+<div>
+<div>    第一行一个数n，表示数列长度。</div>
+<div>    接下来有n行，每行一个数，第i行为第i个数。</div>
+</div>
+<div class="problem-label">输出</div>
+<div>    仅有一个数，表示最大和。</div>
+<div class="problem-label">样例输入</div>
+<div><span>10 -1 2 3 -4 0 1 -6 -1 1 -2 </span></div>
+<div class="problem-label">样例输出</div>
+<div><span>7</span></div>
+<div class="problem-label">提示</div>
+<div>
+<div>「样例说明」</div>
+<div>第一队妹子取2，3。</div>
+<div>第二队妹子取0，1。</div>
+<div>第三队妹子取1。</div>
+<div>「数据范围」</div>
+<div>请大家放心，虽然chenzeyu97妹子无数，但是这次他叫来的个数n是有限的。=v=</div>
+<div>对于30%的数据，妹子数不大于200。</div>
+<div>对于60%的数据，妹子数不大于2000。</div>
+<div>对于100%的数据，妹子数1000000。</div>
+<div>而且，由于chenzeyu97没有CCR那样的影响力，所以他的妹子选完的最大美丽度和不超过maxlongint。(注:CCR随便选就爆long long，因为他是把妹狂魔=V=)。</div>
+</div></div></details><div class="prose"><p>f[i][j][0/1]表示前i个取j段最后一个取或不取的最大值</p><p>或者可以参看「bzoj2288」「POJ Challenge」生日礼物</p><p>对于m&gt;3的更一般的做法</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;cstring&gt;

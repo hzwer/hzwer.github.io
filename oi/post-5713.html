@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3750」[POI2015] Pieczęć · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5713.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,45 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3750」[POI2015] Pieczęć</h1><div class="muted">2014-12-19 · 题解 · 链表</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>每次选择左上角的没有沾的然后和印章左上角配在一起沾一下。。。</p><p>把纸和印章的x都用链表串起来就能把复杂度降为n^2</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「BZOJ3750」[POI2015] Pieczęć</h1><div class="muted">2014-12-19 · 题解 · 链表</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>一张n*m的方格纸，有些格子需要印成黑色，剩下的格子需要保留白色。</div>
+<div>你有一个a*b的印章，有些格子是凸起（会沾上墨水）的。你需要判断能否用这个印章印出纸上的图案。印的过程中需要满足以下要求：</div>
+<div>（1）印章不可以旋转。</div>
+<div>（2）不能把墨水印到纸外面。</div>
+<div>（3）纸上的同一个格子不可以印多次。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行一个整数q(1&lt;=q&lt;=10)，表示测试点数量。</div>
+<div>接下来q个测试点，每个测试点中：</div>
+<div>第一行包含4个整数n,m,a,b(1&lt;=n,m,a,b&lt;=1000)。</div>
+<div>接下来n行，每行m个字符，描述纸上的图案。'.'表示留白，'x'表示需要染黑。</div>
+<div>接下来a行，每行b个字符，描述印章。'.'表示不沾墨水，'x'表示沾墨水。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>对于每个测试点，输出TAK（是）或NIE（否）。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>2
+3 4 4 2
+xx..
+.xx.
+xx..
+x.
+.x
+x.
+..
+2 2 2 2
+xx
+xx
+.x
+x.</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>TAK
+NIE</span></div></div></details><div class="prose"><p>每次选择左上角的没有沾的然后和印章左上角配在一起沾一下。。。</p><p>把纸和印章的x都用链表串起来就能把复杂度降为n^2</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;cstring&gt;
 #include&lt;iostream&gt;

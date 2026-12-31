@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「JoyOI1617 / 2062」偷葡萄(grape) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3215.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,82 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「JoyOI1617 / 2062」偷葡萄(grape)</h1><div class="muted">2014-05-25 · 题解 · 状压动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>状压dp，预处理出可行状态，然后转移</p><p>我的做法是从前往后转移，并且每次删掉状态第1位，分类讨论状态第K位</p><p>注意ans初始值要设为-inf</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「JoyOI1617 / 2062」偷葡萄(grape)</h1><div class="muted">2014-05-25 · 题解 · 状压动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+<div>
+<div class="problem-label">描述 Description</div>
+fox来到了一排葡萄架下,葡萄架上有很多葡萄(n串),它想将一部分葡萄偷走.
+每串葡萄都有一个价值,当然,由于有酸有甜,葡萄的价值可能为正,也可能为负.
+当然,为了让农夫看不出来,fox规定,每k串葡萄中,它最多选b串,但是由于fox是比较贪心的,每连续k串葡萄中,它会最少选a串
+例如n=5 k=3 a=1 b=2时,在第1--第3串葡萄中,fox只能选1或2串,在第2--第4串葡萄中,fox也只能选1或2串.
+图1的选法是不合法的,因为2--4中选出了3串葡萄
+图2的选法也是不合法的,因为1--3中选出了0串葡萄
+而图3的选法是合法的.
+现在,fox要选出一些葡萄,而农夫得到剩余的葡萄,由于fox有嫉妒心理,希望让fox得到的价值减去农夫得到的价值的差值最大</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输入格式 InputFormat</div>
+第一行整数n,k,a,b
+第二行n个整数表示每串葡萄的价值</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输出格式 OutputFormat</div>
+仅一行,表示答案</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">样例输入 SampleInput [复制数据]</div>
+<pre>2 1 0 1
+2 -2</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">样例输出 SampleOutput [复制数据]</div>
+<pre>4</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">数据范围和注释 Hint</div>
+对于10%的数据         n&lt;=10
+对于另外30%的数据     a=0,b=k
+对于100%数据       n&lt;=10000,0&lt;=a&lt;=b&lt;=k&lt;=10</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">来源 Source</div>
+来源：fox_pro    开学欢乐赛</div>
+<div></div>
+<div></div></div></div></div></div></details><div class="prose"><p>状压dp，预处理出可行状态，然后转移</p><p>我的做法是从前往后转移，并且每次删掉状态第1位，分类讨论状态第K位</p><p>注意ans初始值要设为-inf</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #define inf 0x7fffffff
 #define ll long long 

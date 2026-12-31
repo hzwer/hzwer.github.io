@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3631」[JLOI2014] 松鼠的新家 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4522.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,43 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3631」[JLOI2014] 松鼠的新家</h1><div class="muted">2014-09-25 · 题解 · 树形动规 · 深度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>其实是可以直接上树链剖分的</p><p>但是我们发现这道题只要实现每次将u-v路径的点权+1</p><p>只要在u和v上打个+1标记，lca(u,v)和lca(u,v)-&gt;fa打-1标记，最后dp上传标记即可</p><p>本质是个差分。。。</p><details class="code"><summary>展开代码 · 88 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3631」[JLOI2014] 松鼠的新家</h1><div class="muted">2014-09-25 · 题解 · 树形动规 · 深度搜索</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>松鼠的新家是一棵树，前几天刚刚装修了新家，新家有n个房间，并且有n-1根树枝连接，每个房间都可以相互到达，且俩个房间之间的路线都是唯一的。天哪，他居然真的住在“树”上。松鼠想邀请小熊维尼前来参观，并且还指定一份参观指南，他希望维尼能够按照他的指南顺序，先去a1，再去a2，……，最后到an，去参观新家。</div>
+<div>可是这样会导致维尼重复走很多房间，懒惰的维尼不听地推辞。可是松鼠告诉他，每走到一个房间，他就可以从房间拿一块糖果吃。维尼是个馋家伙，立马就答应了。</div>
+<div>现在松鼠希望知道为了保证维尼有糖果吃，他需要在每一个房间各放至少多少个糖果。因为松鼠参观指南上的最后一个房间an是餐厅，餐厅里他准备了丰盛的大餐，所以当维尼在参观的最后到达餐厅时就不需要再拿糖果吃了。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行一个整数n，表示房间个数</div>
+<div>第二行n个整数，依次描述a1-an</div>
+<div>接下来n-1行，每行两个整数x，y，表示标号x和y的两个房间之间有树枝相连。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>一共n行，第i行输出标号为i的房间至少需要放多少个糖果，才能让维尼有糖果吃。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5
+1 4 5 3 2
+1 2
+2 4
+2 3
+4 5
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>1
+2
+1
+2
+1
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+2&lt;= n &lt;=300000
+</div></div></details><div class="prose"><p>其实是可以直接上树链剖分的</p><p>但是我们发现这道题只要实现每次将u-v路径的点权+1</p><p>只要在u和v上打个+1标记，lca(u,v)和lca(u,v)-&gt;fa打-1标记，最后dp上传标记即可</p><p>本质是个差分。。。</p><details class="code"><summary>展开代码 · 88 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOI2005聪聪和可可 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2819.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,56 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>NOI2005聪聪和可可</h1><div class="muted">2014-04-27 · 题解 · 广度搜索 · 概率与期望</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>首先根据题意我们应该对每个点进行一次bfs得出p[i][j]即聪聪在i可可在j时聪聪下一步的移动情况</p><p>然后记忆化搜索，可以参考《浅析竞赛中一类数学期望问题的解决方法》汤可因</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>NOI2005聪聪和可可</h1><div class="muted">2014-04-27 · 题解 · 广度搜索 · 概率与期望</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1415_1.jpg〕</span></div>
+<div class="problem-label">Input</div>
+<div>数据的第1行为两个整数N和E，以空格分隔，分别表示森林中的景点数和连接相邻景点的路的条数。 第2行包含两个整数C和M，以空格分隔，分别表示初始时聪聪和可可所在的景点的编号。 接下来E行，每行两个整数，第i+2行的两个整数Ai和Bi表示景点Ai和景点Bi之间有一条路。 所有的路都是无向的，即：如果能从A走到B，就可以从B走到A。 输入保证任何两个景点之间不会有多于一条路直接相连，且聪聪和可可之间必有路直接或间接的相连。</div>
+<div class="problem-label">Output</div>
+<div>输出1个实数，四舍五入保留三位小数，表示平均多少个时间单位后聪聪会把可可吃掉。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>「输入样例1」
+4 3
+1 4
+1 2
+2 3
+3 4
+「输入样例2」
+9 9
+9 3
+1 2
+2 3
+3 4
+4 5
+3 6
+4 6
+4 7
+7 8
+8 9
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>「输出样例1」
+1.500
+「输出样例2」
+2.167
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+「样例说明1」
+开始时，聪聪和可可分别在景点1和景点4。
+第一个时刻，聪聪先走，她向更靠近可可(景点4)的景点走动，走到景点2，然后走到景点3；假定忽略走路所花时间。
+可可后走，有两种可能：
+第一种是走到景点3，这样聪聪和可可到达同一个景点，可可被吃掉，步数为1，概率为 。
+第二种是停在景点4，不被吃掉。概率为 。
+到第二个时刻，聪聪向更靠近可可(景点4)的景点走动，只需要走一步即和可可在同一景点。因此这种情况下聪聪会在两步吃掉可可。
+所以平均的步数是1* +2* =1.5步。
+<span class="picture-note">〔旧稿仅存图片引用：1415_2.jpg〕</span>
+
+对于所有的数据，1≤N,E≤1000。
+对于50%的数据，1≤N≤50。
+
+</div></div></details><div class="prose"><p>首先根据题意我们应该对每个点进行一次bfs得出p[i][j]即聪聪在i可可在j时聪聪下一步的移动情况</p><p>然后记忆化搜索，可以参考《浅析竞赛中一类数学期望问题的解决方法》汤可因</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 using namespace std;

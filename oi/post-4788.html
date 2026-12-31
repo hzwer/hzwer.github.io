@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」传教士 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4788.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,73 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」传教士</h1><div class="muted">2014-10-22 · 题解 · 深度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>这个数据范围是给深搜的</p><p>暴力当然是像N皇后那样。。。</p><p>过不了加卡时位运算什么的，或者打出表</p><p>大不了上网络流啊</p><p>打表：</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」传教士</h1><div class="muted">2014-10-22 · 题解 · 深度搜索</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><strong>问题描述：</strong>
+
+panzhili王国的疆土恰好是一个矩形，为了管理方便，国王jjs将整个疆土划分成N＊M块大小相同的区域。由于jjs希望他的子民也能信教爱教（”打拳”神教），所以他想安排一些传教士到全国各地去传教。但这些传教士的传教形式非常怪异，他们只在自己据点周围特定的区域内传教且领地意识极其强烈（即任意一个传教士的据点都不能在其他传教士的传教区域内，否则就会发生冲突）。现在我们知道传教士的传教区域为以其据点为中心的两条斜对角线上（如图）。现在jjs请你帮忙找出一个合理的安置方案，使得可以在全国范围内安置尽可能多的传教士而又不至于任意两个传教士会发生冲突。
+<table>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+<td>X</td>
+<td></td>
+</tr>
+<tr>
+<td>X</td>
+<td></td>
+<td>X</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td>A</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>X</td>
+<td></td>
+<td>X</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+（若A为某传教士的据点，则其传教范围为所有标有X的格子。为不产生冲突，则第二个传教士的据点只能放在上图的空格中。）
+
+<strong>输入数据</strong>
+
+输入文件共一行，包含两个整数N和M，代表国土的大小，n为水平区域数，m为垂直区域数。
+
+<strong>输出数据</strong>
+
+输出文件仅一行，包含一个整数，即最多可以安置的传教士的数目。
+
+<strong>样例输入bishop.in</strong>
+
+3 4
+
+<strong>样例输出bishop.out</strong>
+
+6
+
+说明：样例安置方案如下图所示，X表示为某传教士的据点。
+
+XXX
+
+OOO
+
+OOO
+
+XXX
+
+ 
+
+对于100%的数据，1&lt;=n,m&lt;=9，且数据规模呈梯度上升。</div></details><div class="prose"><p>这个数据范围是给深搜的</p><p>暴力当然是像N皇后那样。。。</p><p>过不了加卡时位运算什么的，或者打出表</p><p>大不了上网络流啊</p><p>打表：</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;

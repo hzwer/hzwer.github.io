@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」班服 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4821.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,54 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」班服</h1><div class="muted">2014-10-25 · 题解 · 状压动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>把班级状压一下</p><p>f[i][j]表示前i件衣服达到j状态的方案</p><p>那么显然f[i][j]+=f[i-1][j]</p><p>若班级k可以穿i这件衣服，则f[i][j]+=f[i-1][j-(1&lt;&lt;(k-1))]</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」班服</h1><div class="muted">2014-10-25 · 题解 · 状压动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><strong>题目描述：</strong>
+
+要开运动会了，神犇学校的n个班级要选班服，班服共有100种样式，编号1~100。现在每个班都挑出了一些样式待选，每个班最多有100个待选的样式。要求每个班最终选定一种样式作为班服，且该班的样式不能与其他班级的相同，求所有可能方案的总数，由于方案总数可能很大，所以要求输出mod 1000000007后的答案。
+
+<strong>输入描述：</strong>
+
+共有T组数据。
+
+对于每组数据，第一行为一个整数n，表示有n个班级。
+
+2~n+1行，每行有最多100个数字，表示第i-1班待选班服的编号。
+
+<strong>输出描述：</strong>
+
+对于每组数据，输出方案总数 mod 1000000007后的答案。
+
+<strong>样例输入：</strong>
+
+2
+
+3
+
+5 100 1
+
+2
+
+5 100
+
+2
+
+3 5
+
+8 100
+
+<strong>样例输出：</strong>
+
+4
+
+4
+
+<strong>数据范围：</strong>
+
+对于30%的数据，1&lt;=T&lt;=3, 1&lt;=n&lt;=3，每班待选样式不超过10种。
+
+对于50%的数据，1&lt;=T&lt;=5, 1&lt;=n&lt;=5，每班待选样式不超过50种。
+
+对于100%的数据，1&lt;=T&lt;=10, 1&lt;=n&lt;=10，每班待选样式不超过100种。</div></details><div class="prose"><p>把班级状压一下</p><p>f[i][j]表示前i件衣服达到j状态的方案</p><p>那么显然f[i][j]+=f[i-1][j]</p><p>若班级k可以穿i这件衣服，则f[i][j]+=f[i-1][j-(1&lt;&lt;(k-1))]</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;

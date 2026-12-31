@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」小K的农场 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3600.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,43 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「NOIP模拟赛」小K的农场</h1><div class="muted">2014-07-07 · 短解 · 差分约束</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>查分约束系统。。。然后判环用spfa就行</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">「题目描述」
+
+小K在MC里面建立很多很多的农场，总共n个，以至于他自己都忘记了每个农场中种植作物的具体数量了，他只记得一些含糊的信息（共m个），以下列三种形式描述：农场a比农场b至少多种植了c个单位的作物，农场a比农场b至多多种植了c个单位的作物，农场a与农场b种植的作物数一样多。但是，由于小K的记忆有些偏差，所以他想要知道存不存在一种情况，使得农场的种植作物数量与他记忆中的所有信息吻合。
+
+「输入格式」 farm.in
+
+第一行包括两个整数n和m，分别表示农场数目和小K记忆中的信息数目。
+
+接下来m行：
+
+如果每行的第一个数是1，接下来有3个整数a,b,c，表示农场a比农场b至少多种植了c个单位的作物。
+
+如果每行的第一个数是2，接下来有3个整数a,b,c，表示农场a比农场b至多多种植了c个单位的作物。
+
+如果每行第一个数是3，家下来有2个整数a,b，表示农场a终止的数量和b一样多。
+
+「输出格式」 farm.out
+
+如果存在某种情况与小K的记忆吻合，输出“Yes”，否则输出“No”。
+
+「样例输入」
+
+3 3
+
+3 1 2
+
+1 1 3 1
+
+2 2 3 2
+
+「样例输出」
+
+Yes
+
+样例解释：三个农场种植数量可以为(2,2,1)。
+
+对于100%的数据  1&lt;=n,m,a,b,c&lt;=10000.</div></details><div class="prose"><p>查分约束系统。。。然后判环用spfa就行</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

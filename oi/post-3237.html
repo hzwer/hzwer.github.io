@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1707」[Usaco2007 Nov] tanning分配防晒霜 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3237.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,45 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1707」[Usaco2007 Nov] tanning分配防晒霜</h1><div class="muted">2014-05-28 · 短解 · 贪心</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>按照防晒霜进行排序，然后对于每一个防晒霜，选一头可以使用的且上界最小的牛</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+奶牛们计划着去海滩上享受日光浴。为了避免皮肤被阳光灼伤，所有C(1 &lt;= C &lt;= 2500)头奶牛必须在出门之前在身上抹防晒霜。第i头奶牛适合的最小和最 大的SPF值分别为minSPF_i和maxSPF_i(1 &lt;= minSPF_i &lt;= 1,000; minSPF_i &lt;= maxSPF_i &lt;= 1,000)。如果某头奶牛涂的防晒霜的SPF值过小，那么阳光仍然能 把她的皮肤灼伤；如果防晒霜的SPF值过大，则会使日光浴与躺在屋里睡觉变得 几乎没有差别。为此，奶牛们准备了一大篮子防晒霜，一共L(1 &lt;= L &lt;= 2500)瓶。第i瓶 防晒霜的SPF值为SPF_i(1 &lt;= SPF_i &lt;= 1,000)。瓶子的大小也不一定相同，第i 瓶防晒霜可供cover_i头奶牛使用。当然，每头奶牛只能涂某一个瓶子里的防晒霜 ，而不能把若干个瓶里的混合着用。 请你计算一下，如果使用奶牛们准备的防晒霜，最多有多少奶牛能在不被灼 伤的前提下，享受到日光浴的效果？
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* 第1行: 2个用空格隔开的整数：C和L
+
+* 第2..C+1行: 第i+1行给出了适合第i头奶牛的SPF值的范围：minSPF_i以及 maxSPF_i * 第C+2..C+L+1行: 第i+C+1行为了第i瓶防晒霜的参数：SPF_i和cover_i，两个 数间用空格隔开。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+* 第1行: 输出1个整数，表示最多有多少头奶牛能享受到日光浴
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 2
+3 10
+2 5
+1 5
+6 2
+4 1
+
+输入说明:
+
+一共有3头奶牛，2瓶防晒霜。3头奶牛适应的SPF值分别为3..10，2..5，以
+及1..5。2瓶防晒霜的SPF值分别为6（可使用2次）和4（可使用1次）。可能的分
+配方案为：奶牛1使用第1瓶防晒霜，奶牛2或奶牛3使用第2瓶防晒霜。显然，最
+多只有2头奶牛的需求能被满足。
+
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2</span></div>
+<div class="problem-label">HINT</div></div></details><div class="prose"><p>按照防晒霜进行排序，然后对于每一个防晒霜，选一头可以使用的且上界最小的牛</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #include&lt;cstring&gt;

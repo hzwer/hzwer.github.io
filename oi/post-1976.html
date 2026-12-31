@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1299」[LLH邀请赛] 巧克力棒 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1976.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,71 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1299」[LLH邀请赛] 巧克力棒</h1><div class="muted">2014-03-13 · 题解 · 博弈论</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>先从n根巧克力棒中取出m(m&gt;0)根，使得这m根巧克力棒的xor和为0（也就是把nim游戏的必败状态留给对方），同时使得剩下的n-m根巧克力棒无论怎么取，xor和都不为0。（实际上m就是巧克力棒的xor和为0的最长子序列）。</p><p>这么一来，对手就面临一个必败状态的nim游戏。如果他从n-m根中取新的巧克力棒，实际上就是新建一个xor和不为0的nim游戏，这时轮到己方操作只要将这个新的nim游戏取到xor和为0即可。（也就是让对方再次面临所有nim游戏均为必败状态的局面）。</p><p>寻找是否有Xor和=0的巧克力棒子序列，直接DFS无压力。</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1299」[LLH邀请赛] 巧克力棒</h1><div class="muted">2014-03-13 · 题解 · 博弈论</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+TBL和X用巧克力棒玩游戏。每次一人可以从盒子里取出若干条巧克力棒，或是将一根取出的巧克力棒吃掉正整数长度。TBL先手两人轮流，无法操作的人输。 他们以最佳策略一共进行了10轮（每次一盒）。你能预测胜负吗？
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入数据共20行。 第2i-1行一个正整数Ni，表示第i轮巧克力棒的数目。 第2i行Ni个正整数Li,j，表示第i轮巧克力棒的长度。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出数据共10行。 每行输出“YES”或“NO”，表示TBL是否会赢。如果胜则输出"NO",否则输出"YES"
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>3
+11 10 15
+5
+13 6 7 15 3
+2
+15 12
+3
+9 7 4
+2
+15 12
+4
+15 12 11 15
+3
+2 14 15
+3
+3 16 6
+4
+1 4 10 3
+5
+8 7 7 5 12</div>
+<div class="problem-label">Sample Output</div>
+<div>YES
+NO
+YES
+YES
+YES
+NO
+YES
+YES
+YES
+NO</div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 
+
+20%的分数，N&lt;=5，L&lt;=100。
+
+40%的分数，N&lt;=7。 50%的分数，L&lt;=5,000。
+
+100%的分数，N&lt;=14，L&lt;=1,000,000,000。
+
+ 
+
+</div></div></details><div class="prose"><p>先从n根巧克力棒中取出m(m&gt;0)根，使得这m根巧克力棒的xor和为0（也就是把nim游戏的必败状态留给对方），同时使得剩下的n-m根巧克力棒无论怎么取，xor和都不为0。（实际上m就是巧克力棒的xor和为0的最长子序列）。</p><p>这么一来，对手就面临一个必败状态的nim游戏。如果他从n-m根中取新的巧克力棒，实际上就是新建一个xor和不为0的nim游戏，这时轮到己方操作只要将这个新的nim游戏取到xor和为0即可。（也就是让对方再次面临所有nim游戏均为必败状态的局面）。</p><p>寻找是否有Xor和=0的巧克力棒子序列，直接DFS无压力。</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 using namespace std;

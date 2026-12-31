@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2120」数颜色 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2797.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,45 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ2120」数颜色</h1><div class="muted">2014-04-26 · 短解 · 二分法 · 分块</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>同2453维护队列</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+墨墨购买了一套N支彩色画笔（其中有些颜色可能相同），摆成一排，你需要回答墨墨的提问。墨墨会像你发布如下指令： 1、 Q L R代表询问你从第L支画笔到第R支画笔中共有几种不同颜色的画笔。 2、 R P Col 把第P支画笔替换为颜色Col。为了满足墨墨的要求，你知道你需要干什么了吗？
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第1行两个整数N，M，分别代表初始画笔的数量以及墨墨会做的事情的个数。第2行N个整数，分别代表初始画笔排中第i支画笔的颜色。第3行到第2+M行，每行分别代表墨墨会做的一件事情，格式见题干部分。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于每一个Query的询问，你需要在对应的行中给出一个数字，代表第L支画笔到第R支画笔中共有几种不同颜色的画笔。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6 5
+1 2 3 4 5 5
+Q 1 4
+Q 2 6
+R 1 2
+Q 1 4
+Q 2 6
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>4
+4
+3
+4
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于100%的数据，N≤10000，M≤10000，修改操作不多于1000次，所有的输入数据中出现的所有整数均大于等于1且不超过10^6。
+
+</div></div></details><div class="prose"><p>同2453维护队列</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;algorithm&gt;

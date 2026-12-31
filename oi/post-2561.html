@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2243」[SDOI2011] 染色 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2561.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,52 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ2243」[SDOI2011] 染色</h1><div class="muted">2014-04-08 · 短解 · 树链剖分 · 线段树</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>直接树链剖分+线段树</p><p>线段树注意合并的问题</p><details class="code"><summary>展开代码 · 183 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<span>给定一棵有n个节点的无根树和m个操作，操作有2类：</span>
+<span>1、将节点a到节点b路径上所有点都染成颜色c；</span>
+<span>2、询问节点a到节点b路径上的颜色段数量（连续相同颜色被认为是同一段），如“112221”由3段组成：“11”、“222”和“1”。</span>
+<span>请你写一个程序依次完成这m个操作。</span>
+
+ 
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span>第一行包含2个整数n和m，分别表示节点数和操作数；</span>
+<span>第二行包含n个正整数表示n个节点的初始颜色</span>
+<span>下面</span><span> </span><span>行每行包含两个整数x和y，表示<i>x</i>和<i>y</i>之间有一条无向边。</span>
+<span>下面</span><span> </span><span>行每行描述一个操作：</span>
+<span>“C a b c”表示这是一个染色操作，把节点a到节点b路径上所有点（包括a和b）都染成颜色c；</span>
+<span>“Q a b”表示这是一个询问操作，询问节点a到节点b（包括a和b）路径上的颜色段数量。</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span>对于每个询问操作，输出一行答案。</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div>6 5
+2 2 1 2 1 1
+1 2
+1 3
+2 4
+2 5
+2 6
+Q 3 5
+C 2 1 1
+Q 3 5
+C 5 1 2
+Q 3 5</div>
+<div class="problem-label">Sample Output</div>
+<div>3
+1
+2</div>
+<div class="problem-label">HINT</div>
+<div>
+
+数N&lt;=10^5，操作数M&lt;=10^5，所有的颜色C为整数且在[0, 10^9]之间。
+
+</div></div></details><div class="prose"><p>直接树链剖分+线段树</p><p>线段树注意合并的问题</p><details class="code"><summary>展开代码 · 183 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdlib&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;

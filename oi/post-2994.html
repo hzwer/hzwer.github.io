@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1293」[SCOI2009] 生日礼物 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2994.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,32 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1293」[SCOI2009] 生日礼物</h1><div class="muted">2014-05-12 · 题解 · 单调队列</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>枚举起点找出每一种颜色在这个位置之后的第一个位置与这个位置距离的最大值，再找出每一个起点结果的最小值</p><p>可以用堆或者这个是叫做单调队列么。。</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1293」[SCOI2009] 生日礼物</h1><div class="muted">2014-05-12 · 题解 · 单调队列</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>小西有一条很长的彩带，彩带上挂着各式各样的彩珠。已知彩珠有N个，分为K种。简单的说，可以将彩带考虑为x轴，每一个彩珠有一个对应的坐标(即位置)。某些坐标上可以没有彩珠，但多个彩珠也可以出现在同一个位置上。 小布生日快到了，于是小西打算剪一段彩带送给小布。为了让礼物彩带足够漂亮，小西希望这一段彩带中能包含所有种类的彩珠。同时，为了方便，小西希望这段彩带尽可能短，你能帮助小西计算这个最短的长度么？彩带的长度即为彩带开始位置到结束位置的位置差。</div>
+<div class="problem-label">Input</div>
+<div>第一行包含两个整数N, K，分别表示彩珠的总数以及种类数。接下来K行，每行第一个数为Ti，表示第i种彩珠的数目。接下来按升序给出Ti个非负整数，为这Ti个彩珠分别出现的位置。</div>
+<div class="problem-label">Output</div>
+<div>应包含一行，为最短彩带长度。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6 3
+1 5
+2 1 7
+3 1 3 8
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+有多种方案可选，其中比较短的是1~5和5~8。后者长度为3最短。
+「数据规模」
+对于50%的数据， N≤10000；
+对于80%的数据， N≤800000；
+对于100%的数据，1≤N≤1000000，1≤K≤60，0≤彩珠位置&lt;2^31。
+
+</div></div></details><div class="prose"><p>枚举起点找出每一种颜色在这个位置之后的第一个位置与这个位置距离的最大值，再找出每一个起点结果的最小值</p><p>可以用堆或者这个是叫做单调队列么。。</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;algorithm&gt;

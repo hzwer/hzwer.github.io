@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2823」[AHOI2012] 信号塔 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5885.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,26 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2823」[AHOI2012] 信号塔</h1><div class="muted">2014-12-29 · 题解 · 几何 · 随机化</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>这不是On的随机增量法么TAT，为啥都在传闻什么模拟退火还有凸包上暴力</p><p>这个算法的证明应该很容易百度到</p><p>期望是On的</p><p>主要是三点求圆心神烦。。</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2823」[AHOI2012] 信号塔</h1><div class="muted">2014-12-29 · 题解 · 几何 · 随机化</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+在野外训练中，为了确保每位参加集训的成员安全，实时的掌握和收集周边环境和队员信息非常重要，集训队采用的方式是在训练所在地散布N个小型传感器来收集并传递信息，这些传感器只与设在集训地中的信号塔进行通信，信号塔接收信号的覆盖范围是圆形，可以接收到所有分布在该集训区域内所有N个小型传感器（包括在该圆形的边上）发出的信号。信号塔的功率与信号塔接收范围半径的大小成正比，因为是野外训练，只能使用事先储备好的蓄电设备，因此在可以收集所有传感器信息的基础上，还应使得信号塔的功率最小。小龙帮助教官确定了一种信号塔设置的方案，既可以收集到所有N个传感器的信号，又可以保证这个信号塔的功率是最小的。同学们，你们知道，这个信号塔的信号收集半径有多大，它应该设置在何处吗？
+<div class="problem-label">Input</div>
+共N+1行，第一行为正整数N（1≤N≤1000000），表示队员个数。接下来
+
+N行，每行两个实数用空格分开，分别是第i个队员的坐标X
+<div class="problem-label">Output</div>
+一行，共三个实数（中间用空格隔开），分别是信号塔的坐标，和信号塔 覆盖的半径。 （注：队员是否在边界上的判断应符合他到圆心的距离与信号塔接收半径之差的绝对值小于10^-6
+<div class="problem-label">Sample Input</div>
+5
+1.200 1.200
+2.400 2.400
+3.800 4.500
+2.500 3.100
+3.900 1.300
+<div class="problem-label">Sample Output</div>
+2.50 2.85 2.10
+<div class="problem-label">HINT</div>
+1≤N≤500000</div></details><div class="prose"><p>这不是On的随机增量法么TAT，为啥都在传闻什么模拟退火还有凸包上暴力</p><p>这个算法的证明应该很容易百度到</p><p>期望是On的</p><p>主要是三点求圆心神烦。。</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

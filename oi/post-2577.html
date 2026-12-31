@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「JoyOI1510」专家复仇 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2577.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,80 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「JoyOI1510」专家复仇</h1><div class="muted">2014-04-09 · 短解 · floyd</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>这题可以用来练习打表，但是由于数据水你懂得</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+<div>
+<div class="problem-label">背景 Background</div>
+外星人完成对S国的考察后，准备返回，可他们的飞碟已经没燃料了……
+S国的专家暗自窃喜……复仇的机会终于来了——他们打算敲诈外星人一大笔钱……</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">描述 Description</div>
+S国有n个燃料基地，保存有外星人所需的全部燃料，编号分别为1,2,3,…,n，对于每个燃料基地i，都有「((i-1) mod 10)+1」吨燃料。其中，编号&lt;=5的燃料基地两两之间都有可双向通行的路；对于其余每个燃料基地i，与(i-1),(i-3)之间，也有可双向通行的路。对于任意两燃料基地i,j，若之间有路将他们「直接」连接，则通过这条路的运费为「(i*j)mod10+(i+j)mod6+1)」(单位：元/吨)。
+S国的专家要按每吨一元的价格把燃料卖给外星人，并且要它们支付运费。那么，外星人应选择把所有燃料运往那个燃料基地，才能尽可能的让S国专家失望？它们所要支付的最小费用是多少？
+注：数据保证解的唯一性。</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输入格式 InputFormat</div>
+仅有一个整数n。</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输出格式 OutputFormat</div>
+第一行：外星人所要支付的最小费用；
+第二行：可供外星人选择的燃料基地的编号。</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">样例输入 SampleInput [复制数据]</div>
+<pre>6</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">样例输出 SampleOutput [复制数据]</div>
+<pre>107
+5</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">数据范围和注释 Hint</div>
+样例解释：
+第1-5个基地两两间有路，第6个基地与第3,5个基地间有路。当把全部燃料运到第五个基地时，总费用最少，为107.
+
+数据范围：
+对于 30%的数据，有5&lt;N&lt;50;
+对于 60%的数据，有5&lt;N&lt;500;
+对于100%的数据，有5&lt;=N&lt;700;
+输出数据范围请大家自行判断。</div>
+<div>
+</div></div></div></details><div class="prose"><p>这题可以用来练习打表，但是由于数据水你懂得</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #define inf 100000000

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1046」[HAOI2007] 上升序列 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4065.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,41 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1046」[HAOI2007] 上升序列</h1><div class="muted">2014-08-15 · 题解 · 贪心 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>首先求出以每个数为开头上升序列长度，即倒着做最长下降子序列</p><p>然后，把字典序尽量小的放前面</p><p>即若要求的序列长度为x，如果以第一个数（字典序最小的数）开头的最长上升子序列大等于x，则将它放在答案第一个，第二个数开头小于x，则舍弃，第三个大于x-1，放答案第二个，以此类推</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1046」[HAOI2007] 上升序列</h1><div class="muted">2014-08-15 · 题解 · 贪心 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+对于一个给定的S={a1,a2,a3,…,an},若有P={ax1,ax2,ax3,…,axm},满足(x1 &lt; x2 &lt; … &lt; xm)且（ ax1 &lt; ax2 &lt; … &lt; axm)。那么就称P为S的一个上升序列。如果有多个P满足条件，那么我们想求字典序最小的那个。任务给出S序列，给出若干询问。对于第i个询问，求出长度为Li的上升序列，如有多个，求出字典序最小的那个（即首先x1最小，如果不唯一，再看x2最小……），如果不存在长度为Li的上升序列，则打印Impossible.
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行一个N，表示序列一共有N个元素第二行N个数，为a1,a2,…,an 第三行一个M，表示询问次数。下面接M行每行一个数L，表示要询问长度为L的上升序列。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于每个询问，如果对应的序列存在，则输出，否则打印Impossible.
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6
+3 4 1 2 3 6
+3
+6
+4
+5
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>Impossible
+1 2 3 6
+Impossible
+数据范围
+N&lt;=10000
+M&lt;=1000
+</span></div></div></details><div class="prose"><p>首先求出以每个数为开头上升序列长度，即倒着做最长下降子序列</p><p>然后，把字典序尽量小的放前面</p><p>即若要求的序列长度为x，如果以第一个数（字典序最小的数）开头的最长上升子序列大等于x，则将它放在答案第一个，第二个数开头小于x，则舍弃，第三个大于x-1，放答案第二个，以此类推</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;algorithm&gt;

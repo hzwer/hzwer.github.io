@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「FJOI2013」圆形游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4501.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,44 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「FJOI2013」圆形游戏</h1><div class="muted">2014-09-23 · 题解 · 几何 · 博弈论</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>扫描线处理圆的包含关系。。</p><p>然后树上删边游戏。。。</p><p>但是我发现。。这题每个圆要获得包含它的最小的圆。。。</p><p>我只会获得包含它的最大的圆。。</p><p>于是我进行了骗分。。在最大的圆的子树中找包含它最小的。。。</p><p>于是最后一个点T了</p><p>然后我机智的特判了个n&lt;=10000即执行骗分。。。</p><details class="code"><summary>展开代码 · 100 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「FJOI2013」圆形游戏</h1><div class="muted">2014-09-23 · 题解 · 几何 · 博弈论</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+在一个无穷大的桌面上有n个圆形，保证任意2个圆相离或者相含，不存在相切或相交。现在Alice和Bob在玩一个圆形游戏，以Alice为先手，双方以如下步骤轮流游戏：
+1)  选定一个圆A，把A以及所有完全在A内部的圆都删除；
+2)  如果在自己回合无法找到可删除的圆，则输掉比赛。
+假设Alice和Bob都非常聪明，请问最终谁能够取得胜利？请编程输出最终获胜的人。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入数据的第一行为一个正整数T，表示数据组数。接下来T组数据，对于每组数据，第一行包含1个正整数n，表示圆形的个数。之后n行，每行为3个整数x、y和r，分别表示圆形的圆心坐标以及圆的半径。
+输入数据保证：40%的数据满足n≤1000;100%的数据满足T≤100，n≤20000，|x|≤20000，|y|≤20000，r≤20000。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+假设Alice最后获胜，则输出一行“Alice”（不包括引号），否则输出“Bob”。
+
+</div>
+<div class="problem-label">样例输入</div>
+<pre><span>2
+1
+0 0 1
+6
+-100 0 90
+-50 0 1
+-20 0 1
+100 0 90
+47 0 1
+23 0 1
+</span></pre>
+<div class="problem-label">样例输出</div>
+<pre><span>Alice
+Bob</span></pre></div></details><div class="prose"><p>扫描线处理圆的包含关系。。</p><p>然后树上删边游戏。。。</p><p>但是我发现。。这题每个圆要获得包含它的最小的圆。。。</p><p>我只会获得包含它的最大的圆。。</p><p>于是我进行了骗分。。在最大的圆的子树中找包含它最小的。。。</p><p>于是最后一个点T了</p><p>然后我机智的特判了个n&lt;=10000即执行骗分。。。</p><details class="code"><summary>展开代码 · 100 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

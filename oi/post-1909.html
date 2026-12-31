@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ2975」Nim · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1909.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,45 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「POJ2975」Nim</h1><div class="muted">2014-03-09 · 题解 · 博弈论</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>需要第一步取走石子以后，使得所有子局面异或值为0</p><p>所以只要一个子局面的值大于其他所有子局面的异或值</p><p>第一步就可以取走这堆石子中的一部分</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「POJ2975」Nim</h1><div class="muted">2014-03-09 · 题解 · 博弈论</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+<div>
+
+Nim is a 2-player game featuring several piles of stones. Players alternate turns, and on his/her turn, a player’s move consists of removing <i>one or more stones</i> from any single pile. Play ends when all the stones have been removed, at which point the last player to have moved is declared the winner. Given a position in Nim, your task is to determine how many winning moves there are in that position.
+
+A position in Nim is called “losing” if the first player to move from that position would lose if both sides played perfectly. A “winning move,” then, is a move that leaves the game in a losing position. There is a famous theorem that classifies all losing positions. Suppose a Nim position contains <i>n</i> piles having <i>k</i><sub>1</sub>, <i>k</i><sub>2</sub>, …, <i>k<sub>n</sub></i> stones respectively; in such a position, there are <i>k</i><sub>1</sub> + <i>k</i><sub>2</sub> + … + <i>k<sub>n</sub></i> possible moves. We write each <i>k<sub>i</sub></i> in binary (base 2). Then, the Nim position is losing if and only if, among all the <i>k<sub>i</sub></i>’s, there are an even number of 1’s in each digit position. In other words, the Nim position is losing if and only if the <i>xor</i>of the <i>k<sub>i</sub></i>’s is 0.
+
+Consider the position with three piles given by <i>k</i><sub>1</sub> = 7, <i>k</i><sub>2</sub> = 11, and <i>k</i><sub>3</sub> = 13. In binary, these values are as follows:
+<div>
+<pre> 111
+1011
+1101</pre>
+</div>
+There are an odd number of 1’s among the rightmost digits, so this position is not losing. However, suppose <i>k</i><sub>3</sub> were changed to be 12. Then, there would be exactly two 1’s in each digit position, and thus, the Nim position would become losing. Since a winning move is any move that leaves the game in a losing position, it follows that removing one stone from the third pile is a winning move when <i>k</i><sub>1</sub> = 7, <i>k</i><sub>2</sub> = 11, and <i>k</i><sub>3</sub> = 13. In fact, there are exactly three winning moves from this position: namely removing one stone from any of the three piles.
+
+</div>
+Input
+<div>
+
+The input test file will contain multiple test cases, each of which begins with a line indicating the number of piles, 1 ≤ <i>n</i> ≤ 1000. On the next line, there are n positive integers, 1 ≤ <i>k<sub>i</sub></i> ≤ 1, 000, 000, 000, indicating the number of stones in each pile. The end-of-file is marked by a test case with <i>n</i> = 0 and should not be processed.
+
+</div>
+Output
+<div>
+
+For each test case, write a single line with an integer indicating the number of winning moves from the given Nim position.
+
+</div>
+Sample Input
+<pre>3
+7 11 13
+2
+1000000000 1000000000
+0</pre>
+Sample Output
+<pre>3
+0</pre>
+Source</div></details><div class="prose"><p>需要第一步取走石子以后，使得所有子局面异或值为0</p><p>所以只要一个子局面的值大于其他所有子局面的异或值</p><p>第一步就可以取走这堆石子中的一部分</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;iostream&gt;
 using namespace std;
 int n,a[1001];

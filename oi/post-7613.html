@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」小奇的数列 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7613.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,68 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」小奇的数列</h1><div class="muted">2015-09-13 · 题解 · treap</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>对于20%的数据，最暴力的做法，在区间内枚举子串，暴力求和取模，最后得出最小值，复杂度m*n^3</p><p>对于40%的数据，算法1的区间求和改用前缀和相减，复杂度m*n^2</p><p>接下来，思考一下抽屉原理，如果询问的区间长度大等p的话，一定有两个前缀和相减等于0，那么直接输出0即可</p><p>对于70%的数据，把所有长度大等p的区间特判，其余暴力，复杂度m*p^2</p><p>考虑生日悖论，数列如果是随机生成的，找到2个前缀和相同的就返回0，期望复杂度为m*p</p><p>由于第10组数据是随机生成的，所以算法3可以通过8个测试点</p><p>对于100%的数据，使用平衡树来寻找某个数的前驱，复杂度为m*p*logp（可能高于noip难度），需要手写treap，splay或替罪羊树等。set由于常数较大，实测和暴力结果一样。</p><details class="code"><summary>展开代码 · 85 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+<h1>「NOIP模拟赛」小奇的数列</h1><div class="muted">2015-09-13 · 题解 · treap</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">「题目背景」
+
+小奇总是在数学课上思考奇怪的问题。
+
+ 
+
+「问题描述」
+
+给定一个长度为n的数列，以及m次询问，每次给出三个数l，r和P，询问 (a[l'] + a[l'+1] + ... + a[r']) mod P的最小值。
+
+其中l &lt;= l' &lt;= r' &lt;= r。
+
+ 
+
+即模意义下的区间子串和最小值。
+
+ 
+
+「输入格式」
+
+第一行包含两个正整数n和m，表示数列的长度和询问的个数。
+第二行为n个整数，为a[1]..a[n]。
+接下来m行，每行三个数l，r和P，代表一次询问。
+
+ 
+
+「输出格式」
+
+对于每次询问，输出一行一个整数表示要求的结果
+
+ 
+
+「样例输入」
+
+4 2
+
+8 15 9 9
+
+1 3 10
+
+1 4 17
+
+ 
+
+「样例输出」
+
+2
+
+1
+
+ 
+
+「数据范围」
+
+对于20%的数据 n&lt;=100，m&lt;=100，p&lt;=200
+
+对于40%的数据 n&lt;=200，m&lt;=1000，p&lt;=500
+
+对于70%的数据 n&lt;=100000，m&lt;=10000，p&lt;=200
+
+对于100%的数据 n&lt;=500000，m&lt;=10000，p&lt;=500，1&lt;=a[i]&lt;=10^9</div></details><div class="prose"><p>对于20%的数据，最暴力的做法，在区间内枚举子串，暴力求和取模，最后得出最小值，复杂度m*n^3</p><p>对于40%的数据，算法1的区间求和改用前缀和相减，复杂度m*n^2</p><p>接下来，思考一下抽屉原理，如果询问的区间长度大等p的话，一定有两个前缀和相减等于0，那么直接输出0即可</p><p>对于70%的数据，把所有长度大等p的区间特判，其余暴力，复杂度m*p^2</p><p>考虑生日悖论，数列如果是随机生成的，找到2个前缀和相同的就返回0，期望复杂度为m*p</p><p>由于第10组数据是随机生成的，所以算法3可以通过8个测试点</p><p>对于100%的数据，使用平衡树来寻找某个数的前驱，复杂度为m*p*logp（可能高于noip难度），需要手写treap，splay或替罪羊树等。set由于常数较大，实测和暴力结果一样。</p><details class="code"><summary>展开代码 · 85 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;iostream&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2802」[POI2012] Warehouse Store · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5431.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,40 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2802」[POI2012] Warehouse Store</h1><div class="muted">2014-12-07 · 题解 · STL · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>每一天的a[i]可以用来满足这一天包括之后的b[i]</p><p>那么只要倒序处理这个问题，每一天的a[i]用于满足这一天之后最小的b[i]即可</p><p>用堆维护最小值</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<h1>「BZOJ2802」[POI2012] Warehouse Store</h1><div class="muted">2014-12-07 · 题解 · STL · 贪心</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+有一家专卖一种商品的店，考虑连续的n天。
+第i天上午会进货Ai件商品，中午的时候会有顾客需要购买Bi件商品，可以选择满足顾客的要求，或是无视掉他。
+如果要满足顾客的需求，就必须要有足够的库存。问最多能够满足多少个顾客的需求。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行一个正整数n (n&lt;=250,000)。
+第二行n个整数A1,A2,...An (0&lt;=Ai&lt;=10^9)。
+第三行n个整数B1,B2,...Bn (0&lt;=Bi&lt;=10^9)。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+第一行一个正整数k，表示最多能满足k个顾客的需求。
+第二行k个依次递增的正整数X1,X2,...,Xk，表示在第X1,X2,...,Xk天分别满足顾客的需求。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6
+2 2 1 2 1 0
+1 2 2 3 4 4
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3
+1 2 4
+</span></div>
+<div class="problem-label">HINT</div></div></details><div class="prose"><p>每一天的a[i]可以用来满足这一天包括之后的b[i]</p><p>那么只要倒序处理这个问题，每一天的a[i]用于满足这一天之后最小的b[i]即可</p><p>用堆维护最小值</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;queue&gt;

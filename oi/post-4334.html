@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1318」[SPOJ744] Longest Permutation · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4334.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,27 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1318」[SPOJ744] Longest Permutation</h1><div class="muted">2014-09-09 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>对于一个题中要求的数列。必然满足条件：</p><p>A.数列中元素都不同</p><p>B.数列中元素和为（q+1)*q/2 （q为最大值）</p><p>c.数列中包含1</p><p>枚举每个1，例如a[x]=1，假定最大值在x的左边</p><p>向左扫描的过程中不断更新最大值即数列长度。。</p><p>通过记录前缀和该数后面第一个出现相同的数的位置</p><p>设最大值为len。。。向右最早出现相同的数的位置r也不断要更新。。</p><p>比如当前到了i。i+len&lt;r且sum[i+len-1]-sum[i-1]=len*(len+1)/2 可以用len更新答案。</p><p>把数列翻转一下再做一遍</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1318」[SPOJ744] Longest Permutation</h1><div class="muted">2014-09-09 · 题解</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>给你一个序列A含有n个正整数(1&lt;=Ai&lt;=n)。A的子集形式类如Au, Au+1 ... , Av (1&lt;=u&lt;=v&lt;=n)，即必须是连续的。我们感兴趣的是一种子集，它含有元素包括1,2,…k。（k是子集的大小）。 你的任务是找到这种类型的最长的子集。</div>
+<div class="problem-label">Input</div>
+<div>第一行，一个数n，表示序列A的长度 第二行，n个数，第I个数表示元素Ai</div>
+<div class="problem-label">Output</div>
+<div>一个数，表示可选子集的长度</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5
+4 1 2 3 2
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>4
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+你可以选得子集从A1开始到A4,这个子集长度为4，包含了1，2，3，4）
+1&lt;=n&lt;=100010
+
+</div></div></details><div class="prose"><p>对于一个题中要求的数列。必然满足条件：</p><p>A.数列中元素都不同</p><p>B.数列中元素和为（q+1)*q/2 （q为最大值）</p><p>c.数列中包含1</p><p>枚举每个1，例如a[x]=1，假定最大值在x的左边</p><p>向左扫描的过程中不断更新最大值即数列长度。。</p><p>通过记录前缀和该数后面第一个出现相同的数的位置</p><p>设最大值为len。。。向右最早出现相同的数的位置r也不断要更新。。</p><p>比如当前到了i。i+len&lt;r且sum[i+len-1]-sum[i-1]=len*(len+1)/2 可以用len更新答案。</p><p>把数列翻转一下再做一遍</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

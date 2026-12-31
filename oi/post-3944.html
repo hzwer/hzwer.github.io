@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2733」[HNOI2012] 永无乡 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3944.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,44 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2733」[HNOI2012] 永无乡</h1><div class="muted">2014-07-31 · 题解 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>此题直接线段树合并水过T T</p><p>只要用并查集维护连通性，每个连通块内建一棵权值线段树，操作只有合并俩线段树以及查询排名</p><details class="code"><summary>展开代码 · 97 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2733」[HNOI2012] 永无乡</h1><div class="muted">2014-07-31 · 题解 · 线段树</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+永无乡包含 n 座岛，编号从 1 到 n，每座岛都有自己的独一无二的重要度，按照重要度可 以将这 n 座岛排名，名次用 1 到 n 来表示。某些岛之间由巨大的桥连接，通过桥可以从一个岛 到达另一个岛。如果从岛 a 出发经过若干座（含 0 座）桥可以到达岛 b，则称岛 a 和岛 b 是连 通的。现在有两种操作：B x y 表示在岛 x 与岛 y 之间修建一座新桥。Q x k 表示询问当前与岛 x连通的所有岛中第 k 重要的是哪座岛，即所有与岛 x 连通的岛中重要度排名第 k 小的岛是哪 座，请你输出那个岛的编号。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span>输入文件第一行是用空格隔开的两个正整数 n 和 m，分别 表示岛的个数以及一开始存在的桥数。接下来的一行是用空格隔开的 n 个数，依次描述从岛 1 到岛 n 的重要度排名。随后的 m 行每行是用空格隔开的两个正整数 ai 和 bi，表示一开始就存 在一座连接岛 ai 和岛 bi 的桥。后面剩下的部分描述操作，该部分的第一行是一个正整数 q， 表示一共有 q 个操作，接下来的 q 行依次描述每个操作，操作的格式如上所述，以大写字母 Q 或B 开始，后面跟两个不超过 n 的正整数，字母与数字以及两个数字之间用空格隔开。 对于 20%的数据 n≤1000,q≤1000
+对于 100%的数据 n≤100000,m≤n，q≤300000
+</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span>对于每个 Q x k 操作都要依次输出一行，其中包含一个整数，表 示所询问岛屿的编号。如果该岛屿不存在，则输出-1。
+</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 1
+4 3 2 5 1
+1 2
+7
+Q 3 2
+Q 2 1
+B 2 3
+B 1 5
+Q 2 1
+Q 2 4
+Q 2 3
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>-1
+2
+5
+1
+2
+</span></div></div></details><div class="prose"><p>此题直接线段树合并水过T T</p><p>只要用并查集维护连通性，每个连通块内建一棵权值线段树，操作只有合并俩线段树以及查询排名</p><details class="code"><summary>展开代码 · 97 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

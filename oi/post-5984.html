@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「SPOJ1825」Free tour II · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5984.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,39 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「SPOJ1825」Free tour II</h1><div class="muted">2015-01-01 · 题解 · 点分治</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>设路径起点为根，终点为x的路径，经过黑色结点数量为deep[x]，路径长度为dis[x]</p><p>考虑解决经过根的路径,递归子树处理其它路径。</p><p>依次处理root的每棵子树,处理到子树S的时候，我们需要知道出发点为根，终点在前S-1棵子树子树中，经过t(t&lt;K)个黑点的路径的最长长度,记为mx[t]</p><p>则对于子树S的结点x\[mx[t]+dis[x](deep[x]+t\leq K)\xrightarrow{update} ans\]（若根为黑色处理时将K--，处理完恢复）若按照deep倒序处理每个结点，mx指针now按照升序扫，则<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mi>o</mi><mi>w</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">]</mo><mover><mstyle scriptlevel="0"><mo>&#x2192;</mo></mstyle><mpadded width="+0.833em" lspace="0.556em" voffset="-.2em" height="-.2em"><mrow><mi>u</mi><mi>p</mi><mi>d</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow><mspace depth=".25em" /></mpadded></mover><mi>m</mi><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mi>o</mi><mi>w</mi><mo stretchy="false">]</mo></mrow></math>，这样就能得到符合条件的mx[t]的最大值。</p><p>然后再考虑用子树S的信息更新mx，将两个数组合并的操作次数是<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">&#x00028;</mo><mi>L</mi><mn>1</mn><mo>&#x0002C;</mo><mi>L</mi><mn>2</mn><mo stretchy="false">&#x00029;</mo></mrow></math>，可以考虑按照每棵子树deep的升序依次合并子树。从总体来看，由于总边数是n-1，则排序的复杂度nlogn，同时这样启发式合并使得合并的复杂度降为nlogn</p><details class="code"><summary>展开代码 · 131 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「SPOJ1825」Free tour II</h1><div class="muted">2015-01-01 · 题解 · 点分治</div>
+<details class="statement"><summary>题面</summary><div class="problem-body">After the success of 2nd anniversary (take a look at problem FTOUR for more details), this 3rd year, Travel Agent SPOJ goes on with another discount tour.
+
+The tour will be held on ICPC island, a miraculous one on the Pacific Ocean. We list N places (indexed from 1 to N) where the visitors can have a trip. Each road connecting them has an interest value, and this value can be negative (if there is nothing interesting to view there). Simply, these N places along with the roads connecting them form a tree structure. We will choose two places as the departure and destination of the tour.
+
+Since September is the festival season of local inhabitants, some places are extremely crowded (we call themcrowded places). Therefore, the organizer of the excursion hopes the tour will visit at most K crowded places(too tiring to visit many of them) and of course, the total number of interesting value should be maximum.
+
+Briefly, you are given a map of N places, an integer K, and M id numbers of crowded place. Please help us to find the optimal tour. Note that we can visit each place only once (or our customers easily feel bored), also the departure and destination places don't need to be different.
+<div class="problem-label">Input</div>
+There is exactly one case. First one line, containing 3 integers N K M, with 1 &lt;= N &lt;= 200000, 0 &lt;= K &lt;=M, 0 &lt;= M &lt;= N.
+
+Next M lines, each line includes an id number of a crowded place.
+
+The last (N - 1) lines describe (N - 1) two-way roads connected N places, form a b i, with a, b is the id of 2 places, and i is its interest value (-10000 &lt;= i &lt;= 10000).
+<div class="problem-label">Output</div>
+Only one number, the maximum total interest value we can obtain.
+<div class="problem-label">Example</div>
+<pre>Input:
+8 2 3
+3
+5
+7
+1 3 1
+2 3 10
+3 4 -2
+4 5 -1
+5 7 6
+5 6 5
+4 8 3
+
+
+Output:
+12</pre></div></details><div class="prose"><p>设路径起点为根，终点为x的路径，经过黑色结点数量为deep[x]，路径长度为dis[x]</p><p>考虑解决经过根的路径,递归子树处理其它路径。</p><p>依次处理root的每棵子树,处理到子树S的时候，我们需要知道出发点为根，终点在前S-1棵子树子树中，经过t(t&lt;K)个黑点的路径的最长长度,记为mx[t]</p><p>则对于子树S的结点x\[mx[t]+dis[x](deep[x]+t\leq K)\xrightarrow{update} ans\]（若根为黑色处理时将K--，处理完恢复）若按照deep倒序处理每个结点，mx指针now按照升序扫，则<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mi>o</mi><mi>w</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">]</mo><mover><mstyle scriptlevel="0"><mo>&#x2192;</mo></mstyle><mpadded width="+0.833em" lspace="0.556em" voffset="-.2em" height="-.2em"><mrow><mi>u</mi><mi>p</mi><mi>d</mi><mi>a</mi><mi>t</mi><mi>e</mi></mrow><mspace depth=".25em" /></mpadded></mover><mi>m</mi><mi>x</mi><mo stretchy="false">[</mo><mi>n</mi><mi>o</mi><mi>w</mi><mo stretchy="false">]</mo></mrow></math>，这样就能得到符合条件的mx[t]的最大值。</p><p>然后再考虑用子树S的信息更新mx，将两个数组合并的操作次数是<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">&#x00028;</mo><mi>L</mi><mn>1</mn><mo>&#x0002C;</mo><mi>L</mi><mn>2</mn><mo stretchy="false">&#x00029;</mo></mrow></math>，可以考虑按照每棵子树deep的升序依次合并子树。从总体来看，由于总边数是n-1，则排序的复杂度nlogn，同时这样启发式合并使得合并的复杂度降为nlogn</p><details class="code"><summary>展开代码 · 131 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

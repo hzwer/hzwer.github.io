@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1853」[SCOI2010] 幸运数字 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2804.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,33 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1853」[SCOI2010] 幸运数字</h1><div class="muted">2014-04-27 · 题解 · 容斥原理</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>此题数据范围是真正的10^10，于是我们需要一些方法来防止爆long long</p><p>就是这段</p><p>if(((double)a[x]*tmp)&lt;=r) dfs(x+1,y+1,a[x]*tmp);</p><p>因为a[x]*tmp可能超过long long，于是我们先用double存它的近似值，如果它小于r，则一定在long long范围内，就可以直接乘了</p><p>其余同2393</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1853」[SCOI2010] 幸运数字</h1><div class="muted">2014-04-27 · 题解 · 容斥原理</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>在中国，很多人都把6和8视为是幸运数字！lxhgww也这样认为，于是他定义自己的“幸运号码”是十进制表示中只包含数字6和8的那些号码，比如68，666，888都是“幸运号码”！但是这种“幸运号码”总是太少了，比如在[1,100]的区间内就只有6个（6，8，66，68，86，88），于是他又定义了一种“近似幸运号码”。lxhgww规定，凡是“幸运号码”的倍数都是“近似幸运号码”，当然，任何的“幸运号码”也都是“近似幸运号码”，比如12，16，666都是“近似幸运号码”。 现在lxhgww想知道在一段闭区间[a, b]内，“近似幸运号码”的个数。</div>
+<div class="problem-label">Input</div>
+<div>输入数据是一行，包括2个数字a和b</div>
+<div class="problem-label">Output</div>
+<div>输出数据是一行，包括1个数字，表示在闭区间[a, b]内“近似幸运号码”的个数</div>
+<div class="problem-label">Sample Input</div>
+<div><span>「样例输入1」
+1 10
+「样例输入2」
+1234 4321
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>「样例输出1」
+2
+「样例输出2」
+809
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+「数据范围」
+对于30%的数据，保证1 &lt; =a &lt; =b &lt; =1000000
+对于100%的数据，保证1 &lt; =a &lt; =b &lt; =10000000000
+
+</div></div></details><div class="prose"><p>此题数据范围是真正的10^10，于是我们需要一些方法来防止爆long long</p><p>就是这段</p><p>if(((double)a[x]*tmp)&lt;=r) dfs(x+1,y+1,a[x]*tmp);</p><p>因为a[x]*tmp可能超过long long，于是我们先用double存它的近似值，如果它小于r，则一定在long long范围内，就可以直接乘了</p><p>其余同2393</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

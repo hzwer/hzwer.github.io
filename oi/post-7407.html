@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOI2013矩阵游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7407.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,44 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>NOI2013矩阵游戏</h1><div class="muted">2015-06-30 · 短解 · 矩阵乘法</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>若a,p互质，则<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>x</mi><mi>a</mi></msup><mo>&#x02261;</mo><msup><mi>x</mi><mrow><mi>a</mi><mtext>&#x000A0;</mtext><mi>m</mi><mi>o</mi><mi>d</mi><mi>&#x003D5;</mi><mi>p</mi><mo>&#x0002B;</mo><mi>&#x003D5;</mi><mi>p</mi></mrow></msup><mo stretchy="false">&#x00028;</mo><mspace width="1em" /><mi>mod</mi><mspace width="0.333em" /><mtext>&#x000A0;</mtext><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>然后就直接上矩阵乘法</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+婷婷是个喜欢矩阵的小朋友,有一天她想用电脑生成一个巨大的n行m列的矩阵(你不用担心她如何存储)。她生成的这个矩阵满足一个神奇的性质：若用F[i][j]来表示矩阵中第i行第j列的元素，则F[i][j]满足下面的递推式:
+F[1][1]=1
+F[i,j]=a*F[i][j-1]+b (j!=1)
+F[i,1]=c*F[i-1][m]+d (i!=1)
+递推式中a,b,c,d都是给定的常数。
+现在婷婷想知道F[n][m]的值是多少,请你帮助她。由于最终结果可能很大，你只需要输出F[n][m]除以1,000,000,007的余数。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+一行有六个整数n,m,a,b,c,d。意义如题所述
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+包含一个整数，表示F[n][m]除以1,000,000,007的余数
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 4 1 3 2 6</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>85</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+样例中的矩阵为：
+1 4 7 10
+26 29 32 35
+76 79 82 85
+
+1&lt;=N,M&lt;=10^1000 000,a&lt;=a,b,c,d&lt;=10^9
+
+</div></div></details><div class="prose"><p>若a,p互质，则<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>x</mi><mi>a</mi></msup><mo>&#x02261;</mo><msup><mi>x</mi><mrow><mi>a</mi><mtext>&#x000A0;</mtext><mi>m</mi><mi>o</mi><mi>d</mi><mi>&#x003D5;</mi><mi>p</mi><mo>&#x0002B;</mo><mi>&#x003D5;</mi><mi>p</mi></mrow></msup><mo stretchy="false">&#x00028;</mo><mspace width="1em" /><mi>mod</mi><mspace width="0.333em" /><mtext>&#x000A0;</mtext><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>然后就直接上矩阵乘法</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;cmath&gt;
 #include&lt;queue&gt;
 #include&lt;cstdio&gt;

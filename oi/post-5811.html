@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3190」[JLOI2013] 赛车 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5811.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,36 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ3190」[JLOI2013] 赛车</h1><div class="muted">2014-12-25 · 短解 · 半平面交</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>横坐标时间，纵坐标路程</p><p>按照斜率排序后维护x轴右半部分的半平面交即可。。</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>这里有一辆赛车比赛正在进行，赛场上一共有N辆车，分别称为个g1，g2……gn。赛道是一条无限长的直线。最初，gi位于距离起跑线前进ki的位置。比赛开始后，车辆gi将会以vi单位每秒的恒定速度行驶。在这个比赛过程中，如果一辆赛车曾经处于领跑位置的话（即没有其他的赛车跑在他的前面），这辆赛车最后就可以得奖，而且比赛过程中不用担心相撞的问题。现在给出所有赛车的起始位置和速度，你的任务就是算出那些赛车将会得奖。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行有一个正整数N表示赛车的个数。</div>
+<div>接下来一行给出N个整数，按顺序给出N辆赛车的起始位置。</div>
+<div>再接下来一行给出N个整数，按顺序给出N辆赛车的恒定速度。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>输出包括两行，第一行为获奖的赛车个数。</div>
+<div>第二行按从小到大的顺序输出获奖赛车的编号，编号之间用空格隔开，注意最后一个编号后面不要加空格。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span> 4
+1 1 0 0
+15 16 10 20
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span> 3
+1 2 4
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于100%的数据N&lt;=10000, 0&lt;=ki&lt;=10^9, 0&lt;=vi&lt;=10^9
+
+</div></div></details><div class="prose"><p>横坐标时间，纵坐标路程</p><p>按照斜率排序后维护x轴右半部分的半平面交即可。。</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;ctime&gt;
 #include&lt;cstring&gt;

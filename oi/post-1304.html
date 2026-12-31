@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOIP2003加分二叉树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1304.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,66 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>NOIP2003加分二叉树</h1><div class="muted">2014-01-14 · 短解 · 区间动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>用f(i,j)表示 i 到 j 段的最大加分，p(i,j)表示根节点</p><p>则<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">&#x0007B;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>k</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002A;</mo><mo stretchy="false">&#x00028;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>w</mi><mi>k</mi></msub><mo stretchy="false">&#x0007D;</mo></mrow></math></p><p>输出时递归输出即可</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>设一个n个节点的二叉树tree的中序遍历为（l,2,3,…,n），其中数字1,2,3,…,n为节点编号。每个节点都有一个分数（均为正整数），记第j个节点的分数为di，tree及它的每个子树都有一个加分，任一棵子树subtree（也包含tree本身）的加分计算方法如下：
+
+subtree的左子树的加分× subtree的右子树的加分＋subtree的根的分数
+
+若某个子树为主，规定其加分为1，叶子的加分就是叶节点本身的分数。不考虑它的空
+
+子树。
+
+试求一棵符合中序遍历为（1,2,3,…,n）且加分最高的二叉树tree。要求输出；
+
+（1）tree的最高加分
+
+（2）tree的前序遍历
+
+ 
+
+ 
+
+现在，请你帮助你的好朋友XZ设计一个程序，求得正确的答案。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>第1行：一个整数n（n&lt;=30），为节点个数。
+
+第2行：n个用空格隔开的整数，为每个节点的分数（分数&lt;=100）</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>第1行：一个整数，为最高加分（结果不会超过4,000,000,000）。
+
+第2行：n个用空格隔开的整数，为该树的前序遍历。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>5
+
+5 7 1 2 10</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>145
+
+3 1 2 4 5</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>n（n&lt;=30)
+
+分数&lt;=100</blockquote>
+</div><div>
+</div></div></details><div class="prose"><p>用f(i,j)表示 i 到 j 段的最大加分，p(i,j)表示根节点</p><p>则<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">&#x0007B;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>k</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002A;</mo><mo stretchy="false">&#x00028;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>w</mi><mi>k</mi></msub><mo stretchy="false">&#x0007D;</mo></mrow></math></p><p>输出时递归输出即可</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;stack&gt;

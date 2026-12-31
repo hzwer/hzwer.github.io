@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「1612」[Usaco2008 Jan] Cow Contest奶牛的比赛 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3149.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,39 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「1612」[Usaco2008 Jan] Cow Contest奶牛的比赛</h1><div class="muted">2014-05-22 · 短解 · floyd</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>可以先做floyd</p><p>如果有一个点，排名在它之前的和排名在它之后的点之和为n-1，那么它的排名就是确定的。</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+FJ的N(1 &lt;= N &lt;= 100)头奶牛们最近参加了场程序设计竞赛:)。在赛场上，奶牛们按1..N依次编号。每头奶牛的编程能力不尽相同，并且没有哪两头奶牛的水平不相上下，也就是说，奶牛们的编程能力有明确的排名。 整个比赛被分成了若干轮，每一轮是两头指定编号的奶牛的对决。如果编号为A的奶牛的编程能力强于编号为B的奶牛(1 &lt;= A &lt;= N; 1 &lt;= B &lt;= N; A != B) ，那么她们的对决中，编号为A的奶牛总是能胜出。 FJ想知道奶牛们编程能力的具体排名，于是他找来了奶牛们所有 M(1 &lt;= M &lt;= 4,500)轮比赛的结果，希望你能根据这些信息，推断出尽可能多的奶牛的编程能力排名。比赛结果保证不会自相矛盾。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* 第1行: 2个用空格隔开的整数：N 和 M
+
+* 第2..M+1行: 每行为2个用空格隔开的整数A、B，描述了参加某一轮比赛的奶 牛的编号，以及结果（编号为A，即为每行的第一个数的奶牛为 胜者）
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span>* 第1行: 输出1个整数，表示排名可以确定的奶牛的数目</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 5
+4 3
+4 2
+3 2
+1 2
+2 5</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+输出说明:
+编号为2的奶牛输给了编号为1、3、4的奶牛，也就是说她的水平比这3头奶
+牛都差。而编号为5的奶牛又输在了她的手下，也就是说，她的水平比编号为5的
+奶牛强一些。于是，编号为2的奶牛的排名必然为第4，编号为5的奶牛的水平必
+然最差。其他3头奶牛的排名仍无法确定。
+</span></div></div></details><div class="prose"><p>可以先做floyd</p><p>如果有一个点，排名在它之前的和排名在它之后的点之和为n-1，那么它的排名就是确定的。</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #define inf 0x7fffffff

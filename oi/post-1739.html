@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ3275」Ranking the Cows · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1739.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,31 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「POJ3275」Ranking the Cows</h1><div class="muted">2014-02-27 · 题解 · 广度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>网上似乎都是floyd传递闭包。。</p><p>很直观的搜索</p><p>如果a&gt;b相当于a到b连一条有向边，ans++</p><p>搜索每一个点</p><p>如果a能到b，b也能到c，a到c连一条有向边，ans++</p><p>答案是C（n，2）-ans</p><p>本质和floyd似乎一样</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「POJ3275」Ranking the Cows</h1><div class="muted">2014-02-27 · 题解 · 广度搜索</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+<div>
+
+Each of Farmer John's <i>N</i> cows (1 ≤ <i>N</i> ≤ 1,000) produces milk at a different positive rate, and FJ would like to order his cows according to these rates from the fastest milk producer to the slowest.
+
+FJ has already compared the milk output rate for <i>M</i> (1 ≤ <i>M</i> ≤ 10,000) pairs of cows. He wants to make a list of <i>C</i> additional pairs of cows such that, if he now compares those <i>C</i> pairs, he will definitely be able to deduce the correct ordering of all <i>N</i> cows. Please help him determine the minimum value of <i>C</i> for which such a list is possible.
+
+</div>
+Input
+<div>Line 1: Two space-separated integers: <i>N</i> and <i>M</i>
+Lines 2..<i>M</i>+1: Two space-separated integers, respectively: <i>X</i> and <i>Y</i>. Both <i>X</i> and <i>Y</i> are in the range 1...<i>N</i> and describe a comparison where cow <i>X</i> was ranked higher than cow <i>Y</i>.</div>
+Output
+<div>Line 1: A single integer that is the minimum value of <i>C</i>.</div>
+Sample Input
+<pre>5 5
+2 1
+1 5
+2 3
+1 4
+3 4</pre>
+Sample Output
+<pre>3</pre>
+Hint
+<div>From the information in the 5 test results, Farmer John knows that since cow 2 &gt; cow 1 &gt; cow 5 and cow 2 &gt; cow 3 &gt; cow 4, cow 2 has the highest rank. However, he needs to know whether cow 1 &gt; cow 3 to determine the cow with the second highest rank. Also, he will need one more question to determine the ordering between cow 4 and cow 5. After that, he will need to know if cow 5 &gt; cow 3 if cow 1 has higher rank than cow 3. He will have to ask three questions in order to be sure he has the rankings: "Is cow 1 &gt; cow 3? Is cow 4 &gt; cow 5? Is cow 5 &gt; cow 3?"</div></div></details><div class="prose"><p>网上似乎都是floyd传递闭包。。</p><p>很直观的搜索</p><p>如果a&gt;b相当于a到b连一条有向边，ans++</p><p>搜索每一个点</p><p>如果a能到b，b也能到c，a到c连一条有向边，ans++</p><p>答案是C（n，2）-ans</p><p>本质和floyd似乎一样</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;iostream&gt;
 using namespace std;

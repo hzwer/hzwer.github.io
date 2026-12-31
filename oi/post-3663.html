@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2821」作诗(Poetize) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3663.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,52 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2821」作诗(Poetize)</h1><div class="muted">2014-07-19 · 题解 · 分块</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>分块大法好</p><p>类似区间众数的做法，预处理F[i][j]表示第i块到第j块的答案</p><p>一个询问l-r，那么中间大块x-y的答案已经得到了</p><p>只要考虑l-x和y-r对答案的影响，对于这至多2√n个数，对于每个数统计它在x-y出现次数t1，以及l-r出现次数t2，根据t1，t2的奇偶性考虑其对答案的影响</p><p>每块大小√（n/logn），复杂度n√n logn</p><p>顺便附关于块大小分析</p><p>设分块大小为x，分块数n/x，预处理n/x*n</p><p>m与n同级，视为n个询问，每次询问二分x次n*x*logn（除非相同的数字很多，否则logn会很小）</p><p>n*（x*logn+n/x）</p><p>分块大小应该是sqrt(n/logn)</p><details class="code"><summary>展开代码 · 139 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2821」作诗(Poetize)</h1><div class="muted">2014-07-19 · 题解 · 分块</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+神犇SJY虐完HEOI之后给傻×LYD出了一题：
+SHY是T国的公主，平时的一大爱好是作诗。
+由于时间紧迫，SHY作完诗之后还要虐OI，于是SHY找来一篇长度为N的文章，阅读M次，每次只阅读其中连续的一段[l,r]，从这一段中选出一些汉字构成诗。因为SHY喜欢对偶，所以SHY规定最后选出的每个汉字都必须在[l,r]里出现了正偶数次。而且SHY认为选出的汉字的种类数（两个一样的汉字称为同一种）越多越好（为了拿到更多的素材！）。于是SHY请LYD安排选法。
+LYD这种傻×当然不会了，于是向你请教……
+问题简述：N个数，M组询问，每次问[l,r]中有多少个数出现正偶数次。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入第一行三个整数n、c以及m。表示文章字数、汉字的种类数、要选择M次。
+第二行有n个整数，每个数Ai在[1, c]间，代表一个编码为Ai的汉字。
+接下来m行每行两个整数l和r，设上一个询问的答案为ans(第一个询问时ans=0)，令L=(l+ans)mod n+1, R=(r+ans)mod n+1，若L&gt;R，交换L和R，则本次询问为[L,R]。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出共m行，每行一个整数，第i个数表示SHY第i次能选出的汉字的最多种类数。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span><span>5 3 5
+1 2 2 3 1
+0 4
+1 2
+2 2
+2 3
+3 5</span></span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+0
+0
+0
+1
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于100%的数据，1&lt;=n,c,m&lt;=10^5
+
+</div></div></details><div class="prose"><p>分块大法好</p><p>类似区间众数的做法，预处理F[i][j]表示第i块到第j块的答案</p><p>一个询问l-r，那么中间大块x-y的答案已经得到了</p><p>只要考虑l-x和y-r对答案的影响，对于这至多2√n个数，对于每个数统计它在x-y出现次数t1，以及l-r出现次数t2，根据t1，t2的奇偶性考虑其对答案的影响</p><p>每块大小√（n/logn），复杂度n√n logn</p><p>顺便附关于块大小分析</p><p>设分块大小为x，分块数n/x，预处理n/x*n</p><p>m与n同级，视为n个询问，每次询问二分x次n*x*logn（除非相同的数字很多，否则logn会很小）</p><p>n*（x*logn+n/x）</p><p>分块大小应该是sqrt(n/logn)</p><details class="code"><summary>展开代码 · 139 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

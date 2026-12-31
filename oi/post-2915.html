@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「JoyOI1517」飘飘乎居士的乌龟 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2915.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,108 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「JoyOI1517」飘飘乎居士的乌龟</h1><div class="muted">2014-05-04 · 短解 · 最大流</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>直接把每只乌龟分成n层就行了。。。</p><p>然后乱连完网络流。。</p><details class="code"><summary>展开代码 · 86 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+<div>
+<div class="problem-label">背景 Background</div>
+飘飘乎居士养了乌龟。当然，这些乌龟是用来出售赚取利润的。</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">描述 Description</div>
+飘飘乎居士的乌龟被安置在了m个窝中。现在，飘飘乎居士已经接到了n个人的定购通知，他们会按顺序在来挑选乌龟，其中，第i个人会在pi个窝中挑选乌龟，但最多只想买xi只乌龟。另外，在第i个人购买完乌龟以后，飘飘乎居士会将指定的qi个窝中的龟进行调整，他可以任意调换指定的qi个窝中乌龟数量。飘飘乎希望知道，在n个人购买完乌龟后，他最多可以出售多少只乌龟？</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输入格式 InputFormat</div>
+输入格式：第一行，两个正整数n、m。
+接下来一行m个整数（可能为0），第i个整数表示第i个窝中乌龟的数量。
+
+接下来输入分为n组，每组3行输入，第i组表示第i个人的信息：
+第一行一个整数xi，表示第i个人最多购买的乌龟数量
+第二行一个整数pi以及pi整数，表示该顾客会在pi个指定的窝中挑选乌龟
+第三行一个整数qi（qi可能为0）以及跟着的qi个正整数，表示在第i个人购买完乌龟后，飘飘乎居士会调整这qi个窝中乌龟的数量。</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输出格式 OutputFormat</div>
+输出格式：一行，表示飘飘乎居士最多出售乌龟的数量。</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">样例输入 SampleInput [复制数据]</div>
+<pre>输入样例1：
+2 4
+2 2 5 0
+3
+1 3
+2 1 4
+       
+10
+2 4 3
+0
+
+输入样例2：
+2 4
+1 2 3 3            
+3
+2 1 4
+2 4 3
+          
+4
+1 3
+4 1 2 3 4</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">样例输出 SampleOutput [复制数据]</div>
+<pre>输出样例1：
+7
+输出样例2：
+7
+
+</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">数据范围和注释 Hint</div>
+Hint：样例一解释：飘飘乎居士4个窝，初始时，第一个窝里有2只乌龟，第二个窝里有2只乌龟，第三个窝里有5只乌龟；第四窝里没有乌龟，共有2位顾客来购买乌龟。
+在第一位顾客到来时，他想在3号窝中挑选乌龟，最多只想买3只乌龟。飘飘乎居士将3号窝中的乌龟出售。出售以后，3号窝剩下2只乌龟，飘飘乎居士可以调整1、4号窝中乌龟的数量，将1号窝中的2只乌龟转入4号窝中，这样，1号窝没有乌龟，3号窝2只乌龟，4号窝有2只乌龟。
+在第二个顾客来时，他想要在3 4号窝中挑选最多10只乌龟，飘飘乎居士将从1号窝调整到4号窝中的2只乌龟以及3号窝剩下的2只乌龟卖出。共卖出7只乌龟，也就是最后的答案。
+
+数据范围：0&lt;n、m&lt;=10
+每个窝初始时乌龟的数量以及每位顾客购买乌龟的数量&lt;=100000
+0&lt;=Pi、qi&lt;=n
+数据保证输入的正确性。
+</div>
+<div></div></div></div></div></div></details><div class="prose"><p>直接把每只乌龟分成n层就行了。。。</p><p>然后乱连完网络流。。</p><details class="code"><summary>展开代码 · 86 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

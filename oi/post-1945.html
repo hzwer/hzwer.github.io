@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ2960」S - Nim · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1945.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,57 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「POJ2960」S - Nim</h1><div class="muted">2014-03-11 · 短解 · 博弈论</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>1.可将问题转化为n个子问题，每个子问题分别为：</p><p>从一堆x颗石子中取石子，每次可取的石子数为集合S(k)中的一个数</p><p>2.分析(1)中的每个子问题，</p><p>易得:SG(x) = mex(SG[x-s[i]])(1&lt;i&lt;k);</p><p>3.后面就是SG函数的应用，根据Sprague-Grundy Therem：g(G)=g(G1)^g(G2)^g(G3)^...^g(Gn)</p><p>即游戏的和的SG函数值是它的所有子游戏的SG函数值的异或，即</p><p>SG(G) = SG(x1)^SG(x2)^...^SG(xn),故若SG(G)=0那么必输</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+<div>Arthur and his sister Caroll have been playing a game called Nim for some time now. Nim is played as follows:
+<ul>
+<li>The starting position has a number of heaps, all containing some, not necessarily equal, number of beads.</li>
+<li>The players take turns chosing a heap and removing a positive number of beads from it.</li>
+<li>The first player not able to make a move, loses.</li>
+</ul>
+Arthur and Caroll really enjoyed playing this simple game until they
+recently learned an easy way to always be able to find the best move:
+<ul>
+<li>Xor the number of beads in the heaps in the current position (i.e. if we have 2, 4 and 7 the xor-sum will be 1 as 2 xor 4 xor 7 = 1).</li>
+<li>If the xor-sum is 0, too bad, you will lose.</li>
+<li>Otherwise, move such that the xor-sum becomes 0. This is always possible.</li>
+</ul>
+It is quite easy to convince oneself that this works. Consider these facts:
+<ul>
+<li>The player that takes the last bead wins.</li>
+<li>After the winning player's last move the xor-sum will be 0.</li>
+<li>The xor-sum will change after every move.</li>
+</ul>
+Which means that if you make sure that the xor-sum always is 0 when you have made your move, your opponent will never be able to win, and, thus, you will win.
+
+Understandibly it is no fun to play a game when both players know how to play perfectly (ignorance is bliss). Fourtunately, Arthur and Caroll soon came up with a similar game, S-Nim, that seemed to solve this problem. Each player is now only allowed to remove a number of beads in some predefined set S, e.g. if we have S = {2, 5} each player is only allowed to remove 2 or 5 beads. Now it is not always possible to make the xor-sum 0 and, thus, the strategy above is useless. Or is it?
+
+your job is to write a program that determines if a position of S-Nim is a losing or a winning position. A position is a winning position if there is at least one move to a losing position. A position is a losing position if there are no moves to a losing position. This means, as expected, that a position with no legal moves is a losing position.</div>
+Input
+<div>Input consists of a number of test cases.
+For each test case: The first line contains a number k (0 &lt; k ≤ 100) describing the size of S, followed by k numbers si (0 &lt; si ≤ 10000) describing S. The second line contains a number m (0 &lt; m ≤ 100) describing the number of positions to evaluate. The next m lines each contain a number l (0 &lt; l ≤ 100) describing the number of heaps and l numbers hi (0 ≤ hi ≤ 10000) describing the number of beads in the heaps.
+The last test case is followed by a 0 on a line of its own.</div>
+Output
+<div>For each position: If the described position is a winning position print a 'W'.If the described position is a losing position print an 'L'.
+Print a newline after each test case.</div>
+Sample Input
+<pre>2 2 5
+3
+2 5 12
+3 2 4 7
+4 2 3 7 12
+5 1 2 3 4 5
+3
+2 5 12
+3 2 4 7
+4 2 3 7 12
+0</pre>
+Sample Output
+<pre>LWW
+WWL</pre>
+Source
+
+大意：有n堆石子，每堆石子个数已知，两人轮流从中取石子，
+每次可取的石子数x满足x属于集合S(k) = {s1,s2,s3...sk},问先拿者是否有必胜策略？</div></details><div class="prose"><p>1.可将问题转化为n个子问题，每个子问题分别为：</p><p>从一堆x颗石子中取石子，每次可取的石子数为集合S(k)中的一个数</p><p>2.分析(1)中的每个子问题，</p><p>易得:SG(x) = mex(SG[x-s[i]])(1&lt;i&lt;k);</p><p>3.后面就是SG函数的应用，根据Sprague-Grundy Therem：g(G)=g(G1)^g(G2)^g(G3)^...^g(Gn)</p><p>即游戏的和的SG函数值是它的所有子游戏的SG函数值的异或，即</p><p>SG(G) = SG(x1)^SG(x2)^...^SG(xn),故若SG(G)=0那么必输</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 using namespace std;

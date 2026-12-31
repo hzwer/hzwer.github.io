@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3626」[LNOI2014] LCA · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3891.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,49 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3626」[LNOI2014] LCA</h1><div class="muted">2014-07-28 · 题解 · 树链剖分 · 离线处理</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>直接引用清华爷gconeice的题解吧</p><p>显然，暴力求解的复杂度是无法承受的。</p><p>考虑这样的一种暴力，我们把 z 到根上的点全部打标记，对于 l 到 r 之间的点，向上搜索到第一个有标记的点求出它的深度统计答案。观察到，深度其实就是上面有几个已标记了的点（包括自身）。所以，我们不妨把 z 到根的路径上的点全部 +1，对于 l 到 r 之间的点询问他们到根路径上的点权和。仔细观察上面的暴力不难发现，实际上这个操作具有叠加性，且可逆。也就是说我们可以对于 l 到 r 之间的点 i，将 i 到根的路径上的点全部 +1, 转而询问 z 到根的路径上的点（包括自身）的权值和就是这个询问的答案。把询问差分下，也就是用 [1, r] − [1, l − 1] 来计算答案，那么现在我们就有一个明显的解法。从 0 到 n − 1 依次插入点 i，即将 i 到根的路径上的点全部+1。离线询问答案即可。我们现在需要一个数据结构来维护路径加和路径求和，显然树链剖分或LCT 均可以完成这个任务。树链剖分的复杂度为 O((n + q)· log n · log n)，LCT的复杂度为 O((n + q)· log n)，均可以完成任务。至此，题目已经被我们完美解决。</p><p>非常清楚啊，接下来是吐槽</p><p>妈蛋这道题完全没有裸暴力分T T</p><p>还有其实这题根本不用会求lca，根本用不到倍增T T</p><details class="code"><summary>展开代码 · 159 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3626」[LNOI2014] LCA</h1><div class="muted">2014-07-28 · 题解 · 树链剖分 · 离线处理</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+给出一个n个节点的有根树（编号为0到n-1，根节点为0）。一个点的深度定义为这个节点到根的距离+1。
+设dep[i]表示点i的深度，LCA(i,j)表示i与j的最近公共祖先。
+有q次询问，每次询问给出l r z，求sigma_{l&lt;=i&lt;=r}dep[LCA(i,z)]。
+（即，求在[l,r]区间内的每个节点i与z的最近公共祖先的深度之和）
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行2个整数n q。
+接下来n-1行，分别表示点1到点n-1的父节点编号。
+接下来q行，每行3个整数l r z。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出q行，每行表示一个询问的答案。每个答案对201314取模输出
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 2
+0
+0
+1
+1
+1 4 3
+1 4 2
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>8
+5
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+共5组数据，n与q的规模分别为10000,20000,30000,40000,50000。
+
+</div></div></details><div class="prose"><p>直接引用清华爷gconeice的题解吧</p><p>显然，暴力求解的复杂度是无法承受的。</p><p>考虑这样的一种暴力，我们把 z 到根上的点全部打标记，对于 l 到 r 之间的点，向上搜索到第一个有标记的点求出它的深度统计答案。观察到，深度其实就是上面有几个已标记了的点（包括自身）。所以，我们不妨把 z 到根的路径上的点全部 +1，对于 l 到 r 之间的点询问他们到根路径上的点权和。仔细观察上面的暴力不难发现，实际上这个操作具有叠加性，且可逆。也就是说我们可以对于 l 到 r 之间的点 i，将 i 到根的路径上的点全部 +1, 转而询问 z 到根的路径上的点（包括自身）的权值和就是这个询问的答案。把询问差分下，也就是用 [1, r] − [1, l − 1] 来计算答案，那么现在我们就有一个明显的解法。从 0 到 n − 1 依次插入点 i，即将 i 到根的路径上的点全部+1。离线询问答案即可。我们现在需要一个数据结构来维护路径加和路径求和，显然树链剖分或LCT 均可以完成这个任务。树链剖分的复杂度为 O((n + q)· log n · log n)，LCT的复杂度为 O((n + q)· log n)，均可以完成任务。至此，题目已经被我们完美解决。</p><p>非常清楚啊，接下来是吐槽</p><p>妈蛋这道题完全没有裸暴力分T T</p><p>还有其实这题根本不用会求lca，根本用不到倍增T T</p><details class="code"><summary>展开代码 · 159 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

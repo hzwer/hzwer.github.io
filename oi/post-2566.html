@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1677」[Usaco2005 Jan] Sumsets 求和 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2566.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,39 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1677」[Usaco2005 Jan] Sumsets 求和</h1><div class="muted">2014-04-08 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>如果所求的n为奇数，那么所求的分解结果中必含有1，因此，直接将n-1的分拆结果中添加一个1即可 为s[n-1]</p><p>如果所求的n为偶数，那么n的分解结果分两种情况</p><p>1.含有1 这种情况可以直接在n-1的分解结果中添加一个1即可 s[n-1]</p><p>2.不含有1 那么，分解因子的都是偶数，将每个分解的因子都除以2，刚好是n/2的分解结果，并且可以与之一一对应，这种情况有 s[n/2]</p><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「BZOJ1677」[Usaco2005 Jan] Sumsets 求和</h1><div class="muted">2014-04-08 · 题解 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Farmer John commanded his cows to search for different sets of numbers that sum to a given number. The cows use only numbers that are an integer power of 2. Here are the possible sets of numbers that sum to 7: 1) 1+1+1+1+1+1+1 2) 1+1+1+1+1+2 3) 1+1+1+2+2 4) 1+1+1+4 5) 1+2+2+2 6) 1+2+4 Help FJ count all possible representations for a given integer N (1 &lt;= N &lt;= 1,000,000).
+
+给出一个N(1≤N≤10^6)，使用一些2的若干次幂的数相加来求之．问有多少种方法
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+   一个整数N.
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+方法数．这个数可能很大，请输出其在十进制下的最后9位．
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>7</div>
+<div class="problem-label">Sample Output</div>
+<div>6
+
+有以下六种方式
+1) 1+1+1+1+1+1+1
+2) 1+1+1+1+1+2
+3) 1+1+1+2+2
+4) 1+1+1+4
+5) 1+2+2+2
+6) 1+2+4</div></div></details><div class="prose"><p>如果所求的n为奇数，那么所求的分解结果中必含有1，因此，直接将n-1的分拆结果中添加一个1即可 为s[n-1]</p><p>如果所求的n为偶数，那么n的分解结果分两种情况</p><p>1.含有1 这种情况可以直接在n-1的分解结果中添加一个1即可 s[n-1]</p><p>2.不含有1 那么，分解因子的都是偶数，将每个分解的因子都除以2，刚好是n/2的分解结果，并且可以与之一一对应，这种情况有 s[n/2]</p><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;iostream&gt;
 using namespace std;
 int n,a[1000001];

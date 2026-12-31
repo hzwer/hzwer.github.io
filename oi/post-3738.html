@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1688」[Usaco2005 Open] Disease Manangement 疾病管理 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3738.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,39 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1688」[Usaco2005 Open] Disease Manangement 疾病管理</h1><div class="muted">2014-07-23 · 短解 · 状压动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>无脑状压</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Alas! A set of D (1 &lt;= D &lt;= 15) diseases (numbered 1..D) is running through the farm. Farmer John would like to milk as many of his N (1 &lt;= N &lt;= 1,000) cows as possible. If the milked cows carry more than K (1 &lt;= K &lt;= D) different diseases among them, then the milk will be too contaminated and will have to be discarded in its entirety. Please help determine the largest number of cows FJ can milk without having to discard the milk.
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* Line 1: Three space-separated integers: N, D, and K * Lines 2..N+1: Line i+1 describes the diseases of cow i with a list of 1 or more space-separated integers. The first integer, d_i, is the count of cow i's diseases; the next d_i integers enumerate the actual diseases. Of course, the list is empty if d_i is 0. 有N头牛,它们可能患有D种病,现在从这些牛中选出若干头来,但选出来的牛患病的集合中不过超过K种病.
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+* Line 1: M, the maximum number of cows which can be milked.
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6 3 2
+0---------第一头牛患0种病
+1 1------第二头牛患一种病,为第一种病.
+1 2
+1 3
+2 2 1
+2 2 1
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>5
+OUTPUT DETAILS:
+If FJ milks cows 1, 2, 3, 5, and 6, then the milk will have only two
+diseases (#1 and #2), which is no greater than K (2).
+</span></div></div></details><div class="prose"><p>无脑状压</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 using namespace std;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2938」[POI2000] 病毒 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5409.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,37 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2938」[POI2000] 病毒</h1><div class="muted">2014-12-06 · 题解 · AC自动机 · 深度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>zky:</p><p>首先我们把所有串建一个AC自动机</p><p>方便起见我们直接把fail指针合并到子结点</p><p>如果一个串能无限长,也就是说它可以在AC自动机上一直进行匹配但就是匹配不上</p><p>也就是说匹配指针不能走到val为1的结点,设这个点为x</p><p>即root..x是一个病毒串</p><p>那么fail指针指向x的y也不能走</p><p>因为root..x是root..y的一个后缀</p><p>处理出来判断有向图是否有环</p><p>dfs即可</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<h1>「BZOJ2938」[POI2000] 病毒</h1><div class="muted">2014-12-06 · 题解 · AC自动机 · 深度搜索</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>二进制病毒审查委员会最近发现了如下的规律：某些确定的二进制串是病毒的代码。如果某段代码中不存在任何一段病毒代码，那么我们就称这段代码是安全的。现在委员会已经找出了所有的病毒代码段，试问，是否存在一个无限长的安全的二进制代码。</div>
+<div>示例：</div>
+<div>例如如果{011, 11, 00000}为病毒代码段，那么一个可能的无限长安全代码就是010101…。如果{01, 11, 000000}为病毒代码段，那么就不存在一个无限长的安全代码。</div>
+<div>任务：</div>
+<div>请写一个程序：</div>
+<div>l         读入病毒代码；</div>
+<div>l         判断是否存在一个无限长的安全代码；</div>
+<div>l         将结果输出</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行包括一个整数n，表示病毒代码段的数目。以下的n行每一行都包括一个非空的01字符串——就是一个病毒代码段。所有病毒代码段的总长度不超过30000。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>你应在在文本文件WIN.OUT的第一行输出一个单词：</div>
+<div>l         TAK——假如存在这样的代码；</div>
+<div>l         NIE——如果不存在。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3
+01
+11
+00000
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>NIE
+</span></div></div></details><div class="prose"><p>zky:</p><p>首先我们把所有串建一个AC自动机</p><p>方便起见我们直接把fail指针合并到子结点</p><p>如果一个串能无限长,也就是说它可以在AC自动机上一直进行匹配但就是匹配不上</p><p>也就是说匹配指针不能走到val为1的结点,设这个点为x</p><p>即root..x是一个病毒串</p><p>那么fail指针指向x的y也不能走</p><p>因为root..x是root..y的一个后缀</p><p>处理出来判断有向图是否有环</p><p>dfs即可</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;queue&gt;

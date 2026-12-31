@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3040」最短路(road) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4041.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,58 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3040」最短路(road)</h1><div class="muted">2014-08-13 · 题解 · dijkstra</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>请使用高等的stl堆水过此题</p><p>曾经，我不会手打堆，于是ndsf说：我们只要会stl就行了</p><p>实验证明T T，配对堆的常数非常小，此题stl的配对堆比斐波那契堆更快</p><p>26s : 20s</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3040」最短路(road)</h1><div class="muted">2014-08-13 · 题解 · dijkstra</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+N个点，M条边的有向图，求点1到点N的最短路（保证存在）。
+1&lt;=N&lt;=1000000，1&lt;=M&lt;=10000000
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行两个整数N、M，表示点数和边数。
+第二行六个整数T、rxa、rxc、rya、ryc、rp。
+
+前T条边采用如下方式生成：
+1.初始化x=y=z=0。
+2.重复以下过程T次：
+x=(x*rxa+rxc)%rp;
+y=(y*rya+ryc)%rp;
+a=min(x%n+1,y%n+1);
+b=max(y%n+1,y%n+1);
+则有一条从a到b的，长度为1e8-100*a的有向边。
+
+后M-T条边采用读入方式：
+接下来M-T行每行三个整数x,y,z，表示一条从x到y长度为z的有向边。
+
+1&lt;=x,y&lt;=N，0&lt;z,rxa,rxc,rya,ryc,rp&lt;2^31
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+一个整数，表示1~N的最短路。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 3
+0 1 2 3 5 7
+1 2 1
+1 3 3
+2 3 1
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+「注释」
+请采用高效的堆来优化Dijkstra算法。
+
+</div></div></details><div class="prose"><p>请使用高等的stl堆水过此题</p><p>曾经，我不会手打堆，于是ndsf说：我们只要会stl就行了</p><p>实验证明T T，配对堆的常数非常小，此题stl的配对堆比斐波那契堆更快</p><p>26s : 20s</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;ext/pb_ds/priority_queue.hpp&gt;

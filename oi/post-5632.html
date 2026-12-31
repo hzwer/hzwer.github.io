@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1954」Pku3764 The xor - longest Path · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5632.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,31 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1954」Pku3764 The xor - longest Path</h1><div class="muted">2014-12-16 · 题解 · 字典树 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>求出根到每个结点的边权异或和</p><p>问题转换为任选两点，异或和最大</p><p>trie的经典？应用</p><p>在trie上从插入所有权值，再查询每个权值。。。（从高位到低位）</p><p>查询x的时候，每一位尽量走与x该位不同的结点</p><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1954」Pku3764 The xor - longest Path</h1><div class="muted">2014-12-16 · 题解 · 字典树 · 贪心</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1954.jpg〕</span></div>
+<div>给定一棵n个点的带权树，求树上最长的异或和路径</div>
+<div class="problem-label">Input</div>
+<div>The input contains several test cases. The first line of each test case contains an integer n(1&lt;=n&lt;=100000), The following n-1 lines each contains three integers u(0 &lt;= u &lt; n),v(0 &lt;= v &lt; n),w(0 &lt;= w &lt; 2^31), which means there is an edge between node u and v of length w.</div>
+<div class="problem-label">Output</div>
+<div>For each test case output the xor-length of the xor-longest path.</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4
+1 2 3
+2 3 4
+2 4 6
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span><span>7</span></span> 
+
+</div>
+<div class="problem-label">HINT</div>
+<div>
+
+The xor-longest path is 1-&gt;2-&gt;3, which has length 7 (=3 ⊕ 4)
+注意：结点下标从1开始到N....
+
+</div></div></details><div class="prose"><p>求出根到每个结点的边权异或和</p><p>问题转换为任选两点，异或和最大</p><p>trie的经典？应用</p><p>在trie上从插入所有权值，再查询每个权值。。。（从高位到低位）</p><p>查询x的时候，每一位尽量走与x该位不同的结点</p><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1487」[HNOI2009] 无归岛 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5509.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,51 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1487」[HNOI2009] 无归岛</h1><div class="muted">2014-12-12 · 题解 · 仙人掌 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>仙人掌图上dp好像还是没搞清楚</p><p>不过这道题比求直径要简单挺多TAT</p><p>用f[x],g[x]表示x选/不选时的最大价值</p><p>类似树形dp</p><p>f[x]=∑（g[son] + val[x]）</p><p>g[x]=∑ （max( f[x],g[x] )）</p><p>但是环上需要一些技巧 T T 即一个环</p><p>... —— y — rt — x —— ...</p><p>|                                |</p><p>............................</p><p>则rt不取时，rt两边只能最多取一个</p><p>分两次dp就比较方便处理了</p><p>代码还是很短的。。</p><p>u0,u1表示现在这个能/不能取，v1表示取的最大价值，v0表示不取的最大价值</p><p>则有</p><p>for x -&gt; rt</p><p>v1=u0+f[j]，v0=u1+g[j]</p><p>u0=v0，u1=max(v0,v1)</p><p>控制u0，u1的初值限制x的取舍</p><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1487」[HNOI2009] 无归岛</h1><div class="muted">2014-12-12 · 题解 · 仙人掌 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Neverland是个神奇的地方，它由一些岛屿环形排列组成，每个岛上都生活着之中与众不同的物种。但是这些物种都有一个共同的生活习性：对于同一个岛上的任意两个生物，他们有且仅有一个公共朋友，即对同一岛上的任意两个生物a和b有且仅有一个生物c既是a的朋友也是b的朋友，当然某些岛上也可能会只有一个生物孤单地生活着。这一习性有一个明显的好处，当两个生物发生矛盾的时候，他们可以请那个唯一的公共朋友来裁决谁对谁错。
+
+另外，岛与岛之间也有交流，具体来说，每个岛都会挑选出一个最聪明的生物做代表，然后这个生物与他相邻的两个岛的代表成为朋友。
+
+不行的是，A世界准备入侵Neverland，作为Neverland的守护者，Lostmonkey想知道在一种比较坏的情况下Never的战斗力。因为和朋友并肩作战，能力会得到提升，所以Lostmonkey想知道在不选出一对朋友的情况下Neverland的最大战斗力。即选出一些生物，且没有一对生物是朋友，并且要求它们的战斗力之和最大。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含用空格隔开的两个整数n和m，分别表示Neverland的生物种数和朋友对数。接下来的m行描述所有朋友对，具体来说，每行包含用空格隔开的两个整数a和b，表示生物a和生物b是朋友（每对朋友只出现一次）。第m+2行包含用空格隔开的n个整数，其中第i个整数表示生物i的战斗力Ai。输入数据保证4&lt;=n&lt;=100000，1&lt;=a,b&lt;=n，1&lt;=m&lt;=200000，-1000&lt;=Ai&lt;=1000.
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+仅包含一个整数，表示满足条件的最大战斗力。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span> 6 7
+1 2
+2 3
+3 4
+4 1
+3 6
+3 5
+5 6
+20 10 30 15 20 10
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span> 50
+「样例说明」
+有四个岛，生物1在1号岛，生物2在2号岛，生物3、5、6在3号岛，生物4在4号岛。
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+NeverLand这个单词在“小飞侠彼得潘”中译为梦幻岛，在这却成为无归岛，真是汗啊.
+
+</div></div></details><div class="prose"><p>仙人掌图上dp好像还是没搞清楚</p><p>不过这道题比求直径要简单挺多TAT</p><p>用f[x],g[x]表示x选/不选时的最大价值</p><p>类似树形dp</p><p>f[x]=∑（g[son] + val[x]）</p><p>g[x]=∑ （max( f[x],g[x] )）</p><p>但是环上需要一些技巧 T T 即一个环</p><p>... —— y — rt — x —— ...</p><p>|                                |</p><p>............................</p><p>则rt不取时，rt两边只能最多取一个</p><p>分两次dp就比较方便处理了</p><p>代码还是很短的。。</p><p>u0,u1表示现在这个能/不能取，v1表示取的最大价值，v0表示不取的最大价值</p><p>则有</p><p>for x -&gt; rt</p><p>v1=u0+f[j]，v0=u1+g[j]</p><p>u0=v0，u1=max(v0,v1)</p><p>控制u0，u1的初值限制x的取舍</p><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

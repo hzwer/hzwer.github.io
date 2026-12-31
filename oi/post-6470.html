@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2590」[Usaco2012 Feb] Cow Coupons · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6470.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,38 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2590」[Usaco2012 Feb] Cow Coupons</h1><div class="muted">2015-03-23 · 题解 · STL · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>先用优惠券卖C前K小的牛，在最小堆中加入P-C</p><p>将剩下的牛按照P升序排序</p><p>依次购买</p><p>1.花费P</p><p>2.花费q.top()，获得优惠券，花费C，在堆中加入P-C</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+<h1>「BZOJ2590」[Usaco2012 Feb] Cow Coupons</h1><div class="muted">2015-03-23 · 题解 · STL · 贪心</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Farmer John needs new cows! There are N cows for sale (1 &lt;= N &lt;= 50,000), and FJ has to spend no more than his budget of M units of money (1 &lt;= M &lt;= 10^14). Cow i costs P_i money (1 &lt;= P_i &lt;= 10^9), but FJ has K coupons (1 &lt;= K &lt;= N), and when he uses a coupon on cow i, the cow costs C_i instead (1 &lt;= C_i &lt;= P_i). FJ can only use one coupon per cow, of course. What is the maximum number of cows FJ can afford? PROBLEM NAME: coupons
+
+FJ准备买一些新奶牛，市场上有N头奶牛(1&lt;=N&lt;=50000)，第i头奶牛价格为Pi(1&lt;=Pi&lt;=10^9)。FJ有K张优惠券，使用优惠券购买第i头奶牛时价格会降为Ci(1&lt;=Ci&lt;=Pi)，每头奶牛只能使用一次优惠券。FJ想知道花不超过M(1&lt;=M&lt;=10^14)的钱最多可以买多少奶牛？
+
+ 
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span> * Line 1: Three space-separated integers: N, K, and M.</span>
+<span> * Lines 2..N+1: Line i+1 contains two integers: P_i and C_i. </span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+ * Line 1: A single integer, the maximum number of cows FJ can afford.
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4 1 7
+3 2
+2 2
+8 1
+4 3
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span> 3
+OUTPUT DETAILS: FJ uses the coupon on cow 3 and buys cows 1, 2, and 3, for a total cost of 3 + 2 + 1 = 6.</span></div></div></details><div class="prose"><p>先用优惠券卖C前K小的牛，在最小堆中加入P-C</p><p>将剩下的牛按照P升序排序</p><p>依次购买</p><p>1.花费P</p><p>2.花费q.top()，获得优惠券，花费C，在堆中加入P-C</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
 #include&lt;queue&gt;
 #include&lt;vector&gt;
 #include&lt;cstdio&gt;

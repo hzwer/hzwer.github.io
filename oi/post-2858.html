@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1483」[HNOI2009] 梦幻布丁 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2858.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,34 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1483」[HNOI2009] 梦幻布丁</h1><div class="muted">2014-08-05 · 题解 · treap · 链表</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>2014.4.30</p><p>1：将两个队列合并，有若干队列，总长度为n，直接合并，最坏O(N)，</p><p>2：启发式合并呢？</p><p>每次我们把短的合并到长的上面去，O(短的长度)</p><p>咋看之下没有多大区别，</p><p>下面让我们看看均摊的情况：</p><p>1：每次O(N)</p><p>2：每次合并后，队列长度一定大于等于原来短的长度的两倍。</p><p>这样相当于每次合并都会让短的长度扩大一倍以上，</p><p>最多扩大logN次，所以总复杂度O(NlogN)，每次O(logN)。</p><p>然后对于此题</p><p>我们先求出原序列的答案</p><p>每一种颜色搞一条链把该色结点串起来，记录下链条尾结点</p><p>把一种颜色的染成另一种，很简单把它合并过去，然后处理下对于答案的影响</p><p>但是。。。</p><p>比如把1染成2，但是s[1]&gt;s[2]，这时我们应该将2合并到1的链后面，但是会遇到一个麻烦的问题，就是这个链头是接1下的，也就是说以后找颜色2，发现没有颜色2只有颜色1。。。</p><p>于是我们应该开一个数组f，表示我们寻找一种颜色时，实际应该找哪个颜色下的链，遇到上面那种情况要交换f[1]和f[2]</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「BZOJ1483」[HNOI2009] 梦幻布丁</h1><div class="muted">2014-08-05 · 题解 · treap · 链表</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+N个布丁摆成一行,进行M次操作.每次将某个颜色的布丁全部变成另一种颜色的,然后再询问当前一共有多少段颜色.例如颜色分别为1,2,2,1的四个布丁一共有3段颜色.
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行给出N,M表示布丁的个数和好友的操作次数. 第二行N个数A1,A2...An表示第i个布丁的颜色从第三行起有M行,对于每个操作,若第一个数字是1表示要对颜色进行改变，其后的两个整数X,Y表示将所有颜色为X的变为Y，X可能等于Y. 若第一个数字为2表示要进行询问当前有多少段颜色，这时你应该输出一个整数. 0
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+针对第二类操作即询问，依次输出当前有多少段颜色.
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>4 3
+1 2 2 1
+2
+1 2 1
+2</div>
+<div class="problem-label">Sample Output</div>
+<div>3
+1</div></div></details><div class="prose"><p>2014.4.30</p><p>1：将两个队列合并，有若干队列，总长度为n，直接合并，最坏O(N)，</p><p>2：启发式合并呢？</p><p>每次我们把短的合并到长的上面去，O(短的长度)</p><p>咋看之下没有多大区别，</p><p>下面让我们看看均摊的情况：</p><p>1：每次O(N)</p><p>2：每次合并后，队列长度一定大于等于原来短的长度的两倍。</p><p>这样相当于每次合并都会让短的长度扩大一倍以上，</p><p>最多扩大logN次，所以总复杂度O(NlogN)，每次O(logN)。</p><p>然后对于此题</p><p>我们先求出原序列的答案</p><p>每一种颜色搞一条链把该色结点串起来，记录下链条尾结点</p><p>把一种颜色的染成另一种，很简单把它合并过去，然后处理下对于答案的影响</p><p>但是。。。</p><p>比如把1染成2，但是s[1]&gt;s[2]，这时我们应该将2合并到1的链后面，但是会遇到一个麻烦的问题，就是这个链头是接1下的，也就是说以后找颜色2，发现没有颜色2只有颜色1。。。</p><p>于是我们应该开一个数组f，表示我们寻找一种颜色时，实际应该找哪个颜色下的链，遇到上面那种情况要交换f[1]和f[2]</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #define N 100005

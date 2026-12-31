@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「czy系列赛」czy的后宫6 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3680.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,63 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「czy系列赛」czy的后宫6</h1><div class="muted">2014-07-19 · 短解 · 二分法 · 递推与动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>改编自木棍</p><p>第一问二分即可，第二问写出60分的dp然后用个队列优化转移即可</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">czy的后宫6
+
+题目描述
+
+众所周知的是丧尸czy有很多妹子（虽然很多但是质量不容乐观QAQ），今天czy把n个妹子排成一行来检阅。但是czy的妹子的质量实在……所以czy看不下去了。检阅了第i个妹子会增加czy a[i]的肾虚值，他打算在检阅过程中最多休息m次（一开始检阅算0次休息，就是说czy最多可以检阅m+1次），每次休息过后czy又会龙精虎猛的继续检阅。问怎样分配才能使得czy在检阅过程中的最大肾虚值最小。
+
+当然这么简单的问题czy早就会做啦……他原来还想算算满足肾虚值最小的条件下有几种方案，但是他太虚了，所以这个问题也交给你啦。你只要输出方案数mod 32123的值即可。
+
+输入格式
+
+第一行输入两个正整数n、m，表示czy的妹子数、最多的休息次数
+
+接下来2到n+1行每行输入一个数a[i]，意义见上
+
+输出格式
+
+第一行输出一个数s，表示最小的肾虚值
+
+第二行输出一个数t，表示方案数
+
+样例输入
+
+4 2
+
+3
+
+4
+
+5
+
+2
+
+样例输出
+
+7
+
+3
+
+样例解释
+
+最小的肾虚值为7
+
+分法有3种：34|5|2，34|52，3|4|52
+
+‘|’表示休息
+
+数据范围
+
+有30%的数据，1&lt;=n&lt;=20
+
+另30%的数据，1&lt;=n&lt;=200
+
+另30%的数据，1&lt;=n&lt;=5000，1&lt;=m&lt;=min(n-1,1000)，1&lt;=a[i]&lt;=1000
+
+另10%的数据，1&lt;=n&lt;=20000，1&lt;=m&lt;=1000，a[i]只有1、2
+
+保证80%数据随机生成，在计算过程中不会爆int</div></details><div class="prose"><p>改编自木棍</p><p>第一问二分即可，第二问写出60分的dp然后用个队列优化转移即可</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

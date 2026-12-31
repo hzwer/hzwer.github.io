@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」篮球比赛2 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5042.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,27 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」篮球比赛2</h1><div class="muted">2014-11-05 · 题解 · 深度搜索 · 状压动规 · 背包动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>暴力直接爆搜+背包</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」篮球比赛2</h1><div class="muted">2014-11-05 · 题解 · 深度搜索 · 状压动规 · 背包动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><span>    </span>由于Czhou举行了众多NOIP模拟赛，也导致放学后篮球比赛次数急剧增加。神牛们身体素质突飞猛进，并且球技不断精进。这引起了体育老师彩哥的注意，为了给校篮球队找到势均力敌的对手，彩哥找到了Czhou神，想要和机房篮球队进行多场友谊赛。Czhou为了顾全校篮球队面子，决定派出配合默契又不至于吊打校篮球队的阵容。</p>
+<p>而机房神牛的能力值受到游戏时长，训练时长，个人基础值得影响，可能会不断变化。所以Czhou想根据神牛当天状态从中选出若干名选手，使他们的能力值和等于k。</p>
+<p><span><b>I</b></span>nput: basketball2.in</p>
+<p><span>    </span>一行三个数n,k,l。表示机房有n个神牛，选出队员能力值和为k，每个神牛的能力最大值&lt;=L且&gt;=0。</p>
+<p>Ouput:basketball2.out</p>
+<p><span>    </span>输出一个数，表示方案数，方案满足选出若干选手使能力和为k。因为答案比较大，最后模<span>10^9+7</span>。</p>
+<p>Sample.in</p>
+<p>2 2 2</p>
+<p>Sample.out</p>
+<p>6</p>
+<p><span>    </span>样例说明：神牛的能力值可能为(0,2)(1,2)(1,1)(2,0)(2,1)(2,2)，这样都可以选出一些数字使他们的能力值和为2。</p>
+<p><span>    </span>对于（0,2）表示第一只牛能力值为0，第二只牛能力为2</p>
+<p>类似的</p>
+<p>对于（1,2）选出2即满足要求。</p>
+<p>对于（1,1）选出全部选手即满足要求。</p>
+<p>所以（0,2）（1，1）都是满足要求的方案。</p>
+<p>数据范围：</p>
+<p>n,k&lt;=20</p>
+<p>0&lt;=L&lt;=10^9.</p>
+<p></p></div></details><div class="prose"><p>暴力直接爆搜+背包</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3238」[Ahoi2013] 差异 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6611.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,33 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3238」[Ahoi2013] 差异</h1><div class="muted">2015-04-09 · 题解 · 单调栈 · 后缀数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>显然后缀数组不是正确姿势。。。</p><p>不过还是说说后缀数组的做法吧，bzoj总时限20s是能过的</p><p>SA+rmq求lcp应该烂大街了，这题还不用rmq。。。</p><p>首先求出h数组</p><p>考虑h[i]在哪些区间内会成为最小值，这个用两次单调栈很容易就能解决</p><p>还要处理一下由于h[i]可能相同造成的重复计数问题，具体看代码</p><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+<h1>「BZOJ3238」[Ahoi2013] 差异</h1><div class="muted">2015-04-09 · 题解 · 单调栈 · 后缀数组</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：1(4).jpg〕</span>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+一行，一个字符串S
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+一行，一个整数，表示所求值
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>cacao</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span> 54
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+2&lt;=N&lt;=500000,S由小写英文字母组成
+</div></div></details><div class="prose"><p>显然后缀数组不是正确姿势。。。</p><p>不过还是说说后缀数组的做法吧，bzoj总时限20s是能过的</p><p>SA+rmq求lcp应该烂大街了，这题还不用rmq。。。</p><p>首先求出h数组</p><p>考虑h[i]在哪些区间内会成为最小值，这个用两次单调栈很容易就能解决</p><p>还要处理一下由于h[i]可能相同造成的重复计数问题，具体看代码</p><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
 #include&lt;map&gt;
 #include&lt;ctime&gt;
 #include&lt;queue&gt;

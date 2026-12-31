@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ2588」Snakes · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2106.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,24 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「POJ2588」Snakes</h1><div class="muted">2014-03-19 · 题解 · 并查集</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>复制一份嘿嘿嘿</p><p>这样处理以后如果有从左到右的路径，当且仅当不存在S到T通路！只要深搜或者广搜即可！但是题目还要我们求出左右的坐标，只需确定纵坐标即可，而且纵坐标要最大！所以我们考虑与S连通的每一个点，如果该点代表的圆与左边界有交点，那么如果从这个交点上面走一定走不过去，所以我们更新左边的纵坐标到这个交点处，对所有的圆都这样处理，即可确定左边纵坐标，右边的同理可求！而且这一步可以在求连通的时候随便求出，我们只需从S出发，一直搜即可！</p><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「POJ2588」Snakes</h1><div class="muted">2014-03-19 · 题解 · 并查集</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+<div>Buffalo Bill wishes to cross a 1000x1000 square field. A number of snakes are on the field at various positions, and each snake can strike a particular distance in any direction. Can Bill make the trip without being bitten?</div>
+Input
+<div>Assume that the southwest corner of the field is at (0,0) and the northwest corner at (0,1000). The input consists of a line containing n &lt;= 1000, the number of snakes. A line follows for each snake, containing three real numbers: the (x,y) location of the snake and its strike distance. The snake will bite anything that passes closer than this distance from its location.</div>
+Output
+<div>Bill must enter the field somewhere between the southwest and northwest corner and must leave somewhere between the southeast and northeast corners. 
+
+If Bill can complete the trip, give coordinates at which he may enter and leave the field. If Bill may enter and leave at several places, give the most northerly. If there is no such pair of positions, print "Bill will be bitten."
+
+</div>
+Sample Input
+<pre>3
+500 500 499
+0 0 999
+1000 1000 200</pre>
+Sample Output
+<pre>Bill enters at (0.00, 1000.00) and leaves at (1000.00, 800.00).</pre></div></details><div class="prose"><p>复制一份嘿嘿嘿</p><p>这样处理以后如果有从左到右的路径，当且仅当不存在S到T通路！只要深搜或者广搜即可！但是题目还要我们求出左右的坐标，只需确定纵坐标即可，而且纵坐标要最大！所以我们考虑与S连通的每一个点，如果该点代表的圆与左边界有交点，那么如果从这个交点上面走一定走不过去，所以我们更新左边的纵坐标到这个交点处，对所有的圆都这样处理，即可确定左边纵坐标，右边的同理可求！而且这一步可以在求连通的时候随便求出，我们只需从S出发，一直搜即可！</p><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

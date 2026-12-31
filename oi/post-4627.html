@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」比赛 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4627.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,44 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」比赛</h1><div class="muted">2014-10-06 · 题解 · 二分法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>排序后只需枚举一个人i，用一个指针指着另一  队中实力比i弱的里面最强的人，维护实力值的前缀和，实力值平方的前缀和即可算出期望。</p><p>显然指针只可能向右移动，所以这一步是线性的。</p><p>我直接用了个二分</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」比赛</h1><div class="muted">2014-10-06 · 题解 · 二分法</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><strong>「问题描述」</strong>
+
+有两个队伍A和B，每个队伍都有n个人。这两支队伍之间进行n场1对1比赛，每一场都是由A中的一个选手与B中的一个选手对抗。同一个人不会参加多场比赛，每个人的对手都是随机而等概率的。例如A队有A1和A2两个人，B队有B1和B2两个人，那么(A1 vs B1,A2 vs B2)和(A1 vs B2,A2 vs B1)的概率都是均等的50%。
+
+每个选手都有一个非负的实力值。如果实力值为X和Y的选手对抗，那么实力值较强的选手所在的队伍将会获得(X-Y)<strong>^2</strong>的得分。
+
+求A的得分减B的得分的期望值。
+
+<strong>「输入格式」</strong>
+
+第一行一个数n表示两队的人数为n。
+
+第二行n个数，第i个数A[i]表示队伍A的第i个人的实力值。
+
+第三行n个数，第i个数B[i]表示队伍B的第i个人的实力值。
+
+<strong>「输出格式」</strong>
+
+输出仅包含一个实数表示A期望赢B多少分。答案保留到小数点后一位<strong>（注意精度）</strong>。
+
+<strong>「样例输入」</strong>
+
+2
+
+3 7
+
+1 5
+
+<strong>「样例输出」</strong>
+
+20.0
+
+<strong>「数据规模」</strong>
+
+对于30%的数据，n≤50。
+
+对于100%的.据,n≤50000;A[i],B[i]≤50000。</div></details><div class="prose"><p>排序后只需枚举一个人i，用一个指针指着另一  队中实力比i弱的里面最强的人，维护实力值的前缀和，实力值平方的前缀和即可算出期望。</p><p>显然指针只可能向右移动，所以这一步是线性的。</p><p>我直接用了个二分</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

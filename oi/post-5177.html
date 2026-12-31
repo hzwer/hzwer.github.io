@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOIP2014解方程 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5177.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,75 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>NOIP2014解方程</h1><div class="muted">2014-11-22 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>本来是不想再看NOIP的题的，毕竟自己考场太逗了TAT 不堪回首</p><p>但是bzoj出了这题我不得不来填坑</p><p>首先此题30%暴力模拟</p><p>50%似乎高精度啥的</p><p>70%做法就是对整个方程取模几个值，如果取模后等于0就认为方程等于0，直接枚举方程的解判断即可</p><p>由于使用了取模所以避开了高精度</p><p>然后发现事实上在 mod p 意义下将 x 与 x+p 带入方程左侧得到答案是相同的，那么只要预处理一下1到p-1带入方程左侧在 mod p 意义下的结果，枚举方程的解就能在 m*pri 的复杂度解决问题，pri是选取的素数个数，随便选五六个就差不多了</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>NOIP2014解方程</h1><div class="muted">2014-11-22 · 题解</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+已知多项式方程：
+
+<span><span><span><span><span>a</span><span>0</span></span><span>+</span><span><span>a</span><span>1</span></span><span>x</span><span>+</span><span><span>a</span><span>2</span></span><span><span>x</span><span>2</span></span><span>+</span><span>.</span><span>.</span><span>.</span><span>+</span><span><span>a</span><span>n</span></span><span><span>x</span><span>n</span></span><span>=</span><span>0</span></span></span></span>
+
+求这个方程在[1, m]内的整数解（n 和 m 均为正整数）。
+
+</div>
+</div>
+<div>
+<div class="problem-label">格式</div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+输入共 n+2 行。
+
+第一行包含 2 个整数 n、m，每两个整数之间用一个空格隔开。
+
+接下来的 n+1 行每行包含一个整数，依次为<span><span><span><span><span>a</span><span>0</span></span><span>,</span><span><span>a</span><span>1</span></span><span>,</span><span><span>a</span><span>2</span></span><span>,</span><span>.</span><span>.</span><span>.</span><span>,</span><span><span>a</span><span>n</span></span></span></span></span>。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+第一行输出方程在[1, m]内的整数解的个数。
+
+接下来每行一个整数，按照从小到大的顺序依次输出方程在[1, m]内的一个整数解。
+
+</div>
+</div>
+</div>
+<div>
+<div class="problem-label">样例1</div>
+<div>
+<div class="problem-label">样例输入</div>
+<blockquote>
+<pre>2 10
+1
+-2
+1
+</pre>
+</blockquote>
+<div class="problem-label">样例输出</div>
+<blockquote>
+<pre>1
+1
+</pre>
+</blockquote>
+</div>
+</div>
+<div>
+<div class="problem-label">限制</div>
+</div>
+<div>
+<div>
+
+对于 30%的数据，0 &lt; n ≤ 2， <span><span><span><span><span><span>|</span></span></span><span><span>a</span><span>i</span></span><span><span><span>|</span></span></span></span></span></span> ≤ 100，<span><span><span><span><span>a</span><span>n</span></span></span></span></span> ≠ 0， m ≤ 100；
+
+对于 50%的数据，0 &lt; n ≤ 100， <span><span><span><span><span><span>|</span></span></span><span><span>a</span><span>i</span></span><span><span><span>|</span></span></span></span></span></span> ≤ <span><span><span><span><span>10</span><span><span><span>100</span></span></span></span></span></span></span> ，<span><span><span><span><span>a</span><span>n</span></span></span></span></span> ≠ 0，m ≤ 100；
+
+对于 70%的数据，0 &lt; n ≤ 100， <span><span><span><span><span><span>|</span></span></span><span><span>a</span><span>i</span></span><span><span><span>|</span></span></span></span></span></span> ≤ <span><span><span><span><span>10</span><span><span><span>10000</span></span></span></span></span></span></span> ，<span><span><span><span><span>a</span><span>n</span></span></span></span></span> ≠ 0，m ≤ 10000；
+
+对于 100%的数据，0 &lt; n ≤ 100， <span><span><span><span><span><span>|</span></span></span><span><span>a</span><span>i</span></span><span><span><span>|</span></span></span></span></span></span> ≤ <span><span><span><span><span>10</span><span><span><span>10000</span></span></span></span></span></span></span> ，<span><span><span><span><span>a</span><span>n</span></span></span></span></span> ≠ 0，m ≤ 1000000。
+</div></div></div></details><div class="prose"><p>本来是不想再看NOIP的题的，毕竟自己考场太逗了TAT 不堪回首</p><p>但是bzoj出了这题我不得不来填坑</p><p>首先此题30%暴力模拟</p><p>50%似乎高精度啥的</p><p>70%做法就是对整个方程取模几个值，如果取模后等于0就认为方程等于0，直接枚举方程的解判断即可</p><p>由于使用了取模所以避开了高精度</p><p>然后发现事实上在 mod p 意义下将 x 与 x+p 带入方程左侧得到答案是相同的，那么只要预处理一下1到p-1带入方程左侧在 mod p 意义下的结果，枚举方程的解就能在 m*pri 的复杂度解决问题，pri是选取的素数个数，随便选五六个就差不多了</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

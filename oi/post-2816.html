@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2257」[JSOI2009] 瓶子和燃料 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2816.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,52 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2257」[JSOI2009] 瓶子和燃料</h1><div class="muted">2014-04-27 · 题解 · 最大公约数与最小公倍数</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>首先，根据裴蜀定理，选择几个数字，可以得到的答案为他们的最大公约数</p><p>于是我们可以求出每个数的所有因数，然后排序，找最大的且个数大等于k的因数</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2257」[JSOI2009] 瓶子和燃料</h1><div class="muted">2014-04-27 · 题解 · 最大公约数与最小公倍数</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+jyy就一直想着尽快回地球，可惜他飞船的燃料不够了。
+有一天他又去向火星人要燃料，这次火星人答应了，要jyy用飞船上的瓶子来换。jyy
+的飞船上共有 N个瓶子(1&lt;=N&lt;=1000) ，经过协商，火星人只要其中的K 个 。 jyy
+将 K个瓶子交给火星人之后，火星人用它们装一些燃料给 jyy。所有的瓶子都没有刻度，只
+在瓶口标注了容量，第i个瓶子的容量为Vi（Vi 为整数，并且满足1&lt;=Vi&lt;=1000000000 ） 。
+火星人比较吝啬，他们并不会把所有的瓶子都装满燃料。他们拿到瓶子后，会跑到燃料
+库里鼓捣一通，弄出一小点燃料来交差。jyy当然知道他们会来这一手，于是事先了解了火
+星人鼓捣的具体内容。火星人在燃料库里只会做如下的3种操作：1、将某个瓶子装满燃料；
+2、将某个瓶子中的燃料全部倒回燃料库；3、将燃料从瓶子a倒向瓶子b，直到瓶子b满
+或者瓶子a空。燃料倾倒过程中的损耗可以忽略。火星人拿出的燃料，当然是这些操作能
+得到的最小正体积。
+jyy知道，对于不同的瓶子组合，火星人可能会被迫给出不同体积的燃料。jyy希望找
+到最优的瓶子组合，使得火星人给出尽量多的燃料。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第1行：2个整数N,K，
+第2..N 行：每行1个整数，第i+1 行的整数为Vi
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+仅1行，一个整数，表示火星人给出燃料的最大值。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 2
+3
+4
+4</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>4
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+选择第2 个瓶子和第 个瓶子，火星人被迫会给出4 体积的容量。
+
+</div></div></details><div class="prose"><p>首先，根据裴蜀定理，选择几个数字，可以得到的答案为他们的最大公约数</p><p>于是我们可以求出每个数的所有因数，然后排序，找最大的且个数大等于k的因数</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cmath&gt; 
 #include&lt;algorithm&gt;

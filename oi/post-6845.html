@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ4002」[JLOI2015] 有意义的字符串 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6845.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,35 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ4002」[JLOI2015] 有意义的字符串</h1><div class="muted">2015-04-23 · 题解 · 矩阵乘法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>为什么我不知道高中课本有特征方程。。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mn>2</mn></mrow></msub><mo>&#x0003D;</mo><mi>p</mi><mo>&#x0002A;</mo><msub><mi>a</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0002B;</mo><mi>q</mi><mo>&#x0002A;</mo><msub><mi>a</mi><mi>n</mi></msub></mrow></math></p><p>的特征方程 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mi>p</mi><mi>x</mi><mo>&#x0002B;</mo><mi>q</mi></mrow></math></p><p>得出方程的两个根x1,x2</p><p>如果两根不等</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mi>n</mi></msub><mo>&#x0003D;</mo><mi>A</mi><msubsup><mi>x</mi><mn>1</mn><mi>n</mi></msubsup><mo>&#x0002B;</mo><mi>B</mi><msubsup><mi>x</mi><mn>2</mn><mi>n</mi></msubsup></mrow></math></p><p>n=0,1带入求出通项</p><p>知道这个以后通项倒回去就简单了</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+<h1>「BZOJ4002」[JLOI2015] 有意义的字符串</h1><div class="muted">2015-04-23 · 题解 · 矩阵乘法</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+ B 君有两个好朋友，他们叫宁宁和冉冉。
+<div>有一天，冉冉遇到了一个有趣的题目：输入 b;d;n，求((b+sqrt(D)/2)^N的整数部分，请输出结果 Mod 7528443412579576937 之后的结果吧。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+一行三个整数 b;d;n
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+ 一行一个数表示模 7528443412579576937 之后的结果。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>1 5 9</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>76</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 0 &lt;b^2 &lt; d&lt; (b +1)2 &lt; 10^18。
+
+</div></div></details><div class="prose"><p>为什么我不知道高中课本有特征方程。。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mn>2</mn></mrow></msub><mo>&#x0003D;</mo><mi>p</mi><mo>&#x0002A;</mo><msub><mi>a</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo>&#x0002B;</mo><mi>q</mi><mo>&#x0002A;</mo><msub><mi>a</mi><mi>n</mi></msub></mrow></math></p><p>的特征方程 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>&#x0003D;</mo><mi>p</mi><mi>x</mi><mo>&#x0002B;</mo><mi>q</mi></mrow></math></p><p>得出方程的两个根x1,x2</p><p>如果两根不等</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>a</mi><mi>n</mi></msub><mo>&#x0003D;</mo><mi>A</mi><msubsup><mi>x</mi><mn>1</mn><mi>n</mi></msubsup><mo>&#x0002B;</mo><mi>B</mi><msubsup><mi>x</mi><mn>2</mn><mi>n</mi></msubsup></mrow></math></p><p>n=0,1带入求出通项</p><p>知道这个以后通项倒回去就简单了</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
 #include&lt;map&gt;
 #include&lt;ctime&gt;
 #include&lt;queue&gt;

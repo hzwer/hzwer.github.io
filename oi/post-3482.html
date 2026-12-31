@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2005」[Noi2010] 能量采集 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3482.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,43 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2005」[Noi2010] 能量采集</h1><div class="muted">2014-06-16 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>wulala：可以证明点(x,y)与(0,0)所连线段上不包含原点有的点为gcd(x,y)</p><p>于是问题就变成了求gcd(x,y)(1 &lt;= x &lt;= n,1 &lt;= y &lt;= m)的和；</p><p>可以设f[i]表示gcd为i的点对数有多少</p><p>首先公因数里面有i的点对数显然是(n / i) * ( m / i)</p><p>然后再减去f[i的倍数]就得到了f[i]</p><p>然后ans就很好求了</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2005」[Noi2010] 能量采集</h1><div class="muted">2014-06-16 · 题解</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+栋栋有一块长方形的地，他在地上种了一种能量植物，这种植物可以采集太阳光的能量。在这些植物采集能量后，栋栋再使用一个能量汇集机器把这些植物采集到的能量汇集到一起。 栋栋的植物种得非常整齐，一共有n列，每列有m棵，植物的横竖间距都一样，因此对于每一棵植物，栋栋可以用一个坐标(x, y)来表示，其中x的范围是1至n，表示是在第x列，y的范围是1至m，表示是在第x列的第y棵。 由于能量汇集机器较大，不便移动，栋栋将它放在了一个角上，坐标正好是(0, 0)。 能量汇集机器在汇集的过程中有一定的能量损失。如果一棵植物与能量汇集机器连接而成的线段上有k棵植物，则能量的损失为2k + 1。例如，当能量汇集机器收集坐标为(2, 4)的植物时，由于连接线段上存在一棵植物(1, 2)，会产生3的能量损失。注意，如果一棵植物与能量汇集机器连接的线段上没有植物，则能量损失为1。现在要计算总的能量损失。 下面给出了一个能量采集的例子，其中n = 5，m = 4，一共有20棵植物，在每棵植物上标明了能量汇集机器收集它的能量时产生的能量损失。 在这个例子中，总共产生了36的能量损失。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+仅包含一行，为两个整数n和m。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+仅包含一个整数，表示总共产生的能量损失。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>「样例输入1」
+5 4
+「样例输入2」
+3 4
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>「样例输出1」
+36
+「样例输出2」
+20
+「数据规模和约定」
+对于10%的数据：1 ≤ n, m ≤ 10；
+对于50%的数据：1 ≤ n, m ≤ 100；
+对于80%的数据：1 ≤ n, m ≤ 1000；
+对于90%的数据：1 ≤ n, m ≤ 10,000；
+对于100%的数据：1 ≤ n, m ≤ 100,000。
+</span></div></div></details><div class="prose"><p>wulala：可以证明点(x,y)与(0,0)所连线段上不包含原点有的点为gcd(x,y)</p><p>于是问题就变成了求gcd(x,y)(1 &lt;= x &lt;= n,1 &lt;= y &lt;= m)的和；</p><p>可以设f[i]表示gcd为i的点对数有多少</p><p>首先公因数里面有i的点对数显然是(n / i) * ( m / i)</p><p>然后再减去f[i的倍数]就得到了f[i]</p><p>然后ans就很好求了</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

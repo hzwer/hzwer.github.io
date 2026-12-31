@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1584」[Usaco2009 Mar] Cleaning Up 打扫卫生 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3917.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,11 +14,49 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1584」[Usaco2009 Mar] Cleaning Up 打扫卫生</h1><div class="muted">2014-07-30 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<h1>「BZOJ1584」[Usaco2009 Mar] Cleaning Up 打扫卫生</h1><div class="muted">2014-07-30 · 题解 · 递推与动规</div>
 <aside id="erratum" aria-label="AI 自动勘误" style="margin:20px 0;padding:14px 18px;border-left:3px solid var(--blue);background:var(--paper);font-size:15px">
 <strong style="color:var(--blue)">AI 自动勘误</strong> <small>· 2026-12-31 · <a href="#comment-7981">当年留言</a></small>
 <p style="margin:6px 0">正文把区间端点写反了，还混用了 i 和 j。这里限制的是不同数字的种数，不是区间长度。</p><p style="margin:6px 0"><strong>修改：</strong>固定右端点 i，<code>[b[j]+1, i]</code> 是至多含 j 种数字的最长后缀。若 <code>pre[a[i]] &lt;= b[j]</code>，则 <code>cnt[j]</code> 加一；只有超过 j 时才从 <code>b[j]+1</code> 开始收缩。以原代码为准。</p></aside>
-<div class="prose"><p>不会做T T看了半天题解</p><p>这题首先可以发现最差情况是将数列a分成n段，代价为n</p><p>那么一定不能有划分出的一段超过√n个</p><p>这样一来每次的转移就是在√n个内了f[i]=min{f[b[j]]+j*j}，j&lt;=√n</p><p>其中b[j]表示的是从i开始到b[j]+1，共有j个不同的数字</p><p>对于b数组的维护，可以随意脑补一下</p><p>比如用pre[a[i]]记录a[i]上次出现的位置，c[j]记录b[j]+1到i的不同数字个数</p><p>这样每次i++时，先更新c数组，即如果pre[a[i]]&lt;=b[i]，那就无视，不然c[j]++</p><p>如果c[j]++了，那么就要从b[i]+1开始找一个只在b[j]+1到i出现一次的，删到它为止</p><p>复杂度好像应该是n√n了吧</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+有N头奶牛，每头那牛都有一个标号Pi，1 &lt;= Pi &lt;= M &lt;= N &lt;= 40000。现在Farmer John要把这些奶牛分成若干段，定义每段的不河蟹度为：若这段里有k个不同的数，那不河蟹度为k*k。那总的不河蟹度就是所有段的不河蟹度的总和。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行：两个整数N，M
+
+第2..N+1行：N个整数代表每个奶牛的编号
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+一个整数，代表最小不河蟹度
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>13 4
+1
+2
+1
+3
+2
+2
+3
+4
+3
+4
+3
+1
+4
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>11
+</span></div></div></details><div class="prose"><p>不会做T T看了半天题解</p><p>这题首先可以发现最差情况是将数列a分成n段，代价为n</p><p>那么一定不能有划分出的一段超过√n个</p><p>这样一来每次的转移就是在√n个内了f[i]=min{f[b[j]]+j*j}，j&lt;=√n</p><p>其中b[j]表示的是从i开始到b[j]+1，共有j个不同的数字</p><p>对于b数组的维护，可以随意脑补一下</p><p>比如用pre[a[i]]记录a[i]上次出现的位置，c[j]记录b[j]+1到i的不同数字个数</p><p>这样每次i++时，先更新c数组，即如果pre[a[i]]&lt;=b[i]，那就无视，不然c[j]++</p><p>如果c[j]++了，那么就要从b[i]+1开始找一个只在b[j]+1到i出现一次的，删到它为止</p><p>复杂度好像应该是n√n了吧</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

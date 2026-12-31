@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3693」「FJ2014集训」圆桌会议 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3749.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,31 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3693」「FJ2014集训」圆桌会议</h1><div class="muted">2014-07-23 · 题解 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>二分图匹配</p><p>´假如每个人都看做一个点，构图变成二分图，问题就转换为给定一个二分图，是否存在一个选取了X部所有点的匹配</p><p>´Hall定理——对于任意的二分图G，G的两个部分为X={x1,x2,…,xn}和Y={y1,y2,…,ym}，存在一个匹配M使得|M|=|X|的充要条件为对于X的任意一个子集A，与A相邻的点集记为T(A)，一定有|T(A)|≥|A|</p><p>´所以可以利用Hall定理来解决这个问题</p><p>´首先化简问题，将圆桌当成一条链，考虑链的情况</p><p>´对于任意的区间[P,Q]，长度len=Q-P+1，将所有满足[Li,Ri]在区间[P,Q]内的组的ai求和，得到s，如果s&gt;len，显然不存在满足条件的匹配，否则一定存在解</p><p>´显然，有意义的询问区间[P,Q]，必定满足Q=Ri（其实也满足P=Lj）</p><p>´s&gt;len=Q-P+1，即s+P-1&gt;Q</p><p>´对于每个组[Li,Ri]，需要询问每个区间[P,Ri](P≤Li)，是否满足s+P-1&gt;ri</p><p>´将所有组（即询问）按照Ri升序排序，依次处理每个询问</p><p>´显然这个值key=s+P-1可以用线段树来维护，对于每个组[Li,Ri]，对于区间[1,Li]内每个值P，询问区间[P,Ri]的s都需要增加ai，所以线段树内[1,Li]的每个值key增加ai</p><p>´询问[1,Ri]中key的最大值keymax</p><p>´如果这个最大值keymax&gt;Ri，那么就不存在合法的匹配</p><p>´对于环形的问题，只需要将环拆成链，复制两倍即可</p><details class="code"><summary>展开代码 · 134 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3693」「FJ2014集训」圆桌会议</h1><div class="muted">2014-07-23 · 题解 · 线段树</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><b>问题描述</b></p>
+<p>有<span>n</span>组人要一起开一个圆桌会议（编号为<span>0~n-1</span>），会议的圆桌上有<span>m</span>个位置（编号为<span>0~m-1</span>）。每个组有<span>ai</span>个人，他们需要被安排在（<span>li</span>，<span>(li+1)%m</span>，<span>(li+2)%m</span>，…，<span>ri</span>）的座位范围内。每个座位只能安排一个人就坐，并且每个人都需要被安排一个座位。现在你需要判断是否存在满足条件的座位安排。</p>
+<p><b>输入格式</b></p>
+<p>输入包含不超过<span>10</span>组数据。</p>
+<p>第一行有一个数字<span>T</span>，表示数据组数。</p>
+<p>接下来有<span>T</span>组数据，每组数据第一行包含两个数<span>n</span>，<span>m</span>，表示有多少组的人与圆桌的位置数。</p>
+<p>每组数据接下来包含<span>n</span>行，每行包含<span>3</span>个数<span>li</span>，<span>ri</span>，<span>ai</span>。</p>
+<p><b>输出格式</b></p>
+<p>对于每组数据，输出”<span>Yes</span>”或”<span>No</span>”，表示是否存在符合条件的安排。</p>
+<p><b>样例输入</b></p>
+<p>2</p>
+<p>2 4</p>
+<p>0 1 2</p>
+<p>1 2 2</p>
+<p>2 3</p>
+<p>2 0 2</p>
+<p>1 1 1</p>
+<p><b>样例输出</b></p>
+<p>No</p>
+<p>Yes</p>
+<p><b>数据规模</b></p>
+<p><span>对于</span>30%<span>的数据，</span>n<span>≤</span>1000<span>，</span>m<span>≤</span>100000</p>
+<p>对于<span>100%</span>的数据，<span>T</span>≤<span>10</span>，其中有不超过<span>3</span>组的数据范围为<span>n</span>≤<span>10<sup>5</sup></span>，<span>m</span>≤<span>10<sup>9</sup></span>，其余与<span>30%</span>数据范围相同</p>
+<p></p></div></details><div class="prose"><p>二分图匹配</p><p>´假如每个人都看做一个点，构图变成二分图，问题就转换为给定一个二分图，是否存在一个选取了X部所有点的匹配</p><p>´Hall定理——对于任意的二分图G，G的两个部分为X={x1,x2,…,xn}和Y={y1,y2,…,ym}，存在一个匹配M使得|M|=|X|的充要条件为对于X的任意一个子集A，与A相邻的点集记为T(A)，一定有|T(A)|≥|A|</p><p>´所以可以利用Hall定理来解决这个问题</p><p>´首先化简问题，将圆桌当成一条链，考虑链的情况</p><p>´对于任意的区间[P,Q]，长度len=Q-P+1，将所有满足[Li,Ri]在区间[P,Q]内的组的ai求和，得到s，如果s&gt;len，显然不存在满足条件的匹配，否则一定存在解</p><p>´显然，有意义的询问区间[P,Q]，必定满足Q=Ri（其实也满足P=Lj）</p><p>´s&gt;len=Q-P+1，即s+P-1&gt;Q</p><p>´对于每个组[Li,Ri]，需要询问每个区间[P,Ri](P≤Li)，是否满足s+P-1&gt;ri</p><p>´将所有组（即询问）按照Ri升序排序，依次处理每个询问</p><p>´显然这个值key=s+P-1可以用线段树来维护，对于每个组[Li,Ri]，对于区间[1,Li]内每个值P，询问区间[P,Ri]的s都需要增加ai，所以线段树内[1,Li]的每个值key增加ai</p><p>´询问[1,Ri]中key的最大值keymax</p><p>´如果这个最大值keymax&gt;Ri，那么就不存在合法的匹配</p><p>´对于环形的问题，只需要将环拆成链，复制两倍即可</p><details class="code"><summary>展开代码 · 134 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #define ll long long

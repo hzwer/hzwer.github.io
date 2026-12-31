@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOI考前欢乐赛」小奇画画 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4931.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,56 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOI考前欢乐赛」小奇画画</h1><div class="muted">2016-06-26 · 题解 · 广度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>本题加强自vijos 月光的魔法 「NOIP模拟赛」天神下凡</p><p>zhber：</p><p>考虑圆对答案的贡献：当它并没有被沿着直径分开的时候，对答案的贡献是1。如果被分开贡献是2。所以按r从小到大排序，把树的左右端点离散，用一个线段树维护区间是否被覆盖。如果已经被覆盖，贡献是2，否则贡献是1</p><p>我的做法：</p><p>在一般情况n个圆划分出n+1个平面</p><p>对圆进行排序以后，用栈处理出每个圆的一级祖先形成一棵树</p><p>若一个结点的儿子的圆的直径与其相等，说明它的儿子首尾相接把它割成了两部分，多形成一个平面，这个直接搜索</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOI考前欢乐赛」小奇画画</h1><div class="muted">2016-06-26 · 题解 · 广度搜索</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>「题目背景」红莲 清泪两行欲吐半点却无如初 是你杳然若绯雾还在水榭畔
+
+画楼处
+
+是谁衣白衫如初
+
+谁红裳如故
+
+——《忆红莲》
+
+「问题描述」
+
+小奇想画几朵红莲，可惜它刚开始学画画，只能从画圆开始。小奇画了n个圆，它们的圆心都在x轴上，且两两不相交（可以相切）。现在小奇想知道，它画的圆把画纸分割成了多少块？（假设画纸无限大）
+
+「输入格式」
+
+第一行包括1个整数n。
+
+接下来n行，每行两个整数x，r，表示小奇画了圆心在（x，0），半径为r的一个圆。
+
+「输出格式」
+
+输出一个整数表示答案。
+
+「样例输入」
+
+4
+
+7 5
+
+-9 11
+
+11 9
+
+0 20
+
+「样例输出」
+
+6
+
+「数据范围」
+
+对于30%数据，n&lt;=5000；
+
+对于100%数据，1&lt;=n&lt;=300000,-10^9&lt;=x&lt;=10^9,1&lt;=r&lt;=10^9。
+
+</div>
+</div></div></details><div class="prose"><p>本题加强自vijos 月光的魔法 「NOIP模拟赛」天神下凡</p><p>zhber：</p><p>考虑圆对答案的贡献：当它并没有被沿着直径分开的时候，对答案的贡献是1。如果被分开贡献是2。所以按r从小到大排序，把树的左右端点离散，用一个线段树维护区间是否被覆盖。如果已经被覆盖，贡献是2，否则贡献是1</p><p>我的做法：</p><p>在一般情况n个圆划分出n+1个平面</p><p>对圆进行排序以后，用栈处理出每个圆的一级祖先形成一棵树</p><p>若一个结点的儿子的圆的直径与其相等，说明它的儿子首尾相接把它割成了两部分，多形成一个平面，这个直接搜索</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

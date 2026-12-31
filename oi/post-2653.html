@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1816」[CQOI2010] 扑克牌 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2653.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,24 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1816」[CQOI2010] 扑克牌</h1><div class="muted">2014-04-15 · 短解 · 二分法</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>二分答案+判定</p><p>注意一副牌只能有一张joker</p><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>你有n种牌，第i种牌的数目为ci。另外有一种特殊的牌：joker，它的数目是m。你可以用每种牌各一张来组成一套牌，也可以用一张joker和除了某一种牌以外的其他牌各一张组成1套牌。比如，当n=3时，一共有4种合法的套牌：{1,2,3}, {J,2,3}, {1,J,3}, {1,2,J}。 给出n, m和ci，你的任务是组成尽量多的套牌。每张牌最多只能用在一副套牌里（可以有牌不使用）。</div>
+<div class="problem-label">Input</div>
+<div>第一行包含两个整数n, m，即牌的种数和joker的个数。第二行包含n个整数ci，即每种牌的张数。</div>
+<div class="problem-label">Output</div>
+<div>输出仅一个整数，即最多组成的套牌数目。</div>
+<div class="problem-label">Sample Input</div>
+<div>3 4
+1 2 3</div>
+<div class="problem-label">Sample Output</div>
+<div>3
+
+样例解释
+输入数据表明：一共有1个1，2个2，3个3，4个joker。最多可以组成三副套牌：{1,J,3}, {J,2,3}, {J,2,3}，joker还剩一个，其余牌全部用完。
+
+数据范围
+50%的数据满足：2 &lt; = n &lt; = 5, 0 &lt; = m &lt; = 10^ 6, 0&lt; = ci &lt; = 200
+100%的数据满足：2 &lt; = n &lt; = 50, 0 &lt; = m, ci &lt; = 500,000,000。</div></div></details><div class="prose"><p>二分答案+判定</p><p>注意一副牌只能有一张joker</p><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;iostream&gt;
 using namespace std;
 int n,m,a[51],ans;

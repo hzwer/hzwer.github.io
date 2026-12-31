@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOI2009植物大战僵尸 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5667.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,36 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>NOI2009植物大战僵尸</h1><div class="muted">2014-12-17 · 题解 · 拓扑排序 · 最小割</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>若a保护b，则a向b连边</p><p>发现保护关系若形成环，则环以及环间接保护都不可攻击</p><p>删去这些点，然后就是最大权闭合子图模型</p><p>若v[x]&lt;0 S-&gt;x 权-v[x]</p><p>否则 x-T 权v[x]</p><p>若a保护b则 a-&gt; b 权inf</p><p>答案是正权和-flow</p><details class="code"><summary>展开代码 · 140 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>NOI2009植物大战僵尸</h1><div class="muted">2014-12-17 · 题解 · 拓扑排序 · 最小割</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1565_1.jpg〕</span></div>
+<div class="problem-label">Input</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1565_2.jpg〕</span></div>
+<div class="problem-label">Output</div>
+<div>仅包含一个整数，表示可以获得的最大能源收入。注意，你也可以选择不进行任何攻击，这样能源收入为0。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 2
+10 0
+20 0
+-10 0
+-5 1 0 0
+100 1 2 1
+100 0
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>25
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+在样例中, 植物P1,1可以攻击位置(0,0), P2, 0可以攻击位置(2,1)。
+一个方案为，首先进攻P1,1, P0,1，此时可以攻击P0,0 。共得到能源收益为(-5)+20+10 = 25。注意, 位置(2,1)被植物P2,0保护，所以无法攻击第2行中的任何植物。
+「大致数据规模」
+约20%的数据满足1 ≤ N, M ≤ 5；
+约40%的数据满足1 ≤ N, M ≤ 10；
+约100%的数据满足1 ≤ N ≤ 20，1 ≤ M ≤ 30，-10000 ≤ Score ≤ 10000 。
+
+</div></div></details><div class="prose"><p>若a保护b，则a向b连边</p><p>发现保护关系若形成环，则环以及环间接保护都不可攻击</p><p>删去这些点，然后就是最大权闭合子图模型</p><p>若v[x]&lt;0 S-&gt;x 权-v[x]</p><p>否则 x-T 权v[x]</p><p>若a保护b则 a-&gt; b 权inf</p><p>答案是正权和-flow</p><details class="code"><summary>展开代码 · 140 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

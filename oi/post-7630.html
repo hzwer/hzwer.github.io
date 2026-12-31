@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」[hdu5492] 小奇的矩阵 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7630.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,35 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」[hdu5492] 小奇的矩阵</h1><div class="muted">2015-10-05 · 题解 · 深度搜索 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>对于30%的数据，把所有的路径深搜出来取最优，复杂度是T*C(2n,n)*n</p><p>这道题乍一看像是dp，但是问题在于因为求的是方差与平均数有关，每一步的代价似乎不能直接得出</p><p>对于另外40%的数据，我们发现路径Ai和SN不超过120，考虑枚举SN，平均值为av=SN/N（N=n+m-1），那我们就能得到每一步的代价，但是要保证求的路径符合Ai和为SN，设计f(s,i,j)表示到（i,j），和为s的最小代价</p><p>f(s,i,j)=min{f(s-a[i][j],i,j-1),f(s-a[i][j],i-1,j)}+(av-a[i][j])^2</p><p>复杂度是T*SN^2*n^2</p><p>事实上，路径Ai和不等于SN也无所谓，因为对于一条路径，只有我们枚举的SN等于路径Ai和时，这条路径的方差才最小</p><p>设我们枚举的SN比真实的Ai和ε，ε是任意实数</p><p>很容易证明∑(Ai-av)^2&lt;∑(Ai-av+ε)^2（全部展开）</p><p>所以直接去掉dp的第一维，复杂度是T*SN*n^2,可以通过100%的数据</p><p>还有另外一种思路，把求方差的式子展开</p><p>得到N*∑(Ai^2)-SN^2，设计f(s,i,j)表示到（i,j），和为s的最小的N*∑(Ai^2)，最后枚举s取f(s,i,j)-s^2的最小值，复杂度也是T*SN*n^2</p><p>深搜</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<h1>「NOIP模拟赛」[hdu5492] 小奇的矩阵</h1><div class="muted">2015-10-05 · 题解 · 深度搜索 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>「题目背景」</p>
+<p>小奇总是在数学课上思考奇怪的问题。</p>
+<p>「问题描述」</p>
+<p>给定一个n*m的矩阵，矩阵中的每个元素aij为正整数。</p>
+<p>接下来规定</p>
+<p>1.合法的路径初始从矩阵左上角出发，每次只能向右或向下走，终点为右下角。</p>
+<p>2.路径经过的n+m-1个格子中的元素为A1,A2…A(n+m-1)，Aavg为Ai的平均数，路径的V值为(n+m-1)*∑(Ai-Aavg) ^2</p>
+<p>(1&lt;=i&lt;=n+m-1)</p>
+<p>求V值最小的合法路径，输出V值即可，有多组测试数据。</p>
+<p>「输入格式」</p>
+<p>第一行包含一个正整数T，表示数据组数。</p>
+<p>对于每组数据：</p>
+<p>第一行包含两个正整数n和m，表示矩阵的行数和列数。
+接下来n行，每行m个正整数aij，描述这个矩阵。</p>
+<p>「输出格式」</p>
+<p>对于每次询问，输出一行一个整数表示要求的结果</p>
+<p>「样例输入」</p>
+<p>1</p>
+<p>2 2</p>
+<p>1 2</p>
+<p>3 4</p>
+<p>「样例输出」</p>
+<p>14</p>
+<p>「数据范围」</p>
+<p>对于30%的数据 n&lt;=10，m&lt;=10</p>
+<p>有另外40%的数据 n&lt;=15 m&lt;=15，矩阵中的元素不大于5</p>
+<p>对于100%的数据 T&lt;=5，n&lt;=30，m&lt;=30，矩阵中的元素不大于30</p>
+<p></p></div></details><div class="prose"><p>对于30%的数据，把所有的路径深搜出来取最优，复杂度是T*C(2n,n)*n</p><p>这道题乍一看像是dp，但是问题在于因为求的是方差与平均数有关，每一步的代价似乎不能直接得出</p><p>对于另外40%的数据，我们发现路径Ai和SN不超过120，考虑枚举SN，平均值为av=SN/N（N=n+m-1），那我们就能得到每一步的代价，但是要保证求的路径符合Ai和为SN，设计f(s,i,j)表示到（i,j），和为s的最小代价</p><p>f(s,i,j)=min{f(s-a[i][j],i,j-1),f(s-a[i][j],i-1,j)}+(av-a[i][j])^2</p><p>复杂度是T*SN^2*n^2</p><p>事实上，路径Ai和不等于SN也无所谓，因为对于一条路径，只有我们枚举的SN等于路径Ai和时，这条路径的方差才最小</p><p>设我们枚举的SN比真实的Ai和ε，ε是任意实数</p><p>很容易证明∑(Ai-av)^2&lt;∑(Ai-av+ε)^2（全部展开）</p><p>所以直接去掉dp的第一维，复杂度是T*SN*n^2,可以通过100%的数据</p><p>还有另外一种思路，把求方差的式子展开</p><p>得到N*∑(Ai^2)-SN^2，设计f(s,i,j)表示到（i,j），和为s的最小的N*∑(Ai^2)，最后枚举s取f(s,i,j)-s^2的最小值，复杂度也是T*SN*n^2</p><p>深搜</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;cstdio&gt;

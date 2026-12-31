@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1066」[SCOI2007] 蜥蜴 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1683.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,49 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1066」[SCOI2007] 蜥蜴</h1><div class="muted">2014-02-22 · 题解 · 最大流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>对于每根石柱，采取一分为二的想法，即把一个点分为两个点（可抽象为石柱底部到顶部），其连线容量限制为石柱高度。</p><p>超级源与所有有蜥蜴的点相连，容量为1。</p><p>超级汇与地图内所有能跳出的点相连，容量为INF。</p><p>对于地图内任意两个石柱，如果间距小于d，就将其中一根石柱的顶部与另一根石柱的底部相连，其连线容量为INF。</p><p>构图完成，剩下就是跑一遍最大流，然后用蜥蜴数量减去最大流就是最终结果。</p><details class="code"><summary>展开代码 · 102 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1066」[SCOI2007] 蜥蜴</h1><div class="muted">2014-02-22 · 题解 · 最大流</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+在一个r行c列的网格地图中有一些高度不同的石柱，一些石柱上站着一些蜥蜴，你的任务是让尽量多的蜥蜴逃到边界外。 每行每列中相邻石柱的距离为1，蜥蜴的跳跃距离是d，即蜥蜴可以跳到平面距离不超过d的任何一个石柱上。石柱都不稳定，每次当蜥蜴跳跃时，所离开的石柱高度减1（如果仍然落在地图内部，则到达的石柱高度不变），如果该石柱原来高度为1，则蜥蜴离开后消失。以后其他蜥蜴不能落脚。任何时刻不能有两只蜥蜴在同一个石柱上。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入第一行为三个整数r，c，d，即地图的规模与最大跳跃距离。以下r行为石竹的初始状态，0表示没有石柱，1~3表示石柱的初始高度。以下r行为蜥蜴位置，“L”表示蜥蜴，“.”表示没有蜥蜴。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出仅一行，包含一个整数，即无法逃离的蜥蜴总数的最小值。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>5 8 2
+00000000
+02000000
+00321100
+02000000
+00000000
+........
+........
+..LLLL..
+........
+........</div>
+<div class="problem-label">Sample Output</div>
+<div>1</div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 
+
+100%的数据满足：1&lt;=r, c&lt;=20, 1&lt;=d&lt;=3
+
+ 
+
+</div></div></details><div class="prose"><p>对于每根石柱，采取一分为二的想法，即把一个点分为两个点（可抽象为石柱底部到顶部），其连线容量限制为石柱高度。</p><p>超级源与所有有蜥蜴的点相连，容量为1。</p><p>超级汇与地图内所有能跳出的点相连，容量为INF。</p><p>对于地图内任意两个石柱，如果间距小于d，就将其中一根石柱的顶部与另一根石柱的底部相连，其连线容量为INF。</p><p>构图完成，剩下就是跑一遍最大流，然后用蜥蜴数量减去最大流就是最终结果。</p><details class="code"><summary>展开代码 · 102 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #define inf 0x7fffffff

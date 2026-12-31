@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1296」[SCOI2009] 粉刷匠 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3099.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,29 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1296」[SCOI2009] 粉刷匠</h1><div class="muted">2014-05-20 · 题解 · 背包动规 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>此题真心让我蛋疼菊紧啊</p><p>首先每一行分开搞个三方的dp</p><p>得出该行前i个涂j次的最优解</p><p>然后对于所有行做一个分组背包即可</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1296」[SCOI2009] 粉刷匠</h1><div class="muted">2014-05-20 · 题解 · 背包动规 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>windy有 N 条木板需要被粉刷。 每条木板被分为 M 个格子。 每个格子要被刷成红色或蓝色。 windy每次粉刷，只能选择一条木板上一段连续的格子，然后涂上一种颜色。 每个格子最多只能被粉刷一次。 如果windy只能粉刷 T 次，他最多能正确粉刷多少格子？ 一个格子如果未被粉刷或者被粉刷错颜色，就算错误粉刷。</div>
+<div class="problem-label">Input</div>
+<div>输入文件paint.in第一行包含三个整数，N M T。 接下来有N行，每行一个长度为M的字符串，'0'表示红色，'1'表示蓝色。</div>
+<div class="problem-label">Output</div>
+<div>输出文件paint.out包含一个整数，最多能正确粉刷的格子数。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 6 3
+111111
+000000
+001100
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>16
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+30%的数据，满足 1 &lt;= N,M &lt;= 10 ； 0 &lt;= T &lt;= 100 。
+100%的数据，满足 1 &lt;= N,M &lt;= 50 ； 0 &lt;= T &lt;= 2500 。
+
+</div></div></details><div class="prose"><p>此题真心让我蛋疼菊紧啊</p><p>首先每一行分开搞个三方的dp</p><p>得出该行前i个涂j次的最优解</p><p>然后对于所有行做一个分组背包即可</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 using namespace std;
 inline int read()

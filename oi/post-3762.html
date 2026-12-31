@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3702」「FJ互测」二叉树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3762.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,40 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3702」「FJ互测」二叉树</h1><div class="muted">2014-07-24 · 题解 · 模拟 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>先打了个暴力2333</p><p>对于一个非叶子节点，是否交换它的儿子对它之后的统计没有影响</p><p>统计每个点左右儿子是否交换，并暴力求出每个节点贡献的逆序对数Sum[i],求∑Sum[i] (30分)</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3702」「FJ互测」二叉树</h1><div class="muted">2014-07-24 · 题解 · 模拟 · 线段树</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description(tree.c/.cpp/.pas)</div>
+现在有一棵二叉树，所有非叶子节点都有两个孩子。在每个叶子节点上有一个权值(有n个叶子节点，满足这些权值为1..n的一个排列)。可以任意交换每个非叶子节点的左右孩子。
+
+要求进行一系列交换，使得最终所有叶子节点的权值按照中序遍历写出来，逆序对个数最少。
+<div class="problem-label">Input Format(tree.in)</div>
+第一行n
+
+下面每行，一个数x
+
+如果x==0，表示这个节点非叶子节点，递归地向下读入其左孩子和右孩子的信息，
+
+如果x!=0，表示这个节点是叶子节点，权值为x。
+<div class="problem-label">Output Format(tree.out)</div>
+一行，最少逆序对个数。
+<div class="problem-label">Sample Input</div>
+3
+
+0
+
+0
+
+3
+
+1
+
+2
+<div class="problem-label">Sample Output</div>
+1
+<div class="problem-label">Hint</div>
+<span>对于30%的数据：2&lt;=n&lt;=5000。</span>
+<span>对于100%的数据：2&lt;=n&lt;=200000。</span>
+<span>由于评测机的系统栈实在呵呵……不想写人工栈而爆栈的神犇可以脑补一下你AC的场景</span>
+<span></span></div></details><div class="prose"><p>先打了个暴力2333</p><p>对于一个非叶子节点，是否交换它的儿子对它之后的统计没有影响</p><p>统计每个点左右儿子是否交换，并暴力求出每个节点贡献的逆序对数Sum[i],求∑Sum[i] (30分)</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 using namespace std;
 inline int read()

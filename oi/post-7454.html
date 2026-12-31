@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3230」相似子串 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7454.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,49 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3230」相似子串</h1><div class="muted">2015-07-09 · 题解 · 后缀数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>求后缀数组，用height数组求出前i个后缀本质不同的子串个数，在这个数组中二分可以得到每次询问的俩个子串在原串中的位置</p><p>然后就是求这俩子串的最长公共前缀/最长公共后缀</p><p>这个预处理一下st表就能O1查询了</p><p>复杂度是nlogn的</p><details class="code"><summary>展开代码 · 96 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<h1>「BZOJ3230」相似子串</h1><div class="muted">2015-07-09 · 题解 · 后缀数组</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：aa.jpg〕</span>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入第1行，包含3个整数N，Q。Q代表询问组数。
+第2行是字符串S。
+接下来Q行，每行两个整数i和j。（1≤i≤j）。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出共Q行，每行一个数表示每组询问的答案。如果不存在第i个子串或第j个子串，则输出-1。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 3
+ababa
+3 5
+5 9
+8 10
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>18
+16
+-1
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+样例解释
+第1组询问：两个子串是“aba”,“ababa”。f = 32 + 32 = 18。
+第2组询问：两个子串是“ababa”,“baba”。f = 02 + 42 = 16。
+第3组询问：不存在第10个子串。输出-1。
+
+数据范围
+N≤100000，Q≤100000，字符串只由小写字母'a'~'z'组成
+
+</div></div></details><div class="prose"><p>求后缀数组，用height数组求出前i个后缀本质不同的子串个数，在这个数组中二分可以得到每次询问的俩个子串在原串中的位置</p><p>然后就是求这俩子串的最长公共前缀/最长公共后缀</p><p>这个预处理一下st表就能O1查询了</p><p>复杂度是nlogn的</p><details class="code"><summary>展开代码 · 96 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;

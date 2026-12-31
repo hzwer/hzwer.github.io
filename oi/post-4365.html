@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」染色问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4365.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,56 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」染色问题</h1><div class="muted">2014-09-12 · 题解 · 模拟</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>线段树不知道有多少，但是有更为简单的做法</p><p>用to[i]表示i结点后第一个未被染色的结点编号，将操作按C排序后从大到小操作，顺便更新to数组</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」染色问题</h1><div class="muted">2014-09-12 · 题解 · 模拟</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">「题目描述」
+
+平面上有n个珠子排成一排， 每个珠子初始颜色为0，你要对他们进行m次染色，每次你选定l和r，然后把[l,r]之间的珠子染成编号c的颜色，每个珠子的最终颜色为它曾经染过的编号最大的颜色，请你写个程序统计每个珠子最终的颜色。
+
+「输入格式」
+
+第一行两个数n，m，表示珠子个数和染色的次数
+
+接下来m行，每行三个数l,r,c如题意所示
+
+「输出格式」
+
+由于数据较大，为了减少输出所用的不必要的时间，请采取以下方法输出：
+
+假如a[i]为第i个珠子的最终颜色
+
+ans := 0;
+
+for i := 1 to n do ans := (ans * 1200007 + a[i]) mod 999911659;
+
+writeln(ans);
+
+注意用int64保存相关变量，防止运算过程中越界
+
+「样例输入」
+
+3 2
+
+1 2 1
+
+2 2 2
+
+「样例输出」
+
+146411103
+
+「数据范围」
+
+30% n,m&lt;=5000
+
+50% n,m &lt;= 10000
+
+80% n,m &lt;= 500000
+
+100% n &lt;= 1000000, m &lt;= 2000000
+
+「时间限制」
+
+2s</div></details><div class="prose"><p>线段树不知道有多少，但是有更为简单的做法</p><p>用to[i]表示i结点后第一个未被染色的结点编号，将操作按C排序后从大到小操作，顺便更新to数组</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

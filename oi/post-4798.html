@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」土豪聪要请客 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4798.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,68 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」土豪聪要请客</h1><div class="muted">2014-10-23 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>首先预处理每个格子向左拓展的最大长度f[i][j]</p><p>然后枚举上下边界l,r。。。然后枚举列x，则min{f[i][x]}(l&lt;=i&lt;=r)与r-l+1构成的长方形可以更新答案</p><p>复杂度n^4</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」土豪聪要请客</h1><div class="muted">2014-10-23 · 题解 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">众所周知，聪哥(ndsf)是个土豪，不过你们不知道的是他的MZ和他的RMB一样滴多……
+
+某天土豪聪又赚了10^10000e的RMB，他比较开心，于是准备请客。他在自己在XX星上的别墅里面大摆酒席，想要邀请尽可能多的MZ来参加他的宴会。他将会同MZ一起坐在一个巨大的长方形桌子上。这个桌子能坐下的人数等于他的边长。聪哥要求他的桌子能够放进他的别墅，并且桌子的边必须与别墅的边界平行。给定别墅的平面图，请你求出聪哥最多可以请多少个MZ。
+
+ 
+
+输入格式
+
+第一行n,m。表示别墅的长宽
+
+下面n行，每行M个字符，表示一个方块是空的(‘ ’)或是被占用了(‘X’)。
+
+聪哥只要他的桌子放在别墅里，并且桌子不能占用任何一个已经占用了的方块。
+
+ 
+
+输出格式
+
+一个数，表示聪哥最多可以请几个Maze。
+
+ 
+
+样例输入1
+
+2 2
+
+..
+
+..
+
+ 
+
+样例输出1
+
+7
+
+ 
+
+样例输入2
+
+4 4
+
+X.XX
+
+X..X
+
+..X.
+
+..XX
+
+ 
+
+样例输出2
+
+9
+
+ 
+
+对于60%的数据，n,m&lt;=100
+
+对于100%的数据，n,m&lt;=400</div></details><div class="prose"><p>首先预处理每个格子向左拓展的最大长度f[i][j]</p><p>然后枚举上下边界l,r。。。然后枚举列x，则min{f[i][x]}(l&lt;=i&lt;=r)与r-l+1构成的长方形可以更新答案</p><p>复杂度n^4</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;

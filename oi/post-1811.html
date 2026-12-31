@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「JoyOI1466」最美妙的矩阵 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1811.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,94 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「JoyOI1466」最美妙的矩阵</h1><div class="muted">2014-03-03 · 题解 · 区间动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>时间复杂度：O(n^6)</p><p>空间复杂度：O(n^2)</p><p>方法一：枚举子矩阵的每一个左上角坐标和右下角坐标，在逐个检查枚举的矩阵是否符合单调特性。预期得分30</p><p>时间复杂度：O(N^3)</p><p>空间复杂度：O(N^3)</p><p>方法二：预处理column[i][j]以及can[i][j][k]数组。</p><p>其中column[i][j]表示坐标为i j的点能向上单调递减的长度。则</p><p>column[i][j]={column[i-1][j]+1(a[i][j]&gt;=a[i-1][j]),column[i][j]=1}</p><p>用can[i][j][k]表示从第i行到第j行中的第k列能否接道第i行到第j行的k-1列中，则关于can[i][j][k]=true的条件为</p><p>(can[i][j-1][k])and(column[j][k]&gt;=j-i+1)and(a[j][k]&gt;=a[j][k-1])and(coulumn[j][k-1]&gt;=j-i+1。</p><p>接下来用f[i][j][k]表示从第i行到第j行中，第k列的最大子矩阵</p><p>F[i][j][k]=f[i][j][k-1]+j-i+1   (can[i][j][k]=true)</p><p>=j-i+1 (can[i][j][k]=false and column[j][k]&gt;=j-i+1)</p><p>=0 （else）</p><p>预期得分100</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「JoyOI1466」最美妙的矩阵</h1><div class="muted">2014-03-03 · 题解 · 区间动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+<div>
+<div class="problem-label">背景 Background</div>
+Candy的生日即将到来，飘飘乎居士希望找到一个最美妙的矩阵送个Candy作为礼物
+
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">描述 Description</div>
+飘飘乎居士从Pink处得知最美妙的矩阵满足三个条件：首先，它的长和宽都必须和矩阵的边界平行（也就是不可以出现斜的矩阵）；第二：子矩阵横竖都要满足单调递增（可以相等，也就是对于每一个最优子矩阵的元素都要满足a[i][j]&gt;=a[i-1][j] and a[i][j]&gt;=a[i][j-1]，其中a[i][j]表示矩阵第i行第j列的数字）；第三：最优矩阵是在满足上述两个条件中面积最大的矩阵。
+
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输入格式 InputFormat</div>
+第一行，两个正整数n，m
+接下来n行，每行m个数字，构成一个n*m的矩阵
+
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输出格式 OutputFormat</div>
+一行，代表最优矩阵的面积
+
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">样例输入 SampleInput [复制数据]</div>
+<pre>3 4
+2 4 4 4
+4 4 4 2
+3 4 2 5</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">样例输出 SampleOutput [复制数据]</div>
+<pre>6</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">数据范围和注释 Hint</div>
+最优子矩阵为
+2 4 4
+4 4 4
+该矩阵满足横竖都单调递增，并且是所有满足条件中面积最大的。其中矩阵长为3宽为2，面积为6，也就是最后的答案。
+对于30%的数据  0&lt;n m&lt;=50
+对于100%的数据 0&lt;n m&lt;=200
+对于所有数据 a[i][j]&lt;=20000000
+
+</div>
+<div>代码</div>
+<div>
+<table>
+<tbody>
+<tr>
+<td>时间及空间复杂度</td>
+<td></td></tr></tbody></table></div></div></div></details><div class="prose"><p>时间复杂度：O(n^6)</p><p>空间复杂度：O(n^2)</p><p>方法一：枚举子矩阵的每一个左上角坐标和右下角坐标，在逐个检查枚举的矩阵是否符合单调特性。预期得分30</p><p>时间复杂度：O(N^3)</p><p>空间复杂度：O(N^3)</p><p>方法二：预处理column[i][j]以及can[i][j][k]数组。</p><p>其中column[i][j]表示坐标为i j的点能向上单调递减的长度。则</p><p>column[i][j]={column[i-1][j]+1(a[i][j]&gt;=a[i-1][j]),column[i][j]=1}</p><p>用can[i][j][k]表示从第i行到第j行中的第k列能否接道第i行到第j行的k-1列中，则关于can[i][j][k]=true的条件为</p><p>(can[i][j-1][k])and(column[j][k]&gt;=j-i+1)and(a[j][k]&gt;=a[j][k-1])and(coulumn[j][k-1]&gt;=j-i+1。</p><p>接下来用f[i][j][k]表示从第i行到第j行中，第k列的最大子矩阵</p><p>F[i][j][k]=f[i][j][k-1]+j-i+1   (can[i][j][k]=true)</p><p>=j-i+1 (can[i][j][k]=false and column[j][k]&gt;=j-i+1)</p><p>=0 （else）</p><p>预期得分100</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 using namespace std;
 int n,m,a[201][201],u[201][201],f[201][201][201],ans;

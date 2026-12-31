@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」chenzeyu97要请客 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4727.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,55 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」chenzeyu97要请客</h1><div class="muted">2014-10-18 · 题解 · 单调栈</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>首先肯定要枚举左右边界L-R吧。。。</p><p>我们知道每一行L-R的最小值，这个可以从L-1-R在O1的时间内转移</p><p>然后考虑在行上统计答案</p><p>问题转换为一个数列，要在On的时间内统计出每个子区间最小值</p><p>对于每个数a[x]，我们只要知道前一个比它小的数a[y]，则a[y+1]到a[x-1]在x之后都不重要了</p><p>可以用一个a[x]和f[x]来替代他们，将a[x]和f[x]放入单调栈</p><p>具体过程是：如果要加入一个点i，只要栈顶最小值比它大，就不停地把栈顶并给i，同时考虑对答案的影响</p><p>类似的，最后处理栈中剩余元素</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」chenzeyu97要请客</h1><div class="muted">2014-10-18 · 题解 · 单调栈</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目背景</div>
+<div>
+
+众所周知，哲♂学家chenzeyu97由于在前面的许多场比赛中都取得了优♂异成绩！所以他在这场赛后要请客！
+
+</div>
+<div class="problem-label">题目描述</div>
+<div>
+
+chenzeyu97的家可以看成是一个n*m的矩阵，每块区域都有独一无二的海拔高度h（h&gt;0）！其最大值为n*m。现在他要选择一个子矩阵摆放一张桌子，在他眼里，这样摆放桌子的美观度为这个子矩阵的最小值，他想知道，如果他要求摆放桌子的美观度为i，那么可以选择多少种子矩阵呢？对于所有可能的i值（1&lt;=i&lt;=n*m），你都应该得出其方案数，这样你就能顶替蒟蒻hzwer获得被请客的资格！
+
+</div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行两个整数n，m
+
+接下来n行，每行m个整数，描述chenzeyu97的家
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+n*m行，每行一个整数，第i行表示美观度i的方案数
+
+</div>
+<div class="problem-label">样例数据 1</div>
+<div>
+
+输入
+<blockquote>2 3
+2 5 1
+6 3 4</blockquote>
+输出
+<blockquote>6
+4
+5
+1
+1
+1</blockquote>
+</div>
+<div class="problem-label">备注</div>
+<div>
+
+30%的数据1&lt;=n,m&lt;=50
+
+100%的数据1&lt;=n,m&lt;=300
+</div></div></details><div class="prose"><p>首先肯定要枚举左右边界L-R吧。。。</p><p>我们知道每一行L-R的最小值，这个可以从L-1-R在O1的时间内转移</p><p>然后考虑在行上统计答案</p><p>问题转换为一个数列，要在On的时间内统计出每个子区间最小值</p><p>对于每个数a[x]，我们只要知道前一个比它小的数a[y]，则a[y+1]到a[x-1]在x之后都不重要了</p><p>可以用一个a[x]和f[x]来替代他们，将a[x]和f[x]放入单调栈</p><p>具体过程是：如果要加入一个点i，只要栈顶最小值比它大，就不停地把栈顶并给i，同时考虑对答案的影响</p><p>类似的，最后处理栈中剩余元素</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ2104」K - th Number · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2715.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,33 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「POJ2104」K - th Number</h1><div class="muted">2014-05-14 · 题解 · treap · 主席树 · 树套树 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>学了点可持久很激动地来YY这题。。结果YY了一个nlogn^2的做法</p><p>离散化搞n棵权值线段树</p><p>如果查询（l,r）这个区间第k大</p><p>二分一个值 l-1棵上小等它的有x个，r棵上小等它的有y个</p><p>使得在y-x=k。。。</p><p>权值线段树上查排名。。。卧槽我到底在想什么</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「POJ2104」K - th Number</h1><div class="muted">2014-05-14 · 题解 · treap · 主席树 · 树套树 · 线段树</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>You are working for Macrohard company in data structures department. After failing your previous task about key insertion you were asked to write a new data structure that would be able to return quickly k-th order statistics in the array segment.
+That is, given an array a[1...n] of different integer numbers, your program must answer a series of questions Q(i, j, k) in the form: "What would be the k-th number in a[i...j] segment, if this segment was sorted?"
+For example, consider the array a = (1, 5, 2, 6, 3, 7, 4). Let the question be Q(2, 5, 3). The segment a[2...5] is (5, 2, 6, 3). If we sort this segment, we get (2, 3, 5, 6), the third number is 5, and therefore the answer to the question is 5.</div>
+<div class="problem-label">Input</div>
+<div>The first line of the input file contains n --- the size of the array, and m --- the number of questions to answer (1 &lt;= n &lt;= 100 000, 1 &lt;= m &lt;= 5 000).
+The second line contains n different integer numbers not exceeding 10<sup>9</sup> by their absolute values --- the array for which the answers should be given.
+The following m lines contain question descriptions, each description consists of three numbers: i, j, and k (1 &lt;= i &lt;= j &lt;= n, 1 &lt;= k &lt;= j - i + 1) and represents the question Q(i, j, k).</div>
+<div class="problem-label">Output</div>
+<div>For each question output the answer to it --- the k-th number in sorted a[i...j] segment.</div>
+<div class="problem-label">Sample Input</div>
+<pre>7 3
+1 5 2 6 3 7 4
+2 5 3
+4 4 1
+1 7 3</pre>
+<div class="problem-label">Sample Output</div>
+<pre>5
+6
+3</pre>
+<div class="problem-label">Hint</div>
+<div>This problem has huge input,so please use c-style input(scanf,printf),or you may got time limit exceed.</div>
+<div class="problem-label">Source</div>
+<div>Northeastern Europe 2004, Northern Subregion</div>
+<div><span>Hint</span></div>
+<div></div></div></details><div class="prose"><p>学了点可持久很激动地来YY这题。。结果YY了一个nlogn^2的做法</p><p>离散化搞n棵权值线段树</p><p>如果查询（l,r）这个区间第k大</p><p>二分一个值 l-1棵上小等它的有x个，r棵上小等它的有y个</p><p>使得在y-x=k。。。</p><p>权值线段树上查排名。。。卧槽我到底在想什么</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 using namespace std;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「CODEVS1913」数字梯形问题  · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1675.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,58 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「CODEVS1913」数字梯形问题 </h1><div class="muted">2014-02-21 · 题解 · 费用流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>将蚯蚓的游戏略加改动</p><p>1、与蚯蚓的游戏规则一完全相同</p><p>2、规则二，由于可以共点，所以就不用拆点了，源点与上层继续保持容量为1，并一将底层与汇点的容量限制改为无穷大即可，其它类似，</p><p>3、规则三，由于边和节点都可以共用，此时没有必要把原网络销毁，直接在上一个规则的前提下修改每一条边的容量即可（注意源点与顶层节点之间的容量还是1，否则就无法满足是m条路径取得的最大值，其他边的容量改成无穷大即可）</p><details class="code"><summary>展开代码 · 115 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「CODEVS1913」数字梯形问题 </h1><div class="muted">2014-02-21 · 题解 · 费用流</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>给定一个由n 行数字组成的数字梯形如下图所示。梯形的第一行有m 个数字。从梯形
+的顶部的m 个数字开始，在每个数字处可以沿左下或右下方向移动，形成一条从梯形的顶
+至底的路径。
+规则1：从梯形的顶至底的m条路径互不相交。
+规则2：从梯形的顶至底的m条路径仅在数字结点处相交。
+规则3：从梯形的顶至底的m条路径允许在数字结点相交或边相交。
+
+对于给定的数字梯形，分别按照规则1，规则2，和规则3 计算出从梯形的顶至底的m
+条路径，使这m条路径经过的数字总和最大。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote> 
+
+第1 行中有2个正整数m和n（m,n&lt;=20），分别
+表示数字梯形的第一行有m个数字，共有n 行。接下来的n 行是数字梯形中各行的数字。
+第1 行有m个数字，第2 行有m+1 个数字，…。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>将按照规则1，规则2，和规则3 计算出的最大数字总和输出</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>每行一个最大总和。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>2 5
+2 3
+3 4 5
+9 10 9 1
+1 1 10 1 1
+1 1 10 12 1 1</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>66
+75
+77</blockquote>
+</div><div>
+</div></div></div></details><div class="prose"><p>将蚯蚓的游戏略加改动</p><p>1、与蚯蚓的游戏规则一完全相同</p><p>2、规则二，由于可以共点，所以就不用拆点了，源点与上层继续保持容量为1，并一将底层与汇点的容量限制改为无穷大即可，其它类似，</p><p>3、规则三，由于边和节点都可以共用，此时没有必要把原网络销毁，直接在上一个规则的前提下修改每一条边的容量即可（注意源点与顶层节点之间的容量还是1，否则就无法满足是m条路径取得的最大值，其他边的容量改成无穷大即可）</p><details class="code"><summary>展开代码 · 115 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #define inf 0x7fffffff

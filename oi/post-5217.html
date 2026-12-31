@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3226」[SDOI2008] 校门外的区间 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5217.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,108 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3226」[SDOI2008] 校门外的区间</h1><div class="muted">2014-11-25 · 题解 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>来自zky：</p><p>每个数之间加入一个数,就像这样</p><p>2 2.5 3 3.5 4</p><p>[2,3) -&gt; [2,2.5]</p><p>(3,4] -&gt; [3.5,4]</p><p>U 区间涂1</p><p>I 两侧区间涂0</p><p>D 区间涂0</p><p>C 两侧涂0,中间取反</p><p>S 区间取反</p><p>线段树搞搞就可以了</p><details class="code"><summary>展开代码 · 122 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3226」[SDOI2008] 校门外的区间</h1><div class="muted">2014-11-25 · 题解 · 线段树</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div></div>
+<div>　　受校门外的树这道经典问题的启发，A君根据基本的离散数学的知识，抽象出5种运算维护集合S(S初始为空)并最终输出S。现在，请你完成这道校门外的树之难度增强版——校门外的区间。</div>
+<div></div>
+<div>　　5种运算如下：</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div>U T</div></td>
+<td>
+<div>S∪T</div></td>
+</tr>
+<tr>
+<td>
+<div>I T</div></td>
+<td>
+<div>S∩T</div></td>
+</tr>
+<tr>
+<td>
+<div>D T</div></td>
+<td>
+<div>S－T</div></td>
+</tr>
+<tr>
+<td>
+<div>C T</div></td>
+<td>
+<div>T－S</div></td>
+</tr>
+<tr>
+<td>
+<div>S T</div></td>
+<td>
+<div>S⊕T</div></td>
+</tr>
+</tbody>
+</table>
+<div></div>
+<div>　　基本集合运算如下：</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div>A∪B</div></td>
+<td>
+<div>{x : xÎA or xÎB}</div></td>
+</tr>
+<tr>
+<td>
+<div>A∩B</div></td>
+<td>
+<div>{x : xÎA and xÎB}</div></td>
+</tr>
+<tr>
+<td>
+<div>A－B</div></td>
+<td>
+<div>{x : xÎA and xÏB}</div></td>
+</tr>
+<tr>
+<td>
+<div>A⊕B</div></td>
+<td>
+<div>(A－B)∪(B－A)</div></td>
+</tr>
+</tbody>
+</table>
+<div></div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>　　输入共M行。</div>
+<div>　　每行的格式为X T，用一个空格隔开，X表示运算的种类，T为一个区间(区间用(a,b), (a,b], [a,b), [a,b]表示)。</div>
+<div></div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div></div>
+<div>　　共一行，即集合S，每个区间后面带一个空格。若S为空则输出"empty set"。</div>
+<div></div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>U [1,5]
+D [3,3]
+S [2,4]
+C (1,5)
+I (2,3]
+
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>(2,3)
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于 100% 的数据，0≤a≤b≤65535，1≤M≤70000
+
+</div></div></details><div class="prose"><p>来自zky：</p><p>每个数之间加入一个数,就像这样</p><p>2 2.5 3 3.5 4</p><p>[2,3) -&gt; [2,2.5]</p><p>(3,4] -&gt; [3.5,4]</p><p>U 区间涂1</p><p>I 两侧区间涂0</p><p>D 区间涂0</p><p>C 两侧涂0,中间取反</p><p>S 区间取反</p><p>线段树搞搞就可以了</p><details class="code"><summary>展开代码 · 122 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

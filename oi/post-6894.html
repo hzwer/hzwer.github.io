@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ4029」[HEOI2015] 定价 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6894.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,43 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ4029」[HEOI2015] 定价</h1><div class="muted">2015-04-28 · 短解 · 贪心</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>每次将最后一位非0数字+1</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+ 在市场上有很多商品的定价类似于 999 元、4999 元、8999 元这样。它们和 1000 元、5000 元和 9000 元并没有什么本质区别，但是在心理学上会让人感觉便宜很多，因此也是商家常用的价格策略。不过在你看来，这种价格十分荒谬。于是你如此计算一个价格 p（p 为正整数）的荒谬程度：
+<div>1、首先将 p 看做一个由数字组成的字符串（不带前导 0）；</div>
+<div>2、然后，如果 p 的最后一个字符是 0，就去掉它。重复这一过程，直到 p 的最后一个字符不是 0；</div>
+<div>3、记 p 的长度为 a，如果此时 p 的最后一位是 5，则荒谬程度为 2 * a - 1；否则为 2 * a。</div>
+<div>例如，850 的荒谬程度为 3，而 880 则为 4，9999 的荒谬程度为 8。</div>
+<div>现在，你要出售一样闲置物品，你能接受的定价在 [L, R] 范围内，你想要给出一个荒谬度最低的价格。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入文件的第一行包含一个正整数 T，表示测试数据的数目。
+<div>每个测试数据占单独的一行，包含两个空格分隔的正整数 L, R，表示定价的区间。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+ 对于每个测试数据，在单独的一行内输出结果。如果荒谬度最低的价格不唯一，输出最小的那个。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3
+998 1002
+998 2002
+4000 6000</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>1000
+1000
+5000</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 对于 100% 的数据，T ≤ 100，1 ≤ L ≤ R ≤ 10^9.
+
+</div></div></details><div class="prose"><p>每次将最后一位非0数字+1</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
 #include&lt;map&gt;
 #include&lt;ctime&gt;
 #include&lt;queue&gt;

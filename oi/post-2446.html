@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2287」[POJ Challenge] 消失之物 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2446.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,54 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2287」[POJ Challenge] 消失之物</h1><div class="muted">2014-04-02 · 题解 · 背包动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>方法:DP,f(i,j）使用前i个物品填满j的空间的方案数：</p><p>F(i,j)=f(i-1,j)+f(i-1,j-w(i)),f(0,0)=1</p><p>c(i,j)表示count(i,j),分三种情况</p><p>1,j&gt;=w(i),c(i,j)=f(n,j)-c(i,j-w(i))即用填满j的总方案数（f(n,j)）减去使用了第i个物品的方案数，其中使用第i个物品填满j的空间的方案数等于使用其余物品填满j-w(i)的空间的方案数（c(i,j-w(i))）。</p><p>3,0&lt;j&lt;w(i),c(i,j)=f(n,j)，此时无论怎么填，都不会用到第i个物品，答案所以等于总方案数。</p><p>4,j=0,c(i,j)=1</p><p>f只要一维也可以</p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2287」[POJ Challenge] 消失之物</h1><div class="muted">2014-04-02 · 题解 · 背包动规</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+ 
+
+ftiasch 有 <em>N</em> 个物品, 体积分别是 <em>W<sub>1</sub></em>, <em>W<sub>2</sub></em>, ..., <em>W<sub>N</sub></em>。 由于她的疏忽, 第 <em>i</em> 个物品丢失了。 “要使用剩下的 <em>N</em> - 1 物品装满容积为 <em>x</em> 的背包，有几种方法呢？” -- 这是经典的问题了。她把答案记为 <em>Count(i, x)</em> ，想要得到所有1 &lt;= i &lt;= N, 1 &lt;= x &lt;= M的 <em>Count(i, x)</em> 表格。
+
+<span class="picture-note">〔旧稿仅存图片引用：g3197_1.png〕</span>
+
+ 
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+ 
+
+第1行：两个整数 <em>N</em> (1 ≤ <em>N</em> ≤ 2 × 10<sup>3</sup>) 和 <em>M</em> (1 ≤ <em>M</em> ≤ 2 × 10<sup>3</sup>)，物品的数量和最大的容积。
+
+第2行： <em>N</em> 个整数 <em>W<sub>1</sub></em>, <em>W<sub>2</sub></em>, ..., <em>W<sub>N</sub></em>, 物品的体积。
+
+ 
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+ 
+
+一个 <em>N</em> × <em>M</em> 的矩阵， <em>Count(i, x)</em>的末位数字。
+
+ 
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>3 2
+1 1 2</div>
+<div class="problem-label">Sample Output</div>
+<div>11
+11
+21</div>
+<div class="problem-label">HINT</div>
+<div>
+
+如果物品3丢失的话，只有一种方法装满容量是2的背包，即选择物品1和物品2。
+
+</div></div></details><div class="prose"><p>方法:DP,f(i,j）使用前i个物品填满j的空间的方案数：</p><p>F(i,j)=f(i-1,j)+f(i-1,j-w(i)),f(0,0)=1</p><p>c(i,j)表示count(i,j),分三种情况</p><p>1,j&gt;=w(i),c(i,j)=f(n,j)-c(i,j-w(i))即用填满j的总方案数（f(n,j)）减去使用了第i个物品的方案数，其中使用第i个物品填满j的空间的方案数等于使用其余物品填满j-w(i)的空间的方案数（c(i,j-w(i))）。</p><p>3,0&lt;j&lt;w(i),c(i,j)=f(n,j)，此时无论怎么填，都不会用到第i个物品，答案所以等于总方案数。</p><p>4,j=0,c(i,j)=1</p><p>f只要一维也可以</p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 using namespace std;
 int n,m,a[2001],f[2001],c[2001][2001];

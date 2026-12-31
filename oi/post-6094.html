@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOI考前欢乐赛」[BZOJ3648] 小奇泛舟 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6094.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,69 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOI考前欢乐赛」[BZOJ3648] 小奇泛舟</h1><div class="muted">2016-06-26 · 题解 · 树状数组 · 点分治</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>点分治练习 by hzwer</p><p>先把环拿掉剩下若干棵树，每棵树统计一下答案</p><p>即先用点分治处理一下每棵树内的路径</p><p>大概有快排和树状数组俩种做法</p><p>还要统计经过环的路径，那么我们沿着顺时针方向扫两圈，其实就是断开成链，复制一倍，记环的大小为C，现在变成一条场2C的链上面长了一些树</p><p>同样也可以用个树状数组，统计到第x棵子树，删去根距离与x超过C的树的信息，对x的每个结点t统计一次答案，即在树状数组中查询&gt;=K-t的路径数，加入x的信息</p><p>对于一棵树的信息全部加上一个值，即随着从x-&gt;x+1，前面的树要多算一个x与x+1的链长，记录个delta，之后的每个值减去delta，查询时加上delta即可</p><p>当然树状数组换成平衡树线段树可以但是毕竟树状数组代码量比较小</p><details class="code"><summary>展开代码 · 162 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOI考前欢乐赛」[BZOJ3648] 小奇泛舟</h1><div class="muted">2016-06-26 · 题解 · 树状数组 · 点分治</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>「题目背景」
+
+微露点滴 沾衿落袖
+
+丽日绰约 轻解莲舟
+
+蒹葭荣茂 燕雀啁啾
+
+白石溪畔 斜阳逐流
+
+——《白石溪》
+
+「问题描述」
+
+小奇喜欢在斜阳下的白石溪上泛舟。白石溪风光奇美，名花异石甚多，小奇在地图上标记了n处景观（标号从1到n），有些景观通过溪流连接，这样的溪流有m段。小奇想知道，有多少种泛舟的路径，经过的景观数大于等于K呢？（小奇不喜欢一次泛舟重复经过一个景观）
+
+「输入格式」
+
+第一行包括3个整数，n，m，K。
+
+接下来m行，每行2个整数u，v表示景观u和景观v之间有溪流连接。（保证输入无重边自环）
+
+「输出格式」
+
+输出一个整数表示答案。
+
+「样例输入」
+
+5 5 2
+
+1 3
+
+2 4
+
+3 5
+
+4 1
+
+5 2
+
+「样例输出」
+
+20
+
+「数据范围」
+
+对于30%的数据n,m&lt;=5000
+
+对于100%的数据n,m&lt;=100000
+
+其中有50%的数据满足m+1=n，具体如下
+
+测试点
+
+前3个小数据 1树 2链 3环+外向树
+
+后7个大数据 4-6树 7-8环 9-10环+外向树
+
+</div>
+</div>
+<div></div></div></details><div class="prose"><p>点分治练习 by hzwer</p><p>先把环拿掉剩下若干棵树，每棵树统计一下答案</p><p>即先用点分治处理一下每棵树内的路径</p><p>大概有快排和树状数组俩种做法</p><p>还要统计经过环的路径，那么我们沿着顺时针方向扫两圈，其实就是断开成链，复制一倍，记环的大小为C，现在变成一条场2C的链上面长了一些树</p><p>同样也可以用个树状数组，统计到第x棵子树，删去根距离与x超过C的树的信息，对x的每个结点t统计一次答案，即在树状数组中查询&gt;=K-t的路径数，加入x的信息</p><p>对于一棵树的信息全部加上一个值，即随着从x-&gt;x+1，前面的树要多算一个x与x+1的链长，记录个delta，之后的每个值减去delta，查询时加上delta即可</p><p>当然树状数组换成平衡树线段树可以但是毕竟树状数组代码量比较小</p><details class="code"><summary>展开代码 · 162 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ2115」C Looooops · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2123.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,33 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「POJ2115」C Looooops</h1><div class="muted">2014-03-21 · 短解 · 扩展欧几里得算法</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>A+nC-B=m2^k</p><p>nC-m2^k=B-A</p><p>然后扩展gcd</p><p>注意b=1&lt;&lt;32要改成1LL&lt;&lt;32似乎</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+<div>A Compiler Mystery: We are given a C-language style for loop of type 
+<pre>for (variable = A; variable != B; variable += C)
+
+  statement;</pre>
+I.e., a loop which starts by setting variable to value A and while variable is not equal to B, repeats statement followed by increasing the variable by C. We want to know how many times does the statement get executed for particular values of A, B and C, assuming that all arithmetics is calculated in a k-bit unsigned integer type (with values 0 &lt;= x &lt; 2<sup>k</sup>) modulo 2<sup>k</sup>.
+
+</div>
+Input
+<div>The input consists of several instances. Each instance is described by a single line with four integers A, B, C, k separated by a single space. The integer k (1 &lt;= k &lt;= 32) is the number of bits of the control variable of the loop and A, B, C (0 &lt;= A, B, C &lt; 2<sup>k</sup>) are the parameters of the loop. 
+
+The input is finished by a line containing four zeros.
+
+</div>
+Output
+<div>The output consists of several lines corresponding to the instances on the input. The i-th line contains either the number of executions of the statement in the i-th instance (a single integer number) or the word FOREVER if the loop does not terminate.</div>
+Sample Input
+<pre>3 3 2 16
+3 7 2 16
+7 3 2 16
+3 4 2 16
+0 0 0 0</pre>
+Sample Output
+<pre>0
+2
+32766
+FOREVER</pre></div></details><div class="prose"><p>A+nC-B=m2^k</p><p>nC-m2^k=B-A</p><p>然后扩展gcd</p><p>注意b=1&lt;&lt;32要改成1LL&lt;&lt;32似乎</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #define ll long long 
 using namespace std;

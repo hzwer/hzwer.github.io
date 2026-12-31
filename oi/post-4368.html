@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2364」城市美化 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4368.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,39 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2364」城市美化</h1><div class="muted">2014-09-13 · 题解 · 单调栈 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>这道题原题数据范围是100w。。。</p><p>用f[i]表示前i个，且最后一段与i-1相同的最小代价</p><p>可以得到一些性质。。</p><p>仅当一个楼房两边都比它高，或者一个楼房处于边界，那么将它向上调整才有可能使代价减小</p><p>如果一个楼房两边都高于它，且最后它向上调整了，则两侧的楼房高度都应与它相同，直到有比它更高的为止</p><p>那么只要维护一个单调递减，每个为止x仅能从x-上一个比x高的楼房y之间转移</p><p>f[x]=min { f[i]+cal（i,x）}</p><p>而cal（i，x）这是个二次函数求极值问题。。。</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2364」城市美化</h1><div class="muted">2014-09-13 · 题解 · 单调栈 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>城市A需要美化市容市貌，现在有n个楼房排成一列，每个楼房的高都在[1,1000]的范围内。市长请了一批工程师来对其中一些楼房进行修建，使楼房高度得到上升（不能让楼房高度下降），对一栋楼房修建，使其高度上升x，需要x<sup>2</sup>的费用。</div>
+<div>当所有修建完成后，我们把相邻两楼高度的绝对值乘以c(0&lt;=c&lt;=1000)，得到的就是城市损失的钱，我们把它同样看作是费用。现在想请你合理安排修建楼房的方案，使得所需费用最小。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行两个数n和c。</div>
+<div>接下来n行，每行一个数，表示每栋楼的高度。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>仅一行一个数，表示最小所需的费用。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 5
+2
+2
+1
+6
+8
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>31
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+数据范围
+对于100%的数据，1&lt;=n&lt;=50000
+
+</div></div></details><div class="prose"><p>这道题原题数据范围是100w。。。</p><p>用f[i]表示前i个，且最后一段与i-1相同的最小代价</p><p>可以得到一些性质。。</p><p>仅当一个楼房两边都比它高，或者一个楼房处于边界，那么将它向上调整才有可能使代价减小</p><p>如果一个楼房两边都高于它，且最后它向上调整了，则两侧的楼房高度都应与它相同，直到有比它更高的为止</p><p>那么只要维护一个单调递减，每个为止x仅能从x-上一个比x高的楼房y之间转移</p><p>f[x]=min { f[i]+cal（i,x）}</p><p>而cal（i，x）这是个二次函数求极值问题。。。</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」小奇挖矿 2 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7629.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,7 +14,7 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」小奇挖矿 2</h1><div class="muted">2015-10-05 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<h1>「NOIP模拟赛」小奇挖矿 2</h1><div class="muted">2015-10-05 · 题解 · 递推与动规</div>
 <aside id="erratum" aria-label="AI 自动勘误" style="margin:20px 0;padding:14px 18px;border-left:3px solid var(--blue);background:var(--paper);font-size:15px">
 <strong style="color:var(--blue)">AI 自动勘误</strong> <small>· 2026-12-31 · <a href="#comment-8469">当年留言</a></small>
 <p style="margin:6px 0">题目允许在任意星球结束。原程序只取最后一个压缩位置的值，可能漏掉更优的中途终点。</p><p style="margin:6px 0"><strong>修改：</strong>把 <code>ans = max(ans, f[now]);</code> 改为 <code>ans = max(ans, f[i]);</code>，并补上 <code>#include &lt;algorithm&gt;</code>，以声明 sort 和 max。</p><details><summary style="padding:4px 0">查看反例</summary>
@@ -28,7 +28,34 @@
 
 修改后
 10</pre></details></aside>
-<div class="prose"><p>对于20%的数据，n=1。只需判断这个星球位置是否能拆分成4和7的和。</p><p>可以简单递推，枚举求得。</p><p>打表的话可以发现，只有1 2 3 5 6 9 10 13 17不能拆。</p><p>对于40%的数据，n很小。可以2^n枚举去哪些星球，然后用上面的方法判定一个星球能否到下一个星球。</p><p>对于60%的数据，m比较小。设x[i]为i号星球的原矿数，f[i]为到i号星球能获得的最大原矿数，则f[i]=max{f[i-4],f[i-7]}+x[i]。</p><p>对于100%的数据，m很大。</p><p>1.将所有矿物排序，f[i]为到第i个矿体能获得的最大原矿数，那么f[i]=max{f[j]}+x[i]，其中，i-j满足能拆分成4和7。</p><p>这样dp需要n^2的复杂度，但是我们发现，相距超过17的一定可达，那么不超过17的范围内暴力，超过17的取个最大值即可，复杂度O(n)</p><p>2.可以把相邻的星球距离超过17的压缩成18，按照60%的做法dp</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>原题：streaming_3 noip模拟赛 4和7</p>
+<p>「题目背景」</p>
+<p>小奇飞船的钻头开启了无限耐久+精准采集模式！这次它要将原矿运到泛光之源的矿石交易市场，以便为飞船升级无限非概率引擎。</p>
+<p>「问题描述」</p>
+<p>现在有m+1个星球，从左到右标号为0到m，小奇最初在0号星球。</p>
+<p>有n处矿体，第i处矿体有ai单位原矿，在第bi个星球上。</p>
+<p>由于飞船使用的是老式的跳跃引擎，每次它只能从第x号星球移动到第x+4号星球或x+7号星球。每到一个星球，小奇会采走该星球上所有的原矿，求小奇能采到的最大原矿数量。</p>
+<p>注意，小奇不必最终到达m号星球。</p>
+<p>「输入格式」</p>
+<p>第一行2个整数n，m。</p>
+<p>接下来n行，每行2个整数ai，bi。</p>
+<p>「输出格式」</p>
+<p>输出一行一个整数，表示要求的结果。</p>
+<p>「样例输入」</p>
+<p>3 13</p>
+<p>100 4</p>
+<p>10 7</p>
+<p>1 11</p>
+<p>「样例输出」</p>
+<p>101</p>
+<p>「样例解释」</p>
+<p>第一次从0到4，第二次从4到11，总共采到101单位原矿。</p>
+<p>「数据范围」</p>
+<p>对于20%的数据 n=1，m&lt;=10^5</p>
+<p>对于40%的数据 n&lt;=15，m&lt;=10^5</p>
+<p>对于60%的数据 m&lt;=10^5</p>
+<p>对于100%的数据 n&lt;=10^5，m&lt;=10^9，1&lt;=ai&lt;=10^4，1&lt;=bi&lt;=m</p>
+<p></p></div></details><div class="prose"><p>对于20%的数据，n=1。只需判断这个星球位置是否能拆分成4和7的和。</p><p>可以简单递推，枚举求得。</p><p>打表的话可以发现，只有1 2 3 5 6 9 10 13 17不能拆。</p><p>对于40%的数据，n很小。可以2^n枚举去哪些星球，然后用上面的方法判定一个星球能否到下一个星球。</p><p>对于60%的数据，m比较小。设x[i]为i号星球的原矿数，f[i]为到i号星球能获得的最大原矿数，则f[i]=max{f[i-4],f[i-7]}+x[i]。</p><p>对于100%的数据，m很大。</p><p>1.将所有矿物排序，f[i]为到第i个矿体能获得的最大原矿数，那么f[i]=max{f[j]}+x[i]，其中，i-j满足能拆分成4和7。</p><p>这样dp需要n^2的复杂度，但是我们发现，相距超过17的一定可达，那么不超过17的范围内暴力，超过17的取个最大值即可，复杂度O(n)</p><p>2.可以把相邻的星球距离超过17的压缩成18，按照60%的做法dp</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;cstdio&gt;

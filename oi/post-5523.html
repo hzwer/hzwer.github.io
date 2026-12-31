@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title> 「BZOJ2427」[HAOI2010] 软件安装 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5523.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,28 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1> 「BZOJ2427」[HAOI2010] 软件安装</h1><div class="muted">2014-12-13 · 题解 · 图的连通 · 树形动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>显然图是一些环和树</p><p>若有环必须选整个环，或者直接舍弃</p><p>将环缩点完之后变成一堆点和森林，建立虚点向所有无入度的点连边</p><p>缩点用闭包传递或者tarjan，剩下的就是个树形dp问题T T</p><p>f(i,j)表示对i及其子树花费j代价产生的最大价值</p><p>转移略</p><details class="code"><summary>展开代码 · 106 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1> 「BZOJ2427」[HAOI2010] 软件安装</h1><div class="muted">2014-12-13 · 题解 · 图的连通 · 树形动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<strong>现在我们的手头有N个软件，对于一个软件i，它要占用W<sub>i</sub>的磁盘空间，它的价值为V<sub>i</sub>。我们希望从中选择一些软件安装到一台磁盘容量为M计算机上，使得这些软件的价值尽可能大（即V<sub>i</sub>的和最大）。</strong>
+
+但是现在有个问题：软件之间存在依赖关系，即软件i只有在安装了软件j（包括软件j的直接或间接依赖）的情况下才能正确工作（软件i依赖软件j)。幸运的是，一个软件最多依赖另外一个软件。如果一个软件不能正常工作，那么它能够发挥的作用为0。
+
+我们现在知道了软件之间的依赖关系：软件i依赖软件D<sub>i</sub>。现在请你设计出一种方案，安装价值尽量大的软件。一个软件只能被安装一次，如果一个软件没有依赖则D<sub>i</sub>=0，这时只要这个软件安装了，它就能正常工作。
+<div class="problem-label">Input</div>
+<strong>第1行：N, M  （0&lt;=N&lt;=100, 0&lt;=M&lt;=500）
+第2行：W<sub>1</sub>, W<sub>2</sub>, ... W<sub>i</sub>, ..., W<sub>n</sub> （0&lt;=W<sub>i</sub>&lt;=M ）
+第3行：V<sub>1</sub>, V<sub>2</sub>, ..., V<sub>i</sub>, ..., V<sub>n</sub>  （0&lt;=Vi&lt;=1000 ）
+第4行：D<sub>1</sub>, D<sub>2</sub>, ..., D<sub>i</sub>, ..., D<sub>n</sub> （0&lt;=D<sub>i</sub>&lt;=N, D<sub>i</sub>≠i ）
+</strong>
+<div class="problem-label">Output</div>
+<strong><strong>一个整数，代表最大价值。</strong></strong>
+<div class="problem-label">Sample Input</div>
+3 10
+5 5 6
+2 3 4
+0 1 1
+<div class="problem-label">Sample Output</div>
+5</div></details><div class="prose"><p>显然图是一些环和树</p><p>若有环必须选整个环，或者直接舍弃</p><p>将环缩点完之后变成一堆点和森林，建立虚点向所有无入度的点连边</p><p>缩点用闭包传递或者tarjan，剩下的就是个树形dp问题T T</p><p>f(i,j)表示对i及其子树花费j代价产生的最大价值</p><p>转移略</p><details class="code"><summary>展开代码 · 106 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

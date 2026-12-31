@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「FJ2015集训」签到题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7465.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,62 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「FJ2015集训」签到题</h1><div class="muted">2015-07-12 · 题解 · 旋转卡壳</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>发现最小的三角形三个顶点在凸多边形上是相邻的，枚举最大三角形的一条边旋转卡壳的时候顺便记录当前能取的最小三角形</p><p>复杂度n^2</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<h1>「FJ2015集训」签到题</h1><div class="muted">2015-07-12 · 题解 · 旋转卡壳</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">「问题描述」
+
+给定一个n个点的严格凸多边形（各个内角&lt;180°），现在要切出两个非退化三角形（三点不共线），要求两个三角形顶点必须是凸多边形的顶点，且三角形不可相交（但是点或边可以重合）。求两个三角形面积之差的最大值。
+
+「输入格式」
+
+第一行，一个整数N。
+
+第二到N+1行，每行两个整数xi,yi，表示多边形的一个点，保证顶点按顺时针或逆时针顺序给出。
+
+「输出格式」
+
+输出答案，精确到小数点后1位。
+
+「样例输入1」
+
+4
+
+0 0
+
+0 1
+
+1 2
+
+1 0
+
+「样例输出1」
+
+0.5
+
+「样例输入2」
+
+5
+
+0 0
+
+-1 6
+
+0 7
+
+2 8
+
+7 7
+
+「样例输出2」
+
+24.0
+
+「数据规模与约定」
+
+对于15%的数据，N&lt;=10
+
+对于45%的数据，N&lt;=307
+
+对于100%的数据，4&lt;=N&lt;=5000， 0&lt;=|xi|,|yi|&lt;=10^8</div></details><div class="prose"><p>发现最小的三角形三个顶点在凸多边形上是相邻的，枚举最大三角形的一条边旋转卡壳的时候顺便记录当前能取的最小三角形</p><p>复杂度n^2</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;cstdio&gt;

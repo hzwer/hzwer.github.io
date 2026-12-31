@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1878」[SDOI2009] HH的项链 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3007.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,7 +14,7 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1878」[SDOI2009] HH的项链</h1><div class="muted">2014-05-13 · 题解 · 树状数组 · 离线处理</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<h1>「BZOJ1878」[SDOI2009] HH的项链</h1><div class="muted">2014-05-13 · 题解 · 树状数组 · 离线处理</div>
 <aside id="erratum" aria-label="AI 自动勘误" style="margin:20px 0;padding:14px 18px;border-left:3px solid var(--blue);background:var(--paper);font-size:15px">
 <strong style="color:var(--blue)">AI 自动勘误</strong> <small>· 2026-12-31 · <a href="#comment-7896">当年留言</a></small>
 <p style="margin:6px 0">贝壳编号允许为 0。初始化树状数组时从 1 枚举，漏掉了编号 0 的第一次出现。</p><p style="margin:6px 0"><strong>修改：</strong>改为 <code>for (int i = 0; i &lt;= mx; ++i) if (p[i]) update(p[i], 1);</code>。用较新标准编译时，把 next 数组改名为 nextPos，结构体 data 改名为 Query，避开标准库同名符号。</p><details><summary style="padding:4px 0">查看反例</summary>
@@ -29,7 +29,32 @@
 
 修改后
 1</pre></details></aside>
-<div class="prose"><p>这题首先在线是没法做的，所以我们可以考虑离线算法</p><p>首先记录下每种颜色的下一种颜色所在的位置</p><p>将所有询问按照左端点进行排序</p><p>将所有颜色的第一个点x a[x]++</p><p>然后从左往右扫</p><p>扫到一个点x将a[next[x]]++</p><p>碰到一个询问l,r输出sum[r]-sum[l-1]</p><p>其中sum是a数组的前缀和</p><p>求前缀和可以用树状数组</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>HH有一串由各种漂亮的贝壳组成的项链。HH相信不同的贝壳会带来好运，所以每次散步 完后，他都会随意取出一段贝壳，思考它们所表达的含义。HH不断地收集新的贝壳，因此， 他的项链变得越来越长。有一天，他突然提出了一个问题：某一段贝壳中，包含了多少种不同 的贝壳？这个问题很难回答。。。因为项链实在是太长了。于是，他只好求助睿智的你，来解 决这个问题。</div>
+<div class="problem-label">Input</div>
+<div>第一行：一个整数N，表示项链的长度。 第二行：N个整数，表示依次表示项链中贝壳的编号（编号为0到1000000之间的整数）。 第三行：一个整数M，表示HH询问的个数。 接下来M行：每行两个整数，L和R（1 ≤ L ≤ R ≤ N），表示询问的区间。</div>
+<div class="problem-label">Output</div>
+<div>M行，每行一个整数，依次表示询问对应的答案。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6
+1 2 3 4 3 5
+3
+1 2
+3 5
+2 6
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+2
+4
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+对于20%的数据，N ≤ 100，M ≤ 1000；
+对于40%的数据，N ≤ 3000，M ≤ 200000；
+对于100%的数据，N ≤ 50000，M ≤ 200000。
+
+</div></div></details><div class="prose"><p>这题首先在线是没法做的，所以我们可以考虑离线算法</p><p>首先记录下每种颜色的下一种颜色所在的位置</p><p>将所有询问按照左端点进行排序</p><p>将所有颜色的第一个点x a[x]++</p><p>然后从左往右扫</p><p>扫到一个点x将a[next[x]]++</p><p>碰到一个询问l,r输出sum[r]-sum[l-1]</p><p>其中sum是a数组的前缀和</p><p>求前缀和可以用树状数组</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #include&lt;cstring&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1232」[Usaco2008Nov] 安慰奶牛cheer · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2493.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,47 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1232」[Usaco2008Nov] 安慰奶牛cheer</h1><div class="muted">2014-04-05 · 题解 · kruskal</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>对于每条边，我们花费的时间是二倍的边权值加上两个端点的权值。</p><p>然后用这个花费作为边权，求最小生成树。</p><p>然后要选择权值最小的点作为根</p><p>将答案加上它就行了</p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1232」[Usaco2008Nov] 安慰奶牛cheer</h1><div class="muted">2014-04-05 · 题解 · kruskal</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Farmer John变得非常懒, 他不想再继续维护供奶牛之间供通行的道路. 道路被用来连接N (5 &lt;= N &lt;= 10,000)个牧场, 牧场被连续地编号为1..N. 每一个牧场都是一个奶牛的家. FJ计划除去P(N-1 &lt;= P &lt;= 100,000)条道路中尽可能多的道路, 但是还要保持牧场之间的连通性. 你首先要决定那些道路是需要保留的N-1条道路. 第j条双向道路连接了牧场S_j和E_j (1 &lt;= S_j &lt;= N; 1 &lt;= E_j &lt;= N; S_j != E_j), 而且走完它需要L_j (0 &lt;= L_j &lt;= 1,000)的时间. 没有两个牧场是被一条以上的道路所连接. 奶牛们非常伤心, 因为她们的交通系统被削减了. 你需要到每一个奶牛的住处去安慰她们. 每次你到达第i个牧场的时候(即使你已经到过), 你必须花去C_i (1 &lt;= C_i &lt;= 1,000)的时间和奶牛交谈. 你每个晚上都会在同一个牧场(这是供你选择的)过夜, 直到奶牛们都从悲伤中缓过神来. 在早上起来和晚上回去睡觉的时候, 你都需要和在你睡觉的牧场的奶牛交谈一次. 这样你才能完成你的交谈任务. 假设Farmer John采纳了你的建议, 请计算出使所有奶牛都被安慰的最少时间. 对于你前10次的提交, 你的程序会在一部分正式的测试数据上运行, 并且返回运行的结果.
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* 第 1 行: 用空格隔开的两个整数N和P * 第 2..N+1 行: 第i+1行包含了一个整数: C_i * 第 N+2..N+P+1 行: 第 N+j+1 行包含用空格隔开的三个整数: S_j, E_j 和 L_j
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+第 1 行: 一个整数, 所需要的总时间(包含和在你所在的牧场的奶牛的两次谈话时间).
+
+ 
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>5 7
+10
+10
+20
+6
+30
+1 2 5
+2 3 5
+2 4 12
+3 4 17
+2 5 15
+3 5 6
+4 5 12</div>
+<div class="problem-label">Sample Output</div>
+<div>176</div>
+<div class="problem-label">HINT</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：22(14).jpg〕</span>
+</div></div></details><div class="prose"><p>对于每条边，我们花费的时间是二倍的边权值加上两个端点的权值。</p><p>然后用这个花费作为边权，求最小生成树。</p><p>然后要选择权值最小的点作为根</p><p>将答案加上它就行了</p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;algorithm&gt;
 #include&lt;cstdio&gt; 
 #define inf 0x7fffffff

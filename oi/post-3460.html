@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ1741」Tree · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3460.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,27 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「POJ1741」Tree</h1><div class="muted">2014-06-15 · 题解 · 点分治</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>复习了一下点分治，准确的说上次学的时候根本没有学会T T</p><p>发现确实比链分治简单不少</p><p>所谓点分治 对于一条树路径 只有经过或不经过一个点的情况</p><p>对于不经过的情况 把一棵树按这个点拆成好几棵分治就行了</p><p>考虑经过这个点的情况</p><p>对于这题 可以对这个点延伸出的几棵子树各做一次dfs</p><p>记录子树中出现的距离值</p><p>对于一棵树的距离值数组</p><p>把它排序求一次ans1</p><p>再对每棵子树分别求一个自己对自己的ans2</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><mn>1</mn><mo>&#x02212;</mo><mo>&#x02211;</mo><mi>a</mi><mi>n</mi><mi>s</mi><mn>2</mn></mrow></math>即为最后的ans</p><p>也可以用平衡树来维护信息</p><p>考虑经过根的路径，依次处理其子树，维护平衡树，对于第S棵子树其每个结点x，在平衡树中查询出发点为根，终点在S-1子树中，小于K-dis[x]+1的路径数量num，ans+=num</p><p>再用S更新平衡树</p><p>1.点分治+排序</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「POJ1741」Tree</h1><div class="muted">2014-06-15 · 题解 · 点分治</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>Give a tree with n vertices,each edge has a length(positive integer less than 1001).
+Define dist(u,v)=The min distance between node u and v.
+Give an integer k,for every pair (u,v) of vertices is called valid if and only if dist(u,v) not exceed k.
+Write a program that will count how many pairs which are valid for a given tree.</div>
+<div class="problem-label">Input</div>
+<div>The input contains several test cases. The first line of each test case contains two integers n, k. (n&lt;=10000) The following n-1 lines each contains three integers u,v,l, which means there is an edge between node u and v of length l.
+The last test case is followed by two zeros.</div>
+<div class="problem-label">Output</div>
+<div>For each test case output the answer on a single line.</div>
+<div class="problem-label">Sample Input</div>
+<pre>5 4
+1 2 3
+1 3 1
+1 4 2
+3 5 1
+0 0
+</pre>
+<div class="problem-label">Sample Output</div>
+<pre>8</pre></div></details><div class="prose"><p>复习了一下点分治，准确的说上次学的时候根本没有学会T T</p><p>发现确实比链分治简单不少</p><p>所谓点分治 对于一条树路径 只有经过或不经过一个点的情况</p><p>对于不经过的情况 把一棵树按这个点拆成好几棵分治就行了</p><p>考虑经过这个点的情况</p><p>对于这题 可以对这个点延伸出的几棵子树各做一次dfs</p><p>记录子树中出现的距离值</p><p>对于一棵树的距离值数组</p><p>把它排序求一次ans1</p><p>再对每棵子树分别求一个自己对自己的ans2</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><mn>1</mn><mo>&#x02212;</mo><mo>&#x02211;</mo><mi>a</mi><mi>n</mi><mi>s</mi><mn>2</mn></mrow></math>即为最后的ans</p><p>也可以用平衡树来维护信息</p><p>考虑经过根的路径，依次处理其子树，维护平衡树，对于第S棵子树其每个结点x，在平衡树中查询出发点为根，终点在S-1子树中，小于K-dis[x]+1的路径数量num，ans+=num</p><p>再用S更新平衡树</p><p>1.点分治+排序</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;algorithm&gt;

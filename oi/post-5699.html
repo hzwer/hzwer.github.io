@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3166」[HEOI2013] Alo · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5699.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,45 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3166」[HEOI2013] Alo</h1><div class="muted">2014-12-18 · 题解 · 可持久化字典树 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>按照权值的倒序，set维护位置，依次插入，则x的可行区间为[x前驱的前驱+1,x后继的后继-1]（两半合起来）</p><p>用可持久化trie支持查询区间xor最大值</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3166」[HEOI2013] Alo</h1><div class="muted">2014-12-18 · 题解 · 可持久化字典树 · 贪心</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Welcome to ALO ( Arithmetic and Logistic Online)。这是一个VR MMORPG ，
+如名字所见，到处充满了数学的谜题。
+现在你拥有n颗宝石，每颗宝石有一个能量密度，记为ai，这些宝石的能量
+密度两两不同。现在你可以选取连续的一些宝石（必须多于一个）进行融合，设为  ai, ai+1, …, a j，则融合而成的宝石的能量密度为这些宝石中能量密度的次大值
+与其他任意一颗宝石的能量密度按位异或的值，即，设该段宝石能量密度次大值
+为k，则生成的宝石的能量密度为max{k xor ap | ap ≠ k , i ≤ p ≤ j}。
+现在你需要知道你怎么选取需要融合的宝石，才能使生成的宝石能量密度最大。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span>第一行，一个整数 n，表示宝石个数。
+第二行， n个整数，分别表示a1至an，表示每颗宝石的能量密度，保证对于i ≠ j有 ai ≠ aj。
+</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span>输出一行一个整数，表示最大能生成的宝石能量密度。
+</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5
+9 2 1 4 7
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>14
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+「样例解释」
+选择区间[1,5]，最大值为 7 xor 9。
+对于 100%的数据有 1 ≤ n ≤ 50000, 0 ≤ ai ≤ 10^9
+
+</div></div></details><div class="prose"><p>按照权值的倒序，set维护位置，依次插入，则x的可行区间为[x前驱的前驱+1,x后继的后继-1]（两半合起来）</p><p>用可持久化trie支持查询区间xor最大值</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

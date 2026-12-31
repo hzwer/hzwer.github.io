@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOIP2013火柴排队 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3266.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,94 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>NOIP2013火柴排队</h1><div class="muted">2014-05-30 · 短解 · 树状数组</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>逆序对，裸题。。。表示无语。。。似乎去年的题还有华容道没有搞。。。</p><p>随便写了个树状数组证明当年的2B</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">描述</div>
+<div>
+
+涵涵有两盒火柴，每盒装有 n 根火柴，每根火柴都有一个高度。现在将每盒中的火柴各自排成一列，同一列火柴的高度互不相同，两列火柴之间的距离定义为：<span><span><span><span><span><span><span><span><span><span>∑</span></span> </span><span><span><span><span><span><span>i</span><span>=</span><span>1</span></span></span></span></span> </span><span><span><span>n</span></span> </span></span></span><span><span>(</span></span><span><span><span><span><span>a</span></span> </span><span><span><span>i</span></span> </span></span></span><span><span>−</span></span><span><span><span><span><span>b</span></span> </span><span><span><span>i</span></span> </span></span></span><span><span><span><span><span>)</span></span> </span><span><span><span>2</span></span> </span></span></span></span> </span></span></span></span> <span>，其中 </span><span><span><span><span><span><span><span><span><span><span>a</span></span> </span><span><span><span>i</span></span> </span></span></span></span> </span></span></span></span> <span> 表示第一列火柴中第 i 个火柴的高度，</span><span><span><span><span><span><span><span><span><span><span>b</span></span> </span><span><span><span>i</span></span> </span></span></span></span> </span></span></span></span> <span> 表示第二列火柴中第 i 个火柴的高度。 </span>
+
+每列火柴中相邻两根火柴的位置都可以交换，请你通过交换使得两列火柴之间的距离最小。请问得到这个最小的距离，最少需要交换多少次？<strong>如果这个数字太大，请输出这个最小交换次数对 99,999,997 取模的结果。</strong>
+</div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+<div>
+
+共三行，第一行包含一个整数 n，表示每盒中火柴的数目。
+
+第二行有 n 个整数，每两个整数之间用一个空格隔开，表示第一列火柴的高度。
+
+第三行有 n 个整数，每两个整数之间用一个空格隔开，表示第二列火柴的高度。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+输出共一行，包含一个整数，表示<strong>最少交换次数对 99,999,997 取模的结果</strong>。
+
+</div>
+</div>
+</div>
+<div>
+<div class="problem-label">样例1</div>
+<div>
+<div class="problem-label">样例输入1<span>[复制]</span></div>
+<div></div>
+<blockquote>
+<pre>4
+2 3 1 4
+3 2 1 4
+</pre>
+</blockquote>
+<div class="problem-label">样例输出1<span>[复制]</span></div>
+<div></div>
+<blockquote>
+<pre>1
+</pre>
+</blockquote>
+</div>
+</div>
+<div>
+<div class="problem-label">样例2</div>
+<div>
+<div class="problem-label">样例输入2<span>[复制]</span></div>
+<div></div>
+<blockquote>
+<pre>4
+1 3 4 2
+1 7 2 4</pre>
+</blockquote>
+<div class="problem-label">样例输出2<span>[复制]</span></div>
+<div></div>
+<blockquote>
+<pre>2</pre>
+</blockquote>
+</div>
+</div>
+<div>
+<div class="problem-label">限制</div>
+<div>
+
+每个测试点1s。
+
+</div>
+</div>
+<div>
+<div class="problem-label">提示</div>
+<div>
+<div class="problem-label">样例1说明</div>
+最小距离是 0，最少需要交换 1 次，比如：交换第 1 列的前 2 根火柴或者交换第 2 列的前 2 根火柴。
+<div class="problem-label">样例2说明</div>
+最小距离是 10，最少需要交换 2 次，比如：交换第 1 列的中间 2 根火柴的位置，再交换第 2 列中后 2 根火柴的位置。
+<div class="problem-label">数据范围</div>
+对于 10%的数据， 1 ≤ n ≤ 10；
+对于 30%的数据，1 ≤ n ≤ 100；
+对于 60%的数据，1 ≤ n ≤ 1,000；
+对于 100%的数据，1 ≤ n ≤ 100,000，0 ≤火柴高度≤ 2^31 − 1。
+
+</div>
+</div>
+<div>
+</div></div></details><div class="prose"><p>逆序对，裸题。。。表示无语。。。似乎去年的题还有华容道没有搞。。。</p><p>随便写了个树状数组证明当年的2B</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #include&lt;cstring&gt;

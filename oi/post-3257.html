@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2388」旅行规划 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3257.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,50 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2388」旅行规划</h1><div class="muted">2014-05-29 · 题解 · 二分法 · 分块</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>桌神：论n*sqrtn*logn大法。</p><p>此题可以分块。。。</p><p>对于一块内维护一个凸壳</p><p>查询每一块内可以二分</p><p>修改头尾暴力重构，如果将一整块加上一个值，那么最优的点是不会变的，因为相当于将每两点间的斜率加上一个定值</p><p>然后就是分块写起来比较烦，不过我有善良的学长。。。</p><details class="code"><summary>展开代码 · 143 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2388」旅行规划</h1><div class="muted">2014-05-29 · 题解 · 二分法 · 分块</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>OIVillage是一个风景秀美的乡村，为了更好的利用当地的旅游资源，吸引游客，推动经济发展，xkszltl决定修建了一条铁路将当地n个最著名的经典连接起来，让游客可以通过火车从铁路起点（1号景点）出发，依次游览每个景区。为了更好的评价这条铁路，xkszltl为每一个景区都哦赋予了一个美观度，而一条旅行路径的价值就是它所经过的景区的美观度之和。不过，随着天气与季节的变化，某些景点的美观度也会发生变化。</div>
+<div>xkszltl希望为每位旅客提供最佳的旅行指导，但是由于游客的时间有限，不一定能游览全部景区，然而他们也不希望旅途过于短暂，所以每个游客都希望能在某一个区间内的车站结束旅程，而xkszltl的任务就是为他们选择一个终点使得旅行线路的价值最大。可是当地的景点与前来观光的旅客实在是太多了，xkszltl无法及时完成任务，于是找到了准备虐杀NOI2011的你，希望你能帮助他完成这个艰巨的任务。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行给出一个整数n，接下来一行给出n的景区的初始美观度。</div>
+<div>第三行给出一个整数m，接下来m行每行为一条指令：</div>
+<div>1.         0 x y k：表示将x到y这段铁路边上的景区的美观度加上k；</div>
+<div>2.         1 x y：表示有一名旅客想要在x到y这段（含x与y）中的某一站下车，你需要告诉他最大的旅行价值。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>对于每个询问，输出一个整数表示最大的旅行价值。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5
+1 8 -8 3 -7
+3
+1 1 5
+0 1 3 6
+1 2 4
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>9
+22</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+Data Limit:
+
+对于20%的数据，n，m≤3000；
+
+对于40%的数据，n，m≤30000；
+
+对于50%的数据，n，m≤50000；
+
+另外20%的数据，n，m≤100000，修改操作≤20；
+
+对于100%的数据，n，m≤100000。
+
+</div></div></details><div class="prose"><p>桌神：论n*sqrtn*logn大法。</p><p>此题可以分块。。。</p><p>对于一块内维护一个凸壳</p><p>查询每一块内可以二分</p><p>修改头尾暴力重构，如果将一整块加上一个值，那么最优的点是不会变的，因为相当于将每两点间的斜率加上一个定值</p><p>然后就是分块写起来比较烦，不过我有善良的学长。。。</p><details class="code"><summary>展开代码 · 143 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;cstring&gt;

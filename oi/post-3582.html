@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2724」[Violet 6] 蒲公英 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3582.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,44 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2724」[Violet 6] 蒲公英</h1><div class="muted">2014-07-06 · 题解 · 分块</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>在线区间众数的分块做法比较多，这里提供一个思路：</p><p>首先离散化一下比较方便。</p><p>最初可能会有一个想法，是不是众数只可能是完整的块的众数，或者不完整的块出现的数呢？显然很容易得出反例。</p><p>应该是完整的所有块的众数，和不完整块中出现的数。</p><p>所以我们可以预处理f(i,j)表示第 i 块到第 j 块的众数（枚举 i 开个桶扫一遍）。</p><p>那么只要能快速得出一个数在某个区间内出现次数即可，每次只要比较至多2√n+1个元素的出现次数，这题就解决了。</p><p>由于没有修改，只要离散化以后，给每个数 x 开个vector，按顺序存下 x 出现的位置，每次询问 x 时把区间的左右端点放进对应 vector 二分一下即可。</p><p>根据均值不等式，可以算出分块大小大概是√(n/logn)</p><details class="code"><summary>展开代码 · 93 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<h1>「BZOJ2724」[Violet 6] 蒲公英</h1><div class="muted">2014-07-06 · 题解 · 分块</div>
+<details class="statement"><summary>题面（部分原图缺失）</summary><div class="problem-body"><div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">Description</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：T2des(6).gif〕</span>
+
+ 
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：T2input(6).gif〕</span>
+
+修正一下
+
+<span>l = (l_0 + x - 1) mod n + 1, r = (r_0 + x - 1) mod n + 1</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：T2output(5).gif〕</span>
+</div>
+<div class="problem-label">HINT</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：T2hint(5).gif〕</span>
+
+修正下：
+
+n &lt;= 40000, m &lt;= 50000
+
+</div>
+</div></div></div></div></div></div></div></div></div></details><div class="prose"><p>在线区间众数的分块做法比较多，这里提供一个思路：</p><p>首先离散化一下比较方便。</p><p>最初可能会有一个想法，是不是众数只可能是完整的块的众数，或者不完整的块出现的数呢？显然很容易得出反例。</p><p>应该是完整的所有块的众数，和不完整块中出现的数。</p><p>所以我们可以预处理f(i,j)表示第 i 块到第 j 块的众数（枚举 i 开个桶扫一遍）。</p><p>那么只要能快速得出一个数在某个区间内出现次数即可，每次只要比较至多2√n+1个元素的出现次数，这题就解决了。</p><p>由于没有修改，只要离散化以后，给每个数 x 开个vector，按顺序存下 x 出现的位置，每次询问 x 时把区间的左右端点放进对应 vector 二分一下即可。</p><p>根据均值不等式，可以算出分块大小大概是√(n/logn)</p><details class="code"><summary>展开代码 · 93 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;stack&gt;

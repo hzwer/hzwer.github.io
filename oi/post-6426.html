@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2796」[POI2012] Fibonacci Representation · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6426.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,38 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2796」[POI2012] Fibonacci Representation</h1><div class="muted">2015-03-12 · 题解 · STL · 记忆化搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>因为F[k]*2=F[k+1]+F[k-2]，即存在最优解满足同一个FIB数出现次数不超过1</p><p>令l表示小等于n且最大的斐波那契数，r为其后一项，可以暴力或者二分求</p><p>dp(n) = min{ dp(n-l) , dp(r-n) } + 1</p><p>使用记忆化搜索</p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+<h1>「BZOJ2796」[POI2012] Fibonacci Representation</h1><div class="muted">2015-03-12 · 题解 · STL · 记忆化搜索</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Fib数列0,1,1,2,3,5,8,13,21。
+
+给出一个数字，用FIB数列各项加加减减来得到。例如
+
+10=5+5
+
+19=21-2
+
+17=13+5-1
+
+1070=987+89-5-1
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>In the first line of the standard input a single positive integer is given （1 &lt;=P&lt;=10） that denotes the number of queries. The following lines hold a single positive integer K each 1&lt;=K&lt;=10^17.</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>For each query your program should print on the standard output the minimum number of Fibonacci numbers needed to represent the number k as their sum or difference.</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>1
+1070
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>4</span></div>
+<div></div></div></details><div class="prose"><p>因为F[k]*2=F[k+1]+F[k-2]，即存在最优解满足同一个FIB数出现次数不超过1</p><p>令l表示小等于n且最大的斐波那契数，r为其后一项，可以暴力或者二分求</p><p>dp(n) = min{ dp(n-l) , dp(r-n) } + 1</p><p>使用记忆化搜索</p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
 #include&lt;map&gt;
 #include&lt;iostream&gt;
 #include&lt;cstdio&gt;

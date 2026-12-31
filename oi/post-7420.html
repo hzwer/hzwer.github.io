@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3729」Gty的游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7420.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,48 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3729」Gty的游戏</h1><div class="muted">2015-07-05 · 题解 · STL · splay</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>QAQ题意搞半天理解错了，1为根节点，每次选一个结点将该节点上不超过m的石子上移</p><p>每次最多取m个，只要把每个结点石子数mod(m+1)，这很显然</p><p>还要知道一个阶梯博弈，类似于poj1704</p><p>考虑偶数层的结点，如果对手把某个结点的石子上移，你也可以再把它们上移，所以偶数层结点无视就好</p><p>奇数层就看成都在第一层，那么就是把奇数层的石子个数全部xor起来</p><p>插入新结点，查询子树信息，修改结点信息</p><p>强制在线的话，这几个操作只要用splay维护一下dfs序即可</p><p>编号用个map映射一下</p><details class="code"><summary>展开代码 · 144 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<h1>「BZOJ3729」Gty的游戏</h1><div class="muted">2015-07-05 · 题解 · STL · splay</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+某一天gty在与他的妹子玩游戏。
+妹子提出一个游戏，给定一棵有根树，每个节点有一些石子，每次可以将不多于L的石子移动到父节点，询问
+将某个节点的子树中的石子移动到这个节点先手是否有必胜策略。
+gty很快计算出了策略。
+但gty的妹子十分机智，她决定修改某个节点的石子或加入某个新节点。
+gty不忍心打击妹子，所以他将这个问题交给了你。
+另外由于gty十分绅士，所以他将先手让给了妹子。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行两个数字，n和L,n&lt;=5*10^4,L&lt;=10^9
+第二行n个数字，表示每个节点初始石子数。
+接下来n-1行，每行两个整数u和v，表示有一条从u到v的边。
+接下来一行一个数m，表示m组操作。
+接下来m行，每行第一个数字表示操作类型
+若为1，后跟一个数字v，表示询问在v的子树中做游戏先手是否必胜。
+若为2，后跟两个数字x，y表示将节点x的石子数修改为y。
+若为3，后跟三个数字u,v,x，表示为u节点添加一个儿子v，初始石子数为x。
+在任意时刻，节点数不超过5*10^4。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于每个询问，若先手必胜，输出"MeiZ",否则输出"GTY"。
+另，数据进行了强制在线处理，对于m组操作，除了类型名以外，都需要异或之前回答为"MeiZ"的个数。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>2 1000
+0 0
+1 2
+1
+1 1</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>GTY</span></div></div></details><div class="prose"><p>QAQ题意搞半天理解错了，1为根节点，每次选一个结点将该节点上不超过m的石子上移</p><p>每次最多取m个，只要把每个结点石子数mod(m+1)，这很显然</p><p>还要知道一个阶梯博弈，类似于poj1704</p><p>考虑偶数层的结点，如果对手把某个结点的石子上移，你也可以再把它们上移，所以偶数层结点无视就好</p><p>奇数层就看成都在第一层，那么就是把奇数层的石子个数全部xor起来</p><p>插入新结点，查询子树信息，修改结点信息</p><p>强制在线的话，这几个操作只要用splay维护一下dfs序即可</p><p>编号用个map映射一下</p><details class="code"><summary>展开代码 · 144 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;cmath&gt;
 #include&lt;queue&gt;
 #include&lt;cstdio&gt;

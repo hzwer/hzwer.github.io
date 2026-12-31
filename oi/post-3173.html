@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1629」[Usaco2007 Demo] Cow Acrobats · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3173.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,28 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1629」[Usaco2007 Demo] Cow Acrobats</h1><div class="muted">2014-05-23 · 题解 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>考虑交换任意俩个的位置</p><p>比如</p><p>a &gt;&gt; b</p><p>b     a</p><p>和其他的牛没关系</p><p>并且我们发现 重b-力a &lt; 重a-力b 会使得排列更优</p><p>所以可以对所有牛排序</p><p>规则根据上面这个不等式</p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「BZOJ1629」[Usaco2007 Demo] Cow Acrobats</h1><div class="muted">2014-05-23 · 题解 · 贪心</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>Farmer John's N (1 &lt;= N &lt;= 50,000) cows (numbered 1..N) are planning to run away and join the circus. Their hoofed feet prevent them from tightrope walking and swinging from the trapeze (and their last attempt at firing a cow out of a cannon met with a dismal failure). Thus, they have decided to practice performing acrobatic stunts. The cows aren't terribly creative and have only come up with one acrobatic stunt: standing on top of each other to form a vertical stack of some height. The cows are trying to figure out the order in which they should arrange themselves within this stack. Each of the N cows has an associated weight (1 &lt;= W_i &lt;= 10,000) and strength (1 &lt;= S_i &lt;= 1,000,000,000). The risk of a cow collapsing is equal to the combined weight of all cows on top of her (not including her own weight, of course) minus her strength (so that a stronger cow has a lower risk). Your task is to determine an ordering of the cows that minimizes the greatest risk of collapse for any of the cows. //有三个头牛，下面三行二个数分别代表其体重及力量 //它们玩叠罗汉的游戏，每个牛的危险值等于它上面的牛的体重总和减去它的力量值，因为它要扛起上面所有的牛嘛. //求所有方案中危险值最大的最小</div>
+<div class="problem-label">Input</div>
+<div>* Line 1: A single line with the integer N. * Lines 2..N+1: Line i+1 describes cow i with two space-separated integers, W_i and S_i.</div>
+<div class="problem-label">Output</div>
+<div>* Line 1: A single integer, giving the largest risk of all the cows in any optimal ordering that minimizes the risk.</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3
+10 3
+2 5
+3 3
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+
+OUTPUT DETAILS:
+
+Put the cow with weight 10 on the bottom. She will carry the other
+two cows, so the risk of her collapsing is 2+3-3=2. The other cows
+have lower risk of collapsing.
+</span></div></div></details><div class="prose"><p>考虑交换任意俩个的位置</p><p>比如</p><p>a &gt;&gt; b</p><p>b     a</p><p>和其他的牛没关系</p><p>并且我们发现 重b-力a &lt; 重a-力b 会使得排列更优</p><p>所以可以对所有牛排序</p><p>规则根据上面这个不等式</p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #define inf 0x7fffffff
 using namespace std;

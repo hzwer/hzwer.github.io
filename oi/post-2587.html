@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ3304」Segments · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2587.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,42 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「POJ3304」Segments</h1><div class="muted">2014-04-10 · 题解 · 几何</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>若存在这样一条直线，过投影相交区域作直线的垂线，该垂线必定与每条线段相交，问题转化为问是否存在一条</p><p>线和所有线段相交；</p><p>若存在一条直线与所有线段相机相交，将该线旋转，平移，直到不能再动为止，此时该直线必定经过这些线段的某两个端点；</p><p>所以枚举任意两个端点即可。</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「POJ3304」Segments</h1><div class="muted">2014-04-10 · 题解 · 几何</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+<div>
+
+Given <i>n</i> segments in the two dimensional space, write a program, which determines if there exists a line such that after projecting these segments on it, all projected segments have at least one point in common.
+
+</div>
+Input
+<div>
+
+Input begins with a number <i>T</i> showing the number of test cases and then, <i>T</i> test cases follow. Each test case begins with a line containing a positive integer <i>n</i> ≤ 100 showing the number of segments. After that,<i>n</i> lines containing four real numbers <i>x</i><sub>1</sub> <i>y</i><sub>1</sub> <i>x</i><sub>2</sub> <i>y</i><sub>2</sub> follow, in which (<i>x</i><sub>1</sub>, <i>y</i><sub>1</sub>) and (<i>x</i><sub>2</sub>, <i>y</i><sub>2</sub>) are the coordinates of the two endpoints for one of the segments.
+
+</div>
+Output
+<div>
+
+For each test case, your program must output "Yes!", if a line with desired property exists and must output "No!" otherwise. You must assume that two floating point numbers <i>a</i> and <i>b</i> are equal if |<i>a</i> - <i>b</i>| &lt; 10<sup>-8</sup>.
+
+</div>
+Sample Input
+<pre>3
+2
+1.0 2.0 3.0 4.0
+4.0 5.0 6.0 7.0
+3
+0.0 0.0 0.0 1.0
+0.0 1.0 0.0 2.0
+1.0 1.0 2.0 1.0
+3
+0.0 0.0 0.0 1.0
+0.0 2.0 0.0 3.0
+1.0 1.0 2.0 1.0</pre>
+Sample Output
+<pre>Yes!
+Yes!
+No!</pre></div></details><div class="prose"><p>若存在这样一条直线，过投影相交区域作直线的垂线，该垂线必定与每条线段相交，问题转化为问是否存在一条</p><p>线和所有线段相交；</p><p>若存在一条直线与所有线段相机相交，将该线旋转，平移，直到不能再动为止，此时该直线必定经过这些线段的某两个端点；</p><p>所以枚举任意两个端点即可。</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;cstring&gt;

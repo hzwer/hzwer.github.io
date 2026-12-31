@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1689」[Usaco2005 Open] Muddy roads 泥泞的路 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2665.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,42 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1689」[Usaco2005 Open] Muddy roads 泥泞的路</h1><div class="muted">2014-04-16 · 题解 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>考试期间刷刷水还是很高兴的。。</p><p>按s排序然后贪心，木板尽量后放</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1689」[Usaco2005 Open] Muddy roads 泥泞的路</h1><div class="muted">2014-04-16 · 题解 · 贪心</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Farmer John has a problem: the dirt road from his farm to town has suffered in the recent rainstorms and now contains (1 &lt;= N &lt;= 10,000) mud pools. Farmer John has a collection of wooden planks of length L that he can use to bridge these mud pools. He can overlap planks and the ends do not need to be anchored on the ground. However, he must cover each pool completely. Given the mud pools, help FJ figure out the minimum number of planks he needs in order to completely cover all the mud pools.
+<div>    牧场里下了一场暴雨，泥泞道路上出现了许多水坑，约翰想用一批长度为L的木板将这些水坑盖住.    牧场里的道路可以看成一根数轴，每个水坑可以用数轴上的两个坐标表示，如(3，6)表示从3到6有一个长度为3的水坑．所有的水坑都是不重叠的，(3，6)和(6，9)可以出现在同一个输入数据中，因为它们是两个连续的水坑，但不重叠．</div>
+<div>    请你帮助约翰计算最少要用多少块木板才能将所有水坑盖住</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* Line 1: Two space-separated integers: N and L * Lines 2..N+1: Line i+1 contains two space-separated integers: s_i and e_i (0 &lt;= s_i &lt; e_i &lt;= 1,000,000,000) that specify the start and end points of a mud pool along the road. The mud pools will not overlap. These numbers specify points, so a mud pool from 35 to 39 can be covered by a single board of length 4. Mud pools at (3,6) and (6,9) are not considered to overlap.
+<div>    第1行有二个用空格隔开的整数N和L．其中1≤N≤10000，表示水坑总数．L为木板长度．</div>
+<div>接下来的N行每行有二个用整数si和ei(0≤si&lt;ei≤109)，表示一个水坑的两个坐标．</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+* Line 1: The miminum number of planks FJ needs to use.
+<div></div>
+<div>    一个整数，表示约翰盖住所有水坑最少要用多少块长为L的木板．</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div>3 3
+1 6
+13 17
+8 12</div>
+<div class="problem-label">Sample Output</div>
+<div>5</div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 
+
+<span class="picture-note">〔旧稿仅存图片引用：11(1).jpg〕</span>
+</div></div></details><div class="prose"><p>考试期间刷刷水还是很高兴的。。</p><p>按s排序然后贪心，木板尽量后放</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;algorithm&gt;

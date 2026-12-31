@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1188」[HNOI2007] 分裂游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1967.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,7 +14,7 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1188」[HNOI2007] 分裂游戏</h1><div class="muted">2014-03-12 · 题解 · 博弈论</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<h1>「BZOJ1188」[HNOI2007] 分裂游戏</h1><div class="muted">2014-03-12 · 题解 · 博弈论</div>
 <aside id="erratum" aria-label="AI 自动勘误" style="margin:20px 0;padding:14px 18px;border-left:3px solid var(--blue);background:var(--paper);font-size:15px">
 <strong style="color:var(--blue)">AI 自动勘误</strong> <small>· 2026-12-31 · <a href="#comment-3424">当年留言</a></small>
 <p style="margin:6px 0">两份代码都枚举了从空瓶取豆的操作。即使异或结果为 0，这样的第一步也不合法。</p><p style="margin:6px 0"><strong>修改：</strong>只在 main 中统计第一步的三重循环里，在枚举 j 前加 <code>if (a[i] &gt; 0)</code>，让它控制整个 j 循环。两份代码都要改，SG 预处理不变。</p><details><summary style="padding:4px 0">查看反例</summary>
@@ -30,7 +30,35 @@
 修改后
 3 4 5
 1</pre></details></aside>
-<div class="prose"><p>sg[i]表示在第i堆的一个石子的sg值</p><p>于是胜负可以很快得到</p><p>第一步的方案可以通过异或的逆运算得到</p><p>注意jk可以相同</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+聪聪和睿睿最近迷上了一款叫做分裂的游戏。 该游戏的规则试： 共有 n 个瓶子， 标号为 0,1,2.....n-1, 第 i 个瓶子中装有 p[i]颗巧克力豆，两个人轮流取豆子，每一轮每人选择 3 个瓶子。标号为 i,j,k, 并要保证 i &lt; j , j &lt; = k 且第 i 个瓶子中至少要有 1 颗巧克力豆，随后这个人从第 i 个瓶子中拿走一颗豆 子并在 j,k 中各放入一粒豆子（j 可能等于 k） 。如果轮到某人而他无法按规则取豆子，那么他将输 掉比赛。胜利者可以拿走所有的巧克力豆！ 两人最后决定由聪聪先取豆子，为了能够得到最终的巧克力豆，聪聪自然希望赢得比赛。他思考 了一下，发现在有的情况下，先拿的人一定有办法取胜，但是他不知道对于其他情况是否有必胜 策略，更不知道第一步该如何取。他决定偷偷请教聪明的你，希望你能告诉他，在给定每个瓶子 中的最初豆子数后是否能让自己得到所有巧克力豆，他还希望你告诉他第一步该如何取，并且为 了必胜，第一步有多少种取法？ 假定 1 &lt; n &lt; = 21,p[i] &lt; = 10000
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入文件第一行是一个整数t表示测试数据的组数，接下来为t组测试数据（t&lt;=10）。每组测试数据的第一行是瓶子的个数n，接下来的一行有n个由空格隔开的非负整数，表示每个瓶子中的豆子数。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于每组测试数据，输出包括两行，第一行为用一个空格两两隔开的三个整数，表示要想赢得游戏，第一步应该选取的3个瓶子的编号i,j,k，如果有多组符合要求的解，那么输出字典序最小的一组。如果无论如何都无法赢得游戏，那么输出用一个空格两两隔开的三个-1。第二行表示要想确保赢得比赛，第一步有多少种不同的取法。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>2
+4
+1 0 1 5000
+3
+0 0 1</div>
+<div class="problem-label">Sample Output</div>
+<div>0 2 3
+1
+-1 -1 -1
+0</div></div></details><div class="prose"><p>sg[i]表示在第i堆的一个石子的sg值</p><p>于是胜负可以很快得到</p><p>第一步的方案可以通过异或的逆运算得到</p><p>注意jk可以相同</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 using namespace std;

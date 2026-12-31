@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3170」[TJOI2013] 松鼠聚会 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2640.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,36 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3170」[TJOI2013] 松鼠聚会</h1><div class="muted">2014-04-15 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>对于这题，我们可以得到d(i,j)=max(|xi-xj|,|yi-yj|)，</p><p>设x&#x27;=(x+y)/2,y&#x27;=(x-y)/2</p><p>那么d(i,j)=|xi&#x27;-xj&#x27;|+|yi&#x27;-yj&#x27;|</p><p>x，y轴可以分开统计</p><p>先是统计x轴，将所有松鼠的x&#x27;排序</p><p>用前缀和和后缀和求出某个松鼠到其他松鼠的X轴距离</p><p>Xi*(i-1)-sum(1..i-1)+sum(i+1..n)-(n-i)*Xi</p><p>y轴同理</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3170」[TJOI2013] 松鼠聚会</h1><div class="muted">2014-04-15 · 题解</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+有N个小松鼠，它们的家用一个点x,y表示，两个点的距离定义为：点(x,y)和它周围的8个点即上下左右四个点和对角的四个点，距离为1。现在N个松鼠要走到一个松鼠家去，求走过的最短距离。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行给出数字N，表示有多少只小松鼠。0&lt;=N&lt;=10^5
+下面N行，每行给出x,y表示其家的坐标。
+-10^9&lt;=x,y&lt;=10^9
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+表示为了聚会走的路程和最小为多少。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>6
+-4 -1
+-1 -2
+2 -4
+0 2
+0 3
+5 -2</div>
+<div class="problem-label">Sample Output</div>
+<div>20</div></div></details><div class="prose"><p>对于这题，我们可以得到d(i,j)=max(|xi-xj|,|yi-yj|)，</p><p>设x&#x27;=(x+y)/2,y&#x27;=(x-y)/2</p><p>那么d(i,j)=|xi&#x27;-xj&#x27;|+|yi&#x27;-yj&#x27;|</p><p>x，y轴可以分开统计</p><p>先是统计x轴，将所有松鼠的x&#x27;排序</p><p>用前缀和和后缀和求出某个松鼠到其他松鼠的X轴距离</p><p>Xi*(i-1)-sum(1..i-1)+sum(i+1..n)-(n-i)*Xi</p><p>y轴同理</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #define N 100005

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「hdu3555」Bomb · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5513.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,30 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「hdu3555」Bomb</h1><div class="muted">2014-12-12 · 题解 · 数位动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>复习数位dp。。。</p><p>好像我的写法和网上都不太一样</p><p>预处理f[i][j]表示长度为i开头为j的不满足条件的数字个数</p><p>ans=n-dp(n)</p><p>然后就可以dp了。。。诶好像是废话</p><p>顺便说下dp过程</p><p>比如78915 L=5</p><p>首先算出 1-9999</p><p>for(int i=1;i&lt;L;i++)</p><p>for(int j=1;j&lt;=9;j++)</p><p>ans+=f[i][j];</p><p>然后是10000-69999</p><p>for(int i=1;i&lt;cur;i++)ans+=f[L][i];</p><p>现在限定第一位为7，算70000-77999</p><p>。。。。第二位位8，算78000-78899</p><p>以此类推</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「hdu3555」Bomb</h1><div class="muted">2014-12-12 · 题解 · 数位动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Problem Description</div>
+<div>The counter-terrorists found a time bomb in the dust. But this time the terrorists improve on the time bomb. The number sequence of the time bomb counts from 1 to N. If the current number sequence includes the sub-sequence "49", the power of the blast would add one point.
+Now the counter-terrorist knows the number N. They want to know the final points of the power. Can you help them?</div>
+<div></div>
+ 
+<div class="problem-label">Input</div>
+<div>The first line of input consists of an integer T (1 &lt;= T &lt;= 10000), indicating the number of test cases. For each test case, there will be an integer N (1 &lt;= N &lt;= 2^63-1) as the description.
+The input terminates by end of file marker.</div>
+<div class="problem-label">Output</div>
+<div>For each test case, output an integer indicating the final points of the power.</div>
+<div class="problem-label">Sample Input</div>
+<div>
+<div>3 1 50 500</div>
+</div>
+<div class="problem-label">Sample Output</div>
+<div>
+<div>0 1 15
+<div>
+<div><i>Hint</i></div>
+From 1 to 500, the numbers that include the sub-sequence "49" are "49","149","249","349","449","490","491","492","493","494","495","496","497","498","499", so the answer is 15.</div>
+<i> </i></div>
+</div>
+<div></div></div></details><div class="prose"><p>复习数位dp。。。</p><p>好像我的写法和网上都不太一样</p><p>预处理f[i][j]表示长度为i开头为j的不满足条件的数字个数</p><p>ans=n-dp(n)</p><p>然后就可以dp了。。。诶好像是废话</p><p>顺便说下dp过程</p><p>比如78915 L=5</p><p>首先算出 1-9999</p><p>for(int i=1;i&lt;L;i++)</p><p>for(int j=1;j&lt;=9;j++)</p><p>ans+=f[i][j];</p><p>然后是10000-69999</p><p>for(int i=1;i&lt;cur;i++)ans+=f[L][i];</p><p>现在限定第一位为7，算70000-77999</p><p>。。。。第二位位8，算78000-78899</p><p>以此类推</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

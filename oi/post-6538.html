@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「ch18」fff的诅咒 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6538.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,44 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「ch18」fff的诅咒</h1><div class="muted">2015-04-03 · 题解 · 排列组合 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>本质是求n个点，最大深度不超过k+1的森林数</p><p>f[i][j]表示森林有i个点，最大深度为j</p><p>s[i][j]表示森林有i个点，最大深度不超过j</p><p>因为还有标号问题所以要排列组合什么的。。。</p><p>转移方程意会一下T T</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<h1>「ch18」fff的诅咒</h1><div class="muted">2015-04-03 · 题解 · 排列组合 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">背景</div>
+06年的浙江考生还是很不服，于是我再水了一题。
+<div class="problem-label">描述</div>
+设A,B是两个非空集合，如果存在一法则f，使得对A中的每个元素按法则f在B中有唯一确定的元素与之对应，则称f为从A到B的映射，记作f:A→B，映射在数学及相关的领域经常等同于函数。
+
+设s是由1到n的所有正整数组成集合，定义映射f:A→B。
+
+已知n，求满足的映射f有多少个？
+
+这个数可能很大，你只需要给出答案对质数p取模的值即可。
+<div class="problem-label">输入格式</div>
+三个空格隔开的正整数n,k,p。
+<div class="problem-label">输出格式</div>
+一个整数，表示答案对p取模的值。
+<div class="problem-label">样例输入</div>
+<pre>3 1 233</pre>
+<div class="problem-label">样例输出</div>
+<pre>10</pre>
+<div class="problem-label">数据范围与约定</div>
+<ul>
+<li>对于10%的数据:<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>k</mi><mo>≤</mo><mn>1</mn></mrow></math></li>
+<li>对于30%的数据:<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo>,</mo><mi>k</mi><mo>≤</mo><mn>25</mn></mrow></math></li>
+<li>对于60%的数据:<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>n</mi><mo>≤</mo><mn>100</mn></mrow></math></li>
+<li>对于100%的数据:<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>≤</mo><mi>n</mi><mo>≤</mo><mn>200</mn><mo>,</mo><mn>0</mn><mo>≤</mo><mi>k</mi><mo>&lt;</mo><msup><mn>2</mn><mrow><mn>31</mn></mrow></msup><mo>,</mo><mn>1</mn><mo>&lt;</mo><mi>p</mi><mo>≤</mo><msup><mn>10</mn><mn>6</mn></msup></mrow></math></li>
+</ul>
+<div class="problem-label">样例解释</div>
+{f(1),f(2),f(3)}的可能分别是{1,1,1},{1,1,3},{1,2,1},{1,2,2},{1,2,3},{1,3,3},{2,2,2},{2,2,3},{3,2,3},{3,3,3}。
+<div class="problem-label">来源</div>
+原创
+
+</div>
+</div>
+
+<div></div>
+<div></div></div></details><div class="prose"><p>本质是求n个点，最大深度不超过k+1的森林数</p><p>f[i][j]表示森林有i个点，最大深度为j</p><p>s[i][j]表示森林有i个点，最大深度不超过j</p><p>因为还有标号问题所以要排列组合什么的。。。</p><p>转移方程意会一下T T</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;cstdio&gt;

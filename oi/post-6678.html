@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2303」[Apio2011] 方格染色 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6678.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,57 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2303」[Apio2011] 方格染色</h1><div class="muted">2015-04-14 · 题解 · 并查集</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>如果确定了第一行，接下来的每一行只会是</p><p>变换1.上一行所有奇数列异或1后得到</p><p>变换2.上一列所有偶数列异或1后得到</p><p>如果没有矛盾，显然答案就是第一行的方案数 * 2^（2到n行空行数）</p><p>发现如果同一行的两列若都染色，则这两列的颜色是相互约束的</p><p>用个并查集，把同一行的所有列并起来，第一行方案数即确定连通块颜色的方案数</p><p>考虑第一行已染色的情况，某连通块某列在第一行已染色，则该连通块颜色确定</p><p>最终第一行染色方案为2^（未确定颜色的连通块个数）</p><p>判断无解的情况</p><p>给定某一行的两列a，b颜色ca，cb，我们就可以得出第一行这两列同色（0）or反色（1）</p><p>1.奇偶性相同的列（a mod 2 = b mod 2），第一行a，b列颜色关系为ca ^ cb</p><p>2.奇偶性相同的列（a mod 2 &lt;&gt; b mod 2），设第一行到此行进行p1次变换1，p2次变换2</p><p>则p1+p2=行号-1</p><p>第一行a，b列颜色关系为cx^cy^（行号-1）</p><p>用一个并查集判矛盾</p><p>只计算方案</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+<h1>「BZOJ2303」[Apio2011] 方格染色</h1><div class="muted">2015-04-14 · 题解 · 并查集</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Sam和他的妹妹Sara有一个包含n × m个方格的
+表格。她们想要将其的每个方格都染成红色或蓝色。
+出于个人喜好，他们想要表格中每个2 ×   2的方形区
+域都包含奇数个（1 个或 3 个）红色方格。例如，右
+图是一个合法的表格染色方案（在打印稿中，深色代
+表蓝色，浅色代表红色） 。
+可是昨天晚上，有人已经给表格中的一些方格染上了颜色！现在Sam和Sara
+非常生气。不过，他们想要知道是否可能给剩下的方格染上颜色，使得整个表格
+仍然满足她们的要求。如果可能的话，满足他们要求的染色方案数有多少呢？
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入的第一行包含三个整数n, m和k，分别代表表格的行数、列数和已被染
+色的方格数目。
+之后的k行描述已被染色的方格。其中第 i行包含三个整数xi, yi和ci，分别
+代表第 i 个已被染色的方格的行编号、列编号和颜色。ci为 1 表示方格被染成红
+色，ci为 0表示方格被染成蓝色。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出一个整数，表示可能的染色方案数目 W 模 10^9得到的值。（也就是说，如果 W大于等于10^9，则输出 W被10^9除所得的余数）。
+
+对于所有的测试数据，2 ≤ n, m ≤ 106
+，0 ≤ k ≤ 10^6
+，1 ≤ xi ≤ n，1 ≤ yi ≤ m。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 4 3
+2 2 1
+1 2 0
+2 3 1
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>8 </span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+数据为国内数据+国际数据+修正版
+
+鸣谢GYZ
+
+</div></div></details><div class="prose"><p>如果确定了第一行，接下来的每一行只会是</p><p>变换1.上一行所有奇数列异或1后得到</p><p>变换2.上一列所有偶数列异或1后得到</p><p>如果没有矛盾，显然答案就是第一行的方案数 * 2^（2到n行空行数）</p><p>发现如果同一行的两列若都染色，则这两列的颜色是相互约束的</p><p>用个并查集，把同一行的所有列并起来，第一行方案数即确定连通块颜色的方案数</p><p>考虑第一行已染色的情况，某连通块某列在第一行已染色，则该连通块颜色确定</p><p>最终第一行染色方案为2^（未确定颜色的连通块个数）</p><p>判断无解的情况</p><p>给定某一行的两列a，b颜色ca，cb，我们就可以得出第一行这两列同色（0）or反色（1）</p><p>1.奇偶性相同的列（a mod 2 = b mod 2），第一行a，b列颜色关系为ca ^ cb</p><p>2.奇偶性相同的列（a mod 2 &lt;&gt; b mod 2），设第一行到此行进行p1次变换1，p2次变换2</p><p>则p1+p2=行号-1</p><p>第一行a，b列颜色关系为cx^cy^（行号-1）</p><p>用一个并查集判矛盾</p><p>只计算方案</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
 #include&lt;map&gt;
 #include&lt;ctime&gt;
 #include&lt;queue&gt;

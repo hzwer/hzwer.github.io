@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2276」[POI2011] Temperature · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5241.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,38 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2276」[POI2011] Temperature</h1><div class="muted">2014-11-27 · 题解 · 单调队列</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>单调队列或者线段树都可以吧</p><p>考虑若干个 l - r 区间，如果这几个区间的温度可能不降，min { l } 是可以被取到的</p><p>那么只要维护关于l的单调递减队列，保证队头的 l 小等于队尾的 r</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2276」[POI2011] Temperature</h1><div class="muted">2014-11-27 · 题解 · 单调队列</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+The Byteotian Institute of Meteorology (BIM) measures the air temperature daily. The measurement is done automatically, and its result immediately printed. Unfortunately, the ink in the printer has long dried out... The employees of BIM however realised the fact only recently, when the Byteotian Organisation for Meteorology (BOM) requested access to that data.
+
+An eager intern by the name of Byteasar saved the day, as he systematically noted down the temperatures reported by two domestic alcohol thermometers placed on the north and south outside wall of the BIM building. It was established decades ago by various BIM employees that the temperature reported by the thermometer on the south wall of the building is never lower than the actual temperature, while that reported by the thermometer on the north wall of the building is never higher than the actual temperature. Thus even though the exact temperatures for each day remain somewhat of a mystery, the range they were in is known at least.
+
+Fortunately for everyone involved (except Byteasar and you, perhaps), BOM does not require exact temperatures. They only want to know the longest period in which the temperature was not dropping (i.e. on each successive day it was no smaller than on the day before). In fact, the veteran head of BIM knows very well that BOM would like this period as long as possible. To whitewash the negligence he insists that Byteasar determines, based on his valuable notes, the longest period in which the temperature <strong>could have been</strong> not dropping. Now this is a task that Byteasar did not quite expect on his BIM internship, and he honestly has no idea how to tackle it. He asks you for help in writing a program that determines the longest such period.
+
+某国进行了连续n天的温度测量，测量存在误差，测量结果是第i天温度在[l_i,r_i]范围内。
+求最长的连续的一段，满足该段内可能温度不降。
+<div class="problem-label">Input</div>
+In the first line of the standard input there is one integer n(1&lt;=N&lt;=1000000) that denotes the number of days for which Byteasar took notes on the temperature. The measurements from day are given in the line no.i+1 Each of those lines holds two integers, x and y (-10^9&lt;=x&lt;=y&lt;=10^9). These denote, respectively, the minimum and maximum possible temperature on that particular day, as reported by the two thermometers.
+
+In some of the tests, worth 50 points in total, the temperatures never drop below -50 degrees (Celsius, in case you wonder!) and never exceeds 50 degrees (-50&lt;=x&lt;=y&lt;=50)
+
+第一行n
+下面n行，每行l_i，r_i
+1&lt;=n&lt;=1000000
+<div class="problem-label">Output</div>
+In the first and only line of the standard output your program should print a single integer, namely the maximum number of days for which the temperature in Byteotia could have been not dropping.
+
+一行，表示该段的长度
+<div class="problem-label">Sample Input</div>
+6
+6 10
+1 5
+4 8
+2 5
+6 8
+3 5
+<div class="problem-label">Sample Output</div>
+4</div></details><div class="prose"><p>单调队列或者线段树都可以吧</p><p>考虑若干个 l - r 区间，如果这几个区间的温度可能不降，min { l } 是可以被取到的</p><p>那么只要维护关于l的单调递减队列，保证队头的 l 小等于队尾的 r</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

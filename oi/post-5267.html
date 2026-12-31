@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOI2009诗人小G · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5267.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,60 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>NOI2009诗人小G</h1><div class="muted">2014-11-29 · 题解 · 决策单调性 · 贪心 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>byvoid写的题解真是神到不能直视啊。。我都不敢写了。。</p><p>写出dp方程30分。。。</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>NOI2009诗人小G</h1><div class="muted">2014-11-29 · 题解 · 决策单调性 · 贪心 · 递推与动规</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1563_1.jpg〕</span></div>
+<div class="problem-label">Input</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1563_2.jpg〕</span></div>
+<div class="problem-label">Output</div>
+<div>对于每组数据，若最小的不协调度不超过1018，则第一行一个数表示不协调度若最小的不协调度超过1018，则输出"Too hard to arrange"(不包含引号)。每个输出后面加"--------------------"</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4
+4 9 3
+brysj,
+hhrhl.
+yqqlm,
+gsycl.
+4 9 2
+brysj,
+hhrhl.
+yqqlm,
+gsycl.
+1 1005 6
+poet
+1 1004 6
+poet
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span><span>108
+--------------------
+32
+--------------------
+Too hard to arrange
+--------------------
+1000000000000000000
+--------------------</span></span>「样例说明」
+前两组输入数据中每行的实际长度均为6，后两组输入数据每行的实际长度均为4。一个排版方案中每行相邻两个句子之间的空格也算在这行的长度中(可参见样例中第二组数据)。每行末尾没有空格。
+
+</div>
+<div class="problem-label">HINT</div>
+<div>
+
+总共10个测试点，数据范围满足：
+
+测试点 T N L P
+1 ≤10 ≤18 ≤100 ≤5
+2 ≤10 ≤2000 ≤60000 ≤10
+3 ≤10 ≤2000 ≤60000 ≤10
+4 ≤5 ≤100000 ≤200 ≤10
+5 ≤5 ≤100000 ≤200 ≤10
+6 ≤5 ≤100000 ≤3000000 2
+7 ≤5 ≤100000 ≤3000000 2
+8 ≤5 ≤100000 ≤3000000 ≤10
+9 ≤5 ≤100000 ≤3000000 ≤10
+10 ≤5 ≤100000 ≤3000000 ≤10
+所有测试点中均满足句子长度不超过30。
+</div></div></details><div class="prose"><p>byvoid写的题解真是神到不能直视啊。。我都不敢写了。。</p><p>写出dp方程30分。。。</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

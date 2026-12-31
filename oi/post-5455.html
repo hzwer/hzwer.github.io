@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3174」[TJOI2013] 拯救小矮人 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5455.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,51 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3174」[TJOI2013] 拯救小矮人</h1><div class="muted">2014-12-09 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>考虑相邻的a和b</p><p>若a.a+a.b&lt;b.a+b.b则b应该在a之后逃跑</p><p>大概这样理解</p><p>就是如果只能通过一个，那么我无论怎么放都一样（后面是dp）</p><p>如果可能通过俩，那么显然要把逃跑能力强的放在后面</p><p>然后dp一下</p><p>f[i]表示逃跑i个人后剩下的人梯最高的高度</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3174」[TJOI2013] 拯救小矮人</h1><div class="muted">2014-12-09 · 题解 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+一群小矮人掉进了一个很深的陷阱里，由于太矮爬不上来，于是他们决定搭一个人梯。即：一个小矮人站在另一小矮人的 肩膀上，知道最顶端的小矮人伸直胳膊可以碰到陷阱口。对于每一个小矮人，我们知道他从脚到肩膀的高度Ai，并且他的胳膊长度为Bi。陷阱深度为H。如果我 们利用矮人1，矮人2，矮人3,。。。矮人k搭一个梯子，满足A1+A2+A3+....+Ak+Bk&gt;=H,那么矮人k就可以离开陷阱逃跑了，一 旦一个矮人逃跑了，他就不能再搭人梯了。
+我们希望尽可能多的小矮人逃跑， 问最多可以使多少个小矮人逃跑。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行一个整数N， 表示矮人的个数，接下来N行每一行两个整数Ai和Bi，最后一行是H。（Ai，Bi，H&lt;=10^5）</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>一个整数表示对多可以逃跑多少小矮人</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span><span>样例1</span></span>2
+20 10
+5 5
+30
+
+样例2
+2
+20 10
+5 5
+35
+
+</div>
+<div class="problem-label">Sample Output</div>
+<div><span><span>样例1
+2</span></span>样例2
+1
+
+</div>
+<div class="problem-label">HINT</div>
+<div>
+
+数据范围
+
+30%的数据 N&lt;=200
+
+100%的数据 N&lt;=2000
+
+</div></div></details><div class="prose"><p>考虑相邻的a和b</p><p>若a.a+a.b&lt;b.a+b.b则b应该在a之后逃跑</p><p>大概这样理解</p><p>就是如果只能通过一个，那么我无论怎么放都一样（后面是dp）</p><p>如果可能通过俩，那么显然要把逃跑能力强的放在后面</p><p>然后dp一下</p><p>f[i]表示逃跑i个人后剩下的人梯最高的高度</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;

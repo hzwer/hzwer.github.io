@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOI2014魔法森林 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3845.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,62 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>NOI2014魔法森林</h1><div class="muted">2014-08-12 · 题解 · kruskal · link cut tree</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>这题kruskal竟然可以拿70分0.0，噢spfa可以拿100分</p><p>学习一下LCT这题就是模板</p><p>按照一种权a排序后，然后不停加边，并用LCT维护1-n权b最大值即可</p><p>如果边的两端不连通，就直接加入这条边</p><p>连通的话加入形成环，删去环上最大值</p><p>边可以建成点，并往边的两端连边，在点上维护权值信息</p><p>70分</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>NOI2014魔法森林</h1><div class="muted">2014-08-12 · 题解 · kruskal · link cut tree</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<p>为了得到书法大家的真传，小E同学下定决心去拜访住在魔法森林中的隐士。魔法森林可以被看成一个包含个N节点M条边的无向图，节点标号为1..N，边标号为1..M。初始时小E同学在号节点1，隐士则住在号节点N。小E需要通过这一片魔法森林，才能够拜访到隐士。</p>
+<p>魔法森林中居住了一些妖怪。每当有人经过一条边的时候，这条边上的妖怪就会对其发起攻击。幸运的是，在号节点住着两种守护精灵：A型守护精灵与B型守护精灵。小E可以借助它们的力量，达到自己的目的。</p>
+<p>只要小E带上足够多的守护精灵，妖怪们就不会发起攻击了。具体来说，无向图中的每一条边Ei包含两个权值Ai与Bi。若身上携带的A型守护精灵个数<span>不少于Ai</span>，且B型守护精灵个数<span>不少于Bi</span>，这条边上的妖怪就不会对通过这条边的人发起攻击。<span>当且仅当</span><span>通过</span><span>这</span><span>片</span><span>魔法森林</span><span>的过程中没有</span><span>任意一条边</span><span>的</span><span>妖怪</span><span>向</span><span>小E发起攻击</span><span>，</span><span>他才能成功</span><span>找到</span><span>隐士。</span></p>
+<p>由于携带守护精灵是一件非常麻烦的事，小E想要知道，要能够成功拜访到隐士，最少需要携带守护精灵的总个数。<span>守护精灵</span><span>的</span><span>总个数</span>为A型守护精灵的个数与B型守护精灵的个数之和。</p>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第1行包含两个整数N,M，表示无向图共有N个节点，M条边。 接下来M行，第行包含4个正整数Xi,Yi,Ai,Bi，描述第i条无向边。其中Xi与Yi为该边两个端点的标号，Ai与Bi的含义如题所述。 注意数据中可能包含重边与自环。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出一行一个整数：如果小E可以成功拜访到隐士，输出小E最少需要携带的守护精灵的总个数；如果无论如何小E都无法拜访到隐士，输出“-1”（不含引号）。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>「输入样例1」
+4 5
+1 2 19 1
+2 3 8 12
+2 4 12 15
+1 3 17 8
+3 4 1 17
+「输入样例2」
+3 1
+1 2 1 1
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>「输出样例1」
+32
+「样例说明1」
+如果小E走路径1→2→4，需要携带19+15=34个守护精灵；
+如果小E走路径1→3→4，需要携带17+17=34个守护精灵；
+如果小E走路径1→2→3→4，需要携带19+17=36个守护精灵；
+如果小E走路径1→3→2→4，需要携带17+15=32个守护精灵。
+综上所述，小E最少需要携带32个守护精灵。
+「输出样例2」
+-1
+「样例说明2」
+小E无法从1号节点到达3号节点，故输出-1。
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+2&lt;=n&lt;=50,000
+
+0&lt;=m&lt;=100,000
+
+1&lt;=ai ,bi&lt;=50,000
+
+</div></div></details><div class="prose"><p>这题kruskal竟然可以拿70分0.0，噢spfa可以拿100分</p><p>学习一下LCT这题就是模板</p><p>按照一种权a排序后，然后不停加边，并用LCT维护1-n权b最大值即可</p><p>如果边的两端不连通，就直接加入这条边</p><p>连通的话加入形成环，删去环上最大值</p><p>边可以建成点，并往边的两端连边，在点上维护权值信息</p><p>70分</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

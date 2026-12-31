@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2325」[ZJOI2011] 道馆之战 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3832.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,56 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2325」[ZJOI2011] 道馆之战</h1><div class="muted">2014-07-26 · 题解 · 树链剖分 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>折腾了俩个多小时+wa了好几次终于干掉了 T T</p><p>而且还好做过类似的线段树……</p><p>首先发现如果是一条链可以直接用一棵线段树</p><p>要记录一段左上到右上，左上到右下，左下到右上，左下到右下的最长距离</p><p>还要记录左上，左下，右上，右下出发能走的最长距离</p><p>这样合并大概十几行的样子</p><p>对于一棵树我们可以搞个树链剖分T T</p><p>但是还要注意x-lca(x,y)-y要将前半段反过来接上去才是正确的</p><p>剩下的就是代码能力的问题，像我这种傻×的话基本是不能1A的，所以如果是在考场上还需要暴力，对拍，数据生成器……总之，zjoi的题对于蒟蒻不可做 = =</p><p>而且我天生自带大常数T T（写的线段树什么狗屎样）</p><details class="code"><summary>展开代码 · 179 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2325」[ZJOI2011] 道馆之战</h1><div class="muted">2014-07-26 · 题解 · 树链剖分 · 线段树</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>
+<p>口袋妖怪(又名神奇宝贝或宠物小精灵)红/蓝/绿宝石中的水系道馆需要经过三个冰地才能到达馆主的面前，冰地中的每一个冰块都只能经过一次。当一个冰地上的所有冰块都被经过之后，到下一个冰地的楼梯才会被打开。</p>
+<p>三个冰地分别如下：</p>
+<p><span class="picture-note">〔旧稿仅存图片引用：1(1).jpg〕</span></p>
+<p>当走出第三个冰地之后，就可以与馆主进行道馆战了。</p>
+<p>馆主发现这个难度太小，导致经常有挑战者能通过，为了加大难度，将道馆分成了<span>n</span>个房间，每个房间中是两个冰块或障碍，表示一列冰地。任意两个房间之间均有且仅有一条路径相连，即这<span>n</span>个房间构成一个树状结构。</p>
+<p>每个房间分成了<span>A</span>和<span>B</span>两个区域，每一区域都是一个薄冰块或者障碍物。每次只能移动到相邻房间的同一类区域(即若你现在在这个房间的<span>A</span>区域，那么你只能移动到相邻房间的<span>A</span>区域)或这个房间的另一区域。</p>
+<p>现在挑战者从房间<span>u</span>出发，馆主在房间<span>v</span>，那么挑战者只能朝接近馆主所在房间的方向过去。一开始挑战者可以在房间<span>u</span>的任意一个冰块区域内。如果挑战者踩过的冰块数达到了最大值(即没有一种方案踩过的冰块数更多了)，那么当挑战者走到最后一个冰块上时，他会被瞬间传送到馆主面前与馆主进行道馆战。</p>
+<p>自从馆主修改规则后已经经过了<span>m</span>天，每天要么是有一个挑战者来进行挑战，要么就是馆主将某个房间进行了修改。对于每个来的挑战者，你需要计算出他若要和馆主进行战斗需要经过的冰块数。</p>
+</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<p>第一行包含两个正整数<span>n</span>和<span>m</span>。</p>
+<p>第2行到第<span>n</span>行，每行包含两个正整数<span>x</span>和<span>y</span>，表示一条连接房间<span>x</span>和房间<span>y</span>的边。房间编号为1…<span>n</span>。</p>
+<p>接下来<span>n</span>行，每行包含两个字符。第<span>n</span> + <span>k</span>行表示房间<span>k</span>的两个区域，第一个字符为<span>A</span>区域，第二个字符为<span>B</span>区域。其中“.”(ASCII码为46)表示是薄冰块，“#”(ASCII码为35)表示是障碍物。</p>
+<p>最后的<span>m</span>行，每行一个操作：</p>
+<p>l C <span>u</span> <span>s</span>：将房间<span>u</span>里的两个区域修改为<span>s</span>。</p>
+<p>l Q <span>u</span> <span>v</span>：询问挑战者在房间<span>u</span>，馆主在房间<span>v</span>时，挑战者能与馆主进行挑战需要踩的冰块数。如果房间<span>u</span>的两个区域都是障碍物，那么输出0。</p>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<p> 包含若干行，每行一个整数。即对于输入中的每个询问，依次输出一个答案。</p>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 3
+1 2
+2 3
+2 4
+1 5
+.#
+..
+#.
+.#
+..
+Q 5 3
+C 1 ##
+Q 4 5
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>6
+3
+</span></div>
+<div class="problem-label">数据规模</div>
+<div>
+<p>n&lt;=30000 m&lt;=80000</p>
+<p></p></div></div></details><div class="prose"><p>折腾了俩个多小时+wa了好几次终于干掉了 T T</p><p>而且还好做过类似的线段树……</p><p>首先发现如果是一条链可以直接用一棵线段树</p><p>要记录一段左上到右上，左上到右下，左下到右上，左下到右下的最长距离</p><p>还要记录左上，左下，右上，右下出发能走的最长距离</p><p>这样合并大概十几行的样子</p><p>对于一棵树我们可以搞个树链剖分T T</p><p>但是还要注意x-lca(x,y)-y要将前半段反过来接上去才是正确的</p><p>剩下的就是代码能力的问题，像我这种傻×的话基本是不能1A的，所以如果是在考场上还需要暴力，对拍，数据生成器……总之，zjoi的题对于蒟蒻不可做 = =</p><p>而且我天生自带大常数T T（写的线段树什么狗屎样）</p><details class="code"><summary>展开代码 · 179 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #define inf 1000000000
 #define N 30005

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2756」[SCOI2012] 奇怪的游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5992.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,11 +14,50 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2756」[SCOI2012] 奇怪的游戏</h1><div class="muted">2015-01-03 · 题解 · 二分法 · 最大流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<h1>「BZOJ2756」[SCOI2012] 奇怪的游戏</h1><div class="muted">2015-01-03 · 题解 · 二分法 · 最大流</div>
 <aside id="erratum" aria-label="AI 自动勘误" style="margin:20px 0;padding:14px 18px;border-left:3px solid var(--blue);background:var(--paper);font-size:15px">
 <strong style="color:var(--blue)">AI 自动勘误</strong> <small>· 2026-12-31</small>
 <p style="margin:6px 0">白格的数量与数值和误用了黑格的变量名。每次操作给黑白两格各加 1，因此两侧所需的总增量必须相等。</p><p style="margin:6px 0"><strong>修改：</strong>白格一行改为「设白格个数为 num2，数值和为 sum2」。仅当 <code>num1 != num2</code> 时才能用后面的除法公式求 x；个数相等时先判断两侧总和是否相等。</p></aside>
-<div class="prose"><p>对棋盘进行黑白染色</p><p>设黑格个数为num1 数值和为sum1</p><p>设白格个数为num1 数值和为sum1</p><p>设最后都变为x</p><p>则</p><p>num1 * x – sum1 = num2 * x – sum2</p><p>x = (sum1 – sum2) / (num1 – num2)</p><p>当num1 ≠ num2时 可以解出 x 再用网络流check即可</p><p>对于num1 = num2时 可以发现 对于一个合法的x k&gt;=x都是一个合法的解</p><p>因为num1 = num2 =&gt; (num1 + num2) % 2 == 0 可以构造一层的满覆盖</p><p>所以可以二分x 然后用网络流check</p><p>建图：</p><p>如果点k为白</p><p>建边(s, k, x – v[k])</p><p>如果为黑</p><p>建边(k, t, x – v[k])</p><p>对相邻点u、v (u为白)</p><p>建边 (u, v, inf)</p><details class="code"><summary>展开代码 · 149 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Blinker最近喜欢上一个奇怪的游戏。
+这个游戏在一个 N*M 的棋盘上玩，每个格子有一个数。每次 Blinker 会选择两个相邻
+的格子，并使这两个数都加上 1。
+现在 Blinker 想知道最少多少次能使棋盘上的数都变成同一个数，如果永远不能变成同
+一个数则输出-1。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span>输入的第一行是一个整数T，表示输入数据有T轮游戏组成。
+每轮游戏的第一行有两个整数N和M， 分别代表棋盘的行数和列数。
+接下来有N行，每行 M个数。
+</span>
+</div>
+<div class="problem-label">Output</div>
+<div><span>  对于每个游戏输出最少能使游戏结束的次数，如果永远不能变成同一个数则输出-1。</span></div>
+<div class="problem-label">Sample Input</div>
+<div><span>2
+2 2
+1 2
+2 3
+3 3
+1 2 3
+2 3 4
+4 3 2 </span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+-1
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+「数据范围」
+对于30%的数据，保证  T&lt;=10，1&lt;=N,M&lt;=8
+对于100%的数据，保证  T&lt;=10，1&lt;=N,M&lt;=40，所有数为正整数且小于1000000000
+
+</div></div></details><div class="prose"><p>对棋盘进行黑白染色</p><p>设黑格个数为num1 数值和为sum1</p><p>设白格个数为num1 数值和为sum1</p><p>设最后都变为x</p><p>则</p><p>num1 * x – sum1 = num2 * x – sum2</p><p>x = (sum1 – sum2) / (num1 – num2)</p><p>当num1 ≠ num2时 可以解出 x 再用网络流check即可</p><p>对于num1 = num2时 可以发现 对于一个合法的x k&gt;=x都是一个合法的解</p><p>因为num1 = num2 =&gt; (num1 + num2) % 2 == 0 可以构造一层的满覆盖</p><p>所以可以二分x 然后用网络流check</p><p>建图：</p><p>如果点k为白</p><p>建边(s, k, x – v[k])</p><p>如果为黑</p><p>建边(k, t, x – v[k])</p><p>对相邻点u、v (u为白)</p><p>建边 (u, v, inf)</p><details class="code"><summary>展开代码 · 149 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

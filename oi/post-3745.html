@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1628」[Usaco2007 Demo] City skyline · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3745.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,49 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1628」[Usaco2007 Demo] City skyline</h1><div class="muted">2014-07-23 · 短解 · 单调栈</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>维护单调递增栈。。。代码很短</p><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<p>The best part of the day for Farmer John's cows is when the sun sets. They can see the skyline of the distant city. Bessie wonders how many buildings the city has. Write a program that assists the cows in calculating the minimum number of buildings in the city, given a profile of its skyline.</p>
+<p>The city in profile is quite dull architecturally, featuring only box-shaped buildings. The skyline of a city on the horizon is somewhere between 1 and W units wide (1 &lt;= W &lt;= 1,000,000) and described using N (1 &lt;= N &lt;= 50,000) successive x and y coordinates (1 &lt;= x &lt;= W, 0 &lt;= y &lt;= 500,000), defining at what point the skyline changes to a certain height.</p>
+<p>An example skyline could be:</p>
+<p>..........................
+.....XX.........XXX.......
+.XXX.XX.......XXXXXXX.....
+XXXXXXXXXX....XXXXXXXXXXXX</p>
+<p>and would be encoded as (1,1), (2,2), (5,1), (6,3), (8,1), (11,0), (15,2), (17,3), (20,2), (22,1).</p>
+<p>This skyline requires a minimum of 6 buildings to form; below is one possible set of six buildings whose could create the skyline above:</p>
+<p>.......................... ..........................
+.....22.........333....... .....XX.........XXX.......
+.111.22.......XX333XX..... .XXX.XX.......5555555.....
+X111X22XXX....XX333XXXXXXX 4444444444....5555555XXXXX
+
+..........................
+.....XX.........XXX.......
+.XXX.XX.......XXXXXXX.....
+XXXXXXXXXX....666666666666</p>
+</div>
+<div class="problem-label">Input</div>
+<div>* Line 1: Two space separated integers: N and W * Lines 2..N+1: Two space separated integers, the x and y coordinate of a point where the skyline changes. The x coordinates are presented in strictly increasing order, and the first x coordinate will always be 1.</div>
+<div class="problem-label">Output</div>
+<div>* Line 1: The minimum number of buildings to create the described skyline.</div>
+<div class="problem-label">Sample Input</div>
+<div><span>10 26
+1 1
+2 2
+5 1
+6 3
+8 1
+11 0
+15 2
+17 3
+20 2
+22 1
+INPUT DETAILS:
+The case mentioned above
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>6
+</span></div></div></details><div class="prose"><p>维护单调递增栈。。。代码很短</p><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 using namespace std;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2014」[Usaco2010 Feb] Chocolate Buying · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4766.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,76 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ2014」[Usaco2010 Feb] Chocolate Buying</h1><div class="muted">2014-10-20 · 短解 · 贪心</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>贪心。。。</p><p>描述有点问题，应该是每个巧克力的价格和购买上限</p><p>那么显然优先买便宜的</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>    贝西和其他奶牛们都喜欢巧克力，所以约翰准备买一些送给她们。奶牛巧克力专卖店里</div>
+<div>有N种巧克力，每种巧克力的数量都是无限多的。每头奶牛只喜欢一种巧克力，调查显示，</div>
+<div>有Ci头奶牛喜欢第i种巧克力，这种巧克力的售价是P。</div>
+<div>    约翰手上有B元预算，怎样用这些钱让尽量多的奶牛高兴呢？下面举个例子：假设约翰</div>
+<div>有50元钱，商店里有S种巧克力：</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div>  巧克力品种</div></td>
+<td>
+<div>    单价</div></td>
+<td>
+<div>高兴的奶牛数量</div></td>
+</tr>
+<tr>
+<td>
+<div>    1
+2
+3
+4
+5</div></td>
+<td>
+<div>    5
+1
+10
+7
+60</div></td>
+<td>
+<div>    3
+1
+4
+2
+1</div></td>
+</tr>
+<tr>
+<td>
+<div></div></td>
+<td>
+<div></div></td>
+<td>
+<div></div></td>
+</tr>
+</tbody>
+</table>
+<div>    显然约翰不会去买第五种巧克力，因为他钱不够，不过即使它降价到50，也不该选择</div>
+<div>它，因为这样只会让一头奶牛高兴，实在太浪费了。最好的买法是：第二种买1块，第一种</div>
+<div>买3块，第四种买2块，第三种买2块，正好用完50元，可以让1+3+2+2=8头牛高兴。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>  第一行：两个用空格分开的整数：N和B，1&lt;=N≤100000，1≤B≤10^18</div>
+<div>  第二行到N+1行：第i+l行，是两个用空格分开的整数：Pj和Ci，1≤Pi，Ci≤10^18</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>  第一行：一个整数，表示最多可以让几头奶牛高兴</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 50
+53
+11
+10 4
+7 2
+60 1
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>8</span></div></div></details><div class="prose"><p>贪心。。。</p><p>描述有点问题，应该是每个巧克力的价格和购买上限</p><p>那么显然优先买便宜的</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3224」JoyOI 1728 普通平衡树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1712.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,11 +14,50 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3224」JoyOI 1728 普通平衡树</h1><div class="muted">2014-08-23 · 题解 · treap</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<h1>「BZOJ3224」JoyOI 1728 普通平衡树</h1><div class="muted">2014-08-23 · 题解 · treap</div>
 <aside id="erratum" aria-label="AI 自动勘误" style="margin:20px 0;padding:14px 18px;border-left:3px solid var(--blue);background:var(--paper);font-size:15px">
 <strong style="color:var(--blue)">AI 自动勘误</strong> <small>· 2026-12-31 · <a href="#comment-8105">当年留言</a></small>
 <p style="margin:6px 0">Treap 的堆序写反了，且父子下标误写成了同一个。这里用的是最小堆。</p><p style="margin:6px 0"><strong>修改：</strong>第 3 条改为：若 v 是 u 的孩子，则 rand[u] ≤ rand[v]；按原文优先级互异的假设，取严格小于。插入时的旋转方向不用改。</p></aside>
-<div class="prose"><p>这是一道平衡树的模板题</p><p>treap是一棵修改了结点顺序的二叉查找树</p><p>通常树内的每个结点x都有一个关键字值key[x]，另外，还要为结点分配一个随机数。</p><p>假设所有的优先级是不同的，所有的关键字也是不同的。treap的结点排列成让关键字遵循二叉查找树性质，并且优先级遵</p><p>循最小堆顺序性质：</p><p>1.如果v是u的左孩子，则key[v] &lt; key[u].</p><p>2.如果v是u的右孩子，则key[v] &gt; key[u].</p><p>3.如果v是u的孩子，则rand[u] &gt; rand[u].</p><p>这两个性质的结合就是为什么这种树被称为“treap”的原因，因为它同时具有二叉查找树和heap的特征。</p><details class="code"><summary>展开代码 · 115 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+您需要写一种数据结构（可参考题目标题），来维护一些数，其中需要提供以下操作：
+1. 插入x数
+2. 删除x数(若有多个相同的数，因只删除一个)
+3. 查询x数的排名(若有多个相同的数，因输出最小的排名)
+4. 查询排名为x的数
+5. 求x的前驱(前驱定义为小于x，且最大的数)
+6. 求x的后继(后继定义为大于x，且最小的数)
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行为n，表示操作的个数,下面n行每行有两个数opt和x，opt表示操作的序号(1&lt;=opt&lt;=6)
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于操作3,4,5,6每行输出一个数，表示对应答案
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>10
+1 106465
+4 1
+1 317721
+1 460929
+1 644985
+1 84185
+1 89851
+6 81968
+1 492737
+5 493598</div>
+<div class="problem-label">Sample Output</div>
+<div>106465
+84185
+492737</div></div></details><div class="prose"><p>这是一道平衡树的模板题</p><p>treap是一棵修改了结点顺序的二叉查找树</p><p>通常树内的每个结点x都有一个关键字值key[x]，另外，还要为结点分配一个随机数。</p><p>假设所有的优先级是不同的，所有的关键字也是不同的。treap的结点排列成让关键字遵循二叉查找树性质，并且优先级遵</p><p>循最小堆顺序性质：</p><p>1.如果v是u的左孩子，则key[v] &lt; key[u].</p><p>2.如果v是u的右孩子，则key[v] &gt; key[u].</p><p>3.如果v是u的孩子，则rand[u] &gt; rand[u].</p><p>这两个性质的结合就是为什么这种树被称为“treap”的原因，因为它同时具有二叉查找树和heap的特征。</p><details class="code"><summary>展开代码 · 115 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 using namespace std;

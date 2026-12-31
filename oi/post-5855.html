@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「zoj2760」How Many Shortest Path · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5855.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,35 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「zoj2760」How Many Shortest Path</h1><div class="muted">2014-12-27 · 短解 · floyd · 最大流</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>floyd求出最短路，对于能在最短路上的边u-&gt;v流量为1</p><p>s-t的最大流即为答案</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">Given a weighted directed graph, we define the shortest path as the path who has the smallest length among all the path connecting the source vertex to the target vertex. And if two path is said to be non-overlapping, it means that the two path has no common edge. So, given a weighted directed graph, a source vertex and a target vertex, we are interested in how many non-overlapping shortest path could we find out at most.
+
+<b>Input</b>
+
+Input consists of multiple test cases. The first line of each test case, there is an integer number N (1&lt;=N&lt;=100), which is the number of the vertices. Then follows an N * N matrix, represents the directed graph. Each element of the matrix is either non-negative integer, denotes the length of the edge, or -1, which means there is no edge. At the last, the test case ends with two integer numbers S and T (0&lt;=S, T&lt;=N-1), that is, the starting and ending points. Process to the end of the file.
+
+<b>Output</b>
+
+For each test case, output one line, the number of the the non-overlapping shortest path that we can find at most, or "inf" (without quote), if the starting point meets with the ending.
+
+<b>Sample Input</b>
+<pre>4
+0 1 1 -1
+-1 0 1 1
+-1 -1 0 1
+-1 -1 -1 0
+0 3
+5
+0 1 1 -1 -1
+-1 0 1 1 -1
+-1 -1 0 1 -1
+-1 -1 -1 0 1
+-1 -1 -1 -1 0
+0 4
+</pre>
+<b>Sample Output</b>
+<pre>2
+1
+</pre></div></details><div class="prose"><p>floyd求出最短路，对于能在最短路上的边u-&gt;v流量为1</p><p>s-t的最大流即为答案</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;ctime&gt;
 #include&lt;cstring&gt;

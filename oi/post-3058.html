@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1096」[ZJOI2007] 仓库建设 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3058.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,40 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1096」[ZJOI2007] 仓库建设</h1><div class="muted">2014-05-18 · 题解 · 斜率优化</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>f[i]=min(f[j]+cal(j,i))</p><p>主要问题是如何在O1的时间内计算cal(j,i)，即j+1到i这一段存入i所需的费用</p><p>我们可以利用前缀和的思想</p><p>sum[i]为p[i]的前缀和</p><p>如果所有物品都从0开始运到i，则费用为（sum[i]-sum[j]）*x[i]</p><p>但由于物品的起始点不在0，所以每个物品可以少花费x[i]*p[i]</p><p>b[i]为x[i]*p[i]的前缀和</p><p>可得f[i]=min(f[j]+(sum[i]-sum[j])*x[i]-(b[i]-b[j])+c[i]</p><p>如果j&gt;k且j比k更优</p><p>f[j]-f[k]+b[j]-b[k]&lt;(sum[j]-sum[k])*x[i]</p><p>然后就解决了</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1096」[ZJOI2007] 仓库建设</h1><div class="muted">2014-05-18 · 题解 · 斜率优化</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+L公司有N个工厂，由高到底分布在一座山上。如图所示，工厂1在山顶，工厂N在山脚。 由于这座山处于高原内陆地区（干燥少雨），L公司一般把产品直接堆放在露天，以节省费用。突然有一天，L公司的总裁L先生接到气象部门的电话，被告知三天之后将有一场暴雨，于是L先生决定紧急在某些工厂建立一些仓库以免产品被淋坏。由于地形的不同，在不同工厂建立仓库的费用可能是不同的。第i个工厂目前已有成品Pi件，在第i个工厂位置建立仓库的费用是Ci。对于没有建立仓库的工厂，其产品应被运往其他的仓库进行储藏，而由于L公司产品的对外销售处设置在山脚的工厂N，故产品只能往山下运（即只能运往编号更大的工厂的仓库），当然运送产品也是需要费用的，假设一件产品运送1个单位距离的费用是1。假设建立的仓库容量都都是足够大的，可以容下所有的产品。你将得到以下数据： 工厂i距离工厂1的距离Xi（其中X1=0）;  工厂i目前已有成品数量Pi;  在工厂i建立仓库的费用Ci; 请你帮助L公司寻找一个仓库建设的方案，使得总的费用（建造费用+运输费用）最小。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含一个整数N，表示工厂的个数。接下来N行每行包含两个整数Xi, Pi, Ci, 意义如题中所述。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+仅包含一个整数，为可以找到最优方案的费用。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3
+0 5 10
+5 3 100
+9 6 10
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>32
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+在工厂1和工厂3建立仓库，建立费用为10+10=20，运输费用为(9-5)*3 = 12，总费用32。如果仅在工厂3建立仓库，建立费用为10，运输费用为(9-0)*5+(9-5)*3=57，总费用67，不如前者优。「数据规模」对于20%的数据， N ≤500；对于40%的数据， N ≤10000；对于100%的数据， N ≤1000000。 所有的Xi, Pi, Ci均在32位带符号整数以内，保证中间计算结果不超过64位带符号整数。
+
+</div></div></details><div class="prose"><p>f[i]=min(f[j]+cal(j,i))</p><p>主要问题是如何在O1的时间内计算cal(j,i)，即j+1到i这一段存入i所需的费用</p><p>我们可以利用前缀和的思想</p><p>sum[i]为p[i]的前缀和</p><p>如果所有物品都从0开始运到i，则费用为（sum[i]-sum[j]）*x[i]</p><p>但由于物品的起始点不在0，所以每个物品可以少花费x[i]*p[i]</p><p>b[i]为x[i]*p[i]的前缀和</p><p>可得f[i]=min(f[j]+(sum[i]-sum[j])*x[i]-(b[i]-b[j])+c[i]</p><p>如果j&gt;k且j比k更优</p><p>f[j]-f[k]+b[j]-b[k]&lt;(sum[j]-sum[k])*x[i]</p><p>然后就解决了</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #define ll long long

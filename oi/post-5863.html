@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2186」[SDOI2008] 沙拉公主的困惑 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5863.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,34 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2186」[SDOI2008] 沙拉公主的困惑</h1><div class="muted">2014-12-28 · 题解 · 乘法逆元 · 欧拉函数 · 筛法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>显然题目是求phi（m!) * ( n! / m!)</p><p>phi (m!) = m! * (p-1)/p p是m!的质因数</p><p>整理得 求 n! * (p-1)/p p是m!的质因数，即</p><p>预处理1-10000000的素数以及1-10000000的逆元。。。</p><p>都可以线性筛。。事实上只要把素数的逆元用exgcd求一求就好，其余并未用到</p><p>阶乘取模也预处理一下</p><p>--------------------------------------</p><p>补下逆元求法</p><p>实际上由于其是积性函数，用exgcd求出素数逆元后就能在素数筛法时顺便求</p><p>还有递推求法</p><p>设R=ai+b</p><p>求F(i)</p><p>则 -a i = b (mod R) 同除以ib得</p><p>F(i) = - a F(b)</p><p>ine[i]=(R-R/i*ine[R%i]%R);</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「BZOJ2186」[SDOI2008] 沙拉公主的困惑</h1><div class="muted">2014-12-28 · 题解 · 乘法逆元 · 欧拉函数 · 筛法</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+　　大富翁国因为通货膨胀，以及假钞泛滥，政府决定推出一项新的政策：现有钞票编号范围为1到N的阶乘，但是，政府只发行编号与M!互质的钞票。房地产第一大户沙拉公主决定预测一下大富翁国现在所有真钞票的数量。现在，请你帮助沙拉公主解决这个问题，由于可能张数非常大，你只需计算出对R取模后的答案即可。R是一个质数。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行为两个整数T，R。R&lt;=10^9+10，T&lt;=10000，表示该组中测试数据数目，R为模后面T行，每行一对整数N，M，见题目描述 m&lt;=n
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+共T行，对于每一对N，M，输出1至N！中与M！素质的数的数量对R取模后的值
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>1 11
+4 2
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>1
+数据范围：
+对于100%的数据，1 &lt; = N , M &lt; = 10000000
+</span></div></div></details><div class="prose"><p>显然题目是求phi（m!) * ( n! / m!)</p><p>phi (m!) = m! * (p-1)/p p是m!的质因数</p><p>整理得 求 n! * (p-1)/p p是m!的质因数，即</p><p>预处理1-10000000的素数以及1-10000000的逆元。。。</p><p>都可以线性筛。。事实上只要把素数的逆元用exgcd求一求就好，其余并未用到</p><p>阶乘取模也预处理一下</p><p>--------------------------------------</p><p>补下逆元求法</p><p>实际上由于其是积性函数，用exgcd求出素数逆元后就能在素数筛法时顺便求</p><p>还有递推求法</p><p>设R=ai+b</p><p>求F(i)</p><p>则 -a i = b (mod R) 同除以ib得</p><p>F(i) = - a F(b)</p><p>ine[i]=(R-R/i*ine[R%i]%R);</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;ctime&gt;
 #include&lt;cstring&gt;

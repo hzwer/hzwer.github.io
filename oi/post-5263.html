@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3437」小P的牧场 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5263.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,47 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3437」小P的牧场</h1><div class="muted">2014-11-29 · 题解 · 斜率优化 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>这题正推比较烦。。。</p><p>反过来的话就so easy啦</p><p>假设只在n+1建站的话，费用sigma b[i]*(n-i)</p><p>f[i]表示考虑在i-n建站，且i有建的最大节省代价</p><p>f[i]=max{f[j]+sum[i]*(j-i)}-a[i] (sum[i]是b[i]的前缀和)</p><p>n^2的算法。。</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3437」小P的牧场</h1><div class="muted">2014-11-29 · 题解 · 斜率优化 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+ 背景
+
+小P是个特么喜欢玩MC的孩纸。。。
+
+描述
+
+小P在MC里有n个牧场，自西向东呈一字形排列（自西向东用1…n编号），于是他就烦恼了：为了控制这n个牧场，他需要在某些牧场上面建立控制站，每个牧场上只能建立一个控制站，每个控制站控制的牧场是它所在的牧场一直到它西边第一个控制站的所有牧场（它西边第一个控制站所在的牧场不被控制）（如果它西边不存在控制站，那么它控制西边所有的牧场），每个牧场被控制都需要一定的花费（毕竟在控制站到牧场间修建道路是需要资源的嘛~），而且该花费等于它到控制它的控制站之间的牧场数目（不包括自身，但包括控制站所在牧场）乘上该牧场的放养量，在第i个牧场建立控制站的花费是ai，每个牧场i的放养量是bi，理所当然，小P需要总花费最小，但是小P的智商有点不够用了，所以这个最小总花费就由你来算出啦。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+    第一行一个整数 n 表示牧场数目
+
+第二行包括n个整数，第i个整数表示ai
+
+第三行包括n个整数，第i个整数表示bi
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+   只有一行，包括一个整数，表示最小花费
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span> 4
+2424
+3142
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span> 9
+样例解释
+选取牧场1，3，4建立控制站，最小费用为2+(2+1*1)+4=9。
+数据范围与约定
+对于100%的数据，1&lt;=n&lt;=1000000,0&lt;ai,bi&lt;=10000
+</span></div></div></details><div class="prose"><p>这题正推比较烦。。。</p><p>反过来的话就so easy啦</p><p>假设只在n+1建站的话，费用sigma b[i]*(n-i)</p><p>f[i]表示考虑在i-n建站，且i有建的最大节省代价</p><p>f[i]=max{f[j]+sum[i]*(j-i)}-a[i] (sum[i]是b[i]的前缀和)</p><p>n^2的算法。。</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

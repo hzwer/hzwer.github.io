@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1110」[POI2007] 砝码Odw · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4761.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,31 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1110」[POI2007] 砝码Odw</h1><div class="muted">2014-10-20 · 题解 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>复制个鏼爷的题解。。。</p><p>砝码两两互为倍数关系，从小到大排个序，可以发现不同的砝码种类数是log(10^9)级别的，只有30左右。</p><p>根据贪心的思想，砝码从小到大依次装入一定是最优的</p><p>把每个容器的容量写成砝码大小的进制表示，比如当有3,9,18,54这些种类的砝码时，133的容量可以写成2*54+1*18+0*9+2*3+1，末尾的+1永远用不上，可以舍弃，那么各位从低到高分别是(2,0,1,2)。</p><p>把所有容器都写成这种表示，并把同一位上全部累加。比如说我们还有一个容器(0,1,2,0)，那么两个容器累加的结果就是(2,1,3,2)。</p><p>当我们正在放大小为3的砝码时，就使用最低位上的容量。比如我们只有1个大小为3的砝码，那么塞入以后剩余容量为(1,1,3,2)。接下来要放大小为9的砝码，最低位上的那个1就永远用不上了。假如我们有2个9，而第二位上只有1的容量，那么就往高位借一个18拆成两个9，变成(2,3,2,2)，然后塞入后剩余(2,1,2,2)。以此类推。</p><p>当剩余容量不够再放入时即停止，当前已放入的砝码个数即为最优答案。</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1110」[POI2007] 砝码Odw</h1><div class="muted">2014-10-20 · 题解 · 贪心</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+在byteotian公司搬家的时候，他们发现他们的大量的精密砝码的搬运是一件恼人的工作。公司有一些固定容量的容器可以装这些砝码。他们想装尽量多的砝码以便搬运，并且丢弃剩下的砝码。每个容器可以装的砝码数量有限制，但是他们能够装的总重量不能超过每个容器的限制。一个容器也可以不装任何东西。任何两个砝码都有一个特征，他们的中总有一个的重量是另外一个的整数倍，当然他们也可能相等。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入文件的第一行包含两个数n和m。表示容器的数量以及砝码的数量。(1&lt;=n, m&lt;=100000) 第二行包含n个整数wi，表示每个容器能够装的最大质量。(1&lt;=wi&lt;=1000000000) 第三行包含m个整数mj，表示每个砝码的质量。(1&lt;=mj&lt;=1000000000)
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出文件要求仅包含一个数，为能够装进容器的最多的砝码数量。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>2 4
+13 9
+4 12 2 4</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3</span></div></div></details><div class="prose"><p>复制个鏼爷的题解。。。</p><p>砝码两两互为倍数关系，从小到大排个序，可以发现不同的砝码种类数是log(10^9)级别的，只有30左右。</p><p>根据贪心的思想，砝码从小到大依次装入一定是最优的</p><p>把每个容器的容量写成砝码大小的进制表示，比如当有3,9,18,54这些种类的砝码时，133的容量可以写成2*54+1*18+0*9+2*3+1，末尾的+1永远用不上，可以舍弃，那么各位从低到高分别是(2,0,1,2)。</p><p>把所有容器都写成这种表示，并把同一位上全部累加。比如说我们还有一个容器(0,1,2,0)，那么两个容器累加的结果就是(2,1,3,2)。</p><p>当我们正在放大小为3的砝码时，就使用最低位上的容量。比如我们只有1个大小为3的砝码，那么塞入以后剩余容量为(1,1,3,2)。接下来要放大小为9的砝码，最低位上的那个1就永远用不上了。假如我们有2个9，而第二位上只有1的容量，那么就往高位借一个18拆成两个9，变成(2,3,2,2)，然后塞入后剩余(2,1,2,2)。以此类推。</p><p>当剩余容量不够再放入时即停止，当前已放入的砝码个数即为最优答案。</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

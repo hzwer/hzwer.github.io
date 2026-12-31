@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1685」[Usaco2005 Oct] Allowance 津贴 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4002.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,35 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1685」[Usaco2005 Oct] Allowance 津贴</h1><div class="muted">2014-08-02 · 题解 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>其实这题数据范围很小T T</p><p>JoyOI题解：贪心思路就是每次都尽量使FJ花的冤枉钱最少……</p><p>所以，先从大到小给硬币，保证绝对不会给多</p><p>如果这样选不够数，就再选一个最小的硬币塞给它！</p><p>另外注意，不要选好一种给硬币的方案就拼命刷到底，放心吧不会爆的</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「BZOJ1685」[Usaco2005 Oct] Allowance 津贴</h1><div class="muted">2014-08-02 · 题解 · 贪心</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+As a reward for record milk production, Farmer John has decided to start paying Bessie the cow a small weekly allowance. FJ has a set of coins in N (1 &lt;= N &lt;= 20) different denominations, where each denomination of coin evenly divides the next-larger denomination (e.g., 1 cent coins, 5 cent coins, 10 cent coins, and 50 cent coins). Using the given set of coins, he would like to pay Bessie at least some given amount of money C (1 &lt;= C &lt;= 100,000,000) every week. Please help him compute the maximum number of weeks he can pay Bessie.
+<div>作为对勤勤恳恳工作的贝茜的奖励，约翰已经决定开始支付贝茜一个小的每周津贴．  约翰有n(1≤N≤20)种币值的硬币，面值小的硬币总能整除面值较大的硬币．比如说，币值有如下几种：1美分，5美分，10美分，50美分…．．</div>
+<div>    利用给定的这些硬币，他将要每周付给贝茜一定金额的津贴C(1≤C≤10^8)．</div>
+<div>    请帮他计算出他最多能给贝茜发几周的津贴．</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>    第1行：2个用空格隔开的整数n和C.</div>
+<div>    第2到n+1行：每行两个整数表示一种币值的硬币．第一个整数V(I≤y≤10^8)，表示币值．</div>
+<div>第二个整数B(1≤B≤10^6)，表示约翰拥有的这种硬币的个数．</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>    一个整数，表示约翰付给贝茜津贴得最多的周数．</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span> 3 6
+10 1
+1 1 00
+5 1 20
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span> 111
+样例说明
+约翰想要每周付给贝茜6美分．他有1个10美分的硬币、100个1美分的硬币、120个5美分的硬币．约翰可以第一周付给贝茜一个10美分的硬币，接着的10周每周付给贝茜2个5芙分硬币，接下来的100周每周付给贝茜一个1美分的硬币和1个5美分的硬币．共计111周．</span></div></div></details><div class="prose"><p>其实这题数据范围很小T T</p><p>JoyOI题解：贪心思路就是每次都尽量使FJ花的冤枉钱最少……</p><p>所以，先从大到小给硬币，保证绝对不会给多</p><p>如果这样选不够数，就再选一个最小的硬币塞给它！</p><p>另外注意，不要选好一种给硬币的方案就拼命刷到底，放心吧不会爆的</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;iostream&gt;
 #include&lt;algorithm&gt;
 using namespace std;

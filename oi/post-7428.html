@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ4205」「FJ2015集训」卡牌配对 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7428.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,61 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ4205」「FJ2015集训」卡牌配对</h1><div class="muted">2015-07-05 · 题解 · 二分图匹配 · 网络流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>算法1：很明显的匹配，暴力构图+匈牙利算法复杂度O(nm)可以得到10分，dinic可以拿到60分。</p><p>算法2：考虑到按照匹配建图边数过多，我们采用将边分类的方法优化。考虑a项属性值能被x整除且b项能力值能被y整除的所有点，只要是在两侧一定能够匹配，所以我们在匹配的网络流模型中间增加一排这样的点，满足要求的左右点分别与它相连，边权为正无穷。考虑到x和y只需是质数，这样的点共有至多3*46*46个（1～200质数共46个），而200&lt;2*3*5*7，所以两侧每个点至多连出3*3*3条边。于是我们构成了一个70000个点，2000000条边的网络流，依然是分层图，所以dinic有极佳的速度优势，通过100分数据。</p><p>匈牙利算法</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<h1>「BZOJ4205」「FJ2015集训」卡牌配对</h1><div class="muted">2015-07-05 · 题解 · 二分图匹配 · 网络流</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><strong>卡牌配对</strong>
+<strong>「问题描述」</strong>
+
+现在有一种卡牌游戏，每张卡牌上有三个属性值：A,B,C。把卡牌分为X,Y两类，分别有n1,n2张。
+
+两张卡牌能够配对，当且仅当，存在至多一项属性值使得两张卡牌该项属性值互质，且两张卡牌类别不同。
+
+比如一张X类卡牌属性值分别是225,233,101，一张Y类卡牌属性值分别为115,466,99。那么这两张牌是可以配对的，因为只有101和99一组属性互质。
+
+游戏的目的是最大化匹配上的卡牌组数，当然每张卡牌只能用一次。
+
+<strong>「输入」</strong>
+
+数据第一行两个数n1，n2，空格分割。
+
+接下来n1行，每行3个数，依次表示每张X类卡牌的3项属性值。
+
+接下来n2行，每行3个数，依次表示每张Y类卡牌的3项属性值。
+
+<strong>「输出」</strong>
+
+输出一个整数：最多能够匹配的数目。
+
+<strong>「样例输入」</strong>
+
+2 2
+
+2 2 2
+
+2 5 5
+
+2 2 5
+
+5 5 5
+
+<strong>「样例输出」</strong>
+
+2
+
+<strong>「提示」</strong>
+
+样例中第一张X类卡牌和第一张Y类卡牌能配对，第二张X类卡牌和两张Y类卡牌都能配对。所以最佳方案是第一张X和第一张Y配对，第二张X和第二张Y配对。
+
+另外，请大胆使用渐进复杂度较高的算法！
+
+<strong>「数据规模与约定」</strong>
+
+对于10%的数据，n1,n2≤ 10；
+
+对于50%的数据，n1,n2≤ 3000。
+
+对于100%的数据，n1,n2≤ 30000，属性值为不超过200的正整数
+
+<i></i></div></details><div class="prose"><p>算法1：很明显的匹配，暴力构图+匈牙利算法复杂度O(nm)可以得到10分，dinic可以拿到60分。</p><p>算法2：考虑到按照匹配建图边数过多，我们采用将边分类的方法优化。考虑a项属性值能被x整除且b项能力值能被y整除的所有点，只要是在两侧一定能够匹配，所以我们在匹配的网络流模型中间增加一排这样的点，满足要求的左右点分别与它相连，边权为正无穷。考虑到x和y只需是质数，这样的点共有至多3*46*46个（1～200质数共46个），而200&lt;2*3*5*7，所以两侧每个点至多连出3*3*3条边。于是我们构成了一个70000个点，2000000条边的网络流，依然是分层图，所以dinic有极佳的速度优势，通过100分数据。</p><p>匈牙利算法</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;cstdio&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3450」JoyOI1952 Easy · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2838.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,43 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ3450」JoyOI1952 Easy</h1><div class="muted">2014-04-28 · 短解 · 概率与期望</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>f[i]表示i的期望,d[i]表示最后连续的o的期望长度，其余就比较显然了</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+某一天WJMZBMR在打osu~~~但是他太弱逼了，有些地方完全靠运气:(
+我们来简化一下这个游戏的规则
+有n次点击要做，成功了就是o，失败了就是x，分数是按comb计算的，连续a个comb就有a*a分，comb就是极大的连续o。
+比如ooxxxxooooxxx，分数就是2*2+4*4=4+16=20。
+Sevenkplus闲的慌就看他打了一盘，有些地方跟运气无关要么是o要么是x，有些地方o或者x各有50%的可能性，用?号来表示。
+比如oo?xx就是一个可能的输入。
+那么WJMZBMR这场osu的期望得分是多少呢？
+比如oo?xx的话，?是o的话就是oooxx =&gt; 9，是x的话就是ooxxx =&gt; 4
+期望自然就是(4+9)/2 =6.5了
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span>第一行一个整数n，表示点击的个数
+接下来一个字符串，每个字符都是ox？中的一个
+</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span>一行一个浮点数表示答案
+四舍五入到小数点后4位
+如果害怕精度跪建议用long double或者extended
+</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4
+????
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>4.1250
+n&lt;=300000
+osu很好玩的哦
+WJMZBMR技术还行(雾),x基本上很少呢
+</span></div></div></details><div class="prose"><p>f[i]表示i的期望,d[i]表示最后连续的o的期望长度，其余就比较显然了</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #define N 300001

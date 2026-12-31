@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」排队 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5051.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,47 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」排队</h1><div class="muted">2014-11-05 · 题解 · 差分约束</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>很明显可以看出是差分约束系统的题目，如果A和B距离至多为D则建边A-&gt;B权值为D，距离至少为D则建边B-&gt;A权值为-D。然后最短路。若有负权环则输出-1，若无法到达点N则输出-2，否则直接输出1~N的距离即可。</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」排队</h1><div class="muted">2014-11-05 · 题解 · 差分约束</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>「问题描述」</p>
+<p>Czy喜欢将他的妹子们排成一队。假设他拥有N只妹纸，编号为1至N。Czy让他们站成一行，等待自己来派送营养餐。这些妹纸按照编号大小排列，并且由于它们都很想早点吃饭，于是就很可能出现多只妹纸挤在同一位置的情况(也就是说，如果我们认为妹纸位于数轴上，那么多只妹纸的位置坐标可能相同)。</p>
+<p>因为众所周知的原因，某些妹纸之间互相喜欢，他们希望互相之间的距离至多为一个定值。但某些妹纸之间互相厌恶，他们希望互相之间的距离至少为一个定值。现在给定ML个互相喜爱的妹纸对以及他们之间距离的最大值，MD个互相厌恶的妹纸对以及他们之间距离的最小值。</p>
+<p>你的任务是计算在满足以上条件的前提下，帮助Czy计算出编号为1和编号为N的妹纸之间距离的最大可能值。</p>
+<p><span>「输入」</span></p>
+<p><span>输入文件为 layout.in。</span></p>
+<p><span>第一行有 </span>3<span> 个整数，每两个整数之间用一个空格隔开，依次表示 n,ML</span>和DL ；</p>
+<p><span>此后ML行，每行包含三个用空格分开的整数A,B和D，其中A,B满足1&lt;=A&lt;=B&lt;=N。表示编号为A和B的妹纸之间的距离至多为D。</span></p>
+<p><span>此后MD行，每行包含三个用空格分开的整数A,B和D，其中A,B满足1&lt;=A&lt;=B&lt;=N。表示编号为A和B的妹纸之间的距离至少为D。</span></p>
+<p><span>「输出」</span></p>
+<p><span>输出文件名为</span> layout.out<span>。</span></p>
+<p>输出文件仅包含一个整数。如果不存在任何合法的排队方式，就输出-1。如果编号1和编号N的妹纸间距离可以任意，就输出-2 。否则输出他们之间的最大可能距离。</p>
+<p><span>「输入输出样例」</span></p>
+<table>
+<tbody>
+<tr>
+<td>
+<p><span><b>layout.in</b></span></p>
+</td>
+<td>
+<p><span><b>layout.out</b></span></p>
+</td>
+</tr>
+<tr>
+<td>
+<p>4 2 1</p>
+<p>1 3 10</p>
+<p>2 4 20</p>
+<p>2 3 3</p>
+</td>
+<td>
+<p>27</p>
+</td>
+</tr>
+</tbody>
+</table>
+<p>「数据范围」</p>
+<p>对于40%的数据，N&lt;=100；</p>
+<p>对于100%的数据，N&lt;=1000；ML,MN&lt;=10000；D&lt;=1000000。</p>
+<p></p></div></details><div class="prose"><p>很明显可以看出是差分约束系统的题目，如果A和B距离至多为D则建边A-&gt;B权值为D，距离至少为D则建边B-&gt;A权值为-D。然后最短路。若有负权环则输出-1，若无法到达点N则输出-2，否则直接输出1~N的距离即可。</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;algorithm&gt;

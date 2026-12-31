@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」欢乐斗牛 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3648.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,76 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」欢乐斗牛</h1><div class="muted">2014-08-02 · 题解 · 模拟</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>直接枚举模拟可以得30-70</p><p>但是发现一共就13^4种情况那么直接预处理所有情况即可</p><details class="code"><summary>展开代码 · 91 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」欢乐斗牛</h1><div class="muted">2014-08-02 · 题解 · 模拟</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">题目时限2s，空间128M
+
+「题目背景」
+
+为了更快的获取欢乐豆（因为本蒟蒻斗地主水平太低233），hzwer准备去玩欢乐斗牛，但是由于rp太差，hzwer在一个小时之内输光了20个QQ号的欢乐豆（每天系统会赠送每个号4000欢乐豆）。第二天他准备继续再战欢乐斗牛的抢庄模式，但是由于缺乏思考能力，hzwer需要编写一个程序来决定是否抢庄。
+
+「题目描述」
+
+在玩家决定是否抢庄之前，系统会下发四张牌称为底牌，最后一张牌在决定后发放，每张牌可能为1-10，J，Q，K，hzwer认为最后一张牌为每一种点数的概率是相同的，对于一个由五张牌组成的牌型，分数计算规则如下，请你得出底牌的期望得分。
+
+首先注意：在斗牛中，J，Q，K的点数视为10点，即11，12，13在计算头或点数时均视为10，所有牌无视其花色。
+
+首先考虑特殊牌型
+<ol>
+<li>四炸——即5张牌中有4张一样的牌(如33334)，分数为40</li>
+<li>五花牛——五张牌均是J，Q或K（如JQJQK），分数为50</li>
+<li>五小牛——五张牌点数都小于5且点数和小于或等于10（如11223），分数为60</li>
+</ol>
+若有多种特殊牌型，得分取分数最大的特殊牌型（如11112视为五小牛）。
+
+如果没有特殊牌型，首先判断牌型是否有“头”，如果五张牌中任意三张的总和为10的倍数如（1K9）即为有“头”，无“头”的牌型得分为0。
+
+对于有头的牌型得分计算如下：
+
+所有牌的和记为t，如果t%10=0则称为“牛牛”,牛牛得分为30；t%10&lt;7称为“小牛”，得分为t%10，否则得分为（t%10）*2。
+
+「输入格式」
+
+第一行一个整数T，表示T组数据
+
+每组数据占一行，为4个整数（11，12，13分别表示J，Q，K）
+
+「输出格式」
+
+对于输入的n行，输出每4张牌的期望得分（四舍五入）
+
+「样例输入」
+
+2
+
+2 2 2 2
+
+10 4 5 12
+
+「样例输出」
+
+43
+
+9
+
+「样例解释」
+
+对于2 2 2 2，最后一张为1或2时，构成五小牛，否则为炸弹，期望得分(2*60+11*40)/13=43.08
+
+对于10 4 5 12，最后一张为1-13的得分分别是30+0+0+0+4+5+0+0+0+18+18+18+18=111/13=8.54
+
+1为牛牛，5为4点，6为5点，10-13为9点，其余无头
+
+「数据范围」
+
+30%的数据T&lt;=5
+
+70%的数据T&lt;=100000
+
+100%的数据T&lt;=1000000
+
+「蒟蒻感言」
+
+在某次对局中发现期望得分很高，果断抢了庄，但是发现有闲家3个“牛牛”，瞬间消失20W欢乐豆</div></details><div class="prose"><p>直接枚举模拟可以得30-70</p><p>但是发现一共就13^4种情况那么直接预处理所有情况即可</p><details class="code"><summary>展开代码 · 91 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

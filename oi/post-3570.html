@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1656」[Usaco2006 Jan] The Grove 树木 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3570.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,43 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1656」[Usaco2006 Jan] The Grove 树木</h1><div class="muted">2014-07-05 · 题解 · 广度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>从连通块任意一点连出去一条射线，然后计算穿过射线一次再回到起点的最小步数，同时应该限制只能从射线的一端走向另一端</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1656」[Usaco2006 Jan] The Grove 树木</h1><div class="muted">2014-07-05 · 题解 · 广度搜索</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+The pasture contains a small, contiguous grove of trees that has no 'holes' in the middle of the it. Bessie wonders: how far is it to walk around that grove and get back to my starting position? She's just sure there is a way to do it by going from her start location to successive locations by walking horizontally, vertically, or diagonally and counting each move as a single step. Just looking at it, she doesn't think you could pass 'through' the grove on a tricky diagonal. Your job is to calculate the minimum number of steps she must take. Happily, Bessie lives on a simple world where the pasture is represented by a grid with R rows and C columns (1 &lt;= R &lt;= 50, 1 &lt;= C &lt;= 50). Here's a typical example where '.' is pasture (which Bessie may traverse), 'X' is the grove of trees, '*' represents Bessie's start and end position, and '+' marks one shortest path she can walk to circumnavigate the grove (i.e., the answer): ...+... ..+X+.. .+XXX+. ..+XXX+ ..+X..+ ...+++* The path shown is not the only possible shortest path; Bessie might have taken a diagonal step from her start position and achieved a similar length solution. Bessie is happy that she's starting 'outside' the grove instead of in a sort of 'harbor' that could complicate finding the best path.
+<div>牧场里有一片树林，林子里没有坑．</div>
+<div>    贝茜很想知道，最少需要多少步能围绕树林走一圈，最后回到起点．她能上下左右走，也能走对角线格子．牧场被分成R行C列(1≤R≤50，1≤C≤50)．下面是一张样例的地图，其中“．”表示贝茜可以走的空地，  “X”表示树林，  “*”表示起点．而贝茜走的最近的路已经特别地用“+”表示出来．</div>
+<div></div>
+<div> <span class="picture-note">〔旧稿仅存图片引用：11(5).jpg〕</span></div>
+<div></div>
+<div>题目保证，最短的路径一定可以找到．</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* Line 1: Two space-separated integers: R and C
+
+* Lines 2..R+1: Line i+1 describes row i with C characters (with no spaces between them).
+<div>    第1行输入R和C，接下来R行C列表示一张地图．地图中的符号如题干所述．</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+* Line 1: The single line contains a single integer which is the smallest number of steps required to circumnavigate the grove.
+<div>    输出最少的步数．</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6 7
+.......
+...X...
+..XXX..
+...XXX.
+...X...
+......*
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>13</span></div></div></details><div class="prose"><p>从连通块任意一点连出去一条射线，然后计算穿过射线一次再回到起点的最小步数，同时应该限制只能从射线的一端走向另一端</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

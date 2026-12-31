@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1673」[Usaco2005 Dec] Scales 天平 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3897.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,40 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1673」[Usaco2005 Dec] Scales 天平</h1><div class="muted">2014-07-29 · 短解 · 深度搜索</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>根据斐波那契数，发现n&lt;=45</p><p>那么只要有技巧的搜索即可</p><p>T T</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+Farmer John has a balance for weighing the cows. He also has a set of N (1 &lt;= N &lt;= 1000) weights with known masses (all of which fit in 31 bits) for use on one side of the balance. He places a cow on one side of the balance and then adds weights to the other side until they balance. (FJ cannot put weights on the same side of the balance as the cow, because cows tend to kick weights in his face whenever they can.) The balance has a maximum mass rating and will break if FJ uses more than a certain total mass C (1 &lt;= C &lt; 2^30) on one side. The weights have the curious property that when lined up from smallest to biggest, each weight (from the third one on) has at least as much mass as the previous two combined. FJ wants to determine the maximum mass that he can use his weights to measure exactly. Since the total mass must be no larger than C, he might not be able to put all the weights onto the scale. Write a program that, given a list of weights and the maximum mass the balance can take, will determine the maximum legal mass that he can weigh exactly.
+
+约翰有一架用来称牛的体重的天平．与之配套的是N(1≤N≤1000)个已知质量的砝码（所有砝码质量的数值都在31位二进制内）．每次称牛时，他都把某头奶牛安置在天平的某一边，然后往天平另一边加砝码，直到天平平衡，于是此时砝码的总质量就是牛的质量（约翰不能把砝码放到奶牛的那边，因为奶牛不喜欢称体重，每当约翰把砝码放到她的蹄子底下，她就会尝试把砝码踢到约翰脸上）．天平能承受的物体的质量不是无限的，当天平某一边物体的质量大于C(1≤C&lt;230)时，天平就会被损坏．    砝码按照它们质量的大小被排成一行．并且，这一行中从第3个砝码开始，每个砝码的质量至少等于前面两个砝码（也就是质量比它小的砝码中质量最大的两个）的质量的和．    约翰想知道，用他所拥有的这些砝码以及这架天平，能称出的质量最大是多少．由于天平的最大承重能力为C．他不能把所有砝码都放到天平上．
+
+现在约翰告诉你每个砝码的质量，以及天平能承受的最大质量．你的任务是选出一些砝码，
+
+使它们的质量和在不压坏天平的前提下是所有组合中最大的．
+<div class="problem-label">Input</div>
+* Line 1: Two space-separated positive integers, N and C.
+
+* Lines 2..N+1: Each line contains a single positive integer that is the mass of one weight. The masses are guaranteed to be in non-decreasing order.
+
+第1行：两个用空格隔开的正整数N和C.
+
+第2到N+1行：每一行仅包含一个正整数，即某个砝码的质量．保证这些砝码的质量是一个不下降序列
+<div class="problem-label">Output</div>
+* Line 1: A single integer that is the largest mass that can be accurately and safely measured.
+
+一个正整数，表示用所给的砝码能称出的不压坏天平的最大质量．
+<div class="problem-label">Sample Input</div>
+3 15// 三个物品,你的"包包"体积为15，下面再给出三个数字，从第三个数字开始，它都大于前面的二个数字之和，这个条件太重要
+1
+10
+20
+
+INPUT DETAILS:
+
+FJ has 3 weights, with masses of 1, 10, and 20 units. He can put at most 15
+units on one side of his balance.
+<div class="problem-label">Sample Output</div>
+11
+<div class="problem-label">HINT</div>
+约翰有3个砝码，质量分别为1，10，20个单位．他的天平最多只能承受质量为15个单位的物体．用质量为1和10的两个砝码可以称出质量为11的牛．这3个砝码所能组成的其他的质量不是比11小就是会压坏天平</div></details><div class="prose"><p>根据斐波那契数，发现n&lt;=45</p><p>那么只要有技巧的搜索即可</p><p>T T</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

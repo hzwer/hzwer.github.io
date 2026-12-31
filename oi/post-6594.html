@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1177」[Apio2009] Oil · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6594.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,40 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1177」[Apio2009] Oil</h1><div class="muted">2015-04-08 · 短解 · 递推与动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>re不停之后发现。。。</p><p>数据有问题，快速读入呵呵了</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+采油区域 Siruseri政府决定将石油资源丰富的Navalur省的土地拍卖给私人承包商以建立油井。被拍卖的整块土地为一个矩形区域，被划分为M×N个小块。 Siruseri地质调查局有关于Navalur土地石油储量的估测数据。这些数据表示为M×N个非负整数，即对每一小块土地石油储量的估计值。 为了避免出现垄断，政府规定每一个承包商只能承包一个由K×K块相连的土地构成的正方形区域。 AoE石油联合公司由三个承包商组成，他们想选择三块互不相交的K×K的区域使得总的收益最大。 例如，假设石油储量的估计值如下： 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 8 8 8 8 8 1 1 1 1 8 8 8 8 8 1 1 1 1 8 8 8 8 8 1 1 1 1 1 1 1 8 8 8 1 1 1 1 1 1 1 1 8 8 8 1 1 1 1 1 1 9 9 9 1 1 1 1 1 1 9 9 9 如果K = 2, AoE公司可以承包的区域的石油储量总和为100, 如果K = 3, AoE公司可以承包的区域的石油储量总和为208。 AoE公司雇佣你来写一个程序，帮助计算出他们可以承包的区域的石油储量之和的最大值。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入第一行包含三个整数M, N, K，其中M和N是矩形区域的行数和列数，K是每一个承包商承包的正方形的大小（边长的块数）。接下来M行，每行有N个非负整数表示这一行每一小块土地的石油储量的估计值
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出只包含一个整数，表示AoE公司可以承包的区域的石油储量之和的最大值。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>12 12 3
+2 3 2 3 3 3 3 2 3 3 2
+3 3 3 2 2 3 3 4 2 2 3
+3 4 3 4 2 3 4 3 4 3 2
+4 4 4 5 3 2 4 4 4 3 3
+4 5 3 3 6 6 6 3 5 2 3
+5 5 4 5 5 6 6 4 5 3 2
+3 4 2 3 6 7 6 3 3 3 3
+2 3 3 3 2 2 2 2 3 4 3
+2 2 4 3 4 3 2 3 3 2 4
+3 3 3 3 2 4 3 3 3 2 3
+2 3 2 3 4 4 3 3 2 3 2
+3 3 3 3 3 3 4 2 3 4 3</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>119</span></div></div></details><div class="prose"><p>re不停之后发现。。。</p><p>数据有问题，快速读入呵呵了</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
 #include&lt;map&gt;
 #include&lt;ctime&gt;
 #include&lt;queue&gt;

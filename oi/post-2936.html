@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ2356」Find a multiple · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2936.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,32 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「POJ2356」Find a multiple</h1><div class="muted">2014-05-07 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>for一遍，每次算出1-i的数的和%n的值</p><p>如果等于零，输出1-i</p><p>如果这个值上次出现在x，则输出x+1-i</p><p>根据抽屉原理，一定存在这样的序列</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「POJ2356」Find a multiple</h1><div class="muted">2014-05-07 · 题解</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>The input contains N natural (i.e. positive integer) numbers ( N &lt;= 10000 ). Each of that numbers is not greater than 15000. This numbers are not necessarily different (so it may happen that two or more of them will be equal). Your task is to choose a few of given numbers ( 1 &lt;= few &lt;= N ) so that the sum of chosen numbers is multiple for N (i.e. N * k = (sum of chosen numbers) for some natural number k).</div>
+<div class="problem-label">Input</div>
+<div>The first line of the input contains the single number N. Each of next N lines contains one number from the given set.</div>
+<div class="problem-label">Output</div>
+<div>
+
+In case your program decides that the target set of numbers can not be found it should print to the output the single number 0. Otherwise it should print the number of the chosen numbers in the first line followed by the chosen numbers themselves (on a separate line each) in arbitrary order.
+
+If there are more than one set of numbers with required properties you should print to the output only one (preferably your favorite) of them.
+
+</div>
+<div class="problem-label">Sample Input</div>
+<pre>5
+1
+2
+3
+4
+1
+</pre>
+<div class="problem-label">Sample Output</div>
+<pre>2
+2
+3
+</pre></div></details><div class="prose"><p>for一遍，每次算出1-i的数的和%n的值</p><p>如果等于零，输出1-i</p><p>如果这个值上次出现在x，则输出x+1-i</p><p>根据抽屉原理，一定存在这样的序列</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 using namespace std;
 int n,sum,a[10001],b[10001];

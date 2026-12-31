@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2245」[SDOI2011] 工作安排 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2811.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,58 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2245」[SDOI2011] 工作安排</h1><div class="muted">2014-04-27 · 题解 · 费用流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>裸费用流</p><p>源向每个工作连流量c[i]的边，费用0</p><p>每个人向汇点连s[i]+1条边</p><p>流量t[i][j]-t[i][j-1],费用w[i][j]</p><p>然后工作和人根据A矩阵互相连边</p><p>然后直接最小费用最大流</p><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「BZOJ2245」[SDOI2011] 工作安排</h1><div class="muted">2014-04-27 · 题解 · 费用流</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<p><span>你的公司接到了一批订单。订单要求你的公司提供<span>n</span>类产品，产品被编号为<span>1~n</span>，其中第<span>i</span>类产品共需要<span>C<sub>i</sub></span>件。公司共有<span>m</span>名员工，员工被编号为<span>1~m</span>员工能够制造的产品种类有所区别。一件产品必须完整地由一名员工制造，不可以由某名员工制造一部分配件后，再转交给另外一名员工继续进行制造。</span></p>
+<p><span>我们用一个由<span>0</span>和<span>1</span>组成的<span>m*n</span>的矩阵<span>A</span>来描述每名员工能够制造哪些产品。矩阵的行和列分别被编号为<span>1~m</span>和<span>1~n</span>，<span>A</span><span><sub>i,j</sub></span>为<span>1</span>表示员工<span>i</span>能够制造产品<span>j</span>，为<span>0</span>表示员工<span>i</span>不能制造产品<span>j</span>。</span></p>
+<p><span>如果公司分配了过多工作给一名员工，这名员工会变得不高兴。我们用愤怒值来描述某名员工的心情状态。愤怒值越高，表示这名员工心情越不爽，愤怒值越低，表示这名员工心情越愉快。员工的愤怒值与他被安排制造的产品数量存在某函数关系，鉴于员工们的承受能力不同，不同员工之间的函数关系也是有所区别的。</span></p>
+<p><span>对于员工<span>i</span>，他的愤怒值与产品数量之间的函数是一个<span>S<sub>i</sub>+1</span>段的分段函数。当他制造第<span>1~T<sub>i,1</sub></span>件产品时，每件产品会使他的愤怒值增加<span>W<sub>i,1</sub></span>，当他制造第<span>T<sub>i,1</sub>+1~T<sub>i,2</sub></span>件产品时，每件产品会使他的愤怒值增加<span>W<sub>i,2</sub></span>……为描述方便，设<span>T<sub>i,0</sub>=0,T<sub>i,si+1</sub>=</span><span>+</span>∞，那么当他制造第<span>T<sub>i,j-1</sub>+1~T<sub>i,j</sub></span>件产品时，每件产品会使他的愤怒值增加<span>W<sub>i,j</sub></span>，<span>1</span>≤<span>j</span>≤<span>S<sub>i</sub>+1</span>。</span></p>
+<p><span>你的任务是制定出一个产品的分配方案，使得订单条件被满足，并且所有员工的愤怒值之和最小。由于我们并不想使用<span>Special Judge</span>，也为了使选手有更多的时间研究其他两道题目，你只需要输出最小的愤怒值之和就可以了。</span></p>
+ 
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<p><span>第一行包含两个正整数<span>m</span>和<span>n</span>，分别表示员工数量和产品的种类数；</span></p>
+<p><span>第二行包含<span>n </span>个正整数，第<span>i</span>个正整数为<span>C<sub>i</sub></span>；</span></p>
+<p><span>以下<span>m</span>行每行<span>n </span>个整数描述矩阵<span>A</span>；</span></p>
+<p><span>下面<span>m</span>个部分，第<span>i</span>部分描述员工<span>i</span>的愤怒值与产品数量的函数关系。每一部分由三行组成：第一行为一个非负整数<span>S<sub>i</sub></span>，第二行包含<span>S<sub>i</sub></span>个正整数，其中第<span>j</span>个正整数为<span>T<sub>i,j</sub></span>，如果<span>S<sub>i</sub>=0</span>那么输入将不会留空行（即这一部分只由两行组成）。第三行包含<span>S<sub>i</sub>+1</span>个正整数，其中第<span>j</span>个正整数为<span>W<sub>i,j</sub></span>。</span></p>
+<p></p>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<p><span>仅输出一个整数，表示最小的愤怒值之和。</span></p>
+<p></p>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span><span>
+2 3</span></span>2 2 21 1 0
+
+0 0 1
+
+1
+
+2
+
+1 10
+
+1
+
+2
+
+1 6
+
+</div>
+<div class="problem-label">Sample Output</div>
+<div><span><span>24</span></span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 
+
+<span class="picture-note">〔旧稿仅存图片引用：1(6).jpg〕</span>
+</div></div></details><div class="prose"><p>裸费用流</p><p>源向每个工作连流量c[i]的边，费用0</p><p>每个人向汇点连s[i]+1条边</p><p>流量t[i][j]-t[i][j-1],费用w[i][j]</p><p>然后工作和人根据A矩阵互相连边</p><p>然后直接最小费用最大流</p><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #define T 1001

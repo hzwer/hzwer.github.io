@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2555」SubString · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4518.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,57 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2555」SubString</h1><div class="muted">2014-09-25 · 题解 · link cut tree · 后缀自动机</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>答案是后缀树每个结点的子树的后缀结束结点个数</p><p>由于要实现在线，所以要用sam+lct来维护</p><p>QAQ 纯代码题丧心病狂</p><details class="code"><summary>展开代码 · 152 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2555」SubString</h1><div class="muted">2014-09-25 · 题解 · link cut tree · 后缀自动机</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>懒得写背景了，给你一个字符串init，要求你支持两个操作(1):在当前字符串的后面插入一个字符串(2):询问字符串s在当前字符串中出现了几次？(作为连续子串)
+
+你必须在线支持这些操作。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span>    第一行一个数Q表示操作个数</span>
+
+第二行一个字符串表示初始字符串init
+
+接下来Q行，每行2个字符串Type,Str
+
+Type是ADD的话表示在后面插入字符串。
+
+Type是QUERY的话表示询问某字符串在当前字符串中出现了几次。
+
+为了体现在线操作，你需要维护一个变量mask，初始值为0
+
+<span class="picture-note">〔旧稿仅存图片引用：11.JPG〕</span>
+读入串Str之后，使用这个过程将之解码成真正询问的串TrueStr。
+询问的时候，对TrueStr询问后输出一行答案Result
+然后mask = mask xor Result
+插入的时候，将TrueStr插到当前字符串后面即可。
+
+<span>HINT:ADD和QUERY操作的字符串都需要解压
+</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span><span> 2</span></span>AQUERY B
+
+ADD BBABBBBAAB
+
+</div>
+<div class="problem-label">Sample Output</div>
+<div><span>
+0
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+<span> 40 % 的数据字符串最终长度 &lt;= 20000，询问次数&lt;= 1000，询问总长度&lt;= 10000
+100 % 的数据字符串最终长度 &lt;= 600000，询问次数&lt;= 10000,询问总长度&lt;= 3000000
+</span>
+</div>
+<div class="problem-label">Source</div>
+<div>
+
+Ctsc模拟赛By 洁妹
+</div></div></details><div class="prose"><p>答案是后缀树每个结点的子树的后缀结束结点个数</p><p>由于要实现在线，所以要用sam+lct来维护</p><p>QAQ 纯代码题丧心病狂</p><details class="code"><summary>展开代码 · 152 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3239」Discrete Logging · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6134.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,63 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ3239」Discrete Logging</h1><div class="muted">2015-01-12 · 短解 · BSGS</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>裸BSGS，见sdoi计算器</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Given a prime P, 2 &lt;= P &lt; 2<sup>31</sup>, an integer B, 2 &lt;= B &lt; P, and an integer N, 2 &lt;= N &lt; P, compute the discrete logarithm of N, base B, modulo P. That is, find an integer L such that
+<pre>    B<sup>L</sup> == N (mod P)
+</pre>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+Read several lines of input, each containing P,B,N separated by a space,
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span>for each line print the logarithm on a separate line. If there are several, print the smallest; if there is none, print "no solution".</span>
+
+The solution to this problem requires a well known result in number theory that is probably expected of you for Putnam but not ACM competitions. It is Fermat's theorem that states
+<pre>   B<sup>(P-1)</sup> == 1 (mod P)
+</pre>
+for any prime P and some other (fairly rare) numbers known as base-B pseudoprimes. A rarer subset of the base-B pseudoprimes, known as Carmichael numbers, are pseudoprimes for every base between 2 and P-1. A corollary to Fermat's theorem is that for any m
+<pre>   B<sup>(-m)</sup> == B<sup>(P-1-m)</sup> (mod P) .
+</pre>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span><span>5 2 1
+5 2 2
+5 2 3
+5 2 4
+5 3 1
+5 3 2
+5 3 3
+5 3 4
+5 4 1
+5 4 2
+5 4 3
+5 4 4
+12345701 2 1111111
+1111111121 65537 1111111111</span></span> 
+
+</div>
+<div class="problem-label">Sample Output</div>
+<div><span>0
+1
+3
+2
+0
+3
+1
+2
+0
+no solution
+no solution
+1
+9584351
+462803587
+</span></div></div></details><div class="prose"><p>裸BSGS，见sdoi计算器</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #include&lt;cmath&gt;

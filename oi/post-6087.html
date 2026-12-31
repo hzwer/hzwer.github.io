@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2151」种树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6087.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,55 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ2151」种树</h1><div class="muted">2015-01-09 · 短解 · STL · 堆 · 贪心</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>做过数据备份这就很简单了</p><p>把整个环用双向链表串起来</p><p>每次选个最大的x</p><p>用a[nxt[x]]+a[pre[x]]-a[x]替代它，删去pre[x],nxt[x]</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+A城市有一个巨大的圆形广场，为了绿化环境和净化空气，市政府决定沿圆形广场外圈种一圈树。园林部门得到指令后，初步规划出n个种树的位置，顺时针编号1到n。并且每个位置都有一个美观度Ai，如果在这里种树就可以得到这Ai的美观度。但由于A城市土壤肥力欠佳，两棵树决不能种在相邻的位置（i号位置和i+1号位置叫相邻位置。值得注意的是1号和n号也算相邻位置！）。最终市政府给园林部门提供了m棵树苗并要求全部种上，请你帮忙设计种树方案使得美观度总和最大。如果无法将m棵树苗全部种上，给出无解信息。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入的第一行包含两个正整数n、m。第二行n个整数Ai。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出一个整数，表示最佳植树方案可以得到的美观度。如果无解输出“Error!”，不包含引号。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>「样例输入1」
+7 3
+1 2 3 4 5 6 7
+「样例输入2」
+7 4
+1 2 3 4 5 6 7
+
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>「样例输出1」
+15
+
+「样例输出2」
+Error!
+「数据规模」
+对于全部数据：m&lt;=n；
+-1000&lt;=Ai&lt;=1000
+N的大小对于不同数据有所不同：
+数据编号 N的大小 数据编号 N的大小
+1 30 11 200
+2 35 12 2007
+3 40 13 2008
+4 45 14 2009
+5 50 15 2010
+6 55 16 2011
+7 60 17 2012
+8 65 18 199999
+9 200 19 199999
+10 200 20 200000
+</span></div></div></details><div class="prose"><p>做过数据备份这就很简单了</p><p>把整个环用双向链表串起来</p><p>每次选个最大的x</p><p>用a[nxt[x]]+a[pre[x]]-a[x]替代它，删去pre[x],nxt[x]</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

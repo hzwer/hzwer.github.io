@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1047」[HAOI2007] 理想的正方形 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4215.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,40 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1047」[HAOI2007] 理想的正方形</h1><div class="muted">2014-09-01 · 题解 · 单调队列</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>由于网上的题解都太神了，我就自己乱搞了</p><p>首先预处理每个点向左n个格子的范围内的最值记为t1与t2</p><p>对于每一行维护俩次单调队列解决。。。</p><p>那么每个正方形的最值就是右上角到右下角这一列内的所有格子的t1/t2的最值</p><p>再按列枚举，得出每个点为右下角的正方形最值，即向上n个格子的t1/t2的最值，更新答案</p><p>类似行上维护俩次单调队列</p><p>说白了就是把行上的每n个数压成了一个数，再在列上做单调队列</p><p>其实代码看起来长但是都是复制粘贴</p><p>我克制了自己不用stlT T但是常数还是。。。</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1047」[HAOI2007] 理想的正方形</h1><div class="muted">2014-09-01 · 题解 · 单调队列</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+有一个a*b的整数组成的矩阵，现请你从中找出一个n*n的正方形区域，使得该区域所有数中的最大值和最小值的差最小。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行为3个整数，分别表示a,b,n的值第二行至第a+1行每行为b个非负整数，表示矩阵中相应位置上的数。每行相邻两数之间用一空格分隔。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+仅一个整数，为a*b矩阵中所有“n*n正方形区域中的最大整数和最小整数的差值”的最小值。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 4 2
+1 2 5 6
+0 17 16 0
+16 17 2 1
+2 10 2 1
+1 2 2 2
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>1
+问题规模
+（1）矩阵中的所有数都不超过1,000,000,000
+（2）20%的数据2&lt;=a,b&lt;=100,n&lt;=a,n&lt;=b,n&lt;=10
+（3）100%的数据2&lt;=a,b&lt;=1000,n&lt;=a,n&lt;=b,n&lt;=100
+</span></div></div></details><div class="prose"><p>由于网上的题解都太神了，我就自己乱搞了</p><p>首先预处理每个点向左n个格子的范围内的最值记为t1与t2</p><p>对于每一行维护俩次单调队列解决。。。</p><p>那么每个正方形的最值就是右上角到右下角这一列内的所有格子的t1/t2的最值</p><p>再按列枚举，得出每个点为右下角的正方形最值，即向上n个格子的t1/t2的最值，更新答案</p><p>类似行上维护俩次单调队列</p><p>说白了就是把行上的每n个数压成了一个数，再在列上做单调队列</p><p>其实代码看起来长但是都是复制粘贴</p><p>我克制了自己不用stlT T但是常数还是。。。</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

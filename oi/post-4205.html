@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1101」[POI2007] Zap · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4205.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,40 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1101」[POI2007] Zap</h1><div class="muted">2014-09-01 · 题解 · 莫比乌斯反演</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>复制鏼爷的题解</p><p>推导：</p><p>令</p><p>用莫比乌斯函数的性质把求和的式子换掉，</p><p>其中，更换求和指标，</p><p>容易知道单调不上升，且最多有种不同的取值。所以按取值分成个段分别处理，一个连续段内的和可以用预处理出的莫比乌斯函数前缀和求出</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1101」[POI2007] Zap</h1><div class="muted">2014-09-01 · 题解 · 莫比乌斯反演</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+FGD正在破解一段密码，他需要回答很多类似的问题：对于给定的整数a,b和d，有多少正整数对x,y，满足x&lt;=a，y&lt;=b，并且gcd(x,y)=d。作为FGD的同学，FGD希望得到你的帮助。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含一个正整数n，表示一共有n组询问。（1&lt;=n&lt;= 50000）接下来n行，每行表示一个询问，每行三个正整数，分别为a,b,d。（1&lt;=d&lt;=a,b&lt;=50000）
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于每组询问，输出到输出文件zap.out一个正整数，表示满足条件的整数对数。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>2
+4 5 2
+6 4 3
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3
+2
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于第一组询问，满足条件的整数对有(2,2)，（2,4），（4，2）。对于第二组询问，满足条件的整数对有（6,3），（3,3）。
+
+</div></div></details><div class="prose"><p>复制鏼爷的题解</p><p>推导：</p><p>令</p><p>用莫比乌斯函数的性质把求和的式子换掉，</p><p>其中，更换求和指标，</p><p>容易知道单调不上升，且最多有种不同的取值。所以按取值分成个段分别处理，一个连续段内的和可以用预处理出的莫比乌斯函数前缀和求出</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

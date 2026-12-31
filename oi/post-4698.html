@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「codecomb2093」牛宫 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4698.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,28 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「codecomb2093」牛宫</h1><div class="muted">2014-10-15 · 题解 · 二分法 · 单调栈</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>先n^2枚举矩形的左右两边l-r，然后在行上找最值</p><p>我们可以得到前i行l-r的总和。。记为si</p><p>如果si&gt;sj且i&gt;j则(i-j)*(r-l+1)可以更新答案</p><p>维护单调递减栈每次在其中二分找j</p><p>或者将si为关键字排序，然后扫描一遍边维护i的最小值边更新答案</p><p>复杂度都是n^3logn</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「codecomb2093」牛宫</h1><div class="muted">2014-10-15 · 题解 · 二分法 · 单调栈</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+
+Hzgd神牛准备给自己盖一座很华丽的宫殿。于是，他看中了一块N*M的矩形空地。空地中每个格子都有自己的海拔高度。胡张想让他的宫殿的平均海拔在海平面之上（假设海平面的高度是0，平均数都会算吧？）。而且，胡张希望他的宫殿是个矩形且尽量大，能够容纳更多的人来膜拜他。请问胡张的宫殿最后会有多大？
+
+Input Format
+<p>第一行为N和M。之后N行，每行M个数，描述的空地的海拔。</p>
+Output Format
+
+输出一行,表示宫殿最大面积。
+<pre>Sample Input</pre>
+<pre>3 2</pre>
+<pre>4 0</pre>
+<pre>-10 8</pre>
+<pre>-2 -2</pre>
+Sample Output
+<pre>4</pre>
+Data Limit
+
+对于30%的数据，N,M≤50;
+
+对于100%的数据，N,M≤200；</div></details><div class="prose"><p>先n^2枚举矩形的左右两边l-r，然后在行上找最值</p><p>我们可以得到前i行l-r的总和。。记为si</p><p>如果si&gt;sj且i&gt;j则(i-j)*(r-l+1)可以更新答案</p><p>维护单调递减栈每次在其中二分找j</p><p>或者将si为关键字排序，然后扫描一遍边维护i的最小值边更新答案</p><p>复杂度都是n^3logn</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

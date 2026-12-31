@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2144」跳跳棋 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4784.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,36 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2144」跳跳棋</h1><div class="muted">2014-10-22 · 题解 · 二分法 · 最近公共祖先</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>首先广搜有20分</p><p>对于一个状态</p><p>例如2 3 7</p><p>中间可以往两侧跳，即2 3 7-&gt;1 2 7 / 2 3 7-&gt;2 7 11</p><p>两侧仅有一个能往中间跳，即2 3 7-&gt;3 4 7</p><p>那么所有的状态就能表示为一棵二叉树，第一种情况为其两个儿子，第二种为其父亲</p><p>问题转换为给定树上的两个结点，求其距离</p><p>直接暴力可以得40分</p><p>可以构造这样的数据</p><p>1 2 1000000000</p><p>99999998 99999999 1000000000</p><p>这样左边要一直往中间跳上上亿次</p><p>我们发现若记前两个数差t1，后两个数差t2，不妨设t1&lt;t2</p><p>则左边最多往中间跳(t2-1)/t1次</p><p>然后只能右边往中间跳，是一个辗转相除的过程，即在logK的时间内我们可以用这种方法得到某个结点它向上K次后的结点，或者根节点，同时还可以顺便算下深度</p><p>那么只要求始终两个状态的深度d1,d2,将较深的调整到同一深度</p><p>然后二分/倍增求与lca的深度差x</p><p>ans=2*x+abs(d1-d2)</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2144」跳跳棋</h1><div class="muted">2014-10-22 · 题解 · 二分法 · 最近公共祖先</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+跳跳棋是在一条数轴上进行的。棋子只能摆在整点上。每个点不能摆超过一个棋子。我们用跳跳棋来做一个简单的游戏：棋盘上有3颗棋子，分别在a，b，c这三个位置。我们要通过最少的跳动把他们的位置移动成x，y，z。（棋子是没有区别的）跳动的规则很简单，任意选一颗棋子，对一颗中轴棋子跳动。跳动后两颗棋子距离不变。一次只允许跳过1颗棋子。 <span class="picture-note">〔旧稿仅存图片引用：2144.jpg〕</span>
+
+写一个程序，首先判断是否可以完成任务。如果可以，输出最少需要的跳动次数。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含三个整数，表示当前棋子的位置a b c。（互不相同）第二行包含三个整数，表示目标位置x y z。（互不相同）
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+如果无解，输出一行NO。如果可以到达，第一行输出YES，第二行输出最少步数。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>1 2 3
+0 3 5
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span><span><span>YES
+2</span></span></span>「范围」20% 输入整数的绝对值均不超过1040% 输入整数的绝对值均不超过10000100% 绝对值不超过10^9
+
+</div></div></details><div class="prose"><p>首先广搜有20分</p><p>对于一个状态</p><p>例如2 3 7</p><p>中间可以往两侧跳，即2 3 7-&gt;1 2 7 / 2 3 7-&gt;2 7 11</p><p>两侧仅有一个能往中间跳，即2 3 7-&gt;3 4 7</p><p>那么所有的状态就能表示为一棵二叉树，第一种情况为其两个儿子，第二种为其父亲</p><p>问题转换为给定树上的两个结点，求其距离</p><p>直接暴力可以得40分</p><p>可以构造这样的数据</p><p>1 2 1000000000</p><p>99999998 99999999 1000000000</p><p>这样左边要一直往中间跳上上亿次</p><p>我们发现若记前两个数差t1，后两个数差t2，不妨设t1&lt;t2</p><p>则左边最多往中间跳(t2-1)/t1次</p><p>然后只能右边往中间跳，是一个辗转相除的过程，即在logK的时间内我们可以用这种方法得到某个结点它向上K次后的结点，或者根节点，同时还可以顺便算下深度</p><p>那么只要求始终两个状态的深度d1,d2,将较深的调整到同一深度</p><p>然后二分/倍增求与lca的深度差x</p><p>ans=2*x+abs(d1-d2)</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;

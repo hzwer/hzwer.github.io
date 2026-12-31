@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1858」[SCOI2010] 序列操作 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2849.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,42 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1858」[SCOI2010] 序列操作</h1><div class="muted">2014-04-29 · 题解 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>本来想随便练练手的，以为就是处理多个标记的问题。。。结果坑进去了。。。</p><p>不过1A还是极好的</p><p>一开始看错题目了斯巴达，没看到操作4以为很水</p><p>后来突然意识到不仅上传很麻烦而且要写个合并。。。</p><p>然后乱改。。这样搞的常数很大</p><details class="code"><summary>展开代码 · 174 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1858」[SCOI2010] 序列操作</h1><div class="muted">2014-04-29 · 题解 · 线段树</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>lxhgww最近收到了一个01序列，序列里面包含了n个数，这些数要么是0，要么是1，现在对于这个序列有五种变换操作和询问操作： 0 a b 把[a, b]区间内的所有数全变成0 1 a b 把[a, b]区间内的所有数全变成1 2 a b 把[a,b]区间内的所有数全部取反，也就是说把所有的0变成1，把所有的1变成0 3 a b 询问[a, b]区间内总共有多少个1 4 a b 询问[a, b]区间内最多有多少个连续的1 对于每一种询问操作，lxhgww都需要给出回答，聪明的程序员们，你们能帮助他吗？</div>
+<div class="problem-label">Input</div>
+<div>输入数据第一行包括2个数，n和m，分别表示序列的长度和操作数目 第二行包括n个数，表示序列的初始状态 接下来m行，每行3个数，op, a, b，（0&lt;=op&lt;=4，0&lt;=a&lt;=b&lt;n）表示对于区间[a, b]执行标号为op的操作="" &lt;="" div=""&gt;
+<div class="problem-label">Output</div>
+<div>对于每一个询问操作，输出一行，包括1个数，表示其对应的答案</div>
+<div class="problem-label">Sample Input</div>
+<div><span> 10 10
+0 0 0 1 1 0 1 0 1 1
+1 0 2
+3 0 5
+2 2 2
+4 0 4
+0 3 6
+2 3 7
+4 2 8
+1 0 5
+0 5 6
+3 3 9
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span> 5
+2
+6
+5
+
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于30%的数据，1&lt;=n, m&lt;=1000
+对于100%的数据，1&lt;=n, m&lt;=100000
+
+</div>
+</div></div></details><div class="prose"><p>本来想随便练练手的，以为就是处理多个标记的问题。。。结果坑进去了。。。</p><p>不过1A还是极好的</p><p>一开始看错题目了斯巴达，没看到操作4以为很水</p><p>后来突然意识到不仅上传很麻烦而且要写个合并。。。</p><p>然后乱改。。这样搞的常数很大</p><details class="code"><summary>展开代码 · 174 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #define N 100005
 using namespace std;

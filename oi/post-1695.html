@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1015」[JSOI2008] 星球大战starwar · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1695.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,53 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1015」[JSOI2008] 星球大战starwar</h1><div class="muted">2014-02-23 · 题解 · 并查集 · 离线处理</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>给定一张图，支持删点和询问连通块个数</p><p>按操作顺序处理的话要在删除点的同时维护图的形态（即图具体的连边情况），这是几乎不可做的</p><p>我们发现，这道题可以先读入操作，把没删的点的边先连上，然后再倒序处理操作</p><p>这样的话从删点变成了加点，而且只要维护连通块的数量，用并查集可以快速的解决这个问题</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1015」[JSOI2008] 星球大战starwar</h1><div class="muted">2014-02-23 · 题解 · 并查集 · 离线处理</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+很久以前，在一个遥远的星系，一个黑暗的帝国靠着它的超级武器统治者整个星系。某一天，凭着一个偶然的机遇，一支反抗军摧毁了帝国的超级武器，并攻下了星系中几乎所有的星球。这些星球通过特殊的以太隧道互相直接或间接地连接。 但好景不长，很快帝国又重新造出了他的超级武器。凭借这超级武器的力量，帝国开始有计划地摧毁反抗军占领的星球。由于星球的不断被摧毁，两个星球之间的通讯通道也开始不可靠起来。现在，反抗军首领交给你一个任务：给出原来两个星球之间的以太隧道连通情况以及帝国打击的星球顺序，以尽量快的速度求出每一次打击之后反抗军占据的星球的连通快的个数。（如果两个星球可以通过现存的以太通道直接或间接地连通，则这两个星球在同一个连通块中）。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入文件第一行包含两个整数，N (1 &lt;= N &lt;= 2M) 和M (1 &lt;= M &lt;= 200,000)，分别表示星球的数目和以太隧道的数目。星球用0~N-1的整数编号。接下来的M行，每行包括两个整数X, Y，其中（0&lt;=X&lt;&gt;Y
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出文件的第一行是开始时星球的连通块个数。接下来的N行，每行一个整数，表示经过该次打击后现存星球的连通块个数。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>8 13
+0 1
+1 6
+6 5
+5 0
+0 6
+1 2
+2 3
+3 4
+4 5
+7 1
+7 2
+7 6
+3 6
+5
+1
+6
+3
+5
+7</div>
+<div class="problem-label">Sample Output</div>
+<div>1
+1
+1
+2
+3
+3</div></div></details><div class="prose"><p>给定一张图，支持删点和询问连通块个数</p><p>按操作顺序处理的话要在删除点的同时维护图的形态（即图具体的连边情况），这是几乎不可做的</p><p>我们发现，这道题可以先读入操作，把没删的点的边先连上，然后再倒序处理操作</p><p>这样的话从删点变成了加点，而且只要维护连通块的数量，用并查集可以快速的解决这个问题</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 using namespace std;

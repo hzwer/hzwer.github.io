@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOI2003Editor · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3936.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,40 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>NOI2003Editor</h1><div class="muted">2014-07-31 · 短解 · STL</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>可以用ext/rope真是极好的</p><p>stl中的****(T T 楼下有人说是可持久化平衡树)</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1507_1.jpg〕</span></div>
+<div class="problem-label">Input</div>
+<div>输入文件editor.in的第一行是指令条数t，以下是需要执行的t个操作。其中： 为了使输入文件便于阅读，Insert操作的字符串中可能会插入一些回车符，请忽略掉它们（如果难以理解这句话，可以参考样例）。 除了回车符之外，输入文件的所有字符的ASCII码都在闭区间[32, 126]内。且行尾没有空格。 这里我们有如下假定：  MOVE操作不超过50000个，INSERT和DELETE操作的总个数不超过4000，PREV和NEXT操作的总个数不超过200000。  所有INSERT插入的字符数之和不超过2M（1M=1024*1024），正确的输出文件长度不超过3M字节。  DELETE操作和GET操作执行时光标后必然有足够的字符。MOVE、PREV、NEXT操作必然不会试图把光标移动到非法位置。  输入文件没有错误。 对C++选手的提示：经测试，最大的测试数据使用fstream进行输入有可能会比使用stdio慢约1秒。</div>
+<div class="problem-label">Output</div>
+<div>输出文件editor.out的每行依次对应输入文件中每条GET指令的输出。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>15
+Insert 26
+abcdefghijklmnop
+qrstuv wxy
+Move 16
+Delete 11
+Move 5
+Insert 1
+^
+Next
+Insert 1
+_
+Next
+Next
+Insert 4
+.\/.
+Get 4
+Prev
+Insert 1
+^
+Move 0
+Get 22
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>.\/.
+abcde^_^f.\/.ghijklmno
+</span></div></div></details><div class="prose"><p>可以用ext/rope真是极好的</p><p>stl中的****(T T 楼下有人说是可持久化平衡树)</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;ext/rope&gt;
 using namespace std;

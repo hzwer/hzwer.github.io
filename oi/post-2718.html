@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「zoj2112」Dynamic Rankings · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2718.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,46 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「zoj2112」Dynamic Rankings</h1><div class="muted">2014-04-20 · 题解 · treap · 树套树 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>线段树套平衡树，在线段树的每一个区间内套一棵平衡树</p><p>然后二分值判断区间内比它小的数的个数</p><p>似乎比可持久更好理解</p><p>主要是代码量比较大</p><p>treap写的不够顺手</p><details class="code"><summary>展开代码 · 112 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「zoj2112」Dynamic Rankings</h1><div class="muted">2014-04-20 · 题解 · treap · 树套树 · 线段树</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>The Company Dynamic Rankings has developed a new kind of computer that is no longer satisfied with the query like to simply find the k-th smallest number of the given N numbers. They have developed a more powerful system such that for N numbers a[1], a[2], ..., a[N], you can ask it like: what is the k-th smallest number of a[i], a[i+1], ..., a[j]? (For some i&lt;=j, 0&lt;k&lt;=j+1-i that you have given to it). More powerful, you can even change the value of some a[i], and continue to query, all the same.</p>
+Your task is to write a program for this computer, which
+
+- Reads N numbers from the input (1 &lt;= N &lt;= 50,000)
+
+- Processes M instructions of the input (1 &lt;= M &lt;= 10,000). These instructions include querying the k-th smallest number of a[i], a[i+1], ..., a[j] and change some a[i] to t.
+<p><b>Input</b></p>
+The first line of the input is a single number X (0 &lt; X &lt;= 4), the number of the test cases of the input. Then X blocks each represent a single test case.
+
+The first line of each block contains two integers N and M, representing N numbers and M instruction. It is followed by N lines. The (i+1)-th line represents the number a[i]. Then M lines that is in the following format
+
+Q i j k or
+C i t
+
+It represents to query the k-th number of a[i], a[i+1], ..., a[j] and change some a[i] to t, respectively. It is guaranteed that at any time of the operation. Any number a[i] is a non-negative integer that is less than 1,000,000,000.
+
+There're NO breakline between two continuous test cases.
+<p><b>Output</b></p>
+For each querying operation, output one integer to represent the result. (i.e. the k-th smallest number of a[i], a[i+1],..., a[j])
+
+There're NO breakline between two continuous test cases.
+<p><b>Sample Input</b></p>
+2
+5 3
+3 2 1 4 7
+Q 1 4 3
+C 2 6
+Q 2 5 3
+5 3
+3 2 1 4 7
+Q 1 4 3
+C 2 6
+Q 2 5 3
+<p><b>Sample Output</b></p>
+3
+6
+3
+6
+<p><i></i></p></div></details><div class="prose"><p>线段树套平衡树，在线段树的每一个区间内套一棵平衡树</p><p>然后二分值判断区间内比它小的数的个数</p><p>似乎比可持久更好理解</p><p>主要是代码量比较大</p><p>treap写的不够顺手</p><details class="code"><summary>展开代码 · 112 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

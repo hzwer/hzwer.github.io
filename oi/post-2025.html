@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」小奇挖矿 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2025.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,86 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」小奇挖矿</h1><div class="muted">2014-03-15 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>对于k=100的情况，贪心</p><p>对于100%的数据</p><p>可以发现，当前的决策只对后面的开采有影响，且剩余耐久度与之后的开采收益成正比，如果倒着考虑这个问题，得出i-n的星球1点耐久度所能获得的最大收益，从后往前dp，得出最大值最后乘w就是答案</p><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「NOIP模拟赛」小奇挖矿</h1><div class="muted">2014-03-15 · 题解 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">原题目名：经营与开发
+
+2015.9.13日hzwer重制了题面
+
+「题目背景」
+
+小奇要开采一些矿物，它驾驶着一台带有钻头（初始能力值w）的飞船，按既定路线依次飞过喵星系的n个星球。
+
+ 
+
+「问题描述」
+
+星球分为2类：资源型和维修型。
+
+ 
+
+1.资源型：含矿物质量a[i]，若选择开采，则得到a[i]*p的金钱，之后钻头损耗k%，即p=p*(1-0.01k)
+
+2.维修型：维护费用b[i]，若选择维修，则支付b[i]*p的金钱，之后钻头修复c%，即p=p*(1+0.01c)
+
+ 
+
+（p为钻头当前能力值）
+
+ 
+
+注：维修后钻头的能力值可以超过初始值
+
+请你帮它决策最大化这个收入
+
+ 
+
+「输入格式」
+
+第一行4个整数n，k，c，w。
+
+以下n行，每行2个整数type，x。
+
+type为1则代表其为资源型星球，x为其矿物质含量a[i]；
+
+type为2则代表其为维修型星球，x为其维护费用b[i]；
+
+「输出格式」
+
+输出一行一个实数（保留两位小数），表示要求的结果。
+
+ 
+
+「样例输入」
+
+5 50 50 10
+
+1 10
+
+1 20
+
+2 10
+
+2 20
+
+1 30
+
+ 
+
+「样例输出」
+
+375.00
+
+ 
+
+「数据范围」
+
+对于30%的数据 n&lt;=100
+
+对于50%的数据 n&lt;=1000，k=100
+
+对于100%的数据 n&lt;=100000，0&lt;=k，c，w，a[i]，b[i]&lt;=100
+
+保证答案不超过10^9</div></details><div class="prose"><p>对于k=100的情况，贪心</p><p>对于100%的数据</p><p>可以发现，当前的决策只对后面的开采有影响，且剩余耐久度与之后的开采收益成正比，如果倒着考虑这个问题，得出i-n的星球1点耐久度所能获得的最大收益，从后往前dp，得出最大值最后乘w就是答案</p><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 using namespace std;
 const int maxn=100001;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3105」[CQOI2013] 新Nim游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5741.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,33 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3105」[CQOI2013] 新Nim游戏</h1><div class="muted">2014-12-20 · 题解 · 贪心 · 高斯消元</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>第一次拿完后，要使剩下的火柴中不存在异或和为0的子集，且让子集和最大</p><p>求解极大线性无关组。。。</p><p>证明是个拟阵（我怎么知道怎么证，什么遗传性交换性我怎么可能会TAT）</p><p>因此只要从大到小排序，依次贪心的添加到当前集合就可以了，需要动态维护线性基</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「BZOJ3105」[CQOI2013] 新Nim游戏</h1><div class="muted">2014-12-20 · 题解 · 贪心 · 高斯消元</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>传统的Nim游戏是这样的：有一些火柴堆，每堆都有若干根火柴（不同堆的火柴数量可以不同）。两个游戏者轮流操作，每次可以选一个火柴堆拿走若干根火柴。可以只拿一根，也可以拿走整堆火柴，但不能同时从超过一堆火柴中拿。拿走最后一根火柴的游戏者胜利。</div>
+<div>本题的游戏稍微有些不同：在第一个回合中，第一个游戏者可以直接拿走若干个整堆的火柴。可以一堆都不拿，但不可以全部拿走。第二回合也一样，第二个游戏者也有这样一次机会。从第三个回合（又轮到第一个游戏者）开始，规则和Nim游戏一样。</div>
+<div>如果你先拿，怎样才能保证获胜？如果可以获胜的话，还要让第一回合拿的火柴总数尽量小。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行为整数<i>k</i>。即火柴堆数。第二行包含<i>k</i>个不超过10<sup>9</sup>的正整数，即各堆的火柴个数。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>输出第一回合拿的火柴数目的最小值。如果不能保证取胜，输出-1。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6
+5 5 6 6 5 5
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>21</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+k&lt;=100
+
+</div></div></details><div class="prose"><p>第一次拿完后，要使剩下的火柴中不存在异或和为0的子集，且让子集和最大</p><p>求解极大线性无关组。。。</p><p>证明是个拟阵（我怎么知道怎么证，什么遗传性交换性我怎么可能会TAT）</p><p>因此只要从大到小排序，依次贪心的添加到当前集合就可以了，需要动态维护线性基</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;cstring&gt;
 #include&lt;iostream&gt;

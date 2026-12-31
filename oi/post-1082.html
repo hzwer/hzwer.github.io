@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「vijos1404」遭遇战 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1082.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,79 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「vijos1404」遭遇战</h1><div class="muted">2013-12-30 · 题解 · spfa</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>本题做法非常多。。</p><p>SPFA</p><p>比较容易想，就是求s到t+1的最短路</p><p>这样可以解决覆盖的情况。。。</p><p>这题队列有点诡异要开到3000000才能过，不知道是不是我写的有问题</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「vijos1404」遭遇战</h1><div class="muted">2013-12-30 · 题解 · spfa</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">背景</div>
+<div>
+
+你知道吗，SQ Class的人都很喜欢打CS。（不知道CS是什么的人不用参加这次比赛）。
+
+</div>
+</div>
+<div>
+<div class="problem-label">描述</div>
+<div>
+
+今天，他们在打一张叫DUSTII的地图，万恶的恐怖分子要炸掉藏在A区的SQC论坛服务器！我们SQC的人誓死不屈，即将于恐怖分子展开激战，准备让一个人守着A区，这样恐怖分子就不能炸掉服务器了。（一个人就能守住??这人是机械战警还是霹雳游侠？）
+但是问题随之出现了，由于DustII中风景秀丽，而且不收门票，所以n名反恐精英们很喜欢在这里散步，喝茶。他们不愿意去单独守在荒无人烟的A区，在指挥官的一再命令下，他们终于妥协了，但是他们每个人都要求能继续旅游，于是给出了自己的空闲时间，而且你强大的情报系统告诉了你恐怖份子计划的进攻时间（从s时刻到e时刻）。
+
+当然，精明的SQC成员不会为你免费服务，他们还要收取一定的佣金（注意，只要你聘用这个队员，不论他的执勤时间多少，都要付所有被要求的佣金）。身为指挥官的你，看看口袋里不多的资金（上头真抠！），需要安排一个计划，雇佣一些队员，让他们在保证在进攻时间里每时每刻都有人员执勤，花费的最少资金。
+
+</div>
+</div>
+<div>
+<div class="problem-label">格式</div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行是三个整数n(1≤n≤10000)，s和e（1≤s≤e≤90000）。
+
+接下来n行，描述每个反恐队员的信息：空闲的时间si, ei（1≤si≤ei≤90000）和佣金ci（1≤ci≤300000）。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+一个整数，最少需支付的佣金，如果无解，输出“-1”。
+
+</div>
+</div>
+</div>
+<div>
+<div class="problem-label">样例1</div>
+<div>
+<div class="problem-label">样例输入1[复制]</div>
+<div></div>
+<blockquote>
+<pre>3 1 5
+1 3 3
+4 5 2
+1 1 1</pre>
+</blockquote>
+<div class="problem-label">样例输出1[复制]</div>
+<div></div>
+<blockquote>
+<pre>5</pre>
+</blockquote>
+</div>
+</div>
+<div>
+<div class="problem-label">限制</div>
+<div></div>
+</div>
+<div>
+<div class="problem-label">提示</div>
+<div>
+
+敌人从1时刻到4时刻要来进攻，一共有3名反恐队员。第1名从1时刻到3时刻有空，要3元钱（买糖都不够??）。以此类推。
+
+一共要付5元钱，选用第1名和第2名。
+
+</div>
+</div>
+<div>
+</div></div></details><div class="prose"><p>本题做法非常多。。</p><p>SPFA</p><p>比较容易想，就是求s到t+1的最短路</p><p>这样可以解决覆盖的情况。。。</p><p>这题队列有点诡异要开到3000000才能过，不知道是不是我写的有问题</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 using namespace std;
 int n,s,t;

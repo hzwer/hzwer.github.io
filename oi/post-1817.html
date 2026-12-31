@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「POJ3150」Cellular Automaton · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1817.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,51 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「POJ3150」Cellular Automaton</h1><div class="muted">2014-03-04 · 题解 · 矩阵乘法 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>首先来看一下Sample里的第一组数据。</p><p>1 2 2 1 2</p><p>经过一次变换之后就成了</p><p>5 5 5 5 4</p><p>它的原理就是</p><p>a0 a1 a2 a3 a4</p><p>-&gt;(a4+a0+a1) (a0+a1+a2) (a1+a2+a3) (a2+a3+a4) (a3+a4+a0)</p><p>如果用矩阵相乘来描述，那就可以表述为1xN和NxN的矩阵相乘，结果仍为1xN矩阵</p><p>b = 1 2 2 1 2</p><p>a =</p><p>1 1 0 0 1</p><p>1 1 1 0 0</p><p>0 1 1 1 0</p><p>0 0 1 1 1</p><p>1 0 0 1 1</p><p>b * a = 5 5 5 5 4</p><p>所以最终结果就是：a * (b^k)</p><p>复杂度是n^3logk，过不了</p><p>于是我们发现这个矩阵长得很奇葩，每一行都是上一行后移一位得到</p><p>所以我们每个矩阵可以变成一行，这样就可以少1个n</p><p>把原来的a[i][k]变成a[i-k]</p><p>然后就是快速幂。。。</p><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「POJ3150」Cellular Automaton</h1><div class="muted">2014-03-04 · 题解 · 矩阵乘法 · 递推与动规</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body">Description
+<div>
+
+A <i>cellular automaton</i> is a collection of cells on a grid of specified shape that evolves through a number of discrete time steps according to a set of rules that describe the new state of a cell based on the states of neighboring cells. The <i>order of the cellular automaton</i> is the number of cells it contains. Cells of the automaton of order <i>n</i> are numbered from 1 to <i>n</i>.
+
+The <i>order of the cell</i> is the number of different values it may contain. Usually, values of a cell of order <i>m</i> are considered to be integer numbers from 0 to <i>m</i> − 1.
+
+One of the most fundamental properties of a cellular automaton is the type of grid on which it is computed. In this problem we examine the special kind of cellular automaton — circular cellular automaton of order <i>n</i> with cells of order <i>m</i>. We will denote such kind of cellular automaton as <i>n,m-automaton</i>.
+
+A distance between cells <i>i</i> and <i>j</i> in <i>n</i>,<i>m</i>-automaton is defined as min(|<i>i</i> − <i>j</i>|, <i>n</i> − |<i>i</i> − <i>j</i>|). A <i>d-environment of a cell</i> is the set of cells at a distance not greater than <i>d</i>.
+
+On each <i>d-step</i> values of all cells are simultaneously replaced by new values. The new value of cell <i>i</i> after <i>d</i>-step is computed as a sum of values of cells belonging to the <i>d</i>-enviroment of the cell <i>i</i> modulo <i>m</i>.
+
+The following picture shows 1-step of the 5,3-automaton.
+<div><span class="picture-note">〔旧稿仅存图片引用：3150_1.gif〕</span></div>
+The problem is to calculate the state of the <i>n</i>,<i>m</i>-automaton after <i>k</i> <i>d</i>-steps.
+
+</div>
+Input
+<div>
+
+The first line of the input file contains four integer numbers <i>n</i>, <i>m</i>, <i>d</i>, and <i>k</i> (1 ≤ <i>n</i> ≤ 500, 1 ≤ <i>m</i> ≤ 1 000 000, 0 ≤ <i>d</i> &lt; <sup><i>n</i></sup>⁄<sub>2</sub> , 1 ≤ <i>k</i> ≤ 10 000 000). The second line contains n integer numbers from 0 to <i>m</i> − 1 — initial values of the automaton’s cells.
+
+</div>
+Output
+<div>
+
+Output the values of the <i>n</i>,<i>m</i>-automaton’s cells after <i>k</i> <i>d</i>-steps.
+
+</div>
+Sample Input
+<pre><b>sample input #1</b>
+5 3 1 1
+1 2 2 1 2
+
+<b>sample input #2</b>
+5 3 1 10
+1 2 2 1 2</pre>
+Sample Output
+<pre><b>sample output #1</b>
+2 2 2 2 1
+
+<b>sample output #2</b>
+2 0 0 2 2</pre></div></details><div class="prose"><p>首先来看一下Sample里的第一组数据。</p><p>1 2 2 1 2</p><p>经过一次变换之后就成了</p><p>5 5 5 5 4</p><p>它的原理就是</p><p>a0 a1 a2 a3 a4</p><p>-&gt;(a4+a0+a1) (a0+a1+a2) (a1+a2+a3) (a2+a3+a4) (a3+a4+a0)</p><p>如果用矩阵相乘来描述，那就可以表述为1xN和NxN的矩阵相乘，结果仍为1xN矩阵</p><p>b = 1 2 2 1 2</p><p>a =</p><p>1 1 0 0 1</p><p>1 1 1 0 0</p><p>0 1 1 1 0</p><p>0 0 1 1 1</p><p>1 0 0 1 1</p><p>b * a = 5 5 5 5 4</p><p>所以最终结果就是：a * (b^k)</p><p>复杂度是n^3logk，过不了</p><p>于是我们发现这个矩阵长得很奇葩，每一行都是上一行后移一位得到</p><p>所以我们每个矩阵可以变成一行，这样就可以少1个n</p><p>把原来的a[i][k]变成a[i-k]</p><p>然后就是快速幂。。。</p><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #define ll long long

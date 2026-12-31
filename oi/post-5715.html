@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3747」[POI2015] Kinoman · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5715.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,32 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3747」[POI2015] Kinoman</h1><div class="muted">2014-12-19 · 题解 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>不得不说我的代码超级慢</p><p>线段树经典题</p><p>nxt[i]记录第i天的电影下次播放时间</p><p>枚举区间左端点，线段树维护每个位置作为右端点的答案</p><p>考虑l-r的左端点变为l+1</p><p>发现l到nxt[l]-1的答案减少w[f[l]]</p><p>而nxt[l]到nxt[nxt[l]]-1增加w[f[l]]</p><p>线段树维护，支持区间修改以及查询最大值</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+<h1>「BZOJ3747」[POI2015] Kinoman</h1><div class="muted">2014-12-19 · 题解 · 线段树</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>共有m部电影，编号为1~m，第i部电影的好看值为w[i]。</div>
+<div>在n天之中（从1~n编号）每天会放映一部电影，第i天放映的是第f[i]部。</div>
+<div>你可以选择l,r(1&lt;=l&lt;=r&lt;=n)，并观看第l,l+1,…,r天内所有的电影。如果同一部电影你观看多于一次，你会感到无聊，于是无法获得这部电影的好看值。所以你希望最大化观看且仅观看过一次的电影的好看值的总和。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行两个整数n,m(1&lt;=m&lt;=n&lt;=1000000)。</div>
+<div>第二行包含n个整数f[1],f[2],…,f[n](1&lt;=f[i]&lt;=m)。</div>
+<div>第三行包含m个整数w[1],w[2],…,w[m](1&lt;=w[j]&lt;=1000000)。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>输出观看且仅观看过一次的电影的好看值的总和的最大值。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>9 4
+2 3 1 1 4 1 2 4 1
+5 3 6 6</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>15
+样例解释：
+观看第2,3,4,5,6,7天内放映的电影，其中看且仅看过一次的电影的编号为2,3,4。
+</span></div></div></details><div class="prose"><p>不得不说我的代码超级慢</p><p>线段树经典题</p><p>nxt[i]记录第i天的电影下次播放时间</p><p>枚举区间左端点，线段树维护每个位置作为右端点的答案</p><p>考虑l-r的左端点变为l+1</p><p>发现l到nxt[l]-1的答案减少w[f[l]]</p><p>而nxt[l]到nxt[nxt[l]]-1增加w[f[l]]</p><p>线段树维护，支持区间修改以及查询最大值</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;cstring&gt;
 #include&lt;iostream&gt;

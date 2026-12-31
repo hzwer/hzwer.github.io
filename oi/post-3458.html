@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3262」陌上花开 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3458.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,51 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3262」陌上花开</h1><div class="muted">2014-06-19 · 题解 · treap · 树套树 · 树状数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>三维。。。第一维排序，第二维树状数组，第三维treap</p><p>cdq分治好像很优越啊有空去学。。。</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3262」陌上花开</h1><div class="muted">2014-06-19 · 题解 · treap · 树套树 · 树状数组</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div><b>有n朵花，每朵花有三个属性：花形(s)、颜色(c)、气味(m)，又三个整数表示。现要对每朵花评级，一朵花的级别是它拥有的美丽能超过的花的数量。定义一朵花A比另一朵花B要美丽，当且仅当Sa&gt;=Sb,Ca&gt;=Cb,Ma&gt;=Mb。显然，两朵花可能有同样的属性。需要统计出评出每个等级的花的数量。</b></div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div><b>第一行为N,K (1 &lt;= N &lt;= 100,000, 1 &lt;= K &lt;= 200,000 ), 分别表示花的数量和最大属性值。</b></div>
+<div><b>以下N行，每行三个整数si, ci, mi (1 &lt;= si, ci, mi &lt;= K)，表示第i朵花的属性</b></div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div><b>包含N行，分别表示评级为0...N-1的每级花的数量。</b></div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>10 3
+3 3 3
+2 3 3
+2 3 1
+3 1 1
+3 1 2
+1 3 1
+1 1 2
+1 2 2
+1 3 2
+1 2 1
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3
+1
+3
+0
+1
+0
+1
+0
+0
+1
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+1 &lt;= N &lt;= 100,000, 1 &lt;= K &lt;= 200,000
+
+</div></div></details><div class="prose"><p>三维。。。第一维排序，第二维树状数组，第三维treap</p><p>cdq分治好像很优越啊有空去学。。。</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

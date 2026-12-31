@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2661」[BJ WC2012] 连连看 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3385.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,35 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ2661」[BJ WC2012] 连连看</h1><div class="muted">2014-06-05 · 短解 · 费用流</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>拆点费用流。。</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+ 凡是考智商的题里面总会有这么一种消除游戏。不过现在面对的这关连连看可不是QQ游戏里那种考眼力的游戏。我们的规则是，给出一个闭区间[a,b]中的全部整数，如果其中某两个数x,y（设x&gt;y）的平方差x2-y2是一个完全平方数z2，并且y与z互质，那么就可以将x和y连起来并且将它们一起消除，同时得到x+y点分数。那么过关的要求就是，消除的数对尽可能多的前提下，得到足够的分数。快动手动笔算一算吧。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span> 只有一行，两个整数，分别表示a,b。
+</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span> 两个数，可以消去的对数，及在此基础上能得到的最大分数。
+</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span> 1 15
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2 34
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于30%的数据，1&lt;=a,b&lt;=100
+对于100%的数据，1&lt;=a,b&lt;=1000
+
+</div></div></details><div class="prose"><p>拆点费用流。。</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

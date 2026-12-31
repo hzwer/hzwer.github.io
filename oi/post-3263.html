@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1592」[Usaco2008 Feb] Making the Grade 路面修整 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3263.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,44 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1592」[Usaco2008 Feb] Making the Grade 路面修整</h1><div class="muted">2014-05-29 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>把高度离散之后DP。。。</p><p>f[i][j]表示到i这个节点，在高度为j（当然，j是离散之后的值）或大于j时（在求不升序列时是大于；在求不降序列时就是小于），所需要的最小支出。</p><p>在求不降序列时：</p><p>f[i][j]=min{f[i-1][j]+abs(height[i]-j)};</p><p>f[i][j]=min(f[i][j],f[i][j-1]);</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1592」[Usaco2008 Feb] Making the Grade 路面修整</h1><div class="muted">2014-05-29 · 题解 · 递推与动规</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+FJ打算好好修一下农场中某条凹凸不平的土路。按奶牛们的要求，修好后的路面高度应当单调上升或单调下降，也就是说，高度上升与高度下降的路段不能同时出现在修好的路中。 整条路被分成了N段，N个整数A_1, ... , A_N (1 &lt;= N &lt;= 2,000)依次描述了每一段路的高度(0 &lt;= A_i &lt;= 1,000,000,000)。FJ希望找到一个恰好含N个元素的不上升或不下降序列B_1, ... , B_N，作为修过的路中每个路段的高度。由于将每一段路垫高或挖低一个单位的花费相同，修路的总支出可以表示为： |A_1 - B_1| + |A_2 - B_2| + ... + |A_N - B_N| 请你计算一下，FJ在这项工程上的最小支出是多少。FJ向你保证，这个支出不会超过2^31-1。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* 第1行: 输入1个整数：N * 第2..N+1行: 第i+1行为1个整数：A_i
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+* 第1行: 输出1个正整数，表示FJ把路修成高度不上升或高度不下降的最小花费
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>7
+1
+3
+2
+4
+5
+3
+9
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+FJ将第一个高度为3的路段的高度减少为2，将第二个高度为3的路段的高度增加到5，总花费为|2-3|+|5-3| = 3，并且各路段的高度为一个不下降序列 1,2,2,4,5,5,9。
+
+</div></div></details><div class="prose"><p>把高度离散之后DP。。。</p><p>f[i][j]表示到i这个节点，在高度为j（当然，j是离散之后的值）或大于j时（在求不升序列时是大于；在求不降序列时就是小于），所需要的最小支出。</p><p>在求不降序列时：</p><p>f[i][j]=min{f[i-1][j]+abs(height[i]-j)};</p><p>f[i][j]=min(f[i][j],f[i][j-1]);</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;cstring&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「FJ2015集训」热身题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7470.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,62 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「FJ2015集训」热身题</h1><div class="muted">2015-07-12 · 题解 · 乘法逆元 · 快速幂 · 高斯消元</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>50分是裸高斯消元</p><p>lazycal：</p><p>F1   F2   ... Fk</p><p>F1^2 F2^2 ... Fk^2</p><p>F1^3 F2^3 ... Fk^3</p><p>F1^4 F2^4 ... Fk^4</p><p>...</p><p>F1^k F2^k ... Fk^k</p><p>可以发现系数是有规律的。我们可以用第i行减掉第i-1行*F1，这样就可以将第1列中除了第1行的数清零。同理第2列，第3列。。。这样就可以得到一个上三角矩阵。而且第i行第j列的数为Fj*(Fj-F1)*(Fj-F2)*…*(Fj-Fi-1)。然后就可以解出a1…ak。然后算出Fk+1，得到答案。</p><p>上述做法常数实现的好的话应该可以过。</p><p>但是这题毕竟不需要求出a1…ak，所以我们可以将第k+1个方程写在最下方，也参与消元。最终最后一个方程的系数都被消为0，此时等号右边的值即为答案。</p><p>50分</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<h1>「FJ2015集训」热身题</h1><div class="muted">2015-07-12 · 题解 · 乘法逆元 · 快速幂 · 高斯消元</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body">「问题描述」
+
+定义F：
+
+F(1) = 1,
+
+F(2) = 2,
+
+F(n) = F(n-1) + F(n-2) (n &gt;= 3)
+
+定义p：
+
+p(i) = a1*F(1)^i + a2*F(2)^i + … + ak*F(k)^i
+
+其中k和a1…ak为常数。
+
+现在已知k,p(1),p(2),…,p(k)，求p(k+1)。为了避免高精度，所有运算都模掉M。保证F(1),…,F(n)在模质数M下两两不同，保证有唯一解。
+
+「输入格式」
+
+第一行，两个整数k,M。
+
+第二行，p(1), p(2), . . . , p(k) 模 M 。
+
+「输出格式」
+
+输出p(k+1)模M。
+
+「样例输入1」
+
+3 101
+
+5 11 29
+
+「样例输出1」
+
+83
+
+「样例输入2」
+
+4 619
+
+5 25 125 6
+
+「样例输出2」
+
+30
+
+「数据规模与约定」
+
+对于20%的数据，k&lt;=10
+
+对于50%的数据，k&lt;=100
+
+对于100%的数据，1&lt;=k&lt;=4000， 3&lt;=M&lt;=10^9</div></details><div class="prose"><p>50分是裸高斯消元</p><p>lazycal：</p><p>F1   F2   ... Fk</p><p>F1^2 F2^2 ... Fk^2</p><p>F1^3 F2^3 ... Fk^3</p><p>F1^4 F2^4 ... Fk^4</p><p>...</p><p>F1^k F2^k ... Fk^k</p><p>可以发现系数是有规律的。我们可以用第i行减掉第i-1行*F1，这样就可以将第1列中除了第1行的数清零。同理第2列，第3列。。。这样就可以得到一个上三角矩阵。而且第i行第j列的数为Fj*(Fj-F1)*(Fj-F2)*…*(Fj-Fi-1)。然后就可以解出a1…ak。然后算出Fk+1，得到答案。</p><p>上述做法常数实现的好的话应该可以过。</p><p>但是这题毕竟不需要求出a1…ak，所以我们可以将第k+1个方程写在最下方，也参与消元。最终最后一个方程的系数都被消为0，此时等号右边的值即为答案。</p><p>50分</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;cstdio&gt;

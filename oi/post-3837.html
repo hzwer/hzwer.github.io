@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1623」[Usaco2008 Open] Cow Cars 奶牛飞车 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3837.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,35 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1623」[Usaco2008 Open] Cow Cars 奶牛飞车</h1><div class="muted">2014-07-27 · 题解 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>看到很多人说要用堆 你tm是在逗我还是在逗我</p><p>好好的一个贪心</p><p>直接将牛的速度从小到大排序依次考虑，每次选择一个人数最少的集合考虑加入</p><p>而人数最少的集合的人数直接选择的人数除以组数不就得出了 T T</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1623」[Usaco2008 Open] Cow Cars 奶牛飞车</h1><div class="muted">2014-07-27 · 题解 · 贪心</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>  编号为1到N的N只奶牛正各自驾着车打算在牛德比亚的高速公路上飞驰．高速公路有M(1≤M≤N)条车道．奶牛i有一个自己的车速上限Si(l≤Si≤1,000,000)．</div>
+<div>    在经历过糟糕的驾驶事故之后，奶牛们变得十分小心，避免碰撞的发生．每条车道上，如果某一只奶牛i的前面有南只奶牛驾车行驶，那奶牛i的速度上限就会下降kD个单位，也就是说，她的速度不会超过Si - kD(O≤D≤5000)，当然如果这个数是负的，那她的速度将是0．牛德比亚的高速会路法规定，在高速公路上行驶的车辆时速不得低于/(1≤L≤1,000,000)．那么，请你计算有多少奶牛可以在高速公路上行驶呢？</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>    第1行输入N，M，D，L四个整数，之后N行每行一个整数输入Si．</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>    输出最多有多少奶牛可以在高速公路上行驶．</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 1 1 5//三头牛开车过一个通道.当一个牛进入通道时，它的速度V会变成V-D*X(X代表在它前面有多少牛),它减速后，速度不能小于L
+5
+7
+5
+INPUT DETAILS:
+There are three cows with one lane to drive on, a speed decrease
+of 1, and a minimum speed limit of 5.
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+OUTPUT DETAILS:
+Two cows are possible, by putting either cow with speed 5 first and the cow
+with speed 7 second.
+</span></div></div></details><div class="prose"><p>看到很多人说要用堆 你tm是在逗我还是在逗我</p><p>好好的一个贪心</p><p>直接将牛的速度从小到大排序依次考虑，每次选择一个人数最少的集合考虑加入</p><p>而人数最少的集合的人数直接选择的人数除以组数不就得出了 T T</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;cstring&gt;

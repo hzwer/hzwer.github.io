@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1709」[Usaco2007 Oct] Super Paintball超级弹珠 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2267.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,53 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1709」[Usaco2007 Oct] Super Paintball超级弹珠</h1><div class="muted">2014-03-26 · 短解 · 哈希表</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>用h[i],s[i],z[i],t[i]表示每行/列，两个方向的对角线上的对手数</p><p>注意考虑可以和对手站在一起</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+奶牛们最近从著名的奶牛玩具制造商Tycow那里，买了一套仿真版彩弹游戏设备（类乎于真人版CS）。 Bessie把她们玩游戏草坪划成了N * N(1 &lt;= N&lt;= 100)单位的矩阵，同时列出了她的 K (1 &lt;= K &lt;= 100,000)个对手在草地上的位置。然后她拿着这张表来找你，希望你能帮她计算一个数据。 在这个游戏中，奶牛可以用一把弹珠枪向8个方向中的任意一个射出子弹。8个方向分别是：正北，正南，正东，正西，以及夹在这4个正方向之间的45°角:东北，东南，西北，西南方向。 Bessie望你告诉她，如果她想站在一个可以射到她的所有对手的格子上，那么她有多少种选择。当然，贝茜可以跟她的某一个对手站在同一个格子上，并且在这种情况下，你可以认为贝茜能射到跟她站在同一格子里的对手。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* 第1行: 2个用空格隔开的整数：N和K
+
+* 第2..K+1行: 第i+1行用2个以空格隔开整数R_i和C_i，描述了第i头奶牛的位置，表示她站在第R_i行，第C_i列
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+* 第1行: 输出1个整数，表示如果Bessie可以选择的格子的数目。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>4 3
+2 1
+2 3
+4 1
+
+输入说明:
+
+牧场被划分成了4行4列。Bessie的站位必须保证她能射到站在(2,1)，(2,3)
+
+以及(4,1)的奶牛：
+
+. . . .
+C . C .
+. . . . &lt;--- 奶牛们的位置
+C . . .</div>
+<div class="problem-label">Sample Output</div>
+<div>5
+
+输出说明:
+
+Bessie可以选择站在以下格子中的任意一个：(2,1)，(2,3)，(3,2)，(4,1)，
+以及(4,3)。下右图中，Bessie与其他牛共同占有的格子被标记为'*'：
+. . . . . . . .
+B . B . ---\ * . * .
+. B . . ---/ . B . .
+B . B . * . B .</div></div></details><div class="prose"><p>用h[i],s[i],z[i],t[i]表示每行/列，两个方向的对角线上的对手数</p><p>注意考虑可以和对手站在一起</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 using namespace std;
 int n,k,ans;

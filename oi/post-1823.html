@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「JoyOI1468」清理垃圾 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1823.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,82 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「JoyOI1468」清理垃圾</h1><div class="muted">2014-03-04 · 短解 · 递推与动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>F[i,j]表示：完成前i项任务，若Candy花了j分钟，那么飘飘乎居士最少花F[i,j]分钟。</p><p>A[i]表示：Candy完成第i项任务所花的时间。</p><p>B[i]表示：飘飘乎居士完成第i项任务所花的时间。</p><p>那么有以下DP方程：</p><p>F[i,j]=Min{F[i-1,j]+B[i],F[i-1,j-A[i]]}</p><p>边界条件是F[0,0]=0，其他的全设为+∞。</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+<div>
+<div class="problem-label">背景 Background</div>
+聚会结束，留下许多垃圾。
+Candy：“好多垃圾啊，飘飘乎居士，我们一起处理垃圾吧！”
+
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">描述 Description</div>
+Candy家里总共有n个垃圾等待处理，每个垃圾对于Candy和飘飘乎居士处理的时间都是不同的，而且每个垃圾只需要一个人处理。当然，Candy和飘飘乎居士可以同时处理不同的垃圾。记两人中耗费最长时间为最后总时间。Candy希望能够尽快的处理完所有的垃圾，因此，他想要知道处理完这些垃圾最少需要耗费多少时间？</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输入格式 InputFormat</div>
+第一行一个正整数n，表示一共有n个垃圾需要处理
+接下来一个2*n的矩阵。
+矩阵第一行第i个数表示candy处理第i个垃圾所需消耗的时间
+矩阵第二行第i个数表示飘飘乎居士处理第i个垃圾所需消耗的时间
+
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">输出格式 OutputFormat</div>
+一行，最后耗费的时间</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">样例输入 SampleInput [复制数据]</div>
+<pre>5
+2 4 1 4 5
+2 1 3 4 1</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">样例输出 SampleOutput [复制数据]</div>
+<pre>5</pre>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div class="problem-label">数据范围和注释 Hint</div>
+Candy完成垃圾3与垃圾4的清理，耗时为5
+飘飘乎居士完成垃圾1 2 5的清理，耗时为4，由于Candy耗费的时间较长，所以记Candy耗费时间为最后总时间，所以最后答案为5。
+对于30%的数据 0&lt;n&lt;=30
+对于100%的数据 0&lt;n&lt;=1000,Candy和飘飘乎居士处理每个垃圾的时间&lt;=10，对任何一个人处理所有垃圾时间总和&lt;=4000</div>
+<div></div></div></div></div></div></details><div class="prose"><p>F[i,j]表示：完成前i项任务，若Candy花了j分钟，那么飘飘乎居士最少花F[i,j]分钟。</p><p>A[i]表示：Candy完成第i项任务所花的时间。</p><p>B[i]表示：飘飘乎居士完成第i项任务所花的时间。</p><p>那么有以下DP方程：</p><p>F[i,j]=Min{F[i-1,j]+B[i],F[i-1,j-A[i]]}</p><p>边界条件是F[0,0]=0，其他的全设为+∞。</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 using namespace std;

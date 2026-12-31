@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」藏妹子之处 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4266.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,49 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」藏妹子之处</h1><div class="muted">2014-09-06 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>对于曼哈顿距离。。。可以行列分开考虑。。。</p><p>而对于一条直线上的三点，俩俩之间的曼哈顿距离和为2*(最大值-最小值)</p><p>行之间的曼哈顿距离为2x的方案即在n行内选取距离x的俩点，另一点在这俩点中间任取</p><p>易得方案数为(n-x)*(x-1)</p><p>枚举行列分别对答案的贡献，统计答案</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」藏妹子之处</h1><div class="muted">2014-09-06 · 题解</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><strong>问题描述：</strong>
+
+今天CZY又找到了三个妹子，有着收藏爱好的他想要找三个地方将妹子们藏起来，将一片空地抽象成一个R行C列的表格，CZY要选出3个单元格。但要满足如下的两个条件：
+
+（1）任意两个单元格都不在同一行。
+
+（2）任意两个单元格都不在同一列。
+
+选取格子存在一个花费，而这个花费是三个格子两两之间曼哈顿距离的和（如(x1,y1)和(x,y2)的曼哈顿距离为|x1-x2|+|y1-y2|）。狗狗想知道的是，花费在minT到maxT之间的方案数有多少。
+
+答案模1000000007。所谓的两种不同方案是指：只要它选中的单元格有一个不同，就认为是不同的方案。
+
+<strong>输入格式：</strong>
+
+一行，4个整数，R、C、minT、maxT。3≤R,C≤4000, 1≤minT≤maxT≤20000。
+
+<strong>对于30%的数据, 3 </strong>≤<strong> R, C </strong>≤<strong> 70</strong><strong>。  </strong>
+<strong>输出格式: </strong>
+
+一个整数，表示不同的选择方案数量模1000000007后的结果。
+
+<strong>输入输出样例：</strong>
+<table>
+<tbody>
+<tr>
+<td><strong>输入样例</strong></td>
+<td>3 3 1 20000</td>
+<td>3 3 4 7</td>
+<td>4 6 9 12</td>
+<td>7 5 13 18</td>
+<td>4000 4000 4000 14000</td>
+</tr>
+<tr>
+<td><strong>输出样例</strong></td>
+<td>6</td>
+<td>0</td>
+<td>264</td>
+<td>1212</td>
+<td>859690013</td>
+</tr>
+</tbody>
+</table></div></details><div class="prose"><p>对于曼哈顿距离。。。可以行列分开考虑。。。</p><p>而对于一条直线上的三点，俩俩之间的曼哈顿距离和为2*(最大值-最小值)</p><p>行之间的曼哈顿距离为2x的方案即在n行内选取距离x的俩点，另一点在这俩点中间任取</p><p>易得方案数为(n-x)*(x-1)</p><p>枚举行列分别对答案的贡献，统计答案</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

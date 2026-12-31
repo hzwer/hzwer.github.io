@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「zoj3229」Shoot the Bullet · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3360.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,73 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「zoj3229」Shoot the Bullet</h1><div class="muted">2014-06-03 · 题解 · 有上下界网络流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>首先S向每天连[0,day]的边，每一天与拍照的妹子连[l,r]的边，每个女孩和汇连[g,oo]的边</p><p>对于有源和汇的上下界网络流，只要T到S连一条[0,inf]的边，那么原图成为一个无源点汇点的循环流图，那么新建SS和TT，向每个点连边（即每一点的入流为正则源向其连，否则向汇连），求SS到TT的最大流判断满流</p><p>判断有解之后求最大流再做一次S到T的最大流</p><p>同时要去掉原来T到S的[0,inf]的边</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「zoj3229」Shoot the Bullet</h1><div class="muted">2014-06-03 · 题解 · 有上下界网络流</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><p><em>Gensokyo</em> is a world which exists quietly beside ours, separated by a mystical border. It is a utopia where humans and other beings such as fairies, <em>youkai</em>(phantoms), and gods live peacefully together. Shameimaru Aya is a crow tengu with the ability to manipulate wind who has been in <em>Gensokyo</em> for over 1000 years. She runs the Bunbunmaru News - a newspaper chock-full of rumors, and owns the <em>Bunkachou</em> - her record of interesting observations for Bunbunmaru News articles and pictures of beautiful <em>danmaku</em>(barrange) or cute girls living in <em>Gensokyo</em>. She is the biggest connoisseur of rumors about the girls of <em>Gensokyo</em> among the tengu. Her intelligence gathering abilities are the best in <em>Gensokyo</em>!</p>
+<p></p>
+<span class="picture-note">〔旧稿仅存图片引用：showImage.do〕</span>
+<p></p>
+<p>During the coming <i>n</i> days, Aya is planning to take many photos of <i>m</i> cute girls living in <em>Gensokyo</em> to write Bunbunmaru News daily and record at least <i>G<sub>x</sub></i> photos of girl<i>x</i> in total in the <em>Bunkachou</em>. At the <i>k</i>-th day, there are <i>C<sub>k</sub></i> targets, <i>T<sub>k1</sub></i>, <i>T<sub>k2</sub></i>, ..., <i>T<sub>kC<sub>k</sub></sub></i>. The number of photos of target <i>T<sub>ki</sub></i> that Aya takes should be in range [<i>L<sub>ki</sub></i>, <i>R<sub>ki</sub></i>], if less, Aya cannot write an interesting article, if more, the girl will become angry and use her <em>last spell card</em> to attack Aya. What's more, Aya cannot take more than <i>D<sub>k</sub></i>photos at the <i>k</i>-th day. <strong>Under these constraints, the more photos, the better</strong>.</p>
+<p>Aya is not good at solving this complex problem. So she comes to you, an earthling, for help.</p>
+<p><b>Input</b></p>
+<p>There are about 40 cases. Process to the end of file.</p>
+<p>Each case begins with two integers 1 &lt;= <i>n</i> &lt;= 365, 1 &lt;= <i>m</i> &lt;= 1000. Then <i>m</i> integers, <i>G<sub>1</sub></i>, <i>G<sub>2</sub></i>, ..., <i>G<sub>m</sub></i> in range [0, 10000]. Then <i>n</i> days. Each day begins with two integer 1 &lt;= <i>C</i> &lt;= 100, 0 &lt;= <i>D</i> &lt;= 30000. Then <i>C</i> <strong>different</strong> targets. Each target is described by three integers, 0 &lt;= <i>T</i> &lt; <i>m</i>, 0 &lt;= <i>L</i> &lt;= <i>R</i> &lt;= 100.</p>
+<p><b>Output</b></p>
+<p>For each case, first output the number of photos Aya can take, <strong>-1 if it's impossible to satisfy her needing</strong>. If there is a best strategy, output the number of photos of each girl Aya should take at each day on separate lines. The output must be in the same order as the input. If there are more than one best strategy, any one will be OK.</p>
+<p>Output a blank line after each case.</p>
+<p><b>Sample Input</b></p>
+<pre>2 3
+12 12 12
+3 18
+0 3 9
+1 3 9
+2 3 9
+3 18
+0 3 9
+1 3 9
+2 3 9
+
+2 3
+12 12 12
+3 18
+0 3 9
+1 3 9
+2 3 9
+3 18
+0 0 3
+1 3 6
+2 6 9
+
+2 3
+12 12 12
+3 15
+0 3 9
+1 3 9
+2 3 9
+3 21
+0 0 3
+1 3 6
+2 6 12
+
+</pre>
+<p><b>Sample Output</b></p>
+<pre>36
+6
+6
+6
+6
+6
+6
+
+36
+9
+6
+3
+3
+6
+9
+
+-1
+</pre></div></details><div class="prose"><p>首先S向每天连[0,day]的边，每一天与拍照的妹子连[l,r]的边，每个女孩和汇连[g,oo]的边</p><p>对于有源和汇的上下界网络流，只要T到S连一条[0,inf]的边，那么原图成为一个无源点汇点的循环流图，那么新建SS和TT，向每个点连边（即每一点的入流为正则源向其连，否则向汇连），求SS到TT的最大流判断满流</p><p>判断有解之后求最大流再做一次S到T的最大流</p><p>同时要去掉原来T到S的[0,inf]的边</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #define inf 1000000000

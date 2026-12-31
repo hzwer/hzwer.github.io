@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3709」[PA2014] Bohater · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4402.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,35 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3709」[PA2014] Bohater</h1><div class="muted">2014-09-13 · 题解 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>首先，先把杀掉能回血的先杀了</p><p>显然杀的顺序按照消耗升序</p><p>杀完以后，不管用什么顺序杀掉剩下的怪，最后体力last是确定的</p><p>倒序来看，相当于将血药吐出来然后返还杀怪的消耗，那么显然也是按照损失体力（即血药回血量）升序，正回来即是降序。。。</p><p>即分为两部分，杀完能回血的按照消耗升序，剩余按血药回血量降序，然后模拟一遍判断是否合法即可</p><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3709」[PA2014] Bohater</h1><div class="muted">2014-09-13 · 题解 · 贪心</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+在一款电脑游戏中，你需要打败n只怪物（从1到n编号）。为了打败第i只怪物，你需要消耗d[i]点生命值，但怪物死后会掉落血药，使你恢复a[i]点生命值。任何时候你的生命值都不能降到0（或0以下）。请问是否存在一种打怪顺序，使得你可以打完这n只怪物而不死掉
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行两个整数n,z(1&lt;=n,z&lt;=100000)，分别表示怪物的数量和你的初始生命值。
+接下来n行，每行两个整数d[i],a[i](0&lt;=d[i],a[i]&lt;=100000)
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+第一行为TAK（是）或NIE（否），表示是否存在这样的顺序。
+如果第一行为TAK，则第二行为空格隔开的1~n的排列，表示合法的顺序。如果答案有很多，你可以输出其中任意一个。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 5
+3 1
+4 8
+8 3</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>TAK
+2 3 1 </span></div></div></details><div class="prose"><p>首先，先把杀掉能回血的先杀了</p><p>显然杀的顺序按照消耗升序</p><p>杀完以后，不管用什么顺序杀掉剩下的怪，最后体力last是确定的</p><p>倒序来看，相当于将血药吐出来然后返还杀怪的消耗，那么显然也是按照损失体力（即血药回血量）升序，正回来即是降序。。。</p><p>即分为两部分，杀完能回血的按照消耗升序，剩余按血药回血量降序，然后模拟一遍判断是否合法即可</p><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ2793」[POI2012] Vouchers · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5234.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,55 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ2793」[POI2012] Vouchers</h1><div class="muted">2014-11-27 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>一开始想错了真是逗。。。</p><p>其实就是只要考虑1-100w的数，然后mn[x]记录x的倍数取到了mn[x]，下次取x的倍数就从mn[x]+x开始。。。</p><p>这复杂度是nlogn的貌似</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ2793」[POI2012] Vouchers</h1><div class="muted">2014-11-27 · 题解</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+考虑正整数集合，现在有n组人依次来取数，假设第i组来了x人，他们每个取的数一定是x的倍数，并且是还剩下的最小的x个。
+正整数中有m个数被标成了幸运数，问有哪些人取到了幸运数。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行一个正整数m (m&lt;=1,000,000)，下面m行每行一个正整数x (x&lt;=1,000,000)，表示x是一个幸运数。
+接下来一行一个正整数n (n&lt;=1,000,000)，下面n行每行一个正整数x (x&lt;=1,000,000)，表示这一组来了x个人。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+第一行输出一个非负整数k，表示k个人取到了幸运数，下面k行依次表示取到幸运数的人的编号，人按照来的顺序从1开始编号。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4
+1
+6
+8
+16
+3
+4
+2
+4
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3
+2
+4
+6
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+Hint
+
+总共来了10个人，他们取走的数依次是4 8 12 16 2 6 20 24 28 32。
+
+第2、4、6个人取到的是幸运数8、16、6。
+（别把这题想太难，其实很水的）
+
+</div></div></details><div class="prose"><p>一开始想错了真是逗。。。</p><p>其实就是只要考虑1-100w的数，然后mn[x]记录x的倍数取到了mn[x]，下次取x的倍数就从mn[x]+x开始。。。</p><p>这复杂度是nlogn的貌似</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;

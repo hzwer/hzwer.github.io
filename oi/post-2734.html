@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3196」JoyOI 1730 二逼平衡树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2734.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,53 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ3196」JoyOI 1730 二逼平衡树</h1><div class="muted">2014-04-20 · 短解 · treap · 树套树 · 线段树</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>学了树套树就来水一水。。。</p><p>写完整个人都二逼了，突然发现这几天我bzoj的rank掉了。。。</p><p>这题重复结点的处理和普通平衡树相同</p><p>不注意就是一直50分</p><p>一个数的rank是比它小的数的个数+1</p><details class="code"><summary>展开代码 · 141 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+您需要写一种数据结构（可参考题目标题），来维护一个有序数列，其中需要提供以下操作：
+1.查询k在区间内的排名
+2.查询区间内排名为k的值
+3.修改某一位值上的数值
+4.查询k在区间内的前驱(前驱定义为小于x，且最大的数)
+5.查询k在区间内的后继(后继定义为大于x，且最小的数)
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行两个数 n,m 表示长度为n的有序序列和m个操作
+第二行有n个数，表示有序序列
+下面有m行，opt表示操作标号
+若opt=1 则为操作1，之后有三个数l,r,k 表示查询k在区间[l,r]的排名
+若opt=2 则为操作2，之后有三个数l,r,k 表示查询区间[l,r]内排名为k的数
+若opt=3 则为操作3，之后有两个数pos,k 表示将pos位置的数修改为k
+若opt=4 则为操作4，之后有三个数l,r,k 表示查询区间[l,r]内k的前驱
+若opt=5 则为操作5，之后有三个数l,r,k 表示查询区间[l,r]内k的后继
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于操作1,2,4,5各输出一行，表示查询结果
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>9 6
+4 2 2 1 9 4 0 1 1
+2 1 4 3
+3 4 10
+2 1 4 3
+1 2 5 9
+4 3 9 5
+5 2 8 5
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+4
+3
+4
+9
+</span></div></div></details><div class="prose"><p>学了树套树就来水一水。。。</p><p>写完整个人都二逼了，突然发现这几天我bzoj的rank掉了。。。</p><p>这题重复结点的处理和普通平衡树相同</p><p>不注意就是一直50分</p><p>一个数的rank是比它小的数的个数+1</p><details class="code"><summary>展开代码 · 141 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdlib&gt;
 #include&lt;cstdio&gt;
 #define inf 100000000

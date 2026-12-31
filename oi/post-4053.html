@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3192」[JLOI2013] 删除物品 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4053.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,47 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3192」[JLOI2013] 删除物品</h1><div class="muted">2014-08-13 · 题解 · 树状数组</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>将两堆放在一起，设分界点为mid。由于删除时只能按照编号降序依次删除，则首先将数字排序并记录数字的位置。从大到小删除。根据每个数字的位置计算删除每个数字的移动次数。</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3192」[JLOI2013] 删除物品</h1><div class="muted">2014-08-13 · 题解 · 树状数组</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>箱子再分配问题需要解决如下问题：</div>
+<div> （1）一共有N个物品，堆成M堆。</div>
+<div> （2）所有物品都是一样的，但是它们有不同的优先级。</div>
+<div> （3）你只能够移动某堆中位于顶端的物品。</div>
+<div> （4）你可以把任意一堆中位于顶端的物品移动到其它某堆的顶端。若此物品是当前所有物品中优先级最高的，可以直接将之删除而不用移动。</div>
+<div></div>
+<div>（5）求出将所有物品删除所需的最小步数。删除操作不计入步数之中。</div>
+<div> （6）只是一个比较难解决的问题，这里你只需要解决一个比较简单的版本：</div>
+<div>         不会有两个物品有着相同的优先级，且M=2</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行是包含两个整数N1,N2分别表示两堆物品的个数。</div>
+<div>接下来有N1行整数按照从顶到底的顺序分别给出了第一堆物品中的优先级，数字越大，优先级越高。</div>
+<div>再接下来的N2行按照同样的格式给出了第二堆物品的优先级。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>对于每个数据，请输出一个整数，即最小移动步数。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 3
+1
+4
+5
+2
+7
+3
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>6
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+1&lt;=N1+N2&lt;=100000
+
+</div></div></details><div class="prose"><p>将两堆放在一起，设分界点为mid。由于删除时只能按照编号降序依次删除，则首先将数字排序并记录数字的位置。从大到小删除。根据每个数字的位置计算删除每个数字的移动次数。</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #include&lt;cstring&gt;

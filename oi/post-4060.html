@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1058」[ZJOI2007] 报表统计 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4060.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,45 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ1058」[ZJOI2007] 报表统计</h1><div class="muted">2014-08-14 · 题解 · STL</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>用stl来水真是再好不过了T T</p><p>对于每个位置，只需要知道第一个和最后一个元素，就可以用一个set维护差值最小值</p><p>对于全局再维护set，插入一个元素就找它的前驱后继差值插入堆</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ1058」[ZJOI2007] 报表统计</h1><div class="muted">2014-08-14 · 题解 · STL</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+小Q的妈妈是一个出纳，经常需要做一些统计报表的工作。今天是妈妈的生日，小Q希望可以帮妈妈分担一些工作，作为她的生日礼物之一。经过仔细观察，小Q发现统计一张报表实际上是维护一个非负整数数列，并且进行一些查询操作。在最开始的时候，有一个长度为N的整数序列，并且有以下三种操作： INSERT i k 在原数列的第i个元素后面添加一个新元素k； 如果原数列的第i个元素已经添加了若干元素，则添加在这些元素的最后（见下面的例子） MIN_GAP 查询相邻两个元素的之间差值（绝对值）的最小值 MIN_SORT_GAP 查询所有元素中最接近的两个元素的差值（绝对值） 例如一开始的序列为 5 3 1 执行操作INSERT 2 9将得到： 5 3 9 1 此时MIN_GAP为2，MIN_SORT_GAP为2。 再执行操作INSERT 2 6将得到： 5 3 9 6 1 注意这个时候原序列的第2个元素后面已经添加了一个9，此时添加的6应加在9的后面。这个时候MIN_GAP为2，MIN_SORT_GAP为1。于是小Q写了一个程序，使得程序可以自动完成这些操作，但是他发现对于一些大的报表他的程序运行得很慢，你能帮助他改进程序么？
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含两个整数N，M，分别表示原数列的长度以及操作的次数。第二行为N个整数，为初始序列。接下来的M行每行一个操作，即“INSERT i k”，“MIN_GAP”，“MIN_SORT_GAP”中的一种（无多余空格或者空行）。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于每一个“MIN_GAP”和“MIN_SORT_GAP”命令，输出一行答案即可。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 5
+5 3 1
+INSERT 2 9
+MIN_SORT_GAP
+INSERT 2 6
+MIN_GAP
+MIN_SORT_GAP
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+2
+1
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于30%的数据，N ≤ 1000 , M ≤ 5000 对于100%的数据，N , M ≤500000 对于所有的数据，序列内的整数不超过5*108。
+
+</div></div></details><div class="prose"><p>用stl来水真是再好不过了T T</p><p>对于每个位置，只需要知道第一个和最后一个元素，就可以用一个set维护差值最小值</p><p>对于全局再维护set，插入一个元素就找它的前驱后继差值插入堆</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

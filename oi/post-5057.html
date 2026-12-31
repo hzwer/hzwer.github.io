@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NOIP2010引水入城 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5057.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,72 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>NOIP2010引水入城</h1><div class="muted">2014-11-06 · 题解 · 广度搜索 · 贪心</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>显然每个第一行的点要覆盖最后一行连续的一段区间，如果有些点不能覆盖，则这些点一定不能满足</p><p>从上往下灌水得出每个最后一行的点是否能被覆盖，回答第一问</p><p>从下往上反灌水得出每个第一行的点覆盖区间的左右端点</p><p>区间排序做线段覆盖</p><p>复杂度nm+mlogm</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>NOIP2010引水入城</h1><div class="muted">2014-11-06 · 题解 · 广度搜索 · 贪心</div>
+<details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div>
+<div>题目描述 Description</div>
+<div>
+
+ <span class="picture-note">〔旧稿仅存图片引用：1066.jpg〕</span>
+
+在一个遥远的国度，一侧是风景秀美的湖泊，另一侧则是漫无边际的沙漠。该国的行政 区划十分特殊，刚好构成一个N行M列的矩形，如上图所示，其中每个格子都代表一座城 市，每座城市都有一个海拔高度。 为了使居民们都尽可能饮用到清澈的湖水，现在要在某些城市建造水利设施。水利设施 有两种，分别为蓄水厂和输水站。蓄水厂的功能是利用水泵将湖泊中的水抽取到所在城市的 蓄水池中。因此，只有与湖泊毗邻的第1行的城市可以建造蓄水厂。而输水站的功能则是通 过输水管线利用高度落差，将湖水从高处向低处输送。故一座城市能建造输水站的前提，是 存在比它海拔更高且拥有公共边的相邻城市，已经建有水利设施。 由于第N行的城市靠近沙漠，是该国的干旱区，所以要求其中的每座城市都建有水利 设施。那么，这个要求能否满足呢？如果能，请计算最少建造几个蓄水厂；如果不能，求干 旱区中不可能建有水利设施的城市数目。
+
+</div>
+</div>
+<div>
+<div>输入描述 Input Description</div>
+<div>
+
+输入的每行中两个数之间用一个空格隔开。 输入的第一行是两个正整数N和M，表示矩形的规模。 接下来N行，每行M个正整数，依次代表每座城市的海拔高度。
+
+</div>
+</div>
+<div>
+<div>输出描述 Output Description</div>
+<div>
+
+输出有两行。如果能满足要求，输出的第一行是整数1，第二行是一个整数，代表最少 建造几个蓄水厂；如果不能满足要求，输出的第一行是整数0，第二行是一个整数，代表有 几座干旱区中的城市不可能建有水利设施。
+
+</div>
+</div>
+<div>
+<div>样例输入 Sample Input</div>
+<div>
+
+2 5
+
+9 1 5 4 3
+
+8 7 6 1 2
+
+</div>
+</div>
+<div>
+<div>样例输出 Sample Output</div>
+<div>
+
+1
+
+1
+
+</div>
+</div>
+<div>
+<div>数据范围及提示 Data Size &amp; Hint</div>
+<div>
+
+「数据范围」 本题共有10个测试数据，每个数据的范围如下表所示： 测试数据编号 能否满足要求 N M 1 不能 ≤ 10 ≤ 10 2 不能 ≤ 100 ≤ 100 3 不能 ≤ 500 ≤ 500 4 能 = 1 ≤ 10 5 能 ≤ 10 ≤ 10 6 能 ≤ 100 ≤ 20 7 能 ≤ 100 ≤ 50 8 能 ≤ 100 ≤ 100 9 能 ≤ 200 ≤ 200 10 能 ≤ 500 ≤ 500 对于所有的10个数据，每座城市的海拔高度都不超过10^6
+
+ 
+
+样例2 说明
+
+<span class="picture-note">〔旧稿仅存图片引用：1066_1.jpg〕</span>
+
+ 
+
+数据范围
+
+<span class="picture-note">〔旧稿仅存图片引用：1066_2.jpg〕</span></div></div></div></details><div class="prose"><p>显然每个第一行的点要覆盖最后一行连续的一段区间，如果有些点不能覆盖，则这些点一定不能满足</p><p>从上往下灌水得出每个最后一行的点是否能被覆盖，回答第一问</p><p>从下往上反灌水得出每个第一行的点覆盖区间的左右端点</p><p>区间排序做线段覆盖</p><p>复杂度nm+mlogm</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;

@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」滑板鞋 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4726.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,84 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「NOIP模拟赛」滑板鞋</h1><div class="muted">2014-10-18 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>第一种做法直接暴力找循环节。。。</p><p>可以得70分</p><p>正解裸倍增</p><p>f[k,i]代表从i开始走2^k步会到哪里，初始f[0,i]=next[i]</p><p>f[k,i]=f[k-1,f[k-1,i]]，复杂度m*log(n)</p><p>本题来自orz模拟赛</p><p>暴力</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「NOIP模拟赛」滑板鞋</h1><div class="muted">2014-10-18 · 题解</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目背景</div>
+<div>
+
+我的滑板鞋时尚时尚最时尚
+回家的路上我情不自禁
+摩擦 摩擦
+在这光滑的地上摩擦
+月光下我看到自己的身影有时很远有时很近
+感到一种力量驱使我的脚步
+有了滑板鞋天黑都不怕
+
+</div>
+<div class="problem-label">题目描述</div>
+<div>
+
+你在魅力之都购买了一双时尚的滑板鞋，你非常兴奋地到处摩擦！
+
+hzwer很想问一个问题：按照你的行动方式，你从某个结点摩擦（移动）K步后能到的目的地
+
+这显然是一个很简单的问题，但是蒟蒻hzwer总是问个不停，所以你决定写一个程序回答他的询问
+
+</div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行两个数n，m表示结点个数和询问次数
+
+接下来n行，第i个数一个数a[i]表示你在第i个结点的话，下一步会移动到第a[i]个结点
+
+接下来m行，每行两个数t,k，蒟蒻hzwer询问如果你当前在第t个结点，k步之后你会到第几个节点
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+m行为每次询问的结果
+
+</div>
+<div class="problem-label">样例数据 1</div>
+<div>
+
+输入
+<blockquote>3 2
+2
+3
+2
+1 2
+2 4</blockquote>
+输出
+<blockquote>3
+2</blockquote>
+</div>
+<div class="problem-label">备注</div>
+<div>
+
+共十个测试点，每个测试点数据规模如下所示
+
+1.n=10^2,m=n,k&lt;=10^2
+
+2.n=10^3,m=n,k&lt;=10^3
+
+3.n=10^4,m=1,k&lt;=10^9
+
+4.n=10^5,m=1,k&lt;=10^9
+
+5.n=10^5,m=1,k&lt;=10^12
+
+6.n=10^5,m=1,k&lt;=10^15
+
+7.n=10^5,m=1,k&lt;=10^18
+
+8.n=10^5,m=n,k&lt;=10^12
+
+9.n=10^5,m=n,k&lt;=10^15
+
+10.n=10^5,m=n,k&lt;=10^18
+</div></div></details><div class="prose"><p>第一种做法直接暴力找循环节。。。</p><p>可以得70分</p><p>正解裸倍增</p><p>f[k,i]代表从i开始走2^k步会到哪里，初始f[0,i]=next[i]</p><p>f[k,i]=f[k-1,f[k-1,i]]，复杂度m*log(n)</p><p>本题来自orz模拟赛</p><p>暴力</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

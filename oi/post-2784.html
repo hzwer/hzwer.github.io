@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ3343」教主的魔法 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2784.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -14,8 +14,45 @@
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
-<h1>「BZOJ3343」教主的魔法</h1><div class="muted">2014-04-26 · 题解 · 二分法 · 分块</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
-<div class="prose"><p>第一次写正经的分块题。。。</p><p>就是每一块的个数为根号n</p><p>修改：</p><p>对于一整块，直接打add标记</p><p>头尾俩块不完整的进行暴力修改重构</p><p>查询</p><p>每一块内排序，在第i块内二分查找大等于C-add[i]的数字</p><p>头尾俩块暴力查询</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<h1>「BZOJ3343」教主的魔法</h1><div class="muted">2014-04-26 · 题解 · 二分法 · 分块</div>
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>教主最近学会了一种神奇的魔法，能够使人长高。于是他准备演示给XMYZ信息组每个英雄看。于是<i>N</i>个英雄们又一次聚集在了一起，这次他们排成了一列，被编号为1、2、……、<i>N</i>。</div>
+<div>每个人的身高一开始都是不超过1000的正整数。教主的魔法每次可以把闭区间[<i>L</i>, <i>R</i>]（1≤<i>L</i>≤<i>R</i>≤<i>N</i>）内的英雄的身高全部加上一个整数<i>W</i>。（虽然<i>L</i>=<i>R</i>时并不符合区间的书写规范，但我们可以认为是单独增加第<i>L</i>（<i>R</i>）个英雄的身高）</div>
+<div>CYZ、光哥和ZJQ等人不信教主的邪，于是他们有时候会问WD闭区间 [<i>L</i>, <i>R</i>] 内有多少英雄身高大于等于<i>C</i>，以验证教主的魔法是否真的有效。</div>
+<div>WD巨懒，于是他把这个回答的任务交给了你。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>       第1行为两个整数<i>N</i>、<i>Q</i>。<i>Q</i>为问题数与教主的施法数总和。</div>
+<div>       第2行有<i>N</i>个正整数，第<i>i</i>个数代表第<i>i</i>个英雄的身高。</div>
+<div>       第3到第<i>Q</i>+2行每行有一个操作：</div>
+<div>（1）       若第一个字母为“M”，则紧接着有三个数字<i>L</i>、<i>R</i>、<i>W</i>。表示对闭区间 [<i>L</i>, <i>R</i>] 内所有英雄的身高加上<i>W</i>。</div>
+<div>（2）       若第一个字母为“A”，则紧接着有三个数字<i>L</i>、<i>R</i>、<i>C</i>。询问闭区间 [<i>L</i>, <i>R</i>] 内有多少英雄的身高大于等于<i>C</i>。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>       对每个“A”询问输出一行，仅含一个整数，表示闭区间 [<i>L</i>, <i>R</i>] 内身高大于等于<i>C</i>的英雄数。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5 3
+1 2 3 4 5
+A 1 5 4
+M 3 5 1
+A 1 5 4
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+3
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+<div>「输入输出样例说明」</div>
+<div>原先5个英雄身高为1、2、3、4、5，此时[1, 5]间有2个英雄的身高大于等于4。教主施法后变为1、2、4、5、6，此时[1, 5]间有3个英雄的身高大于等于4。</div>
+<div>「数据范围」</div>
+<div>对30%的数据，<i>N</i>≤1000，<i>Q</i>≤1000。</div>
+<div>对100%的数据，<i>N</i>≤1000000，<i>Q</i>≤3000，1≤<i>W</i>≤1000，1≤<i>C</i>≤1,000,000,000。</div>
+</div></div></details><div class="prose"><p>第一次写正经的分块题。。。</p><p>就是每一块的个数为根号n</p><p>修改：</p><p>对于一整块，直接打add标记</p><p>头尾俩块不完整的进行暴力修改重构</p><p>查询</p><p>每一块内排序，在第i块内二分查找大等于C-add[i]的数字</p><p>头尾俩块暴力查询</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #include&lt;cmath&gt;

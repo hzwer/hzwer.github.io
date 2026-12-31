@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「BZOJ1651」[Usaco2006 Feb] Stall Reservations 专用牛棚 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3240.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,63 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「BZOJ1651」[Usaco2006 Feb] Stall Reservations 专用牛棚</h1><div class="muted">2014-05-28 · 短解 · 线段树</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>眼瞎了写了线段树，用差分序列就行了</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Oh those picky N (1 &lt;= N &lt;= 50,000) cows! They are so picky that each one will only be milked over some precise time interval A..B (1 &lt;= A &lt;= B &lt;= 1,000,000), which includes both times A and B. Obviously, FJ must create a reservation system to determine which stall each cow can be assigned for her milking time. Of course, no cow will share such a private moment with other cows. Help FJ by determining: * The minimum number of stalls required in the barn so that each cow can have her private milking period * An assignment of cows to these stalls over time
+
+有N头牛,每头牛有个喝水时间,这段时间它将专用一个Stall 现在给出每头牛的喝水时间段,问至少要多少个Stall才能满足它们的要求
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* Line 1: A single integer, N
+
+* Lines 2..N+1: Line i+1 describes cow i's milking interval with two space-separated integers.
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+* Line 1: The minimum number of stalls the barn must have.
+
+* Lines 2..N+1: Line i+1 describes the stall to which cow i will be assigned for her milking period.
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>5
+1 10
+2 4
+3 6
+5 8
+4 7
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>4
+
+
+OUTPUT DETAILS:
+
+Here's a graphical schedule for this output:
+
+Time 1 2 3 4 5 6 7 8 9 10
+Stall 1 c1&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;
+Stall 2 .. c2&gt;&gt;&gt;&gt;&gt;&gt; c4&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt; .. ..
+Stall 3 .. .. c3&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt; .. .. .. ..
+Stall 4 .. .. .. c5&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt;&gt; .. .. ..
+
+Other outputs using the same number of stalls are possible.</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 
+
+不妨试下这个数据,对于按结束点SORT,再GREEDY的做法 1 3 5 7 6 9 10 11 8 12 4 13 正确的输出应该是3
+
+ 
+
+</div></div></details><div class="prose"><p>眼瞎了写了线段树，用差分序列就行了</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 using namespace std;
 inline int read()

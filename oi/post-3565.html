@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「NOIP模拟赛」坑爹的GPS · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3565.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/statements.css"></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -15,7 +15,27 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「NOIP模拟赛」坑爹的GPS</h1><div class="muted">2014-07-03 · 短解 · 最短路</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。</p>
-<div class="prose"><p>三次最短路。。。</p><details class="code"><summary>展开代码 · 97 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>坑爹的GPS（gpsduel.c/.cpp/.pas）</p>
+<p>有一天，FJ买了一辆车，但是，他一手下载了两个GPS系统。好了现在麻烦的事情来了，GPS有一个功能大概大家也知道，如果FJ没有按照GPS内置地图的最短路走，GPS就会报错来骚扰你。现在FJ准备从他的农舍（在1这个点）开车到他的谷屋（n这个点）。FJ给了你两个GPS系统内置地图的信息，他想知道，他最少会听到多少次报错（如果FJ走的路同时不满足两个GPS，报错次数+2）</p>
+<p>读入：第一行：n,k；n表示有FJ的谷屋在哪，同时保证GPS内置地图里的点没有超过n的点。K表示GPS内置地图里的路有多少条，如果两个点没有连接则表明这不是一条通路。</p>
+<p>   接下来k行，每行4个数X,Y,A,B分别表示从X到Y在第一个GPS地图里的距离是A，在第二个GPS地图里的是B。注意由于地形的其他因素GPS给出的边是有向边。</p>
+<p>输出：一个值，表示FJ最少听到的报错次数。</p>
+<p>样例输入：</p>
+<p>5 7</p>
+<p>3 4 7 1</p>
+<p>1 3 2 20</p>
+<p>1 4 17 18</p>
+<p>4 5 25 3</p>
+<p>1 2 10 1</p>
+<p>3 5 4 14</p>
+<p>2 4 6 5</p>
+<p>样例输出：</p>
+<p>1</p>
+<p>解释</p>
+<p>FJ选择的路线是1 2 4 5，但是GPS 1认为的最短路是1到3，所以报错一次，对于剩下的2 4 5，两个GPS都不会报错。</p>
+<p>数据范围</p>
+<p>N&lt;=10000，至于路有多少条自己算吧。数据保证所有的距离都在2^31-1以内。</p>
+<p></p></div></details><div class="prose"><p>三次最短路。。。</p><details class="code"><summary>展开代码 · 97 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;
