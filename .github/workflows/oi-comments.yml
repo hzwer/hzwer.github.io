@@ -1,0 +1,32 @@
+name: Sync public OI discussions
+on:
+  discussion_comment:
+    types: [created, edited, deleted]
+  discussion:
+    types: [edited, deleted]
+  schedule:
+    - cron: '47 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  discussions: read
+
+concurrency:
+  group: oi-comment-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.event.discussion.title, 'hzwer OI / '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+          sparse-checkout-cone-mode: false
+      - run: python3 .github/oi_sync.py --publish
+        env:
+          GH_TOKEN: ${{ github.token }}

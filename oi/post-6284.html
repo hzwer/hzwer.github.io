@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>「fjWC2015」k个串 kstring · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6284.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"></head>
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -121,15 +121,20 @@ int main()
     }
     printf(&quot;%d\n&quot;,ans);
     return 0;
-}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 4</summary><div class="old" id="comment-2064"><strong>qwer</strong><small><a href="#comment-2064">2015-04-20 10:50</a></small><p>求这题标算&gt;_&lt;</p><div class="old" id="comment-2065"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2065">2015-04-20 10:52</a></small><p>我们对于每个位置i，维护以它为左端点的所有子串的和（注意这里的和均为重复的数字只统计一次），并令c [图片] 为其为左端点的子串和的最大值。
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6284" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2064"><strong>qwer</strong><small><a href="#comment-2064">2015-04-20 10:50</a></small><p>求这题标算&gt;_&lt;</p><div class="old" id="comment-2065"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2065">2015-04-20 10:52</a></small><p>我们对于每个位置i，维护以它为左端点的所有子串的和（注意这里的和均为重复的数字只统计一次），并令c [图片] 为其为左端点的子串和的最大值。
 对于全局最大的和，显然它是所有c [图片] 的最大值，不妨设为是c [图片] ，这时我们用j为左端点的所有子串中的次大值来更新c [图片] 。
 以上过程重复k次即可找出k大值。
 下面考虑如何维护c [图片] 。首先，我们令b [图片] 为[1, i]之间所有和，并以b [图片] 建立一棵线段树T。然后，我们发现，以2为右端点的子串所构成的线段树，就是T将[2, next [图片] )区间内所有数减a [图片] (next [图片] 表示a [图片] 在i之后下一次出现的位置)，T中1位置赋为-inf的线段树，同理3，4...n为左端点的线段树，都可以由上一个修改而来。
 于是，可以使用可持久化线段树来维护他们，同时，删除最大值和查询最大值也可轻松实现。而所有c [图片] 的最大值，使用一个堆来维护就可以了。
-总的时间复杂度为O((n+k)lgn)</p><div class="old" id="comment-2535"><strong>mazycode</strong><small><a href="#comment-2535">2015-06-16 18:52</a></small><p>感觉不对啊，为什么重复那个操作K次就能找到K大值呢？第j-1个数如果是-1那么次大值不应该是以j-1为左端点的子串和么？= =</p></div><div class="old" id="comment-3280"><strong>杉崎键</strong><small><a href="#comment-3280">2015-11-18 21:33</a></small><p>这是包括负数的情况吧？b[i]建树是以位置建树还是权值建树？</p></div></div></div></details><section class="discussion"><h2>讨论</h2>
-<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
-<div class="giscus" id="comments"></div>
-<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
-data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
-data-mapping="specific" data-term="hzwer OI / post-6284" data-strict="1" data-reactions-enabled="0"
-data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
+总的时间复杂度为O((n+k)lgn)</p><div class="old" id="comment-2535"><strong>mazycode</strong><small><a href="#comment-2535">2015-06-16 18:52</a></small><p>感觉不对啊，为什么重复那个操作K次就能找到K大值呢？第j-1个数如果是-1那么次大值不应该是以j-1为左端点的子串和么？= =</p></div><div class="old" id="comment-3280"><strong>杉崎键</strong><small><a href="#comment-3280">2015-11-18 21:33</a></small><p>这是包括负数的情况吧？b[i]建树是以位置建树还是权值建树？</p></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
