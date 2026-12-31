@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF444 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-444.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF444</h1><div class="muted">2014-07-07 · Codeforces · 线段树 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/444">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. DZY Loves Physics <a class="problem" href="https://codeforces.com/contest/444/problem/A">原题 ↗</a></h2><small>2014-07-07 · 贪心</small><p>可以发现最优解一定只选取了一条边。。。</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int v[505];
+int main() 
+{
+    n=read();m=read();
+    double ans=0;
+    for(int i=1;i&lt;=n;i++)
+        v[i]=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int a=read(),b=read(),c=read();
+        ans=max(ans,double(v[a]+v[b])/c);
+    }
+    printf(&quot;%.10f&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="c">C. DZY Loves Colors <a class="problem" href="https://codeforces.com/contest/444/problem/C">原题 ↗</a></h2><small>2014-07-28 · 线段树</small><p>把相同的一段合并，修改的时候一次性修改T T</p><p>这样可以证明是nlogn的T T</p><p>注意longlong</p><details class="code"><summary>展开代码 · 103 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+inline ll read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+struct data{int l,r,c,ctag,size;ll ans,atag;}t[400005];
+void pushdown(int k)
+{
+    if(t[k].l==t[k].r)return;
+    int ctag=t[k].ctag;ll atag=t[k].atag;
+    t[k].ctag=t[k].atag=0;
+    if(ctag)
+    {
+        t[k&lt;&lt;1].c=ctag;t[k&lt;&lt;1|1].c=ctag;
+        t[k&lt;&lt;1].ctag=ctag;t[k&lt;&lt;1|1].ctag=ctag;
+    }
+    if(atag)
+    {
+        t[k&lt;&lt;1].atag+=atag;t[k&lt;&lt;1|1].atag+=atag;
+        t[k&lt;&lt;1].ans+=t[k&lt;&lt;1].size*atag;
+        t[k&lt;&lt;1|1].ans+=t[k&lt;&lt;1|1].size*atag;
+    }
+}
+inline void pushup(int k)
+{
+    if(t[k&lt;&lt;1].c==t[k&lt;&lt;1|1].c)
+        t[k].c=t[k&lt;&lt;1].c;
+    else t[k].c=-1;
+    t[k].ans=t[k&lt;&lt;1].ans+t[k&lt;&lt;1|1].ans;
+}
+ll query(int k,int x,int y)
+{
+    pushdown(k);
+    int l=t[k].l,r=t[k].r;
+    if(l==x&amp;&amp;y==r)
+        return t[k].ans;
+    int mid=(l+r)&gt;&gt;1;
+    if(y&lt;=mid)return query(k&lt;&lt;1,x,y);
+    else if(x&gt;mid)return query(k&lt;&lt;1|1,x,y);
+    else return query(k&lt;&lt;1,x,mid)+query(k&lt;&lt;1|1,mid+1,y);
+}
+void update(int k,int x,int y,int val)
+{
+    pushdown(k);
+    int l=t[k].l,r=t[k].r;
+    if(l==x&amp;&amp;y==r&amp;&amp;t[k].c!=-1)
+    {
+        ll tmp=abs(t[k].c-val);
+        t[k].ans+=t[k].size*tmp;
+        t[k].atag+=tmp;
+        t[k].c=val;
+        t[k].ctag=val;
+        return;
+    }
+    int mid=(l+r)&gt;&gt;1;
+    if(y&lt;=mid)update(k&lt;&lt;1,x,y,val);
+    else if(x&gt;mid)update(k&lt;&lt;1|1,x,y,val);
+    else 
+    {
+        update(k&lt;&lt;1,x,mid,val);
+        update(k&lt;&lt;1|1,mid+1,y,val);
+    }
+    pushup(k);
+}
+void build(int k,int l,int r)
+{
+    t[k].l=l;t[k].r=r;t[k].size=r-l+1;t[k].c=-1;
+    if(l==r)
+    {
+        t[k].c=l;return;
+    }
+    int mid=(l+r)&gt;&gt;1;
+    build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+}
+int main()
+{
+    n=read();m=read();
+    build(1,1,n);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int f=read(),l=read(),r=read();
+        if(f==1)
+        {
+            int x=read();
+            update(1,l,r,x);
+        }
+        else
+        {
+            printf(&quot;%I64d\n&quot;,query(1,l,r));
+        }
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-444" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

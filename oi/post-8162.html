@@ -1,0 +1,1488 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI」P1001 - 1099题解(44 / 99)by hzwer · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8162.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI」P1001 - 1099题解(44 / 99)by hzwer</h1><div class="muted">2016-08-25 · 教程</div><details class="contents"><summary>目录</summary><div><a href="#section-1">「JoyOI1001」第K极值</a><a href="#section-2">「JoyOI1002」NOIP2005谁拿了最多奖学金</a><a href="#section-3">「JoyOI1003」越野跑</a><a href="#section-4">「JoyOI1004」滑雪</a><a href="#section-5">「JoyOI1005」NOIP2005采药</a><a href="#section-6">「JoyOI1006」NOIP2008ISBN号码</a><a href="#section-7">「JoyOI1007」NOIP2008排座椅</a><a href="#section-8">「JoyOI1008」NOIP2008传球游戏</a><a href="#section-9">「JoyOI1009」NOIP2008立体图（略）</a><a href="#section-10">「JoyOI1010」NOIP2008笨小猴</a><a href="#section-11">「JoyOI1011」NOIP2008传纸条</a><a href="#section-12">「JoyOI1012」NOIP2008火柴棒等式</a><a href="#section-13">「JoyOI1013」找啊找啊找GF</a><a href="#section-14">「JoyOI1014」乘法游戏</a><a href="#section-15">「JoyOI1015」公路乘车</a><a href="#section-16">「JoyOI1016」NOIP2001装箱问题</a><a href="#section-17">「JoyOI1017」冗余关系</a><a href="#section-18">「JoyOI1018」阶乘统计</a><a href="#section-19">「JoyOI1019」配对</a><a href="#section-20">「JoyOI1020」寻找质因数</a><a href="#section-21">「JoyOI1021」线段长度</a><a href="#section-22">「JoyOI1022」进制转换</a><a href="#section-23">「JoyOI1023」奶牛的锻炼</a><a href="#section-24">「JoyOI1024」外星人的密码数字</a><a href="#section-25">「JoyOI1025」单数？双数？</a><a href="#section-26">「JoyOI1026」犁田机器人</a><a href="#section-27">「JoyOI1027」木瓜地</a><a href="#section-28">「JoyOI1028」Bessie的体重</a><a href="#section-29">「JoyOI1029」牛棚回声</a><a href="#section-30">「JoyOI1030」乳草的入侵</a><a href="#section-31">「JoyOI1031」热浪</a><a href="#section-32">「JoyOI1032」零花钱</a><a href="#section-33">「JoyOI1033」悠闲的漫步</a><a href="#section-34">「JoyOI1034」尼克的任务</a><a href="#section-35">「JoyOI1035」棋盘覆盖</a><a href="#section-36">「JoyOI1036」统计数字</a><a href="#section-37">「JoyOI1037」阶乘统计2</a><a href="#section-38">「JoyOI1038」忠诚</a><a href="#section-39">「JoyOI1039」忠诚2</a><a href="#section-40">「JoyOI1040」表达式计算</a><a href="#section-41">「JoyOI1041」表达式计算2</a><a href="#section-42">「JoyOI1042」表达式计算3</a><a href="#section-43">「JoyOI1043」表达式计算4</a><a href="#section-44">「JoyOI1044」数字三角形</a></div></details>
+<div class="prose"><p>只写简要题解，详见JoyOI官方题解</p><p>我会尽量给出简单直白的代码</p><h2 id="section-1">「JoyOI1001」第K极值</h2><p>排序，计算出m并判断其是不是质数</p><p>只需要循环到√m即可</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,k,m;
+int a[10005];
+bool isprime(int x)
+{
+    if(x&lt;=1)return false;
+    for(int i=2;i&lt;=sqrt(x);i++)
+        if(x%i==0)return false;
+    return true;
+}
+int main()
+{
+    scanf("%d%d",&amp;n,&amp;k);
+    for(int i=1;i&lt;=n;i++)scanf("%d",&amp;a[i]);
+    sort(a+1,a+n+1);
+    m=a[n-k+1]-a[k];
+    if(isprime(m))puts("YES");
+    else puts("NO");
+    printf("%d\n",m);
+    return 0;
+}</code></pre></details><h2 id="section-2">「JoyOI1002」NOIP2005谁拿了最多奖学金</h2><p>模拟</p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n;
+char ch[105][20],cadre[2],west[2];
+int score1,score2,art,tot;
+int ans,mx;
+int main()
+{
+    scanf("%d",&amp;n);
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf("%s",ch[i]);
+        scanf("%d%d%s%s%d",&amp;score1,&amp;score2,cadre,west,&amp;art);
+        int Money=0;
+        if(score1&gt;80&amp;&amp;art&gt;=1)Money+=8000;
+        if(score1&gt;85&amp;&amp;score2&gt;80)Money+=4000;
+        if(score1&gt;90)Money+=2000;
+        if(score1&gt;85&amp;&amp;west[0]=='Y')Money+=1000;
+        if(score2&gt;80&amp;&amp;cadre[0]=='Y')Money+=850;
+        tot+=Money;
+        if(Money&gt;mx)
+            mx=Money,ans=i;
+    }
+    printf("%s\n",ch[ans]);
+    printf("%d\n%d\n",mx,tot);
+    return 0;
+}</code></pre></details><h2 id="section-3">「JoyOI1003」越野跑</h2><p>如果是平地，来回要花2F时间，否则花U+D的时间</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int m,t,u,f,d;
+char ch[2];
+int main()
+{
+    scanf("%d%d%d%d%d",&amp;m,&amp;t,&amp;u,&amp;f,&amp;d);
+    for(int i=1;i&lt;=t;i++)
+    {
+        scanf("%s",ch);
+        if(ch[0]=='f')
+            m-=2*f;
+        else m-=(u+d);
+        if(m&lt;0)
+        {
+            printf("%d\n",i-1);
+            return 0;
+        }
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">「JoyOI1004」滑雪</h2><p>记忆化搜索，从每个点向更低点记忆化深搜</p><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int r,c,ans;
+int h[105][105],f[105][105];
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+int dfs(int x,int y)
+{
+    if(x&lt;1||y&lt;1||x&gt;r||y&gt;c)return 0;
+    if(f[x][y]!=-1)return f[x][y];
+    f[x][y]=1;
+    for(int i=0;i&lt;4;i++)
+    {
+        int tx=x+xx[i],ty=y+yy[i];
+        if(h[tx][ty]&lt;h[x][y])
+            f[x][y]=max(f[x][y],dfs(tx,ty)+1);
+    }
+    return f[x][y];
+}
+int main()
+{
+    memset(f,-1,sizeof(f));
+    scanf("%d%d",&amp;r,&amp;c);
+    for(int i=1;i&lt;=r;i++)
+        for(int j=1;j&lt;=c;j++)
+            scanf("%d",&amp;h[i][j]);
+    for(int i=1;i&lt;=r;i++)
+        for(int j=1;j&lt;=c;j++)
+            if(f[i][j]==-1)
+                ans=max(ans,dfs(i,j));
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-5">「JoyOI1005」NOIP2005采药</h2><p>01背包，f(i)表示花费i的时间能获得的最大价值</p><p>第二重时间倒序循环，保证一种草药只选一次</p><details class="code"><summary>展开代码 · 21 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int T,n,ans;
+int f[1005],t[105],w[105];
+int main()
+{
+    scanf("%d%d",&amp;T,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        scanf("%d%d",&amp;t[i],&amp;w[i]);
+    for(int i=1;i&lt;=n;i++)
+        for(int j=T;j&gt;=0;j--)
+            if(j+t[i]&lt;=T)
+                f[j+t[i]]=max(f[j+t[i]],f[j]+w[i]);
+    for(int i=0;i&lt;=T;i++)
+        ans=max(ans,f[i]);
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-6">「JoyOI1006」NOIP2008ISBN号码</h2><p>模拟</p><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+char ch[15],ans;
+int num,cnt;
+int main()
+{
+    scanf("%s",ch+1);
+    for(int i=1;i&lt;=11;i++)
+        if(ch[i]!='-')
+        {
+            cnt++;
+            num+=(ch[i]-'0')*cnt;
+            num%=11;
+        }
+    if(num&lt;10)ans=num+'0';
+    else ans='X';
+    if(ans==ch[13])puts("Right");
+    else
+    {
+        ch[13]=ans;
+        printf("%s",ch+1);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-7">「JoyOI1007」NOIP2008排座椅</h2><p>先统计划分某一行/列能减少多少说话的对数</p><p>贪心取最大的若干行/列</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int m,n,K,L,D;
+struct data{
+    int pos,v;
+    friend bool operator&lt;(data a,data b){
+        if(a.v==b.v)return a.pos&lt;b.pos;        
+        return a.v&gt;b.v;
+    }
+}r[1005],c[1005];
+vector&lt;int&gt;ans1,ans2;
+int main()
+{
+    scanf("%d%d%d%d%d",&amp;m,&amp;n,&amp;K,&amp;L,&amp;D);
+    for(int i=1;i&lt;=m;i++)
+        r[i].pos=i;
+    for(int i=1;i&lt;=n;i++)
+        c[i].pos=i;
+    for(int i=1;i&lt;=D;i++)
+    {
+        int x,y,p,q;
+        scanf("%d%d%d%d",&amp;x,&amp;y,&amp;p,&amp;q);
+        if(x==p)c[min(q,y)].v++;
+        else r[min(x,p)].v++;
+    }
+    sort(r+1,r+m+1);
+    sort(c+1,c+n+1);
+    for(int i=1;i&lt;=K;i++)
+        ans1.push_back(r[i].pos);
+    for(int i=1;i&lt;=L;i++)
+        ans2.push_back(c[i].pos);
+    sort(ans1.begin(),ans1.end());
+    sort(ans2.begin(),ans2.end());
+    for(int i=0;i&lt;ans1.size();i++)
+        printf("%d ",ans1[i]);
+    puts("");
+    for(int i=0;i&lt;ans2.size();i++)
+        printf("%d ",ans2[i]);
+    puts("");
+    return 0;
+}</code></pre></details><h2 id="section-8">「JoyOI1008」NOIP2008传球游戏</h2><p>用f(i,j)表示前i次传球，传给j的方案数</p><p>\[则f(i,j) =&gt; f(i+1,j+1)\]</p><p>\[f(i,j) =&gt; f(i+1,j-1)\]</p><p>\[边界f(0,1) =1\]</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,m;
+int f[35][35];
+int g(int x)
+{
+    if(x&lt;1)return x+n;
+    if(x&gt;n)return x-n;
+    return x;
+}
+int main()
+{
+    scanf("%d%d",&amp;n,&amp;m);
+    f[0][1]=1;
+    for(int i=0;i&lt;=m;i++)
+        for(int j=1;j&lt;=n;j++)
+        {
+            f[i+1][g(j+1)]+=f[i][j];
+            f[i+1][g(j-1)]+=f[i][j];
+        }
+    printf("%d\n",f[m][1]);
+    return 0;
+}</code></pre></details><h2 id="section-9">「JoyOI1009」NOIP2008立体图（略）</h2><h2 id="section-10">「JoyOI1010」NOIP2008笨小猴</h2><p>统计一下字母的出现次数，然后同1001</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int l,m;
+int cnt[30];
+char ch[105];
+bool isprime(int x)
+{
+    if(x&lt;=1)return false;
+    for(int i=2;i&lt;=sqrt(x);i++)
+        if(x%i==0)return false;
+    return true;
+}
+int main()
+{
+    scanf("%s",ch+1);
+    l=strlen(ch+1);
+    for(int i=1;i&lt;=l;i++)
+        cnt[ch[i]-'a']++;
+    sort(cnt,cnt+26);
+    for(int i=0;i&lt;=25;i++)
+        if(cnt[i])
+        {
+            m=cnt[25]-cnt[i];
+            break;
+        }
+    if(!isprime(m))
+    {
+        m=0;
+        puts("No Answer");
+    }
+    else puts("Lucky Word");
+    printf("%d\n",m);
+    return 0;
+}</code></pre></details><h2 id="section-11">「JoyOI1011」NOIP2008传纸条</h2><p>可以看成从（1，1）到（m，n）找两条不相交的路径</p><p>f(i,j,k)表示传到第i个人，第一条路径在第j行，第二条路径在第k行的最大价值</p><details class="code"><summary>展开代码 · 30 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int m,n;
+int a[55][55];
+int f[105][55][55];
+int main()
+{
+    scanf("%d%d",&amp;m,&amp;n);
+    for(int i=1;i&lt;=m;i++)
+        for(int j=1;j&lt;=n;j++)
+            scanf("%d",&amp;a[i][j]);
+    f[1][1][1]=0;
+    for(int i=1;i&lt;=n+m;i++)
+        for(int j=1;j&lt;=m&amp;&amp;j&lt;=i;j++)
+            for(int k=1;k&lt;=m&amp;&amp;k&lt;=i;k++)
+                if(j!=k||i==n+m)
+                {
+                    f[i][j][k]=max(f[i][j][k],f[i-1][j][k]);   
+                    f[i][j][k]=max(f[i][j][k],f[i-1][j-1][k-1]);   
+                    f[i][j][k]=max(f[i][j][k],f[i-1][j-1][k]);   
+                    f[i][j][k]=max(f[i][j][k],f[i-1][j][k-1]); 
+                    f[i][j][k]+=a[j][i-j+1]+a[k][i-k+1];
+                }
+    printf("%d\n",f[n+m][m][m]);
+    return 0;
+}</code></pre></details><h2 id="section-12">「JoyOI1012」NOIP2008火柴棒等式</h2><p>枚举A，B验证</p><details class="code"><summary>展开代码 · 30 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,ans;
+int cnt[10]={6,2,5,5,4,5,6,3,7,6};
+int get(int x)
+{
+    if(x==0)return 6;
+    int tot=0;
+    while(x)
+    {
+        tot+=cnt[x%10];
+        x/=10;
+    }
+    return tot;
+}
+int main()
+{
+    scanf("%d",&amp;n);
+    n-=4;
+    for(int i=0;i&lt;=1000;i++)
+        for(int j=0;j&lt;=1000;j++)
+            if(get(i)+get(j)+get(i+j)==n)
+                ans++;
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-13">「JoyOI1013」找啊找啊找GF</h2><p>用<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math>表示消费 i 金钱 j 点 rp 能泡到的最多妹子</p><p>做一个01背包</p><p>用<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>G</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math>表示最小的代价</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int ans,mn;
+int n,m,r;
+int rmb[105],rp[105],Time[105];
+int f[105][105],g[105][105];
+int main()
+{
+    memset(g,127,sizeof(g));
+    scanf("%d",&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        scanf("%d%d%d",&amp;rmb[i],&amp;rp[i],&amp;Time[i]);
+    scanf("%d%d",&amp;m,&amp;r);
+    g[0][0]=0;
+    for(int i=0;i&lt;n;i++)
+        for(int j=m-rmb[i+1];j&gt;=0;j--)
+            for(int k=r-rp[i+1];k&gt;=0;k--)
+                if(g[j][k]&lt;inf)
+                {
+                    int p=j+rmb[i+1],q=k+rp[i+1];
+                    
+                    if(f[j][k]+1&gt;f[p][q])
+                    {                   
+                        f[p][q]=f[j][k]+1;
+                        g[p][q]=g[j][k]+Time[i+1];
+                    }
+                    if(f[j][k]+1==f[p][q])
+                        g[p][q]=min(g[p][q],g[j][k]+Time[i+1]);
+                    
+                    if(f[p][q]&gt;ans)
+                        ans=f[p][q],mn=g[p][q];
+                    if(f[p][q]==ans)
+                        mn=min(mn,g[p][q]);
+                }
+    printf("%d\n",mn);
+    return 0;
+}</code></pre></details><h2 id="section-14">「JoyOI1014」乘法游戏</h2><p>用dp(l,r)表示将 l 到 r 移动到只剩两张卡片的最小分数</p><p>枚举区间内最后一张取出来的牌，则</p><p>\[dp(l,r) = min\{dp(l,k)+dp(k,r)+a_l*a_k*a_r\}\]</p><p>记忆化搜索</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int n;
+int a[105],f[105][105];
+int dp(int l,int r)
+{
+    if(l+1==r)return 0;
+    if(f[l][r]&lt;inf)return f[l][r];
+    for(int k=l+1;k&lt;=r-1;k++)
+        f[l][r]=min(f[l][r],dp(l,k)+dp(k,r)+a[l]*a[k]*a[r]);
+    return f[l][r];
+}
+int main()
+{
+    memset(f,127,sizeof(f));
+    scanf("%d",&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        scanf("%d",&amp;a[i]);
+    printf("%d\n",dp(1,n));        
+    return 0;    
+}</code></pre></details><h2 id="section-15">「JoyOI1015」公路乘车</h2><p>\[F_i表示移动i公里的最小代价\]</p><p>\[则F_i=min\{f_{i-j}+m_j\}\]</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int n;
+int m[15],f[105];
+int main()
+{
+    memset(f,127,sizeof(f));
+    f[0]=0;
+    for(int i=1;i&lt;=10;i++)
+        scanf("%d",&amp;m[i]);
+    scanf("%d",&amp;n);
+    for(int i=1;i&lt;=10;i++)
+        for(int j=0;j&lt;=n;j++)
+            if(f[j]&lt;inf)
+                f[j+i]=min(f[j+i],f[j]+m[i]);
+    printf("%d\n",f[n]);
+    return 0;
+}</code></pre></details><h2 id="section-16">「JoyOI1016」NOIP2001装箱问题</h2><p>最简单的01背包问题，f(i)表示能否得到 i 的体积</p><p>推荐阅读《背包九讲》</p><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int v,n;
+int a[35];
+bool f[20005];
+int main()
+{
+    scanf("%d%d",&amp;v,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        scanf("%d",&amp;a[i]);
+    f[0]=1;
+    for(int i=1;i&lt;=n;i++)
+        for(int j=v-a[i];j&gt;=0;j--)
+            if(f[j])f[j+a[i]]=1;
+    for(int i=v;i&gt;=0;i--)
+        if(f[i])
+        {
+            printf("%d\n",v-i);
+            break;
+        }
+    return 0;
+}</code></pre></details><h2 id="section-17">「JoyOI1017」冗余关系</h2><p>并查集，依次合并集合，输出有多少次合并是无效的</p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int n,m,ans;
+int fa[1005];
+int find(int x)
+{
+    return x==fa[x]?x:fa[x]=find(fa[x]);
+}
+int main()
+{
+    scanf("%d%d",&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+        fa[i]=i;
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u,v;
+        scanf("%d%d",&amp;u,&amp;v);
+        u=find(u);v=find(v);
+        if(u==v)ans++;
+        fa[u]=v;
+    }
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-18">「JoyOI1018」阶乘统计</h2><p>答案可以直接用long long存下来，去掉0之后输出它的最后几位</p><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,K,m;
+int a[25];
+ll ans=1;
+int main()
+{
+    scanf("%d%d",&amp;n,&amp;K);
+    for(int i=1;i&lt;=n;i++)
+        ans*=i;
+    while(ans%10==0)ans/=10;
+    while(ans)
+    {    
+        a[++m]=ans%10;
+        ans/=10;
+    }
+    for(int i=min(m,K);i&gt;=1;i--)
+        printf("%d",a[i]);
+    return 0;
+}</code></pre></details><h2 id="section-19">「JoyOI1019」配对</h2><p>将A数列从小到大排序，B数列从大到小排序，依次配对</p><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,ans;
+int a[10005],b[10005];
+int main()
+{
+    scanf("%d",&amp;n);    
+    for(int i=1;i&lt;=n;i++)
+        scanf("%d",&amp;a[i]);
+    for(int i=1;i&lt;=n;i++)
+        scanf("%d",&amp;b[i]);
+    sort(a+1,a+n+1);
+    sort(b+1,b+n+1,greater&lt;int&gt;());
+    for(int i=1;i&lt;=n;i++)
+        ans+=abs(a[i]-b[i]);
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-20">「JoyOI1020」寻找质因数</h2><p>对每个数字分解质因数</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,mx,ans;
+int get(int x)
+{
+    int ans=1;
+    for(int i=2;i&lt;=sqrt(x);i++)
+        while(x%i==0)
+            x/=i,ans=max(ans,i);
+    ans=max(ans,x);
+    return ans;
+}
+int main()
+{
+    scanf("%d",&amp;n);
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x;scanf("%d",&amp;x);
+        if(get(x)&gt;mx)
+            mx=get(x),ans=x;
+    }
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-21">「JoyOI1021」线段长度</h2><p>将坐标排序后，计算每一条小线段对答案的贡献</p><details class="code"><summary>展开代码 · 22 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n;
+long long a[10005],ans;
+int main()
+{
+    scanf("%d",&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        scanf("%d",&amp;a[i]);
+    sort(a+1,a+n+1);
+    for(int i=1;i&lt;n;i++)
+        ans+=(a[i+1]-a[i])*i*(n-i);
+    printf("%lld",ans*2);
+    return 0;
+}</code></pre></details><h2 id="section-22">「JoyOI1022」进制转换</h2><p>从低位开始，用n除以该位的进制数，看结果是否为奇数，注意要开longlong</p><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll n;
+int p,ans[35];
+int main()
+{
+    scanf("%lld",&amp;n);
+    for(ll i=1;p&lt;=32;i*=(-2),p++)
+        if((n/i)&amp;1)
+        {
+            ans[p]=1;
+            n-=i;
+        }
+    while(!ans[p]&amp;&amp;p!=0)p--;
+    for(int i=p;i&gt;=0;i--)
+        printf("%d",ans[i]);
+    return 0;
+}</code></pre></details><h2 id="section-23">「JoyOI1023」奶牛的锻炼</h2><p>用f(i,j)表示第i天结束，疲劳值为j的最远跑步距离</p><p>则<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>D</mi><mi>i</mi></msub></mrow></math></p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">&#x0007B;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x02212;</mo><mi>j</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007D;</mo></mrow></math></p><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,m;
+int d[2005],f[2005][505];
+int main()
+{
+    scanf("%d%d",&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+        scanf("%d",&amp;d[i]);
+    for(int i=1;i&lt;=n;i++)
+    {
+        f[i][0]=f[i-1][0];
+        for(int j=1;j&lt;=m;j++)
+        {
+            f[i][j]=f[i-1][j-1]+d[i];
+            if(j&lt;=i)f[i][0]=max(f[i][0],f[i-j][j]);
+        }
+    }
+    printf("%d\n",f[n][0]);
+    return 0;
+}</code></pre></details><h2 id="section-24">「JoyOI1024」外星人的密码数字</h2><p>根据第一行的字母表得到每个字母的权值</p><p>然后用<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></math>的dp来求最长不降子序列</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>i</mi></msub></mrow></math>表示以第i个字母结尾的最长不降子序列</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>&#x0003D;</mo><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">&#x0007B;</mo><msub><mi>f</mi><mi>j</mi></msub><mo stretchy="false">&#x0007D;</mo><mo>&#x0002B;</mo><mn>1</mn></mrow></math>(第j个字母权值不大于第i个字母)</p><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int l,ans;
+int val[26],f[256];
+char ch[256];
+int main()
+{
+    scanf("%s",ch+1);
+    for(int i=1;i&lt;=26;i++)
+        val[ch[i]-'a']=i;
+    while(scanf("%s",ch+1)!=EOF)
+    {
+        l=strlen(ch+1);
+        ans=0;
+        memset(f,0,sizeof(f));
+        for(int i=1;i&lt;=l;i++)
+            for(int j=0;j&lt;i;j++)
+                if(val[ch[i]-'a']&gt;=val[ch[j]-'a'])
+                {
+                    f[i]=max(f[j]+1,f[i]);
+                    ans=max(ans,f[i]);
+                }
+        printf("%d",ans);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-25">「JoyOI1025」单数？双数？</h2><p>不明觉厉</p><details class="code"><summary>展开代码 · 22 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n;
+int main()
+{
+    scanf("%d",&amp;n);
+    for(int i=1;i&lt;=n;i++)
+    {
+        ll x;
+        scanf("%lld",&amp;x);
+        if(x&amp;1)puts("odd");
+        else puts("even");
+    }
+    return 0;
+}</code></pre></details><h2 id="section-26">「JoyOI1026」犁田机器人</h2><p>由于地图小指令少，所以模拟即可</p><p>每次把要犁的地for一遍，打上标记，最后统计标记数量</p><p>复杂度<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>X</mi><mi>Y</mi><mi>L</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int X,Y,L,ans;
+bool mark[255][255];
+int main()
+{
+    scanf("%d%d%d",&amp;X,&amp;Y,&amp;L);
+    for(int i=1;i&lt;=L;i++)
+    {
+        int x_1,y_1,x_2,y_2;
+        scanf("%d%d%d%d",&amp;x_1,&amp;y_1,&amp;x_2,&amp;y_2);
+        for(int j=x_1;j&lt;=x_2;j++)
+            for(int k=y_1;k&lt;=y_2;k++)
+                if(!mark[j][k])
+                {
+                    ans++;
+                    mark[j][k]=1;
+                }
+    }
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-27">「JoyOI1027」木瓜地</h2><p>从(1,1)开始搜索，每次走相邻的最大值，走过的格子赋值为-1</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int a[45][45];
+int r,c,ans;
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+void dfs(int x,int y)
+{
+    ans+=a[x][y];
+    if(x==r&amp;&amp;y==c)return;
+    a[x][y]=-1;
+    int mxx=0,mxy=0;
+    for(int d=0;d&lt;4;d++)
+    {
+        int dx=x+xx[d],dy=y+yy[d];
+        if(dx&lt;1||dy&lt;1||dx&gt;r||dy&gt;c)continue;
+        if(a[dx][dy]&gt;a[mxx][mxy])
+            mxx=dx,mxy=dy;
+    }
+    dfs(mxx,mxy);
+}
+int main()
+{
+    scanf("%d%d",&amp;r,&amp;c);
+    for(int i=1;i&lt;=r;i++)
+        for(int j=1;j&lt;=c;j++)
+            scanf("%d",&amp;a[i][j]);
+    dfs(1,1);
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-28">「JoyOI1028」Bessie的体重</h2><p>同1016</p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int H,n;
+int s[505];
+bool f[45005];
+int main()
+{
+    scanf("%d%d",&amp;H,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        scanf("%d",&amp;s[i]);
+    f[0]=1;
+    for(int i=1;i&lt;=n;i++)
+        for(int j=H;j&gt;=s[i];j--)
+            if(f[j-s[i]])f[j]=1;
+    for(int i=H;i&gt;=0;i--)
+        if(f[i])
+        {
+            printf("%d\n",i);
+            return 0;
+        }
+    return 0;
+}</code></pre></details><h2 id="section-29">「JoyOI1029」牛棚回声</h2><p>枚举答案，正反模拟判断</p><details class="code"><summary>展开代码 · 30 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+char a[105],b[105];
+bool check(char a[],char b[],int l)
+{
+    int l2=strlen(b+1);
+    for(int i=1;i&lt;=l;i++)
+        if(a[i]!=b[l2-l+i])return 0;
+    return 1;
+}
+int main()
+{
+    scanf("%s",a+1);
+    scanf("%s",b+1);
+    int l1=strlen(a+1),l2=strlen(b+1);
+    for(int i=min(l1,l2);i&gt;=1;i--)
+        if(check(a,b,i)||check(b,a,i))
+        {
+            printf("%d\n",i);
+            return 0;
+        }
+    return 0;
+}</code></pre></details><h2 id="section-30">「JoyOI1030」乳草的入侵</h2><p>从起点开始bfs，注意坐标的方向</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,m,Mx,My,ans;
+int head,tail=1,qx[10005],qy[10005];
+int xx[8]={-1,-1,-1,0,0,1,1,1},yy[8]={1,-1,0,1,-1,1,-1,0};
+int d[105][105];
+char a[105][105];
+void bfs()
+{
+    qx[0]=Mx;qy[0]=My;
+    d[Mx][My]=0;
+    while(head!=tail)
+    {
+        int x=qx[head],y=qy[head];head++;
+        ans=d[x][y];
+        for(int i=0;i&lt;8;i++)
+        {
+            int dx=x+xx[i],dy=y+yy[i];
+            if(dx&lt;1||dy&lt;1||dx&gt;m||dy&gt;n||a[dx][dy]=='*'||d[dx][dy]!=-1)
+                continue;
+            d[dx][dy]=d[x][y]+1;
+            qx[tail]=dx;qy[tail]=dy;tail++;
+        }
+    }
+}
+int main()
+{
+    memset(d,-1,sizeof(d));
+    scanf("%d%d%d%d",&amp;n,&amp;m,&amp;My,&amp;Mx);
+    for(int i=m;i&gt;0;i--)
+        scanf("%s",a[i]+1);
+    bfs();
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-31">「JoyOI1031」热浪</h2><p>求Ts到Te的最短路，随便选种算法写都可以</p><p>这里给出的是堆优化的dijkstra</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int T,C,Ts,Te;
+int dis[2505];
+bool vis[2505];
+vector&lt;int&gt;e[2505],c[2505];
+priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt;q;
+void dijkstra()
+{
+    memset(dis,127/3,sizeof(dis));
+    q.push(make_pair(0,Ts));dis[Ts]=0;
+    while(!q.empty())
+    {
+        int now=q.top().second;q.pop();
+        if(vis[now])continue;vis[now]=1;
+        for(int i=0;i&lt;e[now].size();i++)
+            if(dis[now]+c[now][i]&lt;dis[e[now][i]])
+            {
+                dis[e[now][i]]=dis[now]+c[now][i];
+                q.push(make_pair(dis[e[now][i]],e[now][i]));
+            }
+    }
+}
+int main()
+{
+    scanf("%d%d%d%d",&amp;T,&amp;C,&amp;Ts,&amp;Te);
+    for(int i=1;i&lt;=C;i++)
+    {
+        int u,v,w;
+        scanf("%d%d%d",&amp;u,&amp;v,&amp;w);
+        e[u].push_back(v);
+        e[v].push_back(u);
+        c[u].push_back(w);
+        c[v].push_back(w);
+    }
+    dijkstra();
+    printf("%d\n",dis[Te]);
+    return 0;
+}</code></pre></details><h2 id="section-32">「JoyOI1032」零花钱</h2><p>小的面值能整除大面值，因此可以想到一个贪心的做法</p><p>先用尽量大的面值凑，最后选一个面值最小的，这样可以使浪费尽可能少</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,c,ans;
+struct data{
+    int v,b;
+    friend bool operator&lt;(data a,data b){
+        return a.v&lt;b.v;
+    }
+}a[25];
+int main()
+{
+    scanf("%d%d",&amp;n,&amp;c);
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf("%d%d",&amp;a[i].v,&amp;a[i].b);
+        if(a[i].v&gt;=c)
+            ans+=a[i].b,a[i].b=0;
+    }
+    sort(a+1,a+n+1);
+    while(1)
+    {
+        int now=0;
+        for(int i=n;i;i--)
+            while(a[i].v+now&lt;c&amp;&amp;a[i].b)
+                now+=a[i].v,a[i].b--;
+        for(int i=1;i&lt;=n;i++)
+            if(a[i].b)
+            {               
+                now+=a[i].v,a[i].b--;
+                break;
+            }
+        if(now&gt;=c)ans++;
+        else break;
+    }
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-33">「JoyOI1033」悠闲的漫步</h2><p>给出一棵树，求出1号点出发的最远距离</p><p>搜索或者dp皆可</p><details class="code"><summary>展开代码 · 33 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int p;
+int f[1005],c[1005],d1[1005],d2[1005];
+int dfs(int x)
+{
+    if(f[x]!=-1)return f[x];
+    f[x]=1;
+    if(d1[x])f[x]=max(dfs(d1[x])+1,f[x]);
+    if(d2[x])f[x]=max(dfs(d2[x])+1,f[x]);
+    return f[x];
+}
+int main()
+{
+    memset(f,-1,sizeof(f));
+    scanf("%d",&amp;p);
+    for(int i=2;i&lt;=p;i++)
+    {
+        int x;
+        scanf("%d",&amp;x);
+        scanf("%d%d",&amp;d1[x],&amp;d2[x]);
+    }
+    printf("%d\n",dfs(1));
+    return 0;
+}</code></pre></details><h2 id="section-34">「JoyOI1034」尼克的任务</h2><p>用f(i)表示到第i分钟，最大的休息时间</p><p>若i分钟没有工作开始，则更新f(i+1)</p><p>否则要做一个工作</p><p>当然最短路也可以</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,K;
+int p[10005],t[10005],f[10005];
+int main()
+{
+    scanf("%d%d",&amp;n,&amp;K);
+    for(int i=1;i&lt;=K;i++)
+        scanf("%d%d",&amp;p[i],&amp;t[i]);
+    for(int i=2;i&lt;=n;i++)f[i]=-inf;
+    for(int i=1;i&lt;=n;i++)
+    {
+        bool flag=0;
+        for(int j=1;j&lt;=K;j++)
+            if(p[j]==i)
+            {
+                f[i+t[j]]=max(f[i+t[j]],f[i]);
+                flag=1;
+            }
+        if(!flag)f[i+1]=max(f[i+1],f[i]+1);
+    }
+    printf("%d\n",f[n+1]);
+    return 0;
+}</code></pre></details><h2 id="section-35">「JoyOI1035」棋盘覆盖</h2><p>二分图匹配经典问题，先把棋盘黑白染色</p><p>一色分为X部，另一色分为Y部，每个黑色点向周围连边，匈牙利算法求最大匹配数量</p><p>当然网络流也可以</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define p(x,y) (x-1)*n+y
+using namespace std;
+int n,m,ans;
+int del[10005];
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+int lk[10005];
+bool vis[10005];
+vector&lt;int&gt;e[10005];
+bool find(int x)
+{
+    for(int i=0;i&lt;e[x].size();i++)
+        if(!vis[e[x][i]])
+        {
+            vis[e[x][i]]=1;
+            if(!lk[e[x][i]]||find(lk[e[x][i]]))
+            {
+                lk[e[x][i]]=x;
+                return 1;
+            }
+        }
+    return 0;
+}
+void build(int x,int y)
+{
+    for(int d=0;d&lt;4;d++)
+    {
+        int dx=x+xx[d],dy=y+yy[d];
+        if(dx&lt;1||dy&lt;1||dx&gt;n||dy&gt;n)continue;
+        if(!del[p(dx,dy)])
+            
+            e[p(x,y)].push_back(p(dx,dy));
+    }
+}
+int main()
+{
+    scanf("%d%d",&amp;n,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x,y;
+        scanf("%d%d",&amp;x,&amp;y);
+        del[p(x,y)]=1;
+    }
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=n;j++)
+            if(!del[p(i,j)]&amp;&amp;((i+j)&amp;1))build(i,j);
+    for(int i=1;i&lt;=n*n;i++)
+        if(!del[i])
+        {
+            memset(vis,0,sizeof(vis));
+            if(find(i))ans++;
+        }
+    printf("%d\n",ans);
+    return 0;
+}</code></pre></details><h2 id="section-36">「JoyOI1036」统计数字</h2><p>把所有数字排序，就能很方便地得出每个数字出现次数了</p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,a[200005];
+int main()
+{
+    scanf("%d",&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        scanf("%d",&amp;a[i]);
+    sort(a+1,a+n+1);
+    int cnt=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+        cnt++;
+        if(a[i]!=a[i+1])
+        {
+            printf("%d %d\n",a[i],cnt);
+            cnt=0;
+        }
+    }
+    return 0;
+}</code></pre></details><h2 id="section-37">「JoyOI1037」阶乘统计2</h2><p>高精度乘法，维护非0的最后20位</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,k;
+struct data{
+    int begin,l,v[500005];
+    data(){
+        v[1]=1;
+        l=begin=1;
+    }
+    friend void operator*(data &amp;a,int b){
+        for(int i=a.begin;i&lt;=a.begin+20&amp;&amp;i&lt;=a.l;i++)
+            a.v[i]*=b;
+        for(int i=a.begin;i&lt;=a.begin+20&amp;&amp;i&lt;=a.l;i++)
+        {
+            a.v[i+1]+=a.v[i]/10;            
+            a.v[i]%=10;
+            if(a.v[a.l+1])a.l++;           
+            while(!a.v[a.begin])a.begin++;
+        }
+    }
+}ans;
+int main()
+{
+    scanf("%d%d",&amp;n,&amp;k);
+    for(int i=1;i&lt;=n;i++)ans*i;
+    for(int i=ans.begin+k-1;i&gt;=ans.begin;i--)
+        printf("%d",ans.v[i]);
+    return 0;
+}</code></pre></details><h2 id="section-38">「JoyOI1038」忠诚</h2><p>线段树入门题，线段树的学习材料应该比较多，这里提供一个模板供参考</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int m,n;
+int val[400005],ls[400005],rs[400005];
+void build(int k,int l,int r)
+{
+    ls[k]=l;rs[k]=r;
+    int mid=(l+r)&gt;&gt;1;
+    if(l==r)
+    {
+        scanf("%d",&amp;val[k]);
+        return;
+    }
+    build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+    val[k]=min(val[k&lt;&lt;1],val[k&lt;&lt;1|1]);
+}
+int query(int k,int x,int y)
+{
+    int l=ls[k],r=rs[k],mid=(l+r)&gt;&gt;1;
+    if(l==x&amp;&amp;y==r)return val[k];
+    int ans=inf;
+    if(x&lt;=mid)
+        ans=min(ans,query(k&lt;&lt;1,x,min(mid,y)));
+    if(y&gt;mid)
+        ans=min(ans,query(k&lt;&lt;1|1,max(mid+1,x),y));
+    return ans;                
+}
+int main()
+{
+    scanf("%d%d",&amp;m,&amp;n);
+    build(1,1,m);
+    for(int i=1;i&lt;=n;i++)
+    {
+        int a,b;
+        scanf("%d%d",&amp;a,&amp;b);
+        printf("%d ",query(1,a,b));
+    }
+    return 0;
+}</code></pre></details><h2 id="section-39">「JoyOI1039」忠诚2</h2><p>又一道线段树入门题</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int m,n;
+int val[400005],ls[400005],rs[400005];
+void build(int k,int l,int r)
+{
+    ls[k]=l;rs[k]=r;
+    int mid=(l+r)&gt;&gt;1;
+    if(l==r)
+    {
+        scanf("%d",&amp;val[k]);
+        return;
+    }
+    build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+    val[k]=min(val[k&lt;&lt;1],val[k&lt;&lt;1|1]);
+}
+int query(int k,int x,int y)
+{
+    int l=ls[k],r=rs[k],mid=(l+r)&gt;&gt;1;
+    if(l==x&amp;&amp;y==r)return val[k];
+    int ans=inf;
+    if(x&lt;=mid)
+        ans=min(ans,query(k&lt;&lt;1,x,min(mid,y)));
+    if(y&gt;mid)
+        ans=min(ans,query(k&lt;&lt;1|1,max(mid+1,x),y));
+    return ans;                
+}
+void modify(int k,int x,int y)
+{
+    int l=ls[k],r=rs[k],mid=(l+r)&gt;&gt;1;
+    if(l==r)
+    {
+        val[k]=y;return;
+    }
+    if(x&lt;=mid)modify(k&lt;&lt;1,x,y);
+    else modify(k&lt;&lt;1|1,x,y);
+    val[k]=min(val[k&lt;&lt;1],val[k&lt;&lt;1|1]);
+}
+int main()
+{
+    scanf("%d%d",&amp;m,&amp;n);
+    build(1,1,m);
+    for(int i=1;i&lt;=n;i++)
+    {
+        int p,a,b;
+        scanf("%d%d%d",&amp;p,&amp;a,&amp;b);
+        if(p==1)printf("%d ",query(1,a,b));
+        else modify(1,a,b);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-40">「JoyOI1040」表达式计算</h2><p>要求实现高精度加法的表达式计算</p><p>倒着扫一遍字符串，遇到数字就把它加到当前数字的最高位</p><p>遇到加号就把当前数字加入答案后清空</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n;
+char ch[1505];
+struct data{
+    int l,v[1505];
+    void clear(){
+        l=0;
+        memset(v,0,sizeof(v));
+    }
+    data friend operator+(data a,data b){
+        data c;c.clear();
+        c.l=max(a.l,b.l);
+        for(int i=1;i&lt;=c.l;i++)
+            c.v[i]=a.v[i]+b.v[i];    
+        for(int i=1;i&lt;=c.l;i++)
+        {
+            c.v[i+1]+=c.v[i]/10;
+            c.v[i]%=10;
+            if(c.v[c.l+1])c.l++;
+        }
+        return c;
+    }
+}ans,tmp;
+int main()
+{
+    scanf("%s",ch+1);
+    n=strlen(ch+1);
+    for(int i=n;i;i--)
+        if(ch[i]=='+')
+        {
+            ans=ans+tmp;
+            tmp.clear();
+        }
+        else tmp.v[++tmp.l]=ch[i]-'0';
+    ans=ans+tmp;
+    for(int i=ans.l;i;i--)
+        printf("%d",ans.v[i]);
+    return 0;
+}</code></pre></details><h2 id="section-41">「JoyOI1041」表达式计算2</h2><p>要求从左往右计算才不会出现复数</p><p>用两个栈从右往左把操作和数字都记下来</p><p>然后倒过来高精度计算</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,top;
+char ch[305];
+bool opt[305];
+struct data{
+    int l,v[1505];
+    void clear(){
+        l=0;
+        memset(v,0,sizeof(v));
+    }
+    data friend operator+(data a,data b){
+        data c;c.clear();
+        c.l=max(a.l,b.l);
+        for(int i=1;i&lt;=c.l;i++)
+            c.v[i]=a.v[i]+b.v[i];    
+        for(int i=1;i&lt;=c.l;i++)
+        {
+            c.v[i+1]+=c.v[i]/10;
+            c.v[i]%=10;
+            if(c.v[c.l+1])c.l++;
+        }
+        return c;
+    }
+    data friend operator-(data a,data b){
+        data c;c.clear();
+        c.l=a.l;
+        for(int i=1;i&lt;=c.l;i++)
+            if(a.v[i]&gt;=b.v[i])
+                c.v[i]=a.v[i]-b.v[i];
+            else c.v[i]=a.v[i]+10-b.v[i],a.v[i+1]--;
+        while(c.l&amp;&amp;!c.v[c.l])c.l--;
+        return c;
+    }
+}ans,tmp[305];
+int main()
+{
+    scanf("%s",ch+1);
+    n=strlen(ch+1);
+    top=1;
+    for(int i=n;i;i--)
+        if(ch[i]=='+')opt[top]=0,top++;
+        else if(ch[i]=='-')opt[top]=1,top++;
+        else tmp[top].v[++tmp[top].l]=ch[i]-'0';
+    ans=tmp[top];
+    for(int i=top-1;i;i--)
+        if(opt[i])ans=ans-tmp[i];
+        else ans=ans+tmp[i];        
+    for(int i=ans.l;i;i--)
+        printf("%d",ans.v[i]);
+    return 0;
+}</code></pre></details><h2 id="section-42">「JoyOI1042」表达式计算3</h2><p>先预处理把乘方变成乘法，然后从左到右计算</p><p>用一个临时的变量tmp来处理运算的优先级，即把一连串的乘除一起算完，再考虑加入答案</p><p>遇到一个加减符号就把tmp记入答案，tmp重新赋值</p><p>否则用tmp进行运算</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,top=1,top2=1;
+char ch[105];
+int opt[105],num[105];
+int opt2[105],num2[105];
+int main()
+{
+    scanf("%s",ch+1);
+    n=strlen(ch+1);
+    for(int i=1;i&lt;=n;i++)
+        if(ch[i]&gt;='0'&amp;&amp;ch[i]&lt;='9')num[top]=num[top]*10+ch[i]-'0';
+        else 
+        {
+            top++;
+            if(ch[i]=='+')opt[top]=1;
+            if(ch[i]=='-')opt[top]=2;
+            if(ch[i]=='*')opt[top]=3;
+            if(ch[i]=='/')opt[top]=4;
+            if(ch[i]=='^')opt[top]=5;
+        }
+    for(int i=2;i&lt;=top;i++)
+        if(opt[i]==5)
+            for(int j=1;j&lt;num[i];j++)
+            {
+                opt2[++top2]=3;
+                num2[top2]=num[i-1];
+            }
+        else
+            opt2[++top2]=opt[i],num2[top2]=num[i];
+    int tmp=num[1],ans=0;
+    for(int i=2;i&lt;=top2;i++)
+    {
+        if(opt2[i]==1)ans+=tmp,tmp=num2[i];
+        if(opt2[i]==2)ans+=tmp,tmp=-num2[i];
+        if(opt2[i]==3)tmp*=num2[i];
+        if(opt2[i]==4)tmp/=num2[i];
+    }
+    printf("%d\n",ans+tmp);
+    return 0;
+}</code></pre></details><h2 id="section-43">「JoyOI1043」表达式计算4</h2><p>正经的表达式计算</p><p>用一个数字栈+操作栈来实现</p><p>从左往右，将扫到的数字入数字栈，将扫到的操作与操作栈的栈顶对比优先级</p><p>如果当前操作优先级高，将其入栈</p><p>否则从数字栈中取出两个数字，用栈顶的操作进行运算</p><p>优先级次序是右括号和栈内左括号，加减，乘除，乘方，未入栈的左括号</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+stack&lt;ll&gt; num;
+stack&lt;char&gt; opt;
+int n,brack;
+string str;
+int pri(char opt)
+{
+    if(opt=='+'||opt=='-')return 1;
+    if(opt=='*'||opt=='/')return 2;
+    if(opt=='^')return 3;
+    if(opt=='(')return 100;
+    if(opt=='#')return -inf;
+    return -100;
+}
+ll cal()
+{
+    char tmp=opt.top();opt.pop();
+    ll b=num.top();num.pop();
+    ll a=num.top();num.pop();
+    if(tmp=='+')return a+b;
+    if(tmp=='-')return a-b;
+    if(tmp=='*')return a*b;
+    if(tmp=='/')return a/b;
+    ll ans=1;
+    for(int i=1;i&lt;=b;i++)
+        ans*=a;
+    return ans;
+}
+int main()
+{
+    cin&gt;&gt;str;n=str.length();
+    for(int i=0;i&lt;n;i++)
+        if(str[i]=='(')brack++;
+        else if(str[i]==')')brack--;
+    while(brack&gt;0)
+        brack--,str+=")";
+    while(brack&lt;0)
+        brack++,str="("+str;
+    str=str+'#';opt.push('#');
+    num.push(0);
+    int i=0;
+    while(str[i]!='#'||opt.top()!='#')
+    {
+        if(str[i]&gt;='0'&amp;&amp;str[i]&lt;='9')
+        {
+            ll tmp=0;
+            while(str[i]&gt;='0'&amp;&amp;str[i]&lt;='9')
+                tmp=tmp*10+str[i]-'0',i++;
+            num.push(tmp);
+        }
+        else
+        {
+            if(pri(str[i])&gt;pri(opt.top()))
+            {
+                if(str[i]=='(')str[i]='[';
+                opt.push(str[i]),i++;
+            }
+            else
+            {
+                if(opt.top()=='[')
+                    opt.pop(),i++;
+                else num.push(cal());
+            }                     
+        }
+    }
+    cout&lt;&lt;num.top()&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="section-44">「JoyOI1044」数字三角形</h2><p>ans(i,j)表示走到(i,j)的最大路径和，从上往下一层一层递推</p><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n;
+int a[1005][1005],ans[1005][1005];
+int main()
+{
+    scanf("%d",&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=i;j++)
+        {
+            scanf("%d",&amp;a[i][j]);
+            ans[i][j]=-inf;
+        }
+    ans[1][1]=a[1][1];
+    for(int i=1;i&lt;n;i++)
+        for(int j=1;j&lt;=i;j++)
+        {
+            ans[i+1][j]=max(ans[i+1][j],ans[i][j]+a[i+1][j]);
+            ans[i+1][j+1]=max(ans[i+1][j+1],ans[i][j]+a[i+1][j+1]);
+        }
+    int mx=-inf;
+    for(int i=1;i&lt;=n;i++)
+        mx=max(mx,ans[n][i]);
+    printf("%d\n",mx);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8162" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

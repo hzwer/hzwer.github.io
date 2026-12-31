@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces Gym 100506 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-100506.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces Gym 100506</h1><div class="muted">2014-10-18 · Codeforces · 贪心 · 递推与动规</div><p class="muted"><a href="https://codeforces.com/gym/100506">Gym 比赛页 ↗</a></p><div class="jump"><a href="#g">G</a><a href="#j">J</a></div>
+<div class="prose"><h2 id="g">G. Pachinko <a class="problem" href="https://codeforces.com/gym/100506/problem/G">原题 ↗</a></h2><small>2014-10-18 · 递推与动规</small><p>一行一行dp就能轻松转移了吧。。</p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;set&gt;
+#define inf 1000000000
+#define ll long long
+#define mod 1000000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m;
+char ch[105][105];
+double a[105][105],ans;
+int main()
+{
+    T=read();
+    while(T--)
+    {
+        memset(a,0,sizeof(a));
+        ans=0;
+        n=read();m=read();
+        for(int i=1;i&lt;=n;i++)
+            scanf(&quot;%s&quot;,ch[i]+1);
+        for(int i=n;i;i--)
+            for(int j=2;j&lt;m;j++)
+                if(ch[i][j]==&#x27;.&#x27;)a[i][j]=a[i+1][j];
+                else if(ch[i][j]==&#x27;*&#x27;)a[i][j]=(a[i+1][j+1]+a[i+1][j-1])/2;
+                else a[i][j]=ch[i][j]-&#x27;0&#x27;;
+        for(int i=1;i&lt;=m;i++)ans=max(ans,a[1][i]);
+        printf(&quot;%.6lf\n&quot;,ans);
+    }
+    return 0;
+}</code></pre></details><h2 id="j">J. Stock <a class="problem" href="https://codeforces.com/gym/100506/problem/J">原题 ↗</a></h2><small>2014-10-18 · 贪心</small><p>数据范围大的可怕</p><p>100组数据，每组100000天，给出每天获得股票数量，股票价格，当天可卖出的股票数量</p><p>然后求最大获利。。。</p><p>倒序。。。然后由于股票价格&lt;=100。。。可以用set在几乎常数时间内得到这天之后的可卖的最高价格，然后和当前价格一起选高的卖，如果当天卖出股票数量有剩余的加入set</p><p>复杂度100*100000*log(100)</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;set&gt;
+#define inf 1000000000
+#define ll long long
+#define mod 1000000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int T,n;
+int x[100005],p[100005],m[100005];
+int sum[105];
+set&lt;int&gt; q;
+int main()
+{
+    T=read();
+    while(T--)
+    {
+        ans=0;
+        n=read();
+        memset(sum,0,sizeof(sum));
+        q.clear();
+        for(int i=1;i&lt;=n;i++)
+            x[i]=read(),p[i]=read(),m[i]=read();
+        for(int i=n;i;i--)
+        {
+            while(q.size()&amp;&amp;x[i])
+            {
+                int ed=*--q.end();
+                if(ed&lt;p[i])break;
+                int t=min(sum[ed],x[i]);
+                x[i]-=t;sum[ed]-=t;ans+=t*ed;
+                if(!sum[ed])q.erase(ed);
+            }
+            int t=min(m[i],x[i]);
+            x[i]-=t;m[i]-=t;ans+=t*p[i];
+            while(q.size()&amp;&amp;x[i])
+            {
+                int ed=*--q.end();
+                int t=min(sum[ed],x[i]);
+                x[i]-=t;sum[ed]-=t;ans+=t*ed;
+                if(!sum[ed])q.erase(ed);
+            }
+            if(m[i])
+            {
+                if(!sum[p[i]])q.insert(p[i]);
+                sum[p[i]]+=m[i];
+            }
+        }
+        printf(&quot;%I64d\n&quot;,ans);
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-100506" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

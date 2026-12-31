@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2152」聪聪可可 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4283.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2152」聪聪可可</h1><div class="muted">2014-09-07 · 短解 · 点分治</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>询问有多少点对的距离是3的倍数。。</p><p>随便点分治、、、</p><details class="code"><summary>展开代码 · 86 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;map&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,cnt,ans,root,sum;
+int last[20005],son[20005],f[20005],d[20005],t[5];
+bool vis[20005];
+struct edge{int to,next,v;}e[40005];
+int gcd(int a,int b)
+{
+	return b==0?a:gcd(b,a%b);
+}
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void getroot(int x,int fa)
+{
+	son[x]=1;f[x]=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to]&amp;&amp;e[i].to!=fa)
+		{
+			getroot(e[i].to,x);
+			son[x]+=son[e[i].to];
+			f[x]=max(f[x],son[e[i].to]);
+		}
+	f[x]=max(f[x],sum-son[x]);
+	if(f[x]&lt;f[root])root=x;
+}
+void getdeep(int x,int fa)
+{
+	t[d[x]]++;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to]&amp;&amp;e[i].to!=fa)
+		{
+			d[e[i].to]=(d[x]+e[i].v)%3;
+			getdeep(e[i].to,x);
+		}
+}
+int cal(int x,int now)
+{
+    t[0]=t[1]=t[2]=0;
+    d[x]=now;getdeep(x,0);
+	return t[1]*t[2]*2+t[0]*t[0];
+}
+void work(int x)
+{
+	ans+=cal(x,0);
+	vis[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			ans-=cal(e[i].to,e[i].v);
+			root=0;sum=son[e[i].to];
+			getroot(e[i].to,0);
+			work(root);
+		}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read(),w=read()%3;
+		insert(u,v,w);
+	}
+	f[0]=sum=n;
+	getroot(1,0);
+	work(root);
+	int t=gcd(ans,n*n);
+	printf(&quot;%d/%d&quot;,ans/t,n*n/t);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-2781"><strong>婷小葵葵葵</strong>
+<small>2015-08-01 23:45</small><p>应该可以直接树形dp?</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4283" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

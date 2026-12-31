@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1452」[JSOI2009] Count · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3251.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1452」[JSOI2009] Count</h1><div class="muted">2014-05-29 · 短解 · 树状数组</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>发现第一次写二维树状数组</p><p>妈蛋就是多了一层for。。。</p><p>对于每种颜色开一个二维树状数组水过。。。</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,q;
+int mp[305][305];
+int t[105][305][305];
+inline int lowbit(int x){return x&amp;(-x);}
+void update(int x,int y,int c,int val)
+{
+     for(int i=x;i&lt;=n;i+=lowbit(i))
+         for(int j=y;j&lt;=m;j+=lowbit(j))
+             t[c][i][j]+=val;
+}
+inline int ask(int x,int y,int c)
+{
+    int tmp=0;
+    for(int i=x;i;i-=lowbit(i))
+        for(int j=y;j;j-=lowbit(j))
+            tmp+=t[c][i][j];
+    return tmp;
+}
+int main()
+{
+    n=read(),m=read();
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+        {
+            mp[i][j]=read();
+            update(i,j,mp[i][j],1);
+        }
+    q=read();
+    for(int i=1;i&lt;=q;i++)
+    {
+        int f=read();
+        int x1,y1,x2,y2,c;
+        if(f==1)
+        {
+            x1=read();y1=read();c=read();
+            update(x1,y1,mp[x1][y1],-1);
+            mp[x1][y1]=c;
+            update(x1,y1,mp[x1][y1],1);
+        }
+        else 
+        {
+            x1=read();x2=read();
+            y1=read();y2=read();c=read();
+            int ans=0;
+            ans=ask(x2,y2,c)+ask(x1-1,y1-1,c);
+            ans-=ask(x1-1,y2,c);
+            ans-=ask(x2,y1-1,c);
+            printf(&quot;%d\n&quot;,ans);
+        }
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3251" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

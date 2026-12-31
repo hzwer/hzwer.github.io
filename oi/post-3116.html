@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ2069」Super Star · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3116.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ2069」Super Star</h1><div class="muted">2014-05-22 · 短解</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>最小外接球。。。用爬山就能水过。。。</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+using namespace std;
+int n,q;
+double xx,yy,zz,ans,t;
+struct point{double x,y,z;}p[55];
+double sqr(double x){return x*x;}
+double dis(double x,double y,double z,point p)
+{return sqrt(sqr(x-p.x)+sqr(y-p.y)+sqr(z-p.z));}
+double getmx(double x,double y,double z)
+{
+    double tmp=0;
+    for(int i=1;i&lt;=n;i++)
+        tmp=max(tmp,dis(x,y,z,p[i]));
+    return tmp;
+}
+int main()
+{
+    srand(time(0));
+    while(scanf(&quot;%d&quot;,&amp;n))
+    {
+        if(n==0)break;
+        xx=yy=zz=0;ans=1e20;t=100000;
+        for(int i=1;i&lt;=n;i++)
+        {
+            scanf(&quot;%lf%lf%lf&quot;,&amp;p[i].x,&amp;p[i].y,&amp;p[i].z);
+            xx+=p[i].x;yy+=p[i].y;zz+=p[i].z;
+        }
+        xx/=n;yy/=n;zz/=n;
+        ans=getmx(xx,yy,zz);
+        double tmp,x,y,z;
+        while(t&gt;1e-8)
+        {
+            double mx=0;
+            for(int i=1;i&lt;=n;i++)
+            {
+                double r=dis(xx,yy,zz,p[i]);
+                if(r&gt;mx)
+                {
+                    x=(p[i].x-xx)/r;
+                    y=(p[i].y-yy)/r;
+                    z=(p[i].z-zz)/r;
+                    mx=r;
+                }
+            }
+            xx=xx+x*t;yy=yy+y*t;zz=zz+z*t;
+            tmp=getmx(xx,yy,zz);
+            if(tmp&lt;ans)ans=tmp;
+            t*=0.98;
+        }
+        printf(&quot;%.5lf\n&quot;,ans);
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3116" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

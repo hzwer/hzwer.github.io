@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1709」[Usaco2007 Oct] Super Paintball超级弹珠 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2267.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1709」[Usaco2007 Oct] Super Paintball超级弹珠</h1><div class="muted">2014-03-26 · 短解 · 哈希表</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>用h[i],s[i],z[i],t[i]表示每行/列，两个方向的对角线上的对手数</p><p>注意考虑可以和对手站在一起</p><details class="code"><summary>展开代码 · 26 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,k,ans;
+int h[101],s[101],z[201],t[201];
+int num[101][101];
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;k);
+	for(int i=1;i&lt;=k;i++)
+	{
+		int x,y;scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+		h[x]++;s[y]++;z[x+y-1]++;t[x-y+n]++;
+		num[x][y]++;
+	}
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=n;j++)
+	   {
+           if(!num[i][j]&amp;&amp;h[i]+s[j]+z[i+j-1]+t[i-j+n]==k)
+           ans++;
+           else if(num[i][j]&amp;&amp;h[i]+s[j]+z[i+j-1]+t[i-j+n]==k+3*num[i][j])
+           ans++;
+	   }
+    printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2267" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

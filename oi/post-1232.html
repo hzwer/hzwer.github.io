@@ -1,0 +1,159 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>并查集学习总结 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1232.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>并查集学习总结</h1><div class="muted">2014-01-07 · 教程 · 并查集</div><details class="contents"><summary>目录</summary><div><a href="#section-1">[Stupid]愚蠢的宠物</a><a href="#section-2">亲戚（家族）</a><a href="#section-3">mty的考验</a><a href="#section-4">约会计划</a></div></details>
+<div class="prose"><p class="muted">保留原笔记和四个例程，省略题面与样例。</p><p>在一些有N个元素的集合应用问题中，我们通常是在开始时让每个元素构成一个单元素的集合，然后按一定顺序将属于同一组的元素所在的集合合并，其间要反复查找一个元素在哪个集合中。这一类问题数据量极大，若用正常的数据结构来描述的话，往往在空间上过大，计算机无法承受，只能采用一种全新的抽象的特殊数据结构——并查集来描述。</p><p>初始化</p><p>把每个点所在集合初始化为其自身。father[i]=i;</p><p>通常来说，这个步骤在每次使用该数据结构时只需要执行一次，无论何种实现方式，时间复杂度均为O(N)。</p><p>查找</p><p>查找元素所在的集合，即根节点。</p><p>合并</p><p>将两个元素所在的集合合并为一个集合。</p><p>通常来说，合并之前，应先判断两个元素是否属于同一集合，这可用上面的“查找”操作实现。</p><h2 id="section-1">[Stupid]愚蠢的宠物</h2><p>代码（这题我觉得和并查集没多大关系。。）</p><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int father[1000000];
+int a[1000000],b[1000000];//a[i]与b[i]分别记录俩只宠物到i结点的步数
+int main()
+{
+memset(a,127/3,sizeof(a));
+memset(b,127/3,sizeof(b));
+int x,y;
+int n;
+cin&gt;&gt;n;
+for(int i=1;i&lt;=n;i++)
+father[i]=i; //初始每个元素的父亲指针指向本身
+for(int i=1;i&lt;n;i++)
+{
+cin&gt;&gt;x&gt;&gt;y;
+father[y]=x;
+}
+cin&gt;&gt;x&gt;&gt;y;
+for(int i=0;i&lt;n;i++)
+{
+a[x]=min(i,a[x]);
+x=father[x];
+b[y]=min(i,b[y]);
+y=father[y];
+}
+int mn=999999,ans;
+for(int i=1;i&lt;=n;i++)
+{
+if(a[i]+b[i]&lt;mn){mn=a[i]+b[i];ans=i;}//求在哪个结点相遇总步数最短
+}
+cout&lt;&lt;ans;
+return 0;
+}</code></pre></details><h2 id="section-2">亲戚（家族）</h2><p>代码（这题是并查集的经典问题）</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+using namespace std;
+int father[20001];
+int m,n,i,x,y,q;
+int find(int x)//用于查找一个元素的所在集合即根节点
+{
+if(father[x]!=x)
+father[x]=find(father[x]);//路径压缩，递归将路径上的元素父亲指针都指向根节点
+return father[x];
+}
+void u(int r1,int r2)//合并两个集合
+{
+father[r2]=r1;
+}
+int main()
+{
+cin&gt;&gt;n&gt;&gt;m&gt;&gt;q;
+for(i=1;i&lt;=n;i++)
+father[i]=i;//初始每个元素的父亲指针指向本身
+for(i=1;i&lt;=m;i++)
+{
+cin&gt;&gt;x&gt;&gt;y;
+int r1=find(x);
+int r2=find(y);
+if(r1!=r2)u(r1,r2);//合并两个元素的根节点
+}
+for(i=1;i&lt;=q;i++)
+{
+cin&gt;&gt;x&gt;&gt;y;
+if(find(x)==find(y))cout&lt;&lt;"Yes"&lt;&lt;endl;//判断两个元素的所在集合即根节点是否相同
+else cout&lt;&lt;"No"&lt;&lt;endl;
+}
+return 0;
+}</code></pre></details><h2 id="section-3">mty的考验</h2><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int father[1001];
+int find(int x)
+{
+if(x!=father[x])father[x]=find(father[x]);
+return father[x];
+}
+void un(int f,int z)
+{
+father[z]=f;
+}
+int main()
+{
+int a[1001]={0};
+int ans=0;
+int n,m;
+int x,y;
+cin&gt;&gt;n&gt;&gt;m;
+for(int i=1;i&lt;=n;i++)
+{
+father[i]=i;
+}
+for(int i=1;i&lt;=m;i++)
+{
+cin&gt;&gt;x&gt;&gt;y;
+un(find(x),find(y));
+}
+for(int i=1;i&lt;=n;i++)
+{
+a[find(i)]++;
+ans=max(a[find(i)],ans);
+}
+cout&lt;&lt;ans;
+//system("pause");
+return 0;
+}</code></pre></details><h2 id="section-4">约会计划</h2><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+string mm[2009];
+int n,m,p;
+int father[2009];
+int get(string a)
+{
+for(int i=1;i&lt;=n;i++)
+{
+if(mm[i]==a)return i;
+}
+}
+int find(int x)
+{
+if(x!=father[x])father[x]=find(father[x]);
+return father[x];
+}
+int un(int x,int y)
+{
+father[x]=y;
+}
+int main()
+{
+string a,b;
+cin&gt;&gt;n&gt;&gt;m&gt;&gt;p;
+for(int i=1;i&lt;=n;i++)
+{
+cin&gt;&gt;mm[i];
+father[i]=i;
+}
+for(int i=1;i&lt;=m;i++)
+{
+cin&gt;&gt;a&gt;&gt;b;
+un(find(get(a)),find(get(b)));
+}
+for(int i=1;i&lt;=p;i++)
+{
+cin&gt;&gt;a&gt;&gt;b;
+if(find(get(a))==find(get(b)))cout&lt;&lt;"safe"&lt;&lt;endl;
+else cout&lt;&lt;"cc cry"&lt;&lt;endl;
+}
+return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1232" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

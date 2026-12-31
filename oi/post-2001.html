@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2064」分裂 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2001.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2064」分裂</h1><div class="muted">2014-03-15 · 短解 · 状压动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>只可意会不可言传的状压dp</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,m,ed;
+int f[2097152],sum[2097152];
+void ini()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;sum[1&lt;&lt;i&gt;&gt;1]);
+    scanf(&quot;%d&quot;,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {
+         scanf(&quot;%d&quot;,&amp;sum[1&lt;&lt;(n+i)&gt;&gt;1]);
+         sum[1&lt;&lt;(n+i)&gt;&gt;1]=-sum[1&lt;&lt;(n+i)&gt;&gt;1];
+     }
+    n=n+m;
+    ed=(1&lt;&lt;n)-1;
+}
+int main()
+{
+    ini();
+    for(int i=1;i&lt;=ed;i++)
+    {
+         int t=i&amp;(-i);
+         sum[i]=sum[t]+sum[i-t];
+         for(int j=1;j&lt;=n;j++)
+            if((i&amp;(1&lt;&lt;j&gt;&gt;1))&gt;0)
+            {
+                int k=i-(1&lt;&lt;j&gt;&gt;1);
+                if(f[k]&gt;f[i])f[i]=f[k];
+            }
+         if(sum[i]==0)f[i]++;
+    }
+    printf(&quot;%d&quot;,n-2*f[ed]);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-2940"><strong>___</strong>
+<small>2015-09-01 10:29</small><p>orz hzwer
+求教第26到31行 为何这么转移 为何不用枚举子集
+蒟蒻不解</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2001" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

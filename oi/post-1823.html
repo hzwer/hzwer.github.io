@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1468」清理垃圾 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1823.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1468」清理垃圾</h1><div class="muted">2014-03-04 · 短解 · 递推与动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>F[i,j]表示：完成前i项任务，若Candy花了j分钟，那么飘飘乎居士最少花F[i,j]分钟。</p><p>A[i]表示：Candy完成第i项任务所花的时间。</p><p>B[i]表示：飘飘乎居士完成第i项任务所花的时间。</p><p>那么有以下DP方程：</p><p>F[i,j]=Min{F[i-1,j]+B[i],F[i-1,j-A[i]]}</p><p>边界条件是F[0,0]=0，其他的全设为+∞。</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,a[1001],b[1001];
+int f[1001][4001],ans=0x7fffffff;
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	memset(f,127/3,sizeof(f));
+	for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+	for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;b[i]);
+	f[0][0]=0;
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=0;j&lt;=4000;j++)
+	      if(j&gt;=a[i])
+	      f[i][j]=min(f[i-1][j]+b[i],f[i-1][j-a[i]]);
+	      else f[i][j]=f[i-1][j]+b[i];
+    for(int i=0;i&lt;=4000;i++)
+          ans=min(ans,max(f[n][i],i));
+    printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1823" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ1062」昂贵的聘礼 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1708.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ1062」昂贵的聘礼</h1><div class="muted">2014-02-24 · 题解 · spfa</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>如果购买a可以以优惠价格买到b 则a到b权值为优惠价格 0到每个点的权值为价格 接触的地位等级枚举下限，进行0到1的spfa，更新答案</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,m;
+struct data{int to,next,v;}e[50001];
+int l[105],dis[105],q[105],head[105],u,d,cnt,ans=inf;
+bool inq[105];
+void insert(int u,int v,int w)
+{
+	cnt++;
+	e[cnt].to=v;e[cnt].v=w;
+	e[cnt].next=head[u];head[u]=cnt;
+}
+bool judge(int x)
+{if(l[x]&gt;d+m||l[x]&lt;d)return 0;return 1;}
+void spfa()
+{
+	memset(dis,127/3,sizeof(dis));
+	int t=0,w=1,i,now;
+	dis[0]=q[0]=0;inq[0]=1;
+	while(t!=w)
+	{
+		now=q[t];t++;i=head[now];if(t==101)t=0;
+		while(i)
+		{
+			if(dis[now]+e[i].v&lt;dis[e[i].to]&amp;&amp;judge(e[i].to))
+			{
+				dis[e[i].to]=dis[now]+e[i].v;
+				if(!inq[e[i].to])
+				{
+				   inq[e[i].to]=1;q[w++]=e[i].to;
+				   if(w==101)w=0;
+				}
+			}
+			i=e[i].next;
+		}
+		inq[now]=0;
+	}
+	ans=min(dis[1],ans);
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;m,&amp;n);
+	int p,x,u,w;
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%d%d%d&quot;,&amp;p,&amp;l[i],&amp;x);
+		insert(0,i,p);
+		for(int j=1;j&lt;=x;j++)
+        {scanf(&quot;%d%d&quot;,&amp;u,&amp;w);insert(u,i,w);}
+	}
+	for(d=l[1]-m;d&lt;=l[1];d++){spfa();}
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1708" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

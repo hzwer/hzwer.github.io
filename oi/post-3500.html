@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1006」[HNOI2008] 神奇的国度 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3500.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1006」[HNOI2008] 神奇的国度</h1><div class="muted">2014-06-17 · 短解 · STL</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>见cdq论文《弦图与区间图》</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt,ans;
+int head[10005],d[10005],q[10005],col[10005],hash[10005];
+bool vis[10005];
+struct data{int to,next;}e[2000005];
+void ins(int u,int v)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read();
+		ins(u,v);ins(v,u);
+	}
+	for(int i=n;i;i--)
+	{
+		int t=0;
+	    for(int j=1;j&lt;=n;j++)
+	    {
+	    	if(!vis[j]&amp;&amp;d[j]&gt;=d[t])t=j;
+	    }
+	    vis[t]=1;q[i]=t;
+	    for(int j=head[t];j;j=e[j].next)
+	        d[e[j].to]++;
+    }
+    for(int i=n;i&gt;0;i--)
+    {
+        int t=q[i];  
+        for(int j=head[t];j;j=e[j].next)hash[col[e[j].to]]=i;
+        int j;
+        for(j=1;;j++)if(hash[j]!=i)break;
+        col[t]=j;
+        if(j&gt;ans)ans=j;
+    }
+    printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details><p>打个map结果bzoj不知道为何T停不下来</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;map&gt;
+#define inf 0x7fffffff
+#define ll long long
+#define iter map&lt;int,int&gt;::iterator 
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+map&lt;int,int&gt; a;
+int n,m,cnt,ans;
+int head[10005],d[10005],q[10005],col[10005],hash[10005];
+bool vis[10005];
+struct edge{int to,next;}e[2000005];
+void ins(int u,int v)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;}
+inline bool cmp(const pair&lt;int,int&gt; &amp;a,const pair&lt;int,int&gt; &amp;b)
+{
+    return a.second&lt;b.second;
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read();
+        ins(u,v);ins(v,u);
+    }
+    for(int i=1;i&lt;=n;i++)a[i]=0;
+    for(int i=n;i;i--)
+    {
+        iter b=max_element(a.begin(),a.end(),cmp);
+        int t=b-&gt;first;
+        a.erase(t);q[i]=t;
+        for(int j=head[t];j;j=e[j].next)
+            a[e[j].to]++;
+    } 
+    for(int i=n;i&gt;0;i--)
+    {
+        int t=q[i];  
+        for(int j=head[t];j;j=e[j].next)hash[col[e[j].to]]=i;
+        int j;
+        for(j=1;;j++)if(hash[j]!=i)break;
+        col[t]=j;
+        if(j&gt;ans)ans=j;
+    }
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 7</summary><div class="old" id="comment-5371"><strong>Elliottjenki</strong>
+<small>2016-10-30 14:29</small><p>以及为什么逆序贪心可以获得最小解呢？</p><div class="old" id="comment-5417"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-11-03 21:33</small><p>论文题只能看论文咯</p></div></div><div class="old" id="comment-5370"><strong>Elliottjenki</strong>
+<small>2016-10-30 13:46</small><p>想问一下黄学长，染色那里的代码，没有搞大懂，能讲解一下吗</p></div><div class="old" id="comment-3756"><strong>Domyself</strong>
+<small>2016-03-05 08:49</small><p>请问，第一个方法的复杂度应该是O(n(n+m))吧？。。</p><div class="old" id="comment-3773"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-03-06 01:01</small><p>是的</p></div></div><div class="old" id="comment-3619"><strong>rsaetfd</strong>
+<small>2016-02-03 17:09</small><p>题解呢？</p></div><div class="old" id="comment-2942"><strong>博弈</strong>
+<small>2015-09-05 21:56</small><p>想请教一下，那个ppt里说用了T种颜色，T ＝ 团数 &amp;lt;= 色数，是怎么证明的。</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3500" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

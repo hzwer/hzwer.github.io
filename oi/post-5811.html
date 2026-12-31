@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3190」[JLOI2013] 赛车 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5811.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3190」[JLOI2013] 赛车</h1><div class="muted">2014-12-25 · 短解 · 半平面交</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>横坐标时间，纵坐标路程</p><p>按照斜率排序后维护x轴右半部分的半平面交即可。。</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define ll long long
+#define eps 1e-8
+#define mod 1000000007
+#define inf 2000000000
+using namespace std;
+int read()
+{
+	int f=1,x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,top;
+int ans[10005];
+struct car{
+	int p,v,id;
+	friend bool operator&lt;(car a,car b){
+		if(a.v!=b.v)return a.v&lt;b.v;
+		return a.p&lt;b.p;
+	}
+	friend double inter(car a,car b){
+		return (double)(a.p-b.p)/(b.v-a.v);
+	}
+}c[10005],q[10005];
+bool jud(car a,car b,car t)
+{
+	return inter(a,b)&gt;inter(a,t);
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)c[i].p=read();
+	for(int i=1;i&lt;=n;i++)c[i].v=read();
+	for(int i=1;i&lt;=n;i++)c[i].id=i;
+	 sort(c+1,c+n+1);
+	top=1;
+	for(int i=2;i&lt;=n;i++)
+	{
+		if(c[i].v!=c[i-1].v||(c[i].v==c[i-1].v&amp;&amp;c[i].p==c[i-1].p))
+			top++;
+		c[top]=c[i];
+	}
+	n=top;top=0;
+	q[++top]=c[1];ans[1]=c[1].id;
+	for(int i=2;i&lt;=n;i++)
+	{
+		while(top&gt;=1&amp;&amp;inter(q[top],c[i])&lt;-eps)top--;
+		while(top&gt;=2&amp;&amp;jud(q[top-1],q[top],c[i]))
+			top--;
+		q[++top]=c[i];ans[top]=c[i].id;
+	}
+	printf(&quot;%d\n&quot;,top);
+	sort(ans+1,ans+top+1);
+	for(int i=1;i&lt;=top;i++)
+	{
+		printf(&quot;%d&quot;,ans[i]);
+		if(i!=top)printf(&quot; &quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5811" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1997」[HNOI2010] Planar · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6257.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1997」[HNOI2010] Planar</h1><div class="muted">2015-01-31 · 短解 · 2-SAT</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>用平面图m&lt;=3n-6的性质剪枝条</p><p>若两条边在圆内相交，则他们在圆外也是相交的，即若a,b不能同时取，a’,b’也不能同时取</p><p>按2-sat建模缩点后判断合法性</p><details class="code"><summary>展开代码 · 102 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define rad 100000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,ind,top,cnt,scc;
+int u[10005],v[10005];
+int c[2005],pos[2005];
+int last[2005],dfn[2005],low[2005],q[2005],bl[2005];
+bool inq[2005];
+struct edge{
+	int to,next;
+}e[1000005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void tarjan(int x)
+{
+	inq[x]=1;q[++top]=x;
+	low[x]=dfn[x]=++ind;
+	for(int i=last[x];i;i=e[i].next)
+		if(!dfn[e[i].to])
+			tarjan(e[i].to),low[x]=min(low[x],low[e[i].to]);
+		else if(inq[e[i].to])
+			low[x]=min(low[x],dfn[e[i].to]);
+	int now=-1;
+	if(low[x]==dfn[x])
+	{
+		scc++;
+		while(now!=x)
+		{
+			now=q[top--];inq[now]=0;
+			bl[now]=scc;
+		}
+	}
+}
+bool jud()
+{
+	for(int i=1;i&lt;=m;i++)
+		if(bl[2*i]==bl[2*i-1])return 0;
+	return 1;
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();m=read();
+		for(int i=1;i&lt;=m;i++)
+			u[i]=read(),v[i]=read();
+		memset(last,0,sizeof(last));cnt=0;
+		scc=ind=0;
+		memset(low,0,sizeof(low));
+		memset(dfn,0,sizeof(dfn));
+		for(int i=1;i&lt;=n;i++)c[i]=read();
+		if(m&gt;3*n-6){puts(&quot;NO&quot;);continue;}
+		for(int i=1;i&lt;=n;i++)pos[c[i]]=i;
+		top=0;
+		for(int i=1;i&lt;=m;i++)
+		{
+			v[i]=pos[v[i]];u[i]=pos[u[i]];
+			if(u[i]&gt;v[i])swap(u[i],v[i]);
+			if(v[i]-u[i]==1||(v[i]==n&amp;&amp;u[i]==1))continue;
+			u[++top]=u[i],v[top]=v[i];
+		}
+		m=top;
+		for(int i=1;i&lt;=m;i++)
+			for(int j=i+1;j&lt;=m;j++)
+				if((u[i]&lt;u[j]&amp;&amp;u[j]&lt;v[i]&amp;&amp;v[i]&lt;v[j])||(u[j]&lt;u[i]&amp;&amp;u[i]&lt;v[j]&amp;&amp;v[j]&lt;v[i]))
+				{
+					insert(2*i-1,2*j);
+					insert(2*i,2*j-1);
+					insert(2*j-1,2*i);
+					insert(2*j,2*i-1);
+				}
+		top=0;
+		for(int i=1;i&lt;=2*m;i++)
+			if(!dfn[i])tarjan(i);
+		if(jud())puts(&quot;YES&quot;);
+		else puts(&quot;NO&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-4425"><strong>975</strong>
+<small>2016-07-25 19:34</small><p>为什么相交的情况不包含圆内两条边共点？</p></div><div class="old" id="comment-3041"><strong>hcy</strong>
+<small>2015-09-26 22:38</small><p>学长，传说[Hnoi2010]Planar可以用带权并查集做，可以教一下不？</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6257" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

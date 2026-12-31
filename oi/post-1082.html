@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1404」遭遇战 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1082.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1404」遭遇战</h1><div class="muted">2013-12-30 · 题解 · spfa</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>本题做法非常多。。</p><p>SPFA</p><p>比较容易想，就是求s到t+1的最短路</p><p>这样可以解决覆盖的情况。。。</p><p>这题队列有点诡异要开到3000000才能过，不知道是不是我写的有问题</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,s,t;
+int m=0;
+struct data{
+       int next,to,w;
+       }e[200001];
+int head[90001];
+int q[3000000];
+bool pd[90001];
+long long dis[90001];
+void insert(int u,int v,int w)
+{
+        m++;
+        e[m].to=v;
+        e[m].w=w;
+        e[m].next=head[u];
+        head[u]=m;
+        }
+void spfa(int x)
+{
+     int t=0,w=1;
+     int p;
+     q[t]=x;dis[x]=0;pd[x]=1;
+     while(t&lt;w)
+     {
+               p=head[q[t]];
+               while(p!=0)
+               {
+                         if(e[p].w+dis[q[t]]&lt;dis[e[p].to])
+                         {
+                                  dis[e[p].to]=e[p].w+dis[q[t]];
+                                  if(!pd[e[p].to])
+                                  {q[w++]=e[p].to;pd[e[p].to]=1;}
+                                                          }
+                         p=e[p].next;
+                         }
+                         pd[q[t]]=0;
+                         t++;
+               }
+ }
+int main()
+{
+    scanf(&quot;%d%d%d&quot;,&amp;n,&amp;s,&amp;t);
+    for(int i=s;i&lt;=t+1;i++)
+       dis[i]=999999999;
+    int a,b,w;
+    for(int i=1;i&lt;=n;i++)
+    {
+            scanf(&quot;%d%d%d&quot;,&amp;a,&amp;b,&amp;w);
+            if(b&gt;=s&amp;&amp;a&lt;=t)
+            {
+            insert(max(a,s),min(b+1,t+1),w);
+            insert(min(b+1,t+1),max(a,s),w);
+            }
+    }
+    for(int i=s;i&lt;=t+1;i++)insert(i+1,i,0);
+    spfa(s);
+    if(dis[t+1]!=999999999)printf(&quot;%lld&quot;,dis[t+1]);
+    else printf(&quot;-1&quot;);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1082" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

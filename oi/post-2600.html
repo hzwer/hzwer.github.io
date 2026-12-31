@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1579」[Usaco2009 Feb] Revamping Trails 道路升级 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2600.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1579」[Usaco2009 Feb] Revamping Trails 道路升级</h1><div class="muted">2014-04-12 · 短解 · dijkstra · 堆</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>分层图+dj+堆</p><p>此题spfa似乎过不了</p><details class="code"><summary>展开代码 · 98 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,m,k,cnt,sz;
+int head[10001];
+int pl[10001][21],d[10001][21];
+bool mark[10001][21];
+struct heap{int x,y,v;}hp[200001];
+struct edge{int to,next,v;}e[100001];
+void insert(int u,int v,int w)
+{cnt++;e[cnt].to=v;e[cnt].v=w;e[cnt].next=head[u];head[u]=cnt;}
+void pushup(int x)
+{
+	while(x&gt;1&amp;&amp;hp[x].v&lt;hp[x&gt;&gt;1].v)
+	{
+		swap(hp[x],hp[x&gt;&gt;1]);
+		pl[hp[x].x][hp[x].y]=x;
+		x&gt;&gt;=1;
+	}
+	pl[hp[x].x][hp[x].y]=x;
+}
+void pushdown(int x)
+{
+	while((x&lt;&lt;1)&lt;=sz)
+	{
+		int next=(x&lt;&lt;1);
+		if(hp[next].v&lt;hp[x].v||(next&lt;sz&amp;&amp;hp[next|1].v&lt;hp[x].v))
+		{
+		    if(next&lt;sz&amp;&amp;hp[next].v&gt;hp[next|1].v)
+		        next|=1;
+            swap(hp[x],hp[next]);
+            pl[hp[x].x][hp[x].y]=x;
+            x=next;
+        }
+        else break;
+	}
+	pl[hp[x].x][hp[x].y]=x;
+	if(hp[sz].v==inf)sz--;
+}
+void push(int x,int y,int v)
+{
+	sz++;hp[sz].x=x;hp[sz].y=y;hp[sz].v=v;
+	pushup(sz);
+}
+void dj()
+{
+	n*=(k+1);
+	memset(d,127,sizeof(d));
+	d[1][0]=0;
+	push(1,0,0);mark[1][0]=1;
+	for(int i=1;i&lt;n;i++)
+	{
+		int x=hp[1].x,y=hp[1].y;
+		mark[x][y]=1;
+		hp[1].v=inf;pushdown(1);
+		for(int j=head[x];j;j=e[j].next)
+		{
+			if(!mark[e[j].to][y]&amp;&amp;d[e[j].to][y]&gt;d[x][y]+e[j].v)
+			{
+				d[e[j].to][y]=d[x][y]+e[j].v;
+				if(!pl[e[j].to][y])push(e[j].to,y,d[e[j].to][y]);
+				else 
+				{
+					int t=pl[e[j].to][y];hp[t].v=d[e[j].to][y];
+					pushup(t);
+				}
+			}
+			if(y&lt;k&amp;&amp;!mark[e[j].to][y+1]&amp;&amp;d[e[j].to][y+1]&gt;d[x][y])
+			{
+				d[e[j].to][y+1]=d[x][y];
+				if(!pl[e[j].to][y+1])push(e[j].to,y+1,d[e[j].to][y+1]);
+				else 
+				{
+					int t=pl[e[j].to][y+1];hp[t].v=d[e[j].to][y+1];
+					pushup(t);
+				}
+			}
+		}
+	}
+	n/=(k+1);
+}
+int main()
+{
+	scanf(&quot;%d%d%d&quot;,&amp;n,&amp;m,&amp;k);
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u,v,w;
+		scanf(&quot;%d%d%d&quot;,&amp;u,&amp;v,&amp;w);
+		insert(u,v,w);insert(v,u,w);
+	}
+	dj();
+	int ans=inf;
+	for(int i=0;i&lt;=k;i++)ans=min(ans,d[n][i]);
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2600" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

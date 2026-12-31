@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1049」[HAOI2006] 数字序列 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5325.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1049」[HAOI2006] 数字序列</h1><div class="muted">2014-12-01 · 短解 · 递推与动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>第一问减标号做最长不降子序列妥妥水过。。。</p><p>第二问思考无果。。。膜拜ydc神犇题解</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,L,cnt;
+int a[35005],mn[35005];
+int f[35005],last[35005];
+ll g[35005],s1[35005],s2[35005];
+struct list{int to,next;}e[35005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+int find(int x)
+{
+	int l=1,r=L,t=0;
+	while(l&lt;=r)
+	{
+		int mid=(l+r)&gt;&gt;1;
+		if(mn[mid]&lt;=x)t=mid,l=mid+1;
+		else r=mid-1;
+	}
+	return t;
+}
+void dp()
+{
+	memset(mn,127,sizeof(mn));
+	mn[0]=-1&lt;&lt;30;
+	for(int i=1;i&lt;=n;i++)
+	{
+		int t=find(a[i]);
+		f[i]=t+1;
+		L=max(L,t+1);
+		mn[t+1]=min(mn[t+1],a[i]);
+	}
+}
+void solve()
+{
+	for(int i=n;i&gt;=0;i--)
+	{
+		insert(f[i],i);
+		g[i]=1LL&lt;&lt;60;
+	}
+	g[0]=0;a[0]=-1&lt;&lt;30;
+	for(int x=1;x&lt;=n;x++)
+		for(int i=last[f[x]-1];i;i=e[i].next)
+		{
+			int p=e[i].to;
+			if(p&gt;x)break;
+			if(a[p]&gt;a[x])continue;
+			for(int j=p;j&lt;=x;j++)
+				s1[j]=abs(a[p]-a[j]),s2[j]=abs(a[x]-a[j]);
+			for(int j=p+1;j&lt;=x;j++)
+				s1[j]+=s1[j-1],s2[j]+=s2[j-1];
+			for(int j=p;j&lt;x;j++)
+				g[x]=min(g[x],g[p]+s1[j]-s1[p]+s2[x]-s2[j]);
+		}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read()-i;
+	a[++n]=1&lt;&lt;30;
+	dp();
+	solve();
+	printf(&quot;%d\n%lld\n&quot;,n-f[n],g[n]);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5325" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

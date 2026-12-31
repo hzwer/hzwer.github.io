@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2014动物园 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6344.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOI2014动物园</h1><div class="muted">2015-02-08 · 短解 · KMP</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>唔据说带log的可能可以卡过。。。On的递推还是要稍微想一想吧</p><p>出这种题简直是</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+#define mod 1000000007
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+ll ans;
+int T,fail[1000005],num[1000005];
+char ch[1000005];
+void kmp()
+{
+	int n=strlen(ch+1);
+	int fix=0;
+	num[1]=1;
+	for(int i=2;i&lt;=n;i++)
+	{
+		while(ch[fix+1]!=ch[i]&amp;&amp;fix)fix=fail[fix];
+		if(ch[fix+1]==ch[i])fix++;
+		fail[i]=fix;
+		num[i]=num[fix]+1;
+	}
+	fix=0;
+	for(int i=2;i&lt;=n;i++)
+	{
+		while(ch[fix+1]!=ch[i]&amp;&amp;fix)fix=fail[fix];
+		if(ch[fix+1]==ch[i])fix++;
+		while((fix&lt;&lt;1)&gt;i&amp;&amp;fail)fix=fail[fix];
+		ans=ans*(num[fix]+1)%mod;
+	}
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		ans=1;
+		kmp();
+		printf(&quot;%lld\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-1653"><strong>wulala</strong>
+<small>2015-02-10 21:12</small><p>O(n)的递推不难想的，你就想是在Fail树上进行DFS然后利用单调性搞一搞，然后这个代码就是把dfs改成了bfs而已</p></div><div class="old" id="comment-1629"><strong>WNJXYK</strong>
+<small>2015-02-09 13:09</small><p>Orz Hzwer加油！【好想一睹芳容！</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6344" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

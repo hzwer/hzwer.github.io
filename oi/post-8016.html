@@ -1,0 +1,363 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「二叉搜索树 / set / 朝鲜树 / 替罪羊树」快速排序 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8016.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「二叉搜索树 / set / 朝鲜树 / 替罪羊树」快速排序</h1><div class="muted">2016-06-13 · 教程 · 替罪羊树</div>
+<div class="prose"><p>本文上接<a href="/oi/post-8009.html">二叉搜索树 / set 入门</a></p><p>https://www.contesthunter.org/contest/%E5%B9%B3%E8%A1%A1%E6%A0%91%E8%AE%B2%E8%A7%A3/%E6%8E%92%E5%BA%8F</p><p>这题当然可以直接调用sort</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n;
+vector&lt;int&gt; a;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+    	int x=read();
+    	a.push_back(x);
+	}
+    sort(a.begin(),a.end());
+    for(vector&lt;int&gt;::iterator i=a.begin();i!=a.end();i++)
+    	printf("%d ",*i);
+    return 0;
+}</code></pre></details><p>用set实现排序</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int n;
+set&lt;int&gt;st;
+int main()
+{	
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+    	int x=read();
+    	st.insert(x);
+	}
+	for(set&lt;int&gt;::iterator i=st.begin();i!=st.end();i++)
+    	printf("%d ",*i);
+    return 0;
+}</code></pre></details><p>用二叉搜索树来排序，不能通过已经排序好的大数据点</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int rt,cnt;
+int t,n,ans;
+int v[200005],ls[200005],rs[200005];
+bool tag[200005];
+int insert(int &amp;k,int x)
+{
+    if(!k)
+    {
+        k=++cnt;
+        v[k]=x;
+        return k;
+    }
+    if(x&lt;v[k])insert(ls[k],x);
+    else insert(rs[k],x);
+    return k;
+}
+void dfs(int x)
+{
+    if(!x)return;
+    dfs(ls[x]);
+    printf("%d ",v[x]);
+    dfs(rs[x]);
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x=read();
+        insert(rt,x);
+    }
+    dfs(rt);
+    return 0;
+}</code></pre></details><p>可以打乱输入的数据实现深度期望</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int rt,cnt;
+int t,n,ans;
+int v[200005],ls[200005],rs[200005];
+bool tag[200005];
+int insert(int &amp;k,int x)
+{
+    if(!k)
+    {
+        k=++cnt;
+        v[k]=x;
+        return k;
+    }
+    if(x&lt;v[k])insert(ls[k],x);
+    else insert(rs[k],x);
+    return k;
+}
+void dfs(int x)
+{
+    if(!x)return;
+    dfs(ls[x]);
+    printf("%d ",v[x]);
+    dfs(rs[x]);
+}
+int a[200005];
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+		a[i]=read();
+		swap(a[i],a[rand()%i+1]);
+	}
+    for(int i=1;i&lt;=n;i++)
+        insert(rt,a[i]);
+    dfs(rt);
+    return 0;
+}</code></pre></details><p>朝鲜树，当插入超过某个深度时重构整颗树</p><details class="code"><summary>展开代码 · 75 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+bool flag;
+int rt,cnt;
+int t,n,ans;
+int v[200005],ls[200005],rs[200005];
+int a[200005];
+int insert(int &amp;k,int x,int depth)
+{
+	if(depth&gt;1000)flag=1;
+    if(!k)
+    {
+        k=++cnt;
+        v[k]=x;
+        return k;
+    }
+    if(x&lt;v[k])insert(ls[k],x,depth+1);
+    else insert(rs[k],x,depth+1);
+    return k;
+}
+void dfs(int x)
+{
+    if(!x)return;
+    dfs(ls[x]);
+    printf("%d ",v[x]);
+    dfs(rs[x]);
+}
+void rebuild(int &amp;k,int l,int r)
+{
+	if(l&gt;r)return;
+	int mid=(l+r)&gt;&gt;1;
+	k=mid;
+	v[k]=a[mid];
+	rebuild(ls[k],l,mid-1);
+	rebuild(rs[k],mid+1,r);
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+		a[i]=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        insert(rt,a[i],0);
+        if(flag)
+		{
+			for(int j=1;j&lt;=i;j++)ls[j]=rs[j]=v[j]=0;
+			rebuild(rt,1,i);
+			flag=0;
+		}
+	}
+    dfs(rt);
+    return 0;
+}</code></pre></details><p>替罪羊树</p><details class="code"><summary>展开代码 · 86 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;'0'||ch&gt;'9'){if(ch=='-')f=-1;ch=getchar();}
+    while(ch&gt;='0'&amp;&amp;ch&lt;='9'){x=x*10+ch-'0';ch=getchar();}
+    return x*f;
+}
+int q[200005],top;
+int id,rt,cnt;
+int t,n,ans;
+int v[200005],ls[200005],rs[200005],size[200005],fa[200005];
+int insert(int &amp;k,int x,int f)
+{
+    if(!k)
+    {
+        k=++cnt;
+        size[k]=1;
+        fa[k]=f;
+        return k;
+    }
+    if(x&lt;v[k])insert(ls[k],x,k);
+    else insert(rs[k],x,k);
+    if(max(size[ls[k]],size[rs[k]])&gt;size[k]*0.7)id=k;
+    size[k]=size[ls[k]]+size[rs[k]]+1;
+    return k;
+}
+void build(int &amp;k,int l,int r)
+{
+	if(l&gt;r)return;
+	int mid=(l+r)&gt;&gt;1;
+	k=q[mid]; 
+	build(ls[k],l,mid-1);
+	build(rs[k],mid+1,r);
+	fa[ls[k]]=fa[rs[k]]=k;
+	size[k]=size[ls[k]]+size[rs[k]]+1;
+}
+void dfs(int x)
+{
+    if(!x)return;
+    dfs(ls[x]);
+    q[++top]=x;
+    dfs(rs[x]);
+}
+void solve(int x)
+{
+	int pre=fa[x];
+	dfs(x);
+	for(int i=1;i&lt;=top;i++)
+		ls[q[i]]=rs[q[i]]=fa[q[i]]=size[q[i]]=0;
+	if(!pre)build(rt,1,top);
+	else if(ls[pre]==x)build(ls[pre],1,top);
+	else build(rs[pre],1,top);
+	fa[ls[pre]]=fa[rs[pre]]=pre;
+	top=id=0;
+}
+int main()
+{
+    n=read();
+    int num=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+        v[i]=read();
+        insert(rt,v[i],0);
+        if(id)
+			solve(id);
+    }
+    dfs(rt);
+    for(int i=1;i&lt;=n;i++)printf("%d ",v[q[i]]);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-4344"><strong>Vjhkb</strong>
+<small>2016-07-05 21:40</small><p>话说这题其实是给我们这些P党练手写快排用的</p></div><div class="old" id="comment-4252"><strong>tststudy</strong>
+<small>2016-06-15 11:23</small><p>黄学长,源代码可以加些注释不?直接看源代码,不容易看懂</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-8016" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」序列问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5034.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」序列问题</h1><div class="muted">2014-11-04 · 题解 · 深度搜索 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>暴力30分把子序列搜索出来然后枚举断点。。。</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+int a[25],b[25];
+void solve(int x)
+{
+	for(int i=1;i&lt;x;i++)
+	{
+		int s1=0,s2=2047;
+		for(int j=1;j&lt;=i;j++)s1^=b[j];
+		for(int j=i+1;j&lt;=x;j++)s2&amp;=b[j];
+		if(s1==s2)
+		{
+			ans++;
+		}
+	}
+}
+void dfs(int K,int x)
+{
+	if(x==n+1)
+	{
+		solve(K-1);
+		return;
+	}
+	b[K]=a[x];
+	dfs(K+1,x+1);
+	dfs(K,x+1);
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	dfs(1,1);
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><p>然后异或以及和运算都可以dp出来</p><p>f[i][j]表示前i个数集合异或/和的值为j，且i在集合中的方案</p><p>但是答案很大，还要压位高精，数组还需要滚动</p><p>好麻烦。。</p><p>只写了50分</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int a[1005],b[1005];
+ll ans,f[1005][2048],g[1005][2048],sum[2048];
+int main()
+{
+	//freopen(&quot;sequence.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;sequence.out&quot;,&quot;w&quot;,stdout);
+	n=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=n;i++)b[i]=a[n-i+1];
+	memset(sum,0,sizeof(sum));
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=0;j&lt;2048;j++)
+			f[i][j]=sum[j^a[i]];
+		f[i][a[i]]++;
+		for(int j=0;j&lt;2048;j++)sum[j]+=f[i][j];
+	}
+	memset(sum,0,sizeof(sum));
+	for(int i=0;i&lt;n;i++)
+	{
+		for(int j=0;j&lt;2048;j++)
+			g[i+1][j&amp;b[i+1]]+=sum[j];
+		g[i+1][b[i+1]]++;
+		for(int j=0;j&lt;2048;j++)sum[j]+=g[i+1][j];
+	}
+	memset(sum,0,sizeof(sum));
+	for(int i=1;i&lt;n;i++)
+		{
+			for(int j=0;j&lt;2048;j++)
+				sum[j]+=f[i][j];
+			for(int j=0;j&lt;2048;j++)
+				ans+=sum[j]*g[n-i][j];
+		}
+	printf(&quot;%I64d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5034" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

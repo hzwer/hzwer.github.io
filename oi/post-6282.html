@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「fjWC2015」Galaxy · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6282.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「fjWC2015」Galaxy</h1><div class="muted">2015-02-03 · 短解 · AC自动机 · 矩阵乘法</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>用AC自动机得出转移矩阵后矩乘</p><p>T T</p><p>模板错-&gt;滚粗</p><details class="code"><summary>展开代码 · 126 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define rad 100000000
+#define inf 1000000000
+#define ll long long 
+#define eps 1e-10
+#define pi acos(-1)
+#define mod 100000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int tot,m,n;
+int q[505];
+char ch[15];
+struct M{
+    ll v[105][105];
+    M(){
+        memset(v,0,sizeof(v));    
+    }      
+    friend M operator*(M a,M b){
+        M c;
+        for(int i=1;i&lt;=tot;i++)
+            for(int j=1;j&lt;=tot;j++)
+                for(int k=1;k&lt;=tot;k++)
+                    c.v[i][j]=c.v[i][j]+(a.v[i][k]*b.v[k][j])%mod;       
+        return c;
+    }
+    friend M operator^(M a,int b){
+        M ans;
+        for(int i=1;i&lt;=tot;i++)ans.v[i][i]=1;
+        for(int i=b;i;i&gt;&gt;=1,a=a*a)
+            if(i&amp;1)ans=ans*a;
+        return ans;
+    }
+    friend void print(M a){
+        for(int i=0;i&lt;=tot;i++)
+        {
+            for(int j=0;j&lt;=tot;j++)
+                printf(&quot;%I64d &quot;,a.v[i][j]);    
+            puts(&quot;&quot;);   
+        }
+    }
+}b;
+struct trie{
+    int cnt;
+    int fail[505],to[505][5];
+    bool danger[505];
+    trie(){
+        cnt=1;fail[1]=0;
+        for(int i=1;i&lt;=4;i++)to[0][i]=1;      
+    }
+    void insert(){
+        scanf(&quot;%s&quot;,ch+1);
+        int l=strlen(ch+1),now=1;
+        for(int i=1;i&lt;=l;i++)
+        {
+            int t=ch[i]-&#x27;A&#x27;+1;
+            if(!to[now][t])to[now][t]=++cnt;
+            now=to[now][t];
+        }
+        danger[now]=1;
+    }
+    void build_fail(){
+        int head=0,tail=1;
+        q[0]=1;
+        while(head!=tail)
+        {
+            int now=q[head];head++;
+            for(int i=1;i&lt;=4;i++)
+                if(int t=to[now][i])
+                {
+                	 int k=fail[now];
+                	 while(!to[k][i])k=fail[k];
+                	 fail[t]=to[k][i];
+                	 danger[t]|=danger[to[k][i]];
+                	 q[tail++]=t;
+                }
+        }
+    }
+}T;
+void solve()
+{
+     tot=T.cnt;
+     for(int i=1;i&lt;=tot;i++)
+     {
+         if(T.danger[i])continue;
+         for(int j=1;j&lt;=4;j++)
+         {
+         	 int k=i;
+         	 while(!T.to[k][j])k=T.fail[k];
+         	 if(!T.danger[T.to[k][j]])b.v[T.to[k][j]][i]++;
+         }
+     }
+     M ans;
+     int res=0;
+     ans.v[1][1]=1;
+     ans=(b^n)*ans;
+     for(int i=1;i&lt;=tot;i++)
+         res=(res+ans.v[i][1])%mod;
+     printf(&quot;%d\n&quot;,res);
+}
+int main()
+{
+    //freopen(&quot;galaxy.in&quot;,&quot;r&quot;,stdin);
+    //freopen(&quot;galaxy.out&quot;,&quot;w&quot;,stdout);
+    m=read();n=read();
+    for(int i=1;i&lt;=m;i++)
+        T.insert();
+    T.build_fail();
+    solve();
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6282" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

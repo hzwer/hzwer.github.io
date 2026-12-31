@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2013华容道 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1349.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2013华容道</h1><div class="muted">2014-01-18 · 短解 · 广度搜索</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>对于60%的数据，bfs就能轻松解决，正解弃坑辣。。。</p><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,m,p;
+int mp[31][31];
+bool mark[31][31][31][31];
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+struct data{
+   int x,y,kx,ky;
+   int step;
+}q[810001];
+bool jud(int x,int y,int kx,int ky)
+{
+	if(x&lt;1||y&lt;1||x&gt;n||y&gt;m||!mp[x][y]||!mp[kx][ky])return 0;
+	if(mark[x][y][kx][ky])return 0;
+	mark[x][y][kx][ky]=1;
+	return 1;
+}
+void search()
+{
+	memset(mark,0,sizeof(mark));
+	int t=0,w=0;
+	int ex,ey,x,y,kx,ky;
+	scanf(&quot;%d%d%d%d%d%d&quot;,&amp;q[0].kx,&amp;q[0].ky,&amp;q[0].x,&amp;q[0].y,&amp;ex,&amp;ey);
+	if(ex==q[0].x&amp;&amp;ey==q[0].y){printf(&quot;0\n&quot;);return;}
+	mark[q[0].x][q[0].y][q[0].kx][q[0].ky]=1;
+	while(t&lt;=w)
+	{
+		for(int i=0;i&lt;4;i++)
+		{
+			x=q[t].x,y=q[t].y;
+			kx=q[t].kx+xx[i],ky=q[t].ky+yy[i];
+			if(x==kx&amp;&amp;y==ky){x=q[t].kx;y=q[t].ky;}
+			if(jud(x,y,kx,ky))
+			{
+				w++;
+				q[w].x=x;q[w].y=y;
+				q[w].kx=kx;q[w].ky=ky;
+				q[w].step=q[t].step+1;
+				if(x==ex&amp;&amp;y==ey){printf(&quot;%d\n&quot;,q[w].step);return;}
+			}
+		}
+        t++;
+	}
+	printf(&quot;-1\n&quot;);
+    return;
+}
+int main()
+{
+	scanf(&quot;%d%d%d&quot;,&amp;n,&amp;m,&amp;p);
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	      scanf(&quot;%d&quot;,&amp;mp[i][j]);
+    for(int i=1;i&lt;=p;i++)
+    	search();
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 10</summary><div class="old" id="comment-4519"><strong>危地马拉的奴隶</strong>
+<small>2016-08-19 16:28</small><p>黄学长，为什么我把测试数据下载下来之后，测试发现能得90分，而在评测机上却不行，只能得70分，而且有20分是WA，是因为Windows的原因吗QAQ？</p></div><div class="old" id="comment-3237"><strong>刘丁洢</strong>
+<small>2015-11-04 21:39</small><p>这个题解交上去70啊</p></div><div class="old" id="comment-3110"><strong>上帝已死</strong>
+<small>2015-10-11 17:05</small><p>maya 黄学长求填坑，丧病教练要求AC OYZ</p></div><div class="old" id="comment-3105"><strong>喵</strong>
+<small>2015-10-10 13:38</small><p>HZWER你贴的是60分的代码？？？</p></div><div class="old" id="comment-3103"><strong>Fu 小鳄鱼</strong>
+<small>2015-10-10 00:11</small><p>这个题并不是很麻烦啊 ， 代码有点多的建图题嘛</p></div><div class="old" id="comment-2953"><strong>krydom</strong>
+<small>2015-09-12 08:59</small><p>maya，黄学长不填坑!</p><div class="old" id="comment-2958"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-09-13 19:03</small><p>QAQ 我现在还是不会做丫</p></div></div><div class="old" id="comment-2950"><strong>魔法炮</strong>
+<small>2015-09-09 19:23</small><p>maya，黄学长不填坑!</p></div><div class="old" id="comment-2943"><strong>SuperDashgua</strong>
+<small>2015-09-08 13:33</small><p>maya，黄学长不填坑!</p><div class="old" id="comment-2947"><strong>谁的风格</strong>
+<small>2015-09-08 20:50</small><p>maya，黄学长不填坑!</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1349" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

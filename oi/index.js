@@ -18,7 +18,7 @@ group.value=params.get('group')||''
 let current=1
 function show(request=1) {
   const needle=norm(query.value)
-  const problem=needle.match(/^(?:cf)?(\d+)([a-h]\d?)$/)
+  const problem=needle.match(/^(?:cf)?(?:gym)?(\d+)([a-z]\d?)$/)
   const terms=query.value.trim().split(/\s+/).map(norm)
   const matches=[]
   for (const row of rows) {

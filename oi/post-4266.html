@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」藏妹子之处 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4266.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」藏妹子之处</h1><div class="muted">2014-09-06 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>对于曼哈顿距离。。。可以行列分开考虑。。。</p><p>而对于一条直线上的三点，俩俩之间的曼哈顿距离和为2*(最大值-最小值)</p><p>行之间的曼哈顿距离为2x的方案即在n行内选取距离x的俩点，另一点在这俩点中间任取</p><p>易得方案数为(n-x)*(x-1)</p><p>枚举行列分别对答案的贡献，统计答案</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,mn,mx;
+int t1[10005],t2[10005];
+void cal()
+{
+	int ans=0;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			if(2*(i+j)&gt;=mn&amp;&amp;2*(i+j)&lt;=mx)
+				ans=(ans+(ll)t1[i]*t2[j]*6%mod)%mod;
+	printf(&quot;%d\n&quot;,ans);
+}
+int main()
+{
+	//freopen(&quot;excel.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;excel.out&quot;,&quot;w&quot;,stdout);
+	n=read();m=read();mn=read();mx=read();
+	for(int i=1;i&lt;=n;i++)t1[i]=(n-i)*(i-1);
+	for(int i=1;i&lt;=m;i++)t2[i]=(m-i)*(i-1);
+	cal();
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-656"><strong>掠涛飞燕</strong>
+<small>2014-09-08 22:29</small><p>黄巨大解释一下，t1和t2两个数组什么意思啊？我比较逗。。写残了</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4266" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

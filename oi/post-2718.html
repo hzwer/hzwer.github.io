@@ -1,0 +1,127 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「zoj2112」Dynamic Rankings · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2718.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「zoj2112」Dynamic Rankings</h1><div class="muted">2014-04-20 · 题解 · treap · 树套树 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>线段树套平衡树，在线段树的每一个区间内套一棵平衡树</p><p>然后二分值判断区间内比它小的数的个数</p><p>似乎比可持久更好理解</p><p>主要是代码量比较大</p><p>treap写的不够顺手</p><details class="code"><summary>展开代码 · 112 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#define N 200001
+#define M 1300001
+using namespace std;
+int T,n,m,tmp;
+int a[50001],root[N];
+int sz,s[M],ls[M],rs[M],v[M],w[M],rnd[M];
+void update(int k)
+{s[k]=s[ls[k]]+s[rs[k]]+w[k];}
+void rturn(int &amp;k)
+{int t=ls[k];ls[k]=rs[t];rs[t]=k;s[t]=s[k];update(k);k=t;}
+void lturn(int &amp;k)
+{int t=rs[k];rs[k]=ls[t];ls[t]=k;s[t]=s[k];update(k);k=t;}
+void insert(int &amp;k,int num)
+{
+	if(!k)
+	{k=++sz;s[k]=w[k]=1;ls[k]=rs[k]=0;rnd[k]=rand();v[k]=num;return;}
+	s[k]++;
+	if(v[k]==num)w[k]++;
+	else if(num&lt;v[k])
+	   {insert(ls[k],num);if(rnd[ls[k]]&lt;rnd[k])rturn(k);}
+	else 
+	   {insert(rs[k],num);if(rnd[rs[k]]&lt;rnd[k])lturn(k);}
+}
+void del(int &amp;k,int num)
+{
+	if(v[k]==num)
+	{
+		if(w[k]&gt;1){w[k]--;s[k]--;return;}
+		if(ls[k]*rs[k]==0)k=ls[k]+rs[k];
+		else if(rnd[ls[k]]&lt;rnd[rs[k]])
+			{rturn(k);del(k,num);}
+		else {lturn(k);del(k,num);}
+	}
+	else if(num&lt;v[k]){del(ls[k],num);s[k]--;}
+	else {del(rs[k],num);s[k]--;}
+}
+void change(int k,int l,int r,int x,int num,int y)
+{
+	del(root[k],y);
+	insert(root[k],num);
+	if(l==r)return;
+	int mid=(l+r)&gt;&gt;1;
+	if(x&lt;=mid)change(k&lt;&lt;1,l,mid,x,num,y);
+	else change(k&lt;&lt;1|1,mid+1,r,x,num,y);
+}
+void build(int k,int l,int r,int x,int num)
+{
+	insert(root[k],num);
+	if(l==r)return;
+	int mid=(l+r)&gt;&gt;1;
+	if(x&lt;=mid)build(k&lt;&lt;1,l,mid,x,num);
+	else build(k&lt;&lt;1|1,mid+1,r,x,num);
+}
+void find(int k,int num)
+{
+	if(!k)return;
+	if(v[k]&lt;=num){tmp+=s[ls[k]]+w[k];find(rs[k],num);}
+	else find(ls[k],num);
+}
+void que(int k,int l,int r,int x,int y,int num)
+{
+	if(l==x&amp;&amp;r==y){find(root[k],num);return;}
+	int mid=(l+r)&gt;&gt;1;
+	if(mid&gt;=y)que(k&lt;&lt;1,l,mid,x,y,num);
+	else if(mid&lt;x)que(k&lt;&lt;1|1,mid+1,r,x,y,num);
+	else 
+	{
+	   que(k&lt;&lt;1,l,mid,x,mid,num);
+	   que(k&lt;&lt;1|1,mid+1,r,mid+1,y,num);
+    }
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;T);
+	while(T--)
+	{
+		memset(root,0,sizeof(root));
+		sz=0;
+ 	    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+ 	    for(int i=1;i&lt;=n;i++){scanf(&quot;%d&quot;,&amp;a[i]);}
+ 	    for(int i=1;i&lt;=n;i++)build(1,1,n,i,a[i]);
+ 	    for(int i=1;i&lt;=m;i++)
+ 	    {
+ 	    	char s[3];int x,y,z;
+			scanf(&quot;%s&quot;,s);
+			if(s[0]==&#x27;C&#x27;)
+			{
+				scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+			    change(1,1,n,x,y,a[x]);
+			    a[x]=y;
+		    }
+		    else 
+		    {
+		    	scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;z);
+		    	int l=0,r=1000000000;
+		    	while(l&lt;=r)
+		    	{
+		    		int mid=(l+r)&gt;&gt;1;
+		    		tmp=0;que(1,1,n,x,y,mid);
+		    		if(tmp&gt;=z)r=mid-1;
+		    		else l=mid+1;
+		    	}
+		    	printf(&quot;%d\n&quot;,l);
+		    }
+		} 
+    }
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-1412"><strong>kd35okc</strong>
+<small>2015-01-18 10:33</small><p>求问root数组在哪里修改过吗？我没看出来。如果没修改，那作用是什么？</p><div class="old" id="comment-1413"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-01-18 13:56</small><p>insert和del的k是&amp;amp;k</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2718" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

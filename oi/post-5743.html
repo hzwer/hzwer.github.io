@@ -1,0 +1,215 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ3237」Tree · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5743.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ3237」Tree</h1><div class="muted">2014-12-21 · 短解 · 树链剖分 · 线段树</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>边权放到点权上，树链剖分裸题</p><p>negate是mx=-mn mn=-mx</p><details class="code"><summary>展开代码 · 202 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int bin[15];
+int T,n,cnt,P;
+int last[10005];
+int bl[10005],pos[10005],to[10005];
+int fa[10005][14],size[10005],deep[10005];
+struct edge{
+	int to,next,v;
+}e[20005];
+struct seg{
+	int l,r,mn,mx,tag;
+}t[40005];
+void solve(int &amp;x,int &amp;y)
+{
+	int t=x;x=-y;y=-t;
+}
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void update(int k)
+{
+	t[k].mn=min(t[k&lt;&lt;1].mn,t[k&lt;&lt;1|1].mn);
+	t[k].mx=max(t[k&lt;&lt;1].mx,t[k&lt;&lt;1|1].mx);
+}
+void pushdown(int k)
+{
+	int l=t[k].l,r=t[k].r;
+	if(l==r||!t[k].tag)return;t[k].tag=0;
+	t[k&lt;&lt;1].tag^=1;t[k&lt;&lt;1|1].tag^=1;
+    solve(t[k&lt;&lt;1].mn,t[k&lt;&lt;1].mx);
+	solve(t[k&lt;&lt;1|1].mn,t[k&lt;&lt;1|1].mx);
+}
+void build(int k,int l,int r)
+{
+	t[k].l=l;t[k].r=r;t[k].tag=0;
+	t[k].mn=inf;t[k].mx=-inf;
+	if(l==r)return;
+	int mid=(l+r)&gt;&gt;1;
+	build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+}
+void change(int k,int x,int val)
+{
+	pushdown(k);
+	int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+	if(l==r)
+	{
+		t[k].mn=t[k].mx=val;return;
+	}
+	if(x&lt;=mid)change(k&lt;&lt;1,x,val);
+	else change(k&lt;&lt;1|1,x,val);
+	update(k);
+}
+void rever(int k,int x,int y)
+{
+	pushdown(k);
+	int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+	if(l==x&amp;&amp;r==y)
+	{
+	    solve(t[k].mn,t[k].mx);
+		t[k].tag=1;return;
+	}
+	if(y&lt;=mid)rever(k&lt;&lt;1,x,y);
+	else if(x&gt;mid)rever(k&lt;&lt;1|1,x,y);
+	else rever(k&lt;&lt;1,x,mid), rever(k&lt;&lt;1|1,mid+1,y);
+	update(k);
+}
+int query(int k,int x,int y)
+{
+	pushdown(k);
+	int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+	if(x==l&amp;&amp;y==r)return t[k].mx;
+	if(y&lt;=mid)return query(k&lt;&lt;1,x,y);
+	else if(x&gt;mid)return query(k&lt;&lt;1|1,x,y);
+	else return max(query(k&lt;&lt;1,x,mid),query(k&lt;&lt;1|1,mid+1,y));
+}
+void dfs1(int x)
+{
+	size[x]=1;
+	for(int i=1;i&lt;=13;i++)
+		if(bin[i]&lt;=deep[x])
+			fa[x][i]=fa[fa[x][i-1]][i-1];
+		else break;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa[x][0])
+		{
+			deep[e[i].to]=deep[x]+1;
+			fa[e[i].to][0]=x;
+			dfs1(e[i].to);
+			size[x]+=size[e[i].to];
+		}
+}
+void dfs2(int x,int chain)
+{
+	bl[x]=chain;pos[x]=++P;
+	int k=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa[x][0])
+		{
+			if(size[e[i].to]&gt;size[k])k=e[i].to;
+		}
+		else 
+		{
+			to[i&gt;&gt;1]=pos[x];change(1,pos[x],e[i].v);
+		}
+	if(!k)return;
+	dfs2(k,chain);
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa[x][0]&amp;&amp;e[i].to!=k)
+			dfs2(e[i].to,e[i].to);
+}
+int lca(int x,int y)
+{
+	if(deep[x]&lt;deep[y])swap(x,y);
+	int t=deep[x]-deep[y];
+	for(int i=0;i&lt;=13;i++)
+		if(t&amp;bin[i])x=fa[x][i];
+	for(int i=13;i&gt;=0;i--)
+		if(fa[x][i]!=fa[y][i])
+			x=fa[x][i],y=fa[y][i];
+	if(x==y)return x;
+	return fa[x][0];
+}
+int solvequery(int x,int f)
+{
+	int mx=-inf;
+	while(bl[x]!=bl[f])
+	{
+		mx=max(mx,query(1,pos[bl[x]],pos[x]));
+		x=fa[bl[x]][0];
+	}
+	if(pos[f]+1&lt;=pos[x])
+		mx=max(mx,query(1,pos[f]+1,pos[x]));
+	return mx;
+}
+void solverever(int x,int f)
+{
+	while(bl[x]!=bl[f])
+	{
+		rever(1,pos[bl[x]],pos[x]);
+		x=fa[bl[x]][0];
+	}
+	if(pos[f]+1&lt;=pos[x])
+		rever(1,pos[f]+1,pos[x]);
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;15;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	T=read();
+	while(T--)
+	{
+		P=0;cnt=1;
+		memset(last,0,sizeof(last));
+		memset(deep,0,sizeof(deep));
+		memset(fa,0,sizeof(fa));
+		n=read();
+		for(int i=1;i&lt;n;i++)
+		{
+			int u=read(),v=read(),w=read();
+			insert(u,v,w);
+		}
+		build(1,1,n);
+		dfs1(1);
+		dfs2(1,1);
+		char ch[10];
+		while(scanf(&quot;%s&quot;,ch+1))
+		{
+			if(ch[1]==&#x27;D&#x27;)break;
+			int x=read(),y=read();
+			if(ch[1]==&#x27;Q&#x27;)
+			{
+				int f=lca(x,y);
+				printf(&quot;%d\n&quot;,max(solvequery(x,f),solvequery(y,f)));
+			}
+			if(ch[1]==&#x27;C&#x27;)
+				change(1,to[x],y);
+			if(ch[1]==&#x27;N&#x27;)
+			{
+				int f=lca(x,y);
+				solverever(x,f);solverever(y,f);
+			}
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5743" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

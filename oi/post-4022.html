@@ -1,0 +1,171 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2631」tree · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4022.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2631」tree</h1><div class="muted">2014-08-08 · 短解 · link cut tree</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>其实这题不需要开long long。。。只要unsigned int，不然可能会T</p><details class="code"><summary>展开代码 · 148 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;complex&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 51061
+#define ll unsigned int
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,top,cnt;
+int c[100005][2],fa[100005];
+int size[100005],q[100005];
+bool rev[100005];
+ll sum[100005],val[100005],at[100005],mt[100005];
+void cal(int x,int m,int a)
+{
+	if(!x)return;
+	val[x]=(val[x]*m+a)%mod;
+	sum[x]=(sum[x]*m+a*size[x])%mod;
+	at[x]=(at[x]*m+a)%mod;
+	mt[x]=(mt[x]*m)%mod;
+}
+bool isroot(int x)
+{
+	return c[fa[x]][0]!=x&amp;&amp;c[fa[x]][1]!=x;
+}
+void update(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	sum[x]=(sum[l]+sum[r]+val[x])%mod;
+	size[x]=(size[l]+size[r]+1)%mod;
+}
+void pushdown(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	if(rev[x])
+	{
+		rev[x]^=1;rev[l]^=1;rev[r]^=1;
+		swap(c[x][0],c[x][1]);
+	}
+	int m=mt[x],a=at[x];
+	mt[x]=1;at[x]=0;
+	if(m!=1||a!=0)
+	{
+		cal(l,m,a);cal(r,m,a);
+	}
+}
+void rotate(int x)
+{
+	int y=fa[x],z=fa[y],l,r;
+	l=(c[y][1]==x);r=l^1;
+	if(!isroot(y))c[z][c[z][1]==y]=x;
+	fa[x]=z;fa[y]=x;fa[c[x][r]]=y;
+	c[y][l]=c[x][r];c[x][r]=y;
+	update(y);update(x);
+}
+void splay(int x)
+{
+	q[++top]=x;
+	for(int i=x;!isroot(i);i=fa[i])
+		q[++top]=fa[i];
+	while(top)pushdown(q[top--]);
+	while(!isroot(x))
+	{
+		int y=fa[x],z=fa[y];
+		if(!isroot(y))
+		{
+			if(c[y][0]==x^c[z][0]==y)rotate(x);
+			else rotate(y);
+		}
+		rotate(x);
+	}
+}
+void access(int x)
+{
+	for(int t=0;x;t=x,x=fa[x])
+	{
+		splay(x);c[x][1]=t;update(x);
+	}
+}
+void makeroot(int x)
+{
+	access(x);splay(x);rev[x]^=1;
+}
+void split(int x,int y)
+{
+	makeroot(y);access(x);splay(x);
+}
+void link(int x,int y)
+{
+	makeroot(x);fa[x]=y;
+}
+void cut(int x,int y)
+{
+	makeroot(x);access(y);splay(y);c[y][0]=fa[x]=0;
+}
+int main()
+{
+	n=read();m=read();
+	int u,v,c;
+	for(int i=1;i&lt;=n;i++)
+		val[i]=sum[i]=mt[i]=size[i]=1;
+	for(int i=1;i&lt;n;i++)
+	{
+		u=read(),v=read();
+		link(u,v);
+	}
+	char ch[5];
+	while(m--)
+	{
+		scanf(&quot;%s&quot;,ch);
+		u=read();v=read();
+		if(ch[0]==&#x27;+&#x27;)
+		{
+			c=read();
+			split(u,v);cal(u,1,c);
+		}
+		if(ch[0]==&#x27;-&#x27;)
+		{
+			cut(u,v);
+			u=read();v=read();link(u,v);
+		}
+		if(ch[0]==&#x27;*&#x27;)
+		{
+			c=read();
+			split(u,v);cal(u,c,0);
+		}
+		if(ch[0]==&#x27;/&#x27;)
+		{
+			split(u,v);
+			printf(&quot;%d\n&quot;,sum[u]);
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 8</summary><div class="old" id="comment-7178"><strong>李天逸</strong>
+<small>2017-03-18 08:58</small><p>黄学长，请问cut的时候为什么不需要update?</p></div><div class="old" id="comment-3681"><strong>小蒟蒻</strong>
+<small>2016-02-17 21:17</small><p>黄学长，请问isroot()能不能这样判断：
+bool isroot(int x) { return fa[ x ] &amp;gt; 0; }</p><div class="old" id="comment-3682"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-02-18 00:09</small><p>不可以，lct维护的一堆splay中，只有1棵splay的根是0，其余的根指向上一条重边。
+还有你说的有根树不会有什么问题吧。</p><div class="old" id="comment-3687"><strong>小蒟蒻</strong>
+<small>2016-02-18 12:38</small><p>可是您打了一个rev标记，那就是说每次makeroot()之后节点相对深度都会改变，根节点不会随之变化吗？</p></div></div></div><div class="old" id="comment-3679"><strong>小蒟蒻</strong>
+<small>2016-02-17 20:58</small><p>黄学长，请问您写的LCT如何处理有根树的问题？</p></div><div class="old" id="comment-2052"><strong>涵丶</strong>
+<small>2015-04-19 10:12</small><p>为什么这个地方不用dfs而是一个一个link就行？</p><div class="old" id="comment-2139"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-04-30 11:09</small><p>随意QAQ</p></div></div><div class="old" id="comment-2018"><strong>吴钰晗</strong>
+<small>2015-04-15 19:45</small><p>“其实这题不需要开long long。。。只要unsigned int，不然可能会T”是可怕</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4022" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

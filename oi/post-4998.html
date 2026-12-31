@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」点名 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4998.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」点名</h1><div class="muted">2014-11-02 · 题解 · STL</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>此题坑点在于，会爆int。。</p><p>然后裸的平衡树就能水过啦，插入，查K小</p><p>题解写了个离散+树状数组是要二分么不解。。</p><p>离线+并查集/链表。。。好吧这个无语了</p><p>我写了个pq的2333，这个很短</p><p>维护前K大的大根堆 A</p><p>维护其余的小根堆 B</p><p>插入：A.insert() B.insert(A.pop())</p><p>询问：ans = A.top(); A.insert(B.pop())</p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+typedef int real;
+#define int long long 
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+priority_queue&lt;int,vector&lt;int&gt;,greater&lt;int&gt; &gt;q1;
+priority_queue&lt;int,vector&lt;int&gt; &gt;q2;
+int n,m;
+int a[30005],b[30005];
+real main()
+{
+	//freopen(&quot;rollcall.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;rollcall.out&quot;,&quot;w&quot;,stdout);
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=m;i++)b[i]=read();
+	for(int t=1;t&lt;=m;t++)
+	{
+		for(int j=b[t-1]+1;j&lt;=b[t];j++)
+		{
+			q2.push(a[j]);
+			q1.push(q2.top());q2.pop();
+		}
+		q2.push(q1.top());q1.pop();
+		printf(&quot;%I64d\n&quot;,q2.top());
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4998" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

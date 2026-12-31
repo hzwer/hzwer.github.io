@@ -1,0 +1,134 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」土豪聪要请客 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4798.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」土豪聪要请客</h1><div class="muted">2014-10-23 · 题解 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>首先预处理每个格子向左拓展的最大长度f[i][j]</p><p>然后枚举上下边界l,r。。。然后枚举列x，则min{f[i][x]}(l&lt;=i&lt;=r)与r-l+1构成的长方形可以更新答案</p><p>复杂度n^4</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,ans;
+char a[405][405];
+int f[405][405];
+void pre()
+{
+    for(int i=1;i&lt;=n;i++)
+	for(int j=1;j&lt;=m;j++)
+	    if(a[i][j]==&#x27;.&#x27;)f[i][j]=f[i][j-1]+1;
+	    else f[i][j]=0;
+}
+void cal(int l,int r,int x)
+{
+    int mn=inf;
+    for(int i=l;i&lt;=r;i++)
+    {
+	if(f[i][x]==0)return;
+	mn=min(mn,f[i][x]);
+    }
+    ans=max(ans,(r-l+1+mn)*2);
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+	scanf(&quot;%s&quot;,a[i]+1);
+    pre();
+    for(int l=1;l&lt;=n;l++)
+	for(int r=l;r&lt;=n;r++)
+	    for(int i=1;i&lt;=m;i++)
+		cal(l,r,i);
+    printf(&quot;%d&quot;,ans-1);
+    return 0;
+}</code></pre></details><p>或者用相同的预处理方法，枚举每个格子i,j</p><p>以f[i][j]为宽向上下拓展 ，拓展到极大时（r-l+1）与f[i][j]可以更新答案</p><p>然后f[i][j]--，继续拓展，以此类推，复杂度n^3</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,ans;
+char a[405][405];
+int f[405][405];
+void pre()
+{
+    for(int i=1;i&lt;=n;i++)
+	for(int j=1;j&lt;=m;j++)
+	    if(a[i][j]==&#x27;.&#x27;)f[i][j]=f[i][j-1]+1;
+	    else f[i][j]=0;
+}
+void cal(int x,int y)
+{
+    int mx=f[x][y],len=1;
+    int L=x,R=n;
+    while(mx)
+    {
+	while(L&gt;1&amp;&amp;f[L-1][y]&gt;=mx)L--,len++;
+	while(R&lt;n&amp;&amp;f[R+1][y]&gt;=mx)R++,len++;
+	ans=max(ans,2*(len+mx));
+	mx--;
+	if(!mx)return;
+    }
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+	scanf(&quot;%s&quot;,a[i]+1);
+    pre();
+    for(int i=1;i&lt;=n;i++)
+	for(int j=1;j&lt;=m;j++)
+	    cal(i,j);
+    printf(&quot;%d&quot;,ans-1);
+    return 0;
+}</code></pre></details><p>或者按最大01子矩阵那样用前缀和来搞好像也是n^3</p><p>似乎有n^2做法？</p><p>顺便贴个数据生成器</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;ctime&gt;
+using namespace std;
+int n,m;
+char s[3]={&#x27;.&#x27;,&#x27;.&#x27;,&#x27;X&#x27;};
+int main()
+{
+	srand(time(0));
+	n=400,m=400;
+	cout&lt;&lt;n&lt;&lt;&#x27; &#x27;&lt;&lt;m&lt;&lt;endl;
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=1;j&lt;=m;j++)
+			cout&lt;&lt;s[rand()%3];
+		cout&lt;&lt;endl;
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4798" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

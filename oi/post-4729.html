@@ -1,0 +1,261 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」警察叔叔就是这个人！ · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4729.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」警察叔叔就是这个人！</h1><div class="muted">2014-10-18 · 题解 · 树形动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>题目大意</p><p>给定一个无向有权图,首先一个最小生成树 MST,从 MST 中选取一个度数大于 1 的点 作为根 K,使每颗子树及该子树到根的边权之和方差最小。输出 K 和最小方差的值。</p><p>考察算法最小生成树 树的遍历</p><p>算法1</p><p>首先毫无疑问的需要用到求最小生成树的算法,我们考虑使用 Kruskal 算法或是Prim 算法。求出最小生成树以后,依次枚举每一个点作为根进行遍历,取出其中的最小方差即可。</p><p>时间复杂度:O(MlogM+N^2)</p><p>期望得分:60</p><p>算法2</p><p>由于后 40%的数据 N 比较大,所以只能通过 Kruskal 算法求出最小生成树,接下来任选一个点作为根,进行一次遍历。记录 w[i]表示以 i 点作为根的子树的边权之和。 然后依次枚举每一个点 i,该点的子树权值可以直接求出,而以它父亲作为根的子树需要特殊处理。这颗特殊子树的权值为最小生成树总权值减去该点权值 w[i]。然后计算出方差,最后选取所有点当中最小方差的那个点即可。</p><p>时间复杂度:O(MlogM+N)</p><p>期望得分:100</p><p>本题来自东方系列模拟赛stage3</p><p>真的不是我懒得写代码。。</p><p>我的代码被我手贱删了，那我做个搬运工好了。。。</p><p>暴力：</p><details class="code"><summary>展开代码 · 124 行</summary><button class="copy" type="button">复制代码</button><pre><code>/*
+PROG: mokou
+AUTH: Nettle
+STAT: 60
+*/
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+#define MAXN 50009
+#define MAXE 200009
+#define pb(x) push_back(x)
+#define mk(x, y) make_pair(x, y)
+
+struct EDGE
+{
+	int u, v;
+	double length;
+}	edge[ MAXE ];
+int N, edgecnt;
+
+struct Tree
+{
+	vector&lt; pair&lt;int, double&gt; &gt; fir[ MAXN ];
+	double Sum, w[ MAXN ];
+	bool vis[ MAXN ];
+
+	void Addedge(int u, int v, double length)
+	{
+		Sum += length;
+		fir[u].pb( mk(v, length) );
+		fir[v].pb( mk(u, length) );
+		return ;
+	}
+
+	void DFS(int now)
+	{
+		vis[ now ] = true;
+		w[ now ] = 0;
+		for (int i = 0; i != fir[now].size(); i++)
+			if (!vis[ fir[now][i].first ])
+			{
+				DFS( fir[now][i].first );
+				w[now] += fir[now][i].second + w[ fir[now][i].first ];
+			}
+		return ;
+	}
+
+	void GetAns()
+	{
+		int best(-1);
+		double best_ans(0), tp(0), Avg(0);
+		for (int i = 1; i &lt;= N; i++)
+            if (fir[i].size() &gt; 1)
+            {
+                memset(vis, 0, sizeof(vis));
+                DFS(i);
+                tp = 0;
+                Avg = Sum / fir[i].size();
+                for (int j = 0; j != fir[i].size(); j++)
+                    tp += (Avg - fir[i][j].second - w[ fir[i][j].first ]) * (Avg - fir[i][j].second - w[ fir[i][j].first ]);
+                if (best == -1 || tp &lt; best_ans)
+                    best_ans = tp, best = i;
+            }
+		printf(&quot;%d\n&quot;, best);
+		return ;
+	}
+}	MST;
+
+struct Kruskal
+{
+	int path[ MAXN ];
+
+	int Find(int x)
+	{
+		if (x != path[x]) path[x] = Find( path[x] );
+		return path[x];
+	}
+
+	void Input()
+	{
+		scanf(&quot;%d %d&quot;, &amp;N, &amp;edgecnt);
+		for (int i = 1; i &lt;= edgecnt; i++)
+			scanf(&quot;%d %d %lf&quot;, &amp;edge[i].u, &amp;edge[i].v, &amp;edge[i].length);
+		return ;
+	}
+
+	void Work()
+	{
+		int cnt(1), x, y;
+		for (int i = 1; i &lt;= N; i++)
+			path[i] = i;
+		for (int i = 1; i &lt;= edgecnt &amp;&amp; cnt &lt; N; i++)
+		{
+			x = Find( edge[i].u );
+			y = Find( edge[i].v );
+			if (path[x] == path[y]) continue;
+			path[x] = path[y];
+			MST.Addedge(edge[i].u, edge[i].v, edge[i].length);
+			++cnt;
+		}
+		return ;
+	}
+}	Kruskal;
+
+bool Comp(EDGE x, EDGE y)
+{
+    return x.length &lt; y.length;
+}
+
+int main()
+{
+
+	Kruskal.Input();
+	sort(edge + 1, edge + edgecnt + 1, Comp);
+    	Kruskal.Work();
+	MST.GetAns();
+
+	return 0;
+}</code></pre></details><p>正解</p><details class="code"><summary>展开代码 · 125 行</summary><button class="copy" type="button">复制代码</button><pre><code>/*
+PROG: mokou
+AUTH: Nettle
+STAT: AC
+*/
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;algorithm&gt;
+using namespace std;
+
+#define MAXN 50009
+#define MAXE 200009
+#define pb(x) push_back(x)
+#define mk(x, y) make_pair(x, y)
+
+struct EDGE
+{
+	int u, v;
+	double length;
+}	edge[ MAXE ];
+int N, edgecnt;
+
+struct Tree
+{
+	vector&lt; pair&lt;int, double&gt; &gt; fir[ MAXN ];
+	double Sum, w[ MAXN ];
+	int path[ MAXN ];
+	bool vis[ MAXN ];
+
+	void Addedge(int u, int v, double length)
+	{
+		Sum += length;
+		fir[u].pb( mk(v, length) );
+		fir[v].pb( mk(u, length) );
+		return ;
+	}
+
+	void DFS(int now)
+	{
+		vis[ now ] = true;
+		for (int i = 0; i != fir[now].size(); i++)
+			if (!vis[ fir[now][i].first ])
+			{
+				path[ fir[now][i].first ] = now;
+				DFS( fir[now][i].first );
+				w[now] += fir[now][i].second + w[ fir[now][i].first ];
+			}
+		return ;
+	}
+
+	void GetAns()
+	{
+		int best(-1);
+		double best_ans(0), tp(0), Avg(0);
+		DFS(1);
+		for (int i = 1; i &lt;= N; i++)
+            if (fir[i].size() &gt; 1)
+            {
+                tp = 0;
+                Avg = Sum / fir[i].size();
+                for (int j = 0; j != fir[i].size(); j++)
+                    if (fir[i][j].first != path[i])
+                        tp += (Avg - fir[i][j].second - w[ fir[i][j].first ]) * (Avg - fir[i][j].second - w[ fir[i][j].first ]);
+                    else tp += (Avg - (Sum - w[i])) * (Avg - (Sum - w[i]));
+                if (best == -1 || tp &lt; best_ans)
+                    best_ans = tp, best = i;
+            }
+		printf(&quot;%d\n&quot;, best);
+		return ;
+	}
+}	MST;
+
+struct Kruskal
+{
+	int path[ MAXN ];
+
+	int Find(int x)
+	{
+		if (x != path[x]) path[x] = Find( path[x] );
+		return path[x];
+	}
+
+	void Input()
+	{
+		scanf(&quot;%d %d&quot;, &amp;N, &amp;edgecnt);
+		for (int i = 1; i &lt;= edgecnt; i++)
+			scanf(&quot;%d %d %lf&quot;, &amp;edge[i].u, &amp;edge[i].v, &amp;edge[i].length);
+		return ;
+	}
+
+	void Work()
+	{
+		int cnt(1), x, y;
+		for (int i = 1; i &lt;= N; i++)
+			path[i] = i;
+		for (int i = 1; i &lt;= edgecnt &amp;&amp; cnt &lt; N; i++)
+		{
+			x = Find( edge[i].u );
+			y = Find( edge[i].v );
+			if (path[x] == path[y]) continue;
+			path[x] = path[y];
+			MST.Addedge(edge[i].u, edge[i].v, edge[i].length);
+			++cnt;
+		}
+		return ;
+	}
+}	Kruskal;
+
+bool Comp(EDGE x, EDGE y)
+{
+    return x.length &lt; y.length;
+}
+
+int main()
+{
+
+	Kruskal.Input();
+	sort(edge + 1, edge + edgecnt + 1, Comp);
+    Kruskal.Work();
+	MST.GetAns();
+
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4729" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,197 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2243」[SDOI2011] 染色 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2561.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2243」[SDOI2011] 染色</h1><div class="muted">2014-04-08 · 短解 · 树链剖分 · 线段树</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>直接树链剖分+线段树</p><p>线段树注意合并的问题</p><details class="code"><summary>展开代码 · 183 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define N 100001
+using namespace std;
+int n,m,cnt,sz,head[N],deep[N],son[N],belong[N],pl[N],v[N],ft[N][18];
+bool vis[N];
+struct seg{int l,r,lc,rc,s,tag;}t[4*N];
+struct edge{int to,next;}e[2*N];
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=head[v];head[v]=cnt;
+}
+void dfs1(int x)
+{
+    vis[x]=son[x]=1;
+    for(int i=1;i&lt;=17;i++)
+    {
+        if(deep[x]&lt;(1&lt;&lt;i))break;
+        ft[x][i]=ft[ft[x][i-1]][i-1];
+    }
+    for(int i=head[x];i;i=e[i].next)
+    {
+        if(vis[e[i].to])continue;
+        deep[e[i].to]=deep[x]+1;
+        ft[e[i].to][0]=x;
+        dfs1(e[i].to);
+        son[x]+=son[e[i].to];
+    }
+}
+void dfs2(int x,int chain)
+{
+    pl[x]=++sz;belong[x]=chain;
+    int k=0;
+    for(int i=head[x];i;i=e[i].next)
+        if(deep[e[i].to]&gt;deep[x]&amp;&amp;son[k]&lt;son[e[i].to])
+           k=e[i].to;
+    if(!k)return;
+    dfs2(k,chain);
+    for(int i=head[x];i;i=e[i].next)
+        if(deep[e[i].to]&gt;deep[x]&amp;&amp;k!=e[i].to)
+           dfs2(e[i].to,e[i].to);
+}
+int lca(int x,int y)
+{
+    if(deep[x]&lt;deep[y])swap(x,y);
+    int t=deep[x]-deep[y];
+    for(int i=0;i&lt;=17;i++)
+       if(t&amp;(1&lt;&lt;i))x=ft[x][i];
+    for(int i=17;i&gt;=0;i--)
+       if(ft[x][i]!=ft[y][i])
+       {x=ft[x][i];y=ft[y][i];}
+    if(x==y)return x;
+    return ft[x][0];
+}
+void build(int k,int l,int r)
+{
+    t[k].l=l;t[k].r=r;t[k].s=1;t[k].tag=-1;
+    if(l==r)return;
+    int mid=(l+r)&gt;&gt;1;
+    build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+}
+void pushup(int k)
+{
+    t[k].lc=t[k&lt;&lt;1].lc;t[k].rc=t[k&lt;&lt;1|1].rc;
+    if(t[k&lt;&lt;1].rc^t[k&lt;&lt;1|1].lc)t[k].s=t[k&lt;&lt;1].s+t[k&lt;&lt;1|1].s;
+    else t[k].s=t[k&lt;&lt;1].s+t[k&lt;&lt;1|1].s-1;
+}
+void pushdown(int k)
+{
+    int tmp=t[k].tag;t[k].tag=-1;
+    if(tmp==-1||t[k].l==t[k].r)return;
+    t[k&lt;&lt;1].s=t[k&lt;&lt;1|1].s=1;
+    t[k&lt;&lt;1].tag=t[k&lt;&lt;1|1].tag=tmp;
+    t[k&lt;&lt;1].lc=t[k&lt;&lt;1].rc=tmp;
+    t[k&lt;&lt;1|1].lc=t[k&lt;&lt;1|1].rc=tmp;
+}
+void change(int k,int x,int y,int c)
+{
+    pushdown(k);
+    int l=t[k].l,r=t[k].r;
+    if(l==x&amp;&amp;r==y)
+    {t[k].lc=t[k].rc=c;t[k].s=1;t[k].tag=c;return;}
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)change(k&lt;&lt;1,x,y,c);
+    else if(mid&lt;x)change(k&lt;&lt;1|1,x,y,c);
+    else
+    {
+        change(k&lt;&lt;1,x,mid,c);
+        change(k&lt;&lt;1|1,mid+1,y,c);
+    }
+    pushup(k);
+}
+int ask(int k,int x,int y)
+{
+    pushdown(k);
+    int l=t[k].l,r=t[k].r;
+    if(l==x&amp;&amp;r==y)return t[k].s;
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)return ask(k&lt;&lt;1,x,y);
+    else if(mid&lt;x)return ask(k&lt;&lt;1|1,x,y);
+    else
+    {
+        int tmp=1;
+        if(t[k&lt;&lt;1].rc^t[k&lt;&lt;1|1].lc)tmp=0;
+        return ask(k&lt;&lt;1,x,mid)+ask(k&lt;&lt;1|1,mid+1,y)-tmp;
+    }
+}
+int getc(int k,int x)
+{
+    pushdown(k);
+    int l=t[k].l,r=t[k].r;
+    if(l==r)return t[k].lc;
+    int mid=(l+r)&gt;&gt;1;
+    if(x&lt;=mid)return getc(k&lt;&lt;1,x);
+    else return getc(k&lt;&lt;1|1,x);
+}
+int solvesum(int x,int f)
+{
+    int sum=0;
+    while(belong[x]!=belong[f])
+    {
+        sum+=ask(1,pl[belong[x]],pl[x]);
+        if(getc(1,pl[belong[x]])==getc(1,pl[ft[belong[x]][0]]))sum--;
+        x=ft[belong[x]][0]; 
+    }
+    sum+=ask(1,pl[f],pl[x]);
+    return sum;
+}
+void solvechange(int x,int f,int c)
+{
+    while(belong[x]!=belong[f])
+    {
+        change(1,pl[belong[x]],pl[x],c);
+        x=ft[belong[x]][0]; 
+    }
+    change(1,pl[f],pl[x],c);
+}
+void solve()
+{
+    int a,b,c;
+    dfs1(1);
+    dfs2(1,1);
+    build(1,1,n);
+    for(int i=1;i&lt;=n;i++)
+        change(1,pl[i],pl[i],v[i]);
+    for(int i=1;i&lt;=m;i++)
+    {
+        char ch[10];
+        scanf(&quot;%s&quot;,ch);
+        if(ch[0]==&#x27;Q&#x27;)
+        {
+            scanf(&quot;%d%d&quot;,&amp;a,&amp;b);
+            int t=lca(a,b);
+            printf(&quot;%d\n&quot;,solvesum(a,t)+solvesum(b,t)-1);
+        }
+        else
+        {
+            scanf(&quot;%d%d%d&quot;,&amp;a,&amp;b,&amp;c);
+            int t=lca(a,b);
+            solvechange(a,t,c);solvechange(b,t,c);
+        }
+    }
+}
+void ini()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;v[i]);
+    for(int i=1;i&lt;n;i++)
+    {
+        int x,y;
+        scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+        insert(x,y);
+    }
+}
+int main()
+{
+    ini();
+    solve();
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-1275"><strong>Hzwer&#x27;s Fans</strong>
+<small>2014-12-31 17:13</small><p>赞！在BZOJ挂了的时候就到你这里来看题！</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2561" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

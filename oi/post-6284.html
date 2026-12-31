@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「fjWC2015」k个串 kstring · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6284.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「fjWC2015」k个串 kstring</h1><div class="muted">2015-02-03 · 题解 · STL · 可持久化线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>我竟然写了个40分T T</p><p>前20的暴力随便map+sort水过</p><p>对于全是正数的情况，若固定右端点，则左端点等于1时一定最大</p><p>将1- i (1&lt;=i&lt;=n) 的值放入堆</p><p>每次从堆中取出最大值，若其区间为 l ~ r  ，加入 l+1 ~ r，重复此操作K次</p><p>查询一个区间不重复值的权值和，只要记录每个数下次出现的位置nxt[x]，然后将nxt[x]和v[x]放进主席树里就可以解决了</p><p>复杂度n(logn)^2</p><p>40分</p><details class="code"><summary>展开代码 · 107 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define rad 100000000
+#define inf 1000000000
+#define ll long long 
+#define eps 1e-10
+#define pi acos(-1)
+#define mod 10000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,K,cnt;
+int a[100005],root[100005],nxt[100005];
+int ls[10000005],rs[10000005],sum[10000005];
+struct data{
+    int val,l,r;      
+};
+bool operator&lt;(data a,data b)
+{
+	return a.val&lt;b.val;
+}
+priority_queue&lt;data,vector&lt;data&gt; &gt;q;
+map&lt;int,int&gt; mp;
+void insert(int x,int &amp;y,int l,int r,int pos,int val)
+{
+	y=++cnt;
+	if(l==r){sum[y]=sum[x]+val;return;}
+	ls[y]=ls[x];rs[y]=rs[x];
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)
+		insert(ls[x],ls[y],l,mid,pos,val);
+	else insert(rs[x],rs[y],mid+1,r,pos,val);
+	sum[y]=sum[ls[y]]+sum[rs[y]];
+} 
+int query(int p1,int p2,int l,int r,int val)
+{
+	if(l==r)return 0;
+	int mid=(l+r)&gt;&gt;1;
+	if(val&lt;=mid)return sum[rs[p2]]-sum[rs[p1]]+query(ls[p1],ls[p2],l,mid,val);
+	else return query(rs[p1],rs[p2],mid+1,r,val);
+}
+int query(int x,int y)
+{
+    return query(root[x-1],root[y],1,n+1,y);
+}
+vector&lt;int&gt; ve;
+void add(int l)
+{
+	mp.clear();
+	int tot=0;
+	for(int i=l;i&lt;=n;i++)
+	{
+		if(!mp[a[i]])mp[a[i]]=1,tot+=a[i];
+		ve.push_back(tot);
+	}
+}
+void solve1()
+{
+    for(int l=1;l&lt;=n;l++)
+        add(l);
+    sort(ve.begin(),ve.end(),greater&lt;int&gt;());
+    printf(&quot;%d&quot;,ve[K-1]);
+}
+int main()
+{
+    n=read();K=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    if(n&lt;=2000)
+    {
+        solve1();
+        return 0;
+    }
+    for(int i=n;i;i--)
+    {
+        nxt[i]=mp[a[i]];
+        if(!nxt[i])nxt[i]=n+1;
+        mp[a[i]]=i;
+        
+    }
+    for(int i=1;i&lt;=n;i++)
+        insert(root[i-1],root[i],1,n+1,nxt[i],a[i]);
+    for(int i=1;i&lt;=n;i++)
+        q.push((data){query(1,i),1,i});
+    int ans;
+    for(int i=1;i&lt;=K;i++)
+    {
+        data t=q.top();q.pop();
+        ans=t.val;
+        if(t.l&lt;t.r)q.push((data){query(t.l+1,t.r),t.l+1,t.r});
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-2064"><strong>qwer</strong>
+<small>2015-04-20 10:50</small><p>求这题标算&amp;gt;_&amp;lt;</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6284" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

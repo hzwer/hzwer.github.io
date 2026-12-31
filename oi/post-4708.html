@@ -1,0 +1,59 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「codecomb2096」lyz · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4708.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「codecomb2096」lyz</h1><div class="muted">2014-10-16 · 题解 · 线段树</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>如果某一段的需求和为sum，长度为len</p><p>而（len+d）* k &gt;= sum 即为合法</p><p>把这式子倒腾一下</p><p>d * k &gt;= sum - len * k</p><p>那么把线段树初值赋为 -k</p><p>就变为 d * k &gt;= sum</p><p>问题转换为找一个最大子串和看它是否小等于d*k，线段树维护</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,K,d;
+ll lmx[800005],rmx[800005],mx[800005],sum[800005];
+void modify(int k,int l,int r,int pos,int val)
+{
+	if(l==r)
+	{
+		lmx[k]+=val;rmx[k]+=val;mx[k]+=val;sum[k]+=val;
+		return;
+	}
+	int mid=(l+r)&gt;&gt;1;
+	if(pos&lt;=mid)modify(k&lt;&lt;1,l,mid,pos,val);
+	else modify(k&lt;&lt;1|1,mid+1,r,pos,val);
+	mx[k]=max(max(mx[k&lt;&lt;1],mx[k&lt;&lt;1|1]),rmx[k&lt;&lt;1]+lmx[k&lt;&lt;1|1]);
+	sum[k]=sum[k&lt;&lt;1]+sum[k&lt;&lt;1|1];
+	lmx[k]=max(lmx[k&lt;&lt;1],sum[k&lt;&lt;1]+lmx[k&lt;&lt;1|1]);
+	rmx[k]=max(rmx[k&lt;&lt;1|1],sum[k&lt;&lt;1|1]+rmx[k&lt;&lt;1]);
+}
+int main()
+{
+	n=read();m=read();K=read();d=read();
+	for(int i=1;i&lt;=n;i++)modify(1,1,n,i,-K);
+	for(int i=1;i&lt;=m;i++)
+	{
+		int r=read(),x=read();
+	    modify(1,1,n,r,x);
+  		if(mx[1]&lt;=(ll)d*K)puts(&quot;TAK&quot;);
+		else puts(&quot;NIE&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4708" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

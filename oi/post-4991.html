@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」擒贼先擒王 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4991.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」擒贼先擒王</h1><div class="muted">2014-11-02 · 题解 · 模拟</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>除了题目比较绕没什么难度嘛</p><p>按照相同的规则处理字符串，使得相同的字符串相等，不同的字符串不等，然后判断。</p><p>处理方法：</p><p>1、如果字符串不含括号，也就是只有一个数，去前导零后返回。</p><p>2、去掉最外围括号。</p><p>3、将所有逗号隔开的字符串递归处理。</p><p>4、将处理的结果字符串按字典序排序，加上逗号。</p><p>5、加上最外围括号，返回</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define ll long long
+#define inf 100000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,mx,ans;
+string  str[105];
+int cnt[105];
+map&lt;string,int&gt; mp;
+string solve(string s)
+{
+	string ans=&quot;&quot;;
+	if(s[0]!=&#x27;(&#x27;)
+	{
+		for(int i=0;i&lt;s.length();i++)
+			if(s[i]!=&#x27;0&#x27;)
+				for(;i&lt;s.length();i++)
+					ans+=s[i];
+		if(ans==&quot;&quot;)ans=&quot;0&quot;;
+	}
+	else 
+	{
+		int top=1;
+		int left=0;
+		string q[105];q[1]=&quot;&quot;;
+		for(int i=1;i&lt;s.length()-1;i++)
+		{
+			if(s[i]==&#x27;(&#x27;)left++;
+			if(s[i]==&#x27;)&#x27;)left--;
+			if(s[i]==&#x27;,&#x27;&amp;&amp;!left)q[++top]=&quot;&quot;;
+			else q[top]+=s[i];
+		}
+		for(int i=1;i&lt;=top;i++)q[i]=solve(q[i]);
+		sort(q+1,q+top+1);
+		ans+=&#x27;(&#x27;;
+		for(int i=1;i&lt;=top;i++)
+		{
+			if(q[i]!=q[i-1]||i==1)
+			{
+				ans+=q[i];
+				if(i!=top)
+					ans+=&#x27;,&#x27;;
+			}
+		}
+		if(ans[ans.length()-1]==&#x27;,&#x27;)ans.erase(ans.length()-1);
+		ans+=&#x27;)&#x27;;
+	}
+	return ans;
+}
+int main()
+{
+	//freopen(&quot;king.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;king.out&quot;,&quot;w&quot;,stdout);
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		cin&gt;&gt;str[i];
+		str[i]=solve(str[i]);
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		int t=mp[str[i]];
+		if(!t)mp[str[i]]=i,cnt[i]=1;
+		else cnt[t]++;
+		if(cnt[t]&gt;mx)ans=t,mx=cnt[t];
+	}
+	printf(&quot;%d\n%d\n&quot;,mx,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4991" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

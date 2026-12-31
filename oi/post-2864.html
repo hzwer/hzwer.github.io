@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3275」Number · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2864.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3275」Number</h1><div class="muted">2014-05-01 · 短解 · 最小割</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>将所有点拆成2个</p><p>0向i连权为a[i]的边，a[i]向T连权为a[i]的边</p><p>有关系的点互相连边，权为inf</p><p>答案是tot-ans/2</p><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define T 6001
+#define inf 0x7fffffff
+using namespace std;
+int n,cnt=1,ans,tot;
+int a[3001],q[6005],h[6005],head[6005],cur[6005];
+struct data{int to,next,v;}e[500001];
+int gcd(int a,int b){return b==0?a:gcd(b,a%b);}
+bool jud(int a,int b)
+{
+	int s=a*a+b*b,q=int(sqrt(s));
+	if(q*q!=s)return 0;
+	if(gcd(a,b)!=1)return 0;
+	return 1;
+}
+void ins(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];e[cnt].v=w;head[u]=cnt;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,0);}
+bool bfs()
+{
+	int t=0,w=1;
+	for(int i=0;i&lt;=T;i++)h[i]=-1;
+	q[0]=0;h[0]=0;
+	while(t!=w)
+	{
+		int now=q[t];t++;if(t==6005)t=0;
+		for(int i=head[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;h[e[i].to]==-1)
+			{
+				h[e[i].to]=h[now]+1;
+				q[w++]=e[i].to;if(w==6005)w=0;
+			}
+    }
+    if(h[T]==-1)return 0;
+    return 1;
+}
+int dfs(int x,int f)
+{
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=cur[x];i;i=e[i].next)
+	{
+	    if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+	    {
+	    	w=f-used;
+			w=dfs(e[i].to,min(e[i].v,w));
+	    	e[i].v-=w;
+	    	if(e[i].v)cur[x]=i;
+			e[i^1].v+=w;
+	    	used+=w;if(used==f)return f;
+	    }
+	}
+    if(!used)h[x]=-1;
+    return used;
+}
+void dinic()
+{while(bfs()){for(int i=0;i&lt;=T;i++)cur[i]=head[i];ans+=dfs(0,inf);}}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%d&quot;,&amp;a[i]);
+		insert(0,i,a[i]);
+		insert(i+n,T,a[i]);
+		tot+=a[i];
+	}
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=i+1;j&lt;=n;j++)
+	      if(jud(a[i],a[j])) 
+		      {insert(i,j+n,inf);insert(j,i+n,inf);}
+	dinic();
+	printf(&quot;%d&quot;,tot-ans/2);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2864" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

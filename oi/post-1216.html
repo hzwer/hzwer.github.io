@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1303」[CQOI2009] 中位数图 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1216.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1303」[CQOI2009] 中位数图</h1><div class="muted">2014-01-06 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>找到b在数列中的位置设为point，比b大的赋值为-1，比b小的赋值为1；</p><p>然后求出sum[i,point]的值出现了几次记为lfre[sum[i,point]]++; ans += lfre[sum[i,point]]*rfre[-sum[i,point]];</p><p>由于c++数组不能是负数，所以稍微处理一下</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int num[100001],sum[100001],l[200001],r[200001];
+int n,b,point,ans;
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;b);
+	for(int i=1;i&lt;=n;i++)
+    {
+    	scanf(&quot;%d&quot;,&amp;num[i]);
+    	if(num[i]&gt;b)num[i]=1;
+    	else if(num[i]==b){num[i]=0;point=i;}
+    	else num[i]=-1;
+    }
+    l[n]=1;r[n]=1;
+    for(int i=point-1;i&gt;=1;i--)
+       {sum[i]=sum[i+1]+num[i];l[sum[i]+n]++;}
+    for(int i=point+1;i&lt;=n;i++)
+       {sum[i]=sum[i-1]+num[i];r[sum[i]+n]++;}
+    for(int i=0;i&lt;=2*n-1;i++)ans+=l[i]*r[2*n-i];
+    printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-1216" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

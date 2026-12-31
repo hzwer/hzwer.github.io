@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ2096」Collecting Bugs · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2409.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「POJ2096」Collecting Bugs</h1><div class="muted">2014-03-31 · 短解 · 概率与期望</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>简单期望。。</p><p>网上题解有些地方没说清楚</p><p>f[i][j]=(1+f[i+1][j+1])*p1+(1+f[i+1][j])*p2+(1+f[i][j+1])*p3+(1+f[i][j])*p4;</p><p>这一步的变形这样考虑</p><p>比如x=...+p1*x</p><p>则(1-p1)x=...</p><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,s;
+double f[1010][1010];
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;s);
+	double ns=n*s;
+	for(int i=n;i&gt;=0;i--)
+	   for(int j=s;j&gt;=0;j--)
+	   {
+	   	    if(i==n&amp;&amp;j==s)continue;
+	   	    f[i][j]=(ns+(n-i)*(s-j)*f[i+1][j+1]+(n-i)*j*f[i+1][j]+i*(s-j)*f[i][j+1])/(ns-(i*j)); 
+	   }
+    printf(&quot;%.4lf&quot;,f[0][0]);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2409" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

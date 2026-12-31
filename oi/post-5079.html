@@ -1,0 +1,78 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」calc · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5079.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」calc</h1><div class="muted">2014-11-06 · 题解 · 乘法逆元 · 快速幂</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>暴力直接快速幂</p><p>正解应该是矩阵乘法</p><p>然后我作死试图用数论。。。逆元没学好</p><p>根据等比数列求和公式得到（省略）/（n-1） mod p</p><p>发现n-1和p可能不互质，然后（省略）/（n-1） 和 p 都乘上gcd，最后答案除以gcd</p><p>这样就能用乘法逆元算了</p><p>假设数据这样乱搞不会爆longlong</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+ll ans;
+ll n,m,p,t=1;
+ll gcd(ll a,ll b)
+{
+	return b==0?a:gcd(b,a%b);
+}
+void exgcd(ll a,ll b,ll &amp;x,ll &amp;y)
+{
+	if(b==0){x=1;y=0;return;}
+	exgcd(b,a%b,x,y);
+	ll t=x;x=y;y=t-a/b*y;
+}
+ll ine(ll T)//aT+py=1
+{
+	ll x,y;
+	exgcd(T,p,x,y);
+	while(x&lt;0)x+=p;
+	return x;
+}
+ll qpow(ll x,ll y)
+{
+	ll ans=1;
+	x%=p;
+	for(ll i=y;i;i&gt;&gt;=1,x=x*x%p)
+		if(i&amp;1)ans=ans*x%p;
+	return ans;
+}
+void cal()
+{
+	ll s2=n-1;
+	t=gcd(s2,p);
+	s2/=t;p*=t;
+	ll s1=(qpow(n,m+1)-n%p+p);
+	ans=s1*ine(s2)%p;
+}
+int main()
+{
+//	freopen(&quot;calc.in&quot;,&quot;r&quot;,stdin);
+//	freopen(&quot;calc.out&quot;,&quot;w&quot;,stdout);
+	n=read();m=read();p=read();// n^(m+1)-n
+	if(m&lt;=200000)
+	{
+		for(ll i=1;i&lt;=m;i++)
+			ans=(ans+qpow(n,i))%p;
+	}
+	else 
+	cal();
+	cout&lt;&lt;ans/t;
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5079" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

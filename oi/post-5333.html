@@ -1,0 +1,63 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1055」[HAOI2008] 玩具取名 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5333.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1055」[HAOI2008] 玩具取名</h1><div class="muted">2014-12-01 · 短解 · 区间动规 · 记忆化搜索</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>记忆化搜索f[l][r][k]表示l-r能否合成字母k</p><p>如果k-&gt;ab且 ( f[l][j][a] &amp; f[j+1][r][b] )（l&lt;=j&lt;r） 则f[l][r][k]=1</p><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+char p[4]={&#x27;W&#x27;,&#x27;I&#x27;,&#x27;N&#x27;,&#x27;G&#x27;};
+int q[255],t[4];;
+char ch[205],a[4][20][2];
+int f[205][205][4];
+bool dp(int l,int r,int k)
+{
+	if(l==r)
+		return (ch[l]==p[k]);
+	int &amp;res=f[l][r][k];
+	if(res!=-1)return res;
+	for(int i=1;i&lt;=t[k];i++)
+		for(int j=l;j&lt;=r-1;j++)
+			if(dp(l,j,q[a[k][i][0]])&amp;&amp;dp(j+1,r,q[a[k][i][1]]))
+				return res=1;
+	return res=0;
+}
+int main()
+{
+	memset(f,-1,sizeof(f));
+	q[&#x27;W&#x27;]=0;q[&#x27;I&#x27;]=1;q[&#x27;N&#x27;]=2;q[&#x27;G&#x27;]=3;
+	for(int i=0;i&lt;4;i++)t[i]=read();
+	for(int i=0;i&lt;4;i++)
+		for(int j=1;j&lt;=t[i];j++)scanf(&quot;%s&quot;,a[i][j]);
+	scanf(&quot;%s&quot;,ch+1);
+	int n=strlen(ch+1);
+	bool flag=0;
+	for(int i=0;i&lt;4;i++)
+		if(dp(1,n,i))flag=1,printf(&quot;%c&quot;,p[i]);
+	if(!flag)puts(&quot;The name is wrong!&quot;);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5333" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

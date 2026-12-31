@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」长途旅行 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5006.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」长途旅行</h1><div class="muted">2014-11-03 · 题解 · spfa</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>对于30%的数据</p><p>f[i][j]表示到i的路径长为j是否存在路径，然后直接spfa</p><p>考虑起点的某条出边，长度为d</p><p>则若1到n存在路径长度为D，且D+2kd=T</p><p>则possible</p><p>所以f[i][j]表示到i，j+2kd的最短路，最后判断f[n][T mod 2d]是否小于T</p><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll T;
+int n,m,cas,cnt,last[55],mod;
+int q1[10000005],q2[10000005];
+ll dis[55][20005];
+struct data{int to,next,v;}e[205];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+	if(u==1||v==1)mod=2*w;
+}
+bool spfa()
+{
+	memset(dis,127/3,sizeof(dis));
+	int head=0,tail=1;
+	dis[1][0]=0;
+	q1[0]=1;q2[0]=0;
+	while(head!=tail)
+	{
+		int now=q1[head],t=q2[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+		{
+			int to=(e[i].v+t)%mod;
+			if(dis[e[i].to][to]&gt;dis[now][t]+e[i].v)
+			{
+				dis[e[i].to][to]=e[i].v+dis[now][t];
+				q1[tail]=e[i].to;
+				q2[tail]=to;
+				tail++;
+			}
+		}
+	}
+	if(dis[n][T%mod]&lt;=T)return 1;
+	return 0;
+}
+int main()
+{
+	//freopen(&quot;travel.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;travel.out&quot;,&quot;w&quot;,stdout);
+	cas=read();
+	while(cas--)
+	{
+		mod=-1;
+		memset(last,0,sizeof(last));
+		cnt=0;
+		n=read();m=read();T=read();
+		for(int i=1;i&lt;=m;i++)
+		{
+			int u=read(),v=read(),w=read();
+			u++;v++;
+			insert(u,v,w);
+		}
+		if(mod==-1)puts(&quot;Impossible&quot;);
+		else if(spfa())puts(&quot;Possible&quot;);
+		else puts(&quot;Impossible&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-3303"><strong>小蒟蒻</strong>
+<small>2015-11-22 20:53</small><p>黄学长，请问为什么任取一条起点的出边就行？难道不可以答案的方案是在某条1到n的路径上的结点对（i，j）（i,j != 1）之间的边走k次，其他的只走一次吗？</p><div class="old" id="comment-3304"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-11-22 21:02</small><p>因为这题的T很大，所以要对路径长度进行分类，我们发现，任取一条长为d的出边，模2d意义下的路径长度都是合法的。
+至于这些路径走不走环无所谓，但是处理后能保证你在某个环上绕的次数不超过2d，这样保证复杂度</p></div></div><div class="old" id="comment-3234"><strong>间谍卫星5爱</strong>
+<small>2015-11-04 17:57</small><p>黄学长，问一下为什么任取一个环判断就可以了啊。能证明吗？
+（Ps.我猜黄学长肯定不记得我是谁了）</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5006" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

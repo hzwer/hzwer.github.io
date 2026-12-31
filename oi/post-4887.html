@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」奶牛编号 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4887.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」奶牛编号</h1><div class="muted">2014-10-29 · 题解 · 深度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>裸的搜索似乎能拿很多分</p><p>注意特判K=1的情况即1后面都是0。。。</p><p>利用找规律或者递推算出答案中的0的个数。。。</p><p>然后直接搜索</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;set&gt;
+#define ll long long
+#define inf 100000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int now;
+int n,K,tot;
+bool ans[1000005];
+void dfs(int x,int y)
+{
+    if(x==K&amp;&amp;y==tot)
+    {
+		now++;
+		if(now==n)return;
+    }
+    if(y&lt;tot&amp;&amp;now!=n)ans[x+y]=false,dfs(x,y+1);
+    if(x&lt;K&amp;&amp;now!=n)ans[x+y]=true,dfs(x+1,y);
+}
+int main()
+{
+    n=read();K=read();
+    if(K==1)
+    {
+		printf(&quot;1&quot;);
+		for(int i=1;i&lt;n;i++)
+			printf(&quot;0&quot;);
+		puts(&quot;&quot;);
+		return 0;
+    }
+    else 
+    {
+		ll sum=1,i=1;
+		for(;sum*(i+K)/i&lt;=n;i++)
+			sum=sum*(i+K)/i;
+		tot=i;now=sum;
+		ans[0]=1;dfs(1,0);
+		for(int i=0;i&lt;tot+K;i++)printf(&quot;%d&quot;,ans[i]);
+		puts(&quot;&quot;);
+		return 0;
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4887" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

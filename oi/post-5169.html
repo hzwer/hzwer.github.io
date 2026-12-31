@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「省选模拟赛」[BZOJ1556] 小奇走迷宫 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5169.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「省选模拟赛」[BZOJ1556] 小奇走迷宫</h1><div class="muted">2015-12-19 · 题解 · spfa · 状压动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>只有机关四周的四个石头是有意义的</p><p>只会在这些格子间之间走最短路（可以广搜来求），那么只剩下4T个格子，预处理每个格子到另一个格子撞机关的最少转向次数</p><p>最后状压dp即可</p><p>复杂度4T*4NM+2^T*4T*4T</p><p>由于我预处理写的是spfa，会多花些时间</p><details class="code"><summary>展开代码 · 108 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define p(x,y) (x-1)*4+y+1
+#define inf 100000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+char ch[105];
+int bin[20];
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+int n,m,T,ed,bx,by;
+int x[25],y[25];
+int f[65536][65],dis[65][65],d[105][105][5];
+int qx[200005],qy[200005];
+bool inq[105][105],rock[105][105];
+void bfs(int bx,int by,int id)
+{
+	if(rock[bx][by]||bx&lt;1||by&lt;1||bx&gt;n||by&gt;m)return;	
+	memset(d,127/3,sizeof(d));
+	qx[0]=bx;qy[0]=by;inq[bx][by]=1;
+	for(int k=0;k&lt;4;k++)d[bx][by][k]=0;
+	int head=0,tail=1;
+	while(head!=tail)
+	{
+		int x=qx[head],y=qy[head];head++;
+		for(int k=0;k&lt;4;k++)
+		{
+			int nowx=x+xx[k],nowy=y+yy[k];
+			if(rock[nowx][nowy]||nowx&lt;1||nowy&lt;1||nowx&gt;n||nowy&gt;m)continue;
+			for(int b=0;b&lt;4;b++)
+				if(d[x][y][k]+(k!=b)&lt;d[nowx][nowy][b])
+				{
+					d[nowx][nowy][b]=d[x][y][k]+(k!=b);
+					if(!inq[nowx][nowy])
+					{
+						inq[nowx][nowy]=1;
+						qx[tail]=nowx;qy[tail]=nowy;
+						tail++;
+					}
+				}
+		}
+		inq[x][y]=0;
+	}
+	for(int i=1;i&lt;=T;i++)
+		for(int k=0;k&lt;4;k++)
+		{
+			int t=inf,tx=x[i]+xx[k],ty=y[i]+yy[k];
+			for(int l=0;l&lt;4;l++)
+				t=min(t,d[tx][ty][l]+(tx+xx[l]!=x[i]||ty+yy[l]!=y[i]));
+			dis[id][p(i,k)]=t;
+		}
+}
+void dp()
+{
+	for(int i=0;i&lt;=ed;i++)
+		for(int x=1;x&lt;=4*T+1;x++)
+			f[i][x]=inf;
+	f[0][4*T+1]=0;
+	for(int i=0;i&lt;=ed;i++)
+		for(int x=1;x&lt;=4*T+1;x++)
+			if(f[i][x]!=inf)
+				for(int y=1;y&lt;=4*T;y++)
+				{
+					int t=i|bin[(y-1)/4];
+					f[t][y]=min(f[t][y],f[i][x]+dis[x][y]+1);
+				}	
+	int ans=inf;			
+	for(int x=1;x&lt;=4*T;x++)
+		ans=min(ans,f[ed][x]);
+	printf(&quot;%d\n&quot;,ans);
+}
+int main()
+{
+    freopen(&quot;maze.in&quot;,&quot;r&quot;,stdin);
+    freopen(&quot;maze.out&quot;,&quot;w&quot;,stdout);
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	memset(dis,127/3,sizeof(dis));
+	n=read();m=read();T=read();
+	ed=bin[T]-1;
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		for(int j=1;j&lt;=m;j++)
+			if(ch[j]==&#x27;#&#x27;)rock[i][j]=-1;
+	}
+	for(int i=1;i&lt;=T;i++)
+		x[i]=read(),y[i]=read();
+	for(int i=1;i&lt;=T;i++)
+		for(int k=0;k&lt;4;k++)
+			bfs(x[i]+xx[k],y[i]+yy[k],p(i,k));
+	bx=read();by=read();
+	bfs(bx,by,4*T+1);
+	dp();
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5169" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

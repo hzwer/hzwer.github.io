@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「hdu2222」Keywords Search · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2170.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「hdu2222」Keywords Search</h1><div class="muted">2014-03-24 · 短解 · AC自动机</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>裸题，注意不能用memset，strlen不能写在for里面</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+char s[51],m[1000001];
+int T,n,sz,ans;
+int a[500001][27],q[500001],point[500001],danger[500001];
+bool mark[500001];
+void ins()
+{
+    int now=1,l=strlen(s);
+    for(int i=0;i&lt;l;i++)
+    {
+        int t=s[i]-&#x27;a&#x27;+1;
+        if(a[now][t])now=a[now][t];
+        else now=a[now][t]=++sz;
+    }
+    danger[now]++;
+}
+void acmach()
+{
+    int t=0,w=1,now;
+    q[0]=1;point[1]=0;
+    while(t&lt;w)
+    {
+        now=q[t++];
+        for(int i=1;i&lt;=26;i++)
+        {
+            if(!a[now][i])continue;
+            int k=point[now];
+            while(!a[k][i])k=point[k];
+            point[a[now][i]]=a[k][i];
+            q[w++]=a[now][i];
+        }
+    }
+}
+void solve()
+{
+    int k=1,l=strlen(m);
+    for(int i=0;i&lt;l;i++)
+    {
+        mark[k]=1;
+        int t=m[i]-&#x27;a&#x27;+1;
+        while(!a[k][t])k=point[k];
+        k=a[k][t];
+        if(!mark[k])
+            for(int j=k;j;j=point[j])
+            {
+                ans+=danger[j];
+                danger[j]=0;
+            }
+    }
+    printf(&quot;%d\n&quot;,ans);
+}
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;T);
+    while(T--)
+    {
+        sz=1;ans=0;
+        scanf(&quot;%d&quot;,&amp;n);
+        for(int i=1;i&lt;=26;i++)a[0][i]=1;
+        while(n--)
+        {
+            scanf(&quot;%s&quot;,s);
+            ins();
+        }
+        acmach();
+        scanf(&quot;%s&quot;,m);
+        solve();
+        for(int i=1;i&lt;=sz;i++)
+        {
+            point[i]=danger[i]=mark[i]=0;
+            for(int j=1;j&lt;=26;j++)
+                a[i][j]=0;
+          }
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2170" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

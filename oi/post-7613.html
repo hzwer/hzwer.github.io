@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」小奇的数列 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7613.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」小奇的数列</h1><div class="muted">2015-09-13 · 题解 · treap</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>对于20%的数据，最暴力的做法，在区间内枚举子串，暴力求和取模，最后得出最小值，复杂度m*n^3</p><p>对于40%的数据，算法1的区间求和改用前缀和相减，复杂度m*n^2</p><p>接下来，思考一下抽屉原理，如果询问的区间长度大等p的话，一定有两个前缀和相减等于0，那么直接输出0即可</p><p>对于70%的数据，把所有长度大等p的区间特判，其余暴力，复杂度m*p^2</p><p>考虑生日悖论，数列如果是随机生成的，找到2个前缀和相同的就返回0，期望复杂度为m*p</p><p>由于第10组数据是随机生成的，所以算法3可以通过8个测试点</p><p>对于100%的数据，使用平衡树来寻找某个数的前驱，复杂度为m*p*logp（可能高于noip难度），需要手写treap，splay或替罪羊树等。set由于常数较大，实测和暴力结果一样。</p><details class="code"><summary>展开代码 · 85 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;cstdlib&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,rt,cnt,MN;
+int a[500005];
+ll s[500005];
+struct treap{
+	int rnd,l,r,val;
+}t[1005];
+void rturn(int &amp;k)
+{
+	int tmp=t[k].l;t[k].l=t[tmp].r;t[tmp].r=k;k=tmp;
+}
+void lturn(int &amp;k)
+{
+	int tmp=t[k].r;t[k].r=t[tmp].l;t[tmp].l=k;k=tmp;
+}
+void insert(int &amp;k,int x)
+{
+	if(k==0)
+	{
+		k=++cnt;
+		t[k].val=x;t[k].rnd=rand();
+		t[k].l=t[k].r=0;
+		return;
+	}
+    if(t[k].val==x)return;
+	else if(x&gt;t[k].val)
+	{
+		insert(t[k].r,x);
+		if(t[t[k].r].rnd&lt;t[k].rnd)lturn(k);
+	}
+	else 
+	{
+		insert(t[k].l,x);
+		if(t[t[k].l].rnd&lt;t[k].rnd)rturn(k);
+	} 
+}
+void query(int k,int val)
+{
+	if(!k)return;
+	if(t[k].val==val){MN=0;return;}
+	if(t[k].val&gt;val)query(t[k].l,val);
+	else 
+	{
+		MN=min(MN,val-t[k].val);
+		query(t[k].r,val);
+	}
+}
+int main()
+{
+	freopen(&quot;seq.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;seq.out&quot;,&quot;w&quot;,stdout);
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=n;i++)s[i]=s[i-1]+a[i];
+	while(m--)
+	{
+		int l=read(),r=read(),p=read(),ans=p;
+		if(r-l+1&gt;=p){puts(&quot;0&quot;);continue;}
+		rt=cnt=0;insert(rt,0);
+		for(int j=l;j&lt;=r;j++)
+		{
+			int tmp=(s[j]-s[l-1])%p;
+			MN=inf;query(rt,tmp);
+			insert(rt,tmp);
+			ans=min(ans,MN);
+			if(ans==0)break;
+		}
+		printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 7</summary><div class="old" id="comment-4478"><strong>Palain</strong>
+<small>2016-08-08 00:38</small><p>其实这题用树状数组维护权值直接艹过去就好了……</p></div><div class="old" id="comment-3056"><strong>早开的晚霞</strong>
+<small>2015-09-30 18:13</small><p>这道题在哪交呢？</p><div class="old" id="comment-3062"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-10-02 17:39</small><p>没地方交。。</p><div class="old" id="comment-3065"><strong>早开的晚霞</strong>
+<small>2015-10-03 14:29</small><p>那请问有没有数据呢..</p><div class="old" id="comment-3066"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-10-03 20:33</small><p>随便拍拍呗</p></div></div></div></div><div class="old" id="comment-2965"><strong>蒻</strong>
+<small>2015-09-14 01:21</small><p>您是不甘心pkusc这题被暴力艹了么。。。
+丧心病狂</p><div class="old" id="comment-2966"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-09-14 01:24</small><p>0.0。。。我当时正解过不去。。。最终怒写暴力</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-7613" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

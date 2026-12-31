@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1770」[Usaco2009 Nov] lights 燈 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4580.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1770」[Usaco2009 Nov] lights 燈</h1><div class="muted">2014-10-01 · 短解 · 深度搜索 · 高斯消元</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>目测直接搜索就可以了。。。</p><p>按照人偶师的做法。。。meet in the middle</p><p>正确姿势是消元完爆搜自由源</p><p>折半搜索</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool flag;
+int n,m,cnt,mn=inf;
+int a[40];
+ll ed,p[40],bin[40];
+map&lt;ll,int&gt; b;
+void dfs(int x,ll now,int used)
+{
+    if(x==cnt+1)
+    {
+        if(now==ed)mn=min(used,mn);
+        if(!flag)
+        {
+            int t=b[now];
+            if(!t||t&gt;used)b[now]=used;
+        }
+        else
+        {
+            int t=b[ed-now];
+            if(!t)return;
+            mn=min(t+used,mn);
+        }
+        return;
+    }
+    dfs(x+1,now,used);
+    dfs(x+1,now^p[x],used+1);
+}
+int main()
+{
+    bin[1]=1;for(int i=2;i&lt;40;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    n=read();m=read();
+    ed=bin[n+1]-1;
+    for(int i=1;i&lt;=m;i++)
+    {
+        int a=read(),b=read();
+        p[a]+=bin[b];p[b]+=bin[a];
+    }
+    for(int i=1;i&lt;=n;i++)p[i]+=bin[i];
+    cnt=n/2;dfs(1,0,0);
+    flag=1;
+    cnt=n;dfs(n/2+1,0,0);
+    printf(&quot;%d\n&quot;,mn);
+    return 0;
+}</code></pre></details><p>高斯消元</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,tot;
+int mn=inf;
+int f[45][45],ans[45];
+void gauss()
+{
+	for(int i=1;i&lt;=n;i++)
+	{
+		int j=i;
+		while(j&lt;=n&amp;&amp;!f[j][i])j++;
+		if(j&gt;n)continue;
+		if(i!=j)for(int k=1;k&lt;=n+1;k++)swap(f[i][k],f[j][k]);
+		for(int j=1;j&lt;=n;j++)
+			if(i!=j&amp;&amp;f[j][i])
+				for(int k=1;k&lt;=n+1;k++)
+					f[j][k]^=f[i][k];
+	}
+}
+void dfs(int now)
+{
+	if(tot&gt;=mn)return;
+	if(!now)
+	{
+		mn=min(mn,tot);
+		return;
+	}
+	if(f[now][now])
+	{
+		int t=f[now][n+1];
+		for(int i=now+1;i&lt;=n;i++)
+			if(f[now][i])t^=ans[i];
+		ans[now]=t;
+		if(t)tot++;
+		dfs(now-1);
+		if(t)tot--;
+	}
+	else 
+	{
+		ans[now]=0;dfs(now-1);
+		ans[now]=1;tot++;dfs(now-1);tot--;
+	}
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+		f[i][i]=1,f[i][n+1]=1;
+	for(int i=1;i&lt;=m;i++)
+	{
+		int x=read(),y=read();
+		f[x][y]=f[y][x]=1;
+	}
+	gauss();dfs(n);
+	printf(&quot;%d\n&quot;,mn);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-3282"><strong>LargeDumpling</strong>
+<small>2015-11-19 18:49</small><p>黄学长放的这两份代码思路上有什么不同嘛？</p><div class="old" id="comment-3286"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-11-19 21:52</small><p>已更正</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4580" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

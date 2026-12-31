@@ -1,0 +1,202 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF486 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-486.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF486</h1><div class="muted">2014-11-12 · Codeforces · 树形动规 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/486">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a><a href="#c">C</a><a href="#d">D</a></div>
+<div class="prose"><h2 id="a">A. Calculating Function <a class="problem" href="https://codeforces.com/contest/486/problem/A">原题 ↗</a></h2><small>2014-11-12 · </small><p>这个。。。</p><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define inf 2000000000
+#define ll long long 
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll n;
+int main()
+{
+    n=read();
+    if(n&amp;1)printf(&quot;%lld&quot;,-(n+1)/2);
+    else printf(&quot;%lld&quot;,n/2);
+    return 0;
+}</code></pre></details><h2 id="b">B. OR in Matrix <a class="problem" href="https://codeforces.com/contest/486/problem/B">原题 ↗</a></h2><small>2014-11-12 · </small><p>容易发现。。。如果矩阵的某个值为0，则原矩阵整行整列都是0</p><p>如果是1的话，那行或列上至少有1个1</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define inf 2000000000
+#define ll long long 
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int a[105][105],b[105][105];
+int x[105],y[105];
+int main()
+{
+    memset(x,1,sizeof(x));
+    memset(y,1,sizeof(y));
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            a[i][j]=read(),b[i][j]=1;
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+        {
+            x[i]&amp;=a[i][j];
+            y[j]&amp;=a[i][j];
+        }
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            if(!x[i]||!y[j])b[i][j]=0;
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            if(a[i][j])
+            {
+                bool flag=0;
+                for(int k=1;k&lt;=n;k++)if(b[k][j])flag=1;
+                for(int k=1;k&lt;=m;k++)if(b[i][k])flag=1;
+                if(!flag){printf(&quot;NO&quot;);return 0;}
+            }
+    puts(&quot;YES&quot;);
+    for(int i=1;i&lt;=n;i++)
+    {
+        for(int j=1;j&lt;=m;j++)
+            printf(&quot;%d &quot;,b[i][j]);
+        printf(&quot;\n&quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="c">C. Palindrome Transformation <a class="problem" href="https://codeforces.com/contest/486/problem/C">原题 ↗</a></h2><small>2014-11-12 · 贪心</small><p>显然代价是对称的，仅需要考虑改半边</p><p>然后初始点两边都需要更改，要考虑是先往左还是往右</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define inf 2000000000
+#define ll long long 
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int l=inf,r;
+int n,m,ans;
+char ch[100005];
+int a[100005];
+int main()
+{
+    n=read();m=read();
+    scanf(&quot;%s&quot;,ch+1);
+    if(m&gt;n/2)m=n-m+1;
+    for(int i=1;i&lt;=n/2;i++)
+    {
+        a[i]=(int)abs(ch[n-i+1]-ch[i]);
+        a[i]=min(a[i],26-a[i]);
+        ans+=a[i];
+    }
+    for(int i=1;i&lt;=n/2;i++)
+        if(a[i])
+            l=min(l,i),r=max(r,i);
+    if(!ans)puts(&quot;0&quot;);
+    else 
+        printf(&quot;%d\n&quot;,ans+r-l+min(abs(m-l),abs(r-m)));
+    return 0;
+}</code></pre></details><h2 id="d">D. Valid Sets <a class="problem" href="https://codeforces.com/contest/486/problem/D">原题 ↗</a></h2><small>2014-11-12 · 树形动规</small><p>枚举点权的下界，然后直接树形dp</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define mod 1000000007
+#define inf 2000000000
+#define ll long long 
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int d,n,cnt;
+int last[2005],a[2005];
+ll f[2005],ans;
+bool vis[2005];
+struct data{int to,next;}e[4005];
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void dfs(int x,int l,int r,int fa)
+{
+    f[x]=1;
+    for(int i=last[x];i;i=e[i].next)
+        if(!vis[e[i].to]&amp;&amp;a[e[i].to]&gt;=l&amp;&amp;a[e[i].to]&lt;=r&amp;&amp;e[i].to!=fa)
+        {
+            dfs(e[i].to,l,r,x);
+            f[x]*=f[e[i].to]+1;
+            f[x]%=mod;
+        }
+}
+void cal(int x)
+{
+    memset(vis,0,sizeof(vis));
+    for(int i=1;i&lt;=n;i++)
+        if(a[i]==x)
+        {
+            vis[i]=1;
+            dfs(i,x,x+d,0);
+            ans=(ans+f[i])%mod;
+        }
+}
+int main()
+{
+    d=read();n=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;n;i++)
+    {
+        int u=read(),v=read();
+        insert(u,v);
+    }
+    for(int i=0;i&lt;=2000;i++)
+        cal(i);
+    printf(&quot;%lld&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-486" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

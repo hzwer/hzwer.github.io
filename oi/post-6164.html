@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2654」tree · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6164.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2654」tree</h1><div class="muted">2015-01-16 · 短解 · kruskal · 二分法</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>给白色边都加上一个值，做mst会使得选取的白边数量减少，所以可以二分它</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt,tot,ned;
+int sumv;
+int u[100005],v[100005],w[100005],c[100005];
+int fa[100005];
+struct edge{
+	int u,v,w,c;
+}e[100005];
+bool operator&lt;(edge a,edge b)
+{
+	return a.w==b.w?a.c&lt;b.c:a.w&lt;b.w;
+}
+int find(int x)
+{
+	return x==fa[x]?x:fa[x]=find(fa[x]);
+}
+bool check(int x)
+{
+	tot=cnt=0;
+	for(int i=1;i&lt;=n;i++)fa[i]=i;
+	for(int i=1;i&lt;=m;i++)
+	{
+		e[i].u=u[i],e[i].v=v[i],e[i].w=w[i];e[i].c=c[i];
+		if(!c[i])e[i].w+=x;
+	}
+	sort(e+1,e+m+1);
+	for(int i=1;i&lt;=m;i++)
+	{
+		int p=find(e[i].u),q=find(e[i].v);
+		if(p!=q)
+		{
+			fa[p]=q;
+			tot+=e[i].w;
+			if(!e[i].c)cnt++;
+		}
+	}
+	return cnt&gt;=ned;
+}
+int main()
+{
+	n=read();m=read();ned=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		u[i]=read(),v[i]=read(),w[i]=read(),c[i]=read();
+		u[i]++;v[i]++;
+	}
+	int l=-105,r=105;
+	while(l&lt;=r)
+	{
+		int mid=(l+r)&gt;&gt;1;
+		if(check(mid))l=mid+1,sumv=tot-ned*mid;
+		else r=mid-1;
+	}
+	printf(&quot;%d&quot;,sumv);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 4</summary><div class="old" id="comment-1809"><strong>___</strong>
+<small>2015-03-22 23:53</small><p>弱弱的问一下 为什么边排序时为什么一定要白前黑后 黑白无序可以吗</p><div class="old" id="comment-1810"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-03-23 00:15</small><p>无序的话二分会出问题吧</p><div class="old" id="comment-1811"><strong>___</strong>
+<small>2015-03-23 00:25</small><p>是的 没排序会wa 求解释
+原来你还在线啊 orz</p><div class="old" id="comment-1813"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-03-23 21:02</small><p>我要计算当前至多能取多少白边，当然要把白边放前面。由于保证有解，在cnt&amp;gt;=need且cnt取最小值的方案下，一定能有黑边把多余的白边代替掉
+我的做法也许比较奇怪？
+你看zky是这样做的：考虑把白色边权加上一个值x,那么最小生成树中的白色边数量的可行最大值g(x)与可行最小值f(x)随x增大而减小,然后就可以二分一个x使得need∈[f(x),g(x)]</p></div></div></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6164" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

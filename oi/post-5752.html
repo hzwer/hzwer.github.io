@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2721」[Violet 5] 樱花 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5752.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2721」[Violet 5] 樱花</h1><div class="muted">2014-12-21 · 短解 · 筛法</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>设n!=z，y=z+d</p><p>1/x+1/y=1/z</p><p>1/x+1/(z+d)=1/z</p><p>(x+z+d)/(x*z+dx)=1/z</p><p>z(x+z+d)=x*z+dx</p><p>z^2+dz=dx</p><p>x=z^2/d+z</p><p>发现就是求z^2的约数个数</p><p>分解质因数随便做。。</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+	int x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x;
+}
+int n,cnt;
+ll ans=1;
+int pri[1000005],mn[1000005],num[1000005];
+bool del[1000005];
+void getpri()
+{
+	for(int i=2;i&lt;=n;i++)
+	{
+		if(!del[i])pri[++cnt]=i,mn[i]=cnt;
+		for(int j=1;pri[j]*i&lt;=n&amp;&amp;j&lt;=cnt;j++)
+		{
+			del[pri[j]*i]=1;mn[pri[j]*i]=j;
+			if(i%pri[j]==0)break;
+		}
+	}
+}
+void cal(int x)
+{
+	while(x!=1)
+	{
+		num[mn[x]]++;
+		x/=pri[mn[x]];
+	}
+}
+int main()
+{
+	n=read();
+    getpri();
+	for(int i=1;i&lt;=n;i++)
+		cal(i);
+	for(int i=1;i&lt;=cnt;i++)
+		ans=ans*(num[i]*2+1)%mod;
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5752" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

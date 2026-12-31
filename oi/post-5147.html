@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1193」[HNOI2006] 马步距离 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5147.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1193」[HNOI2006] 马步距离</h1><div class="muted">2014-11-13 · 短解 · 广度搜索 · 贪心</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>大范围贪心，然后小范围暴力</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define mod 1000000007
+#define inf 2000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int x,y,ans;
+int xp,yp,xs,ys;
+int xx[8]={1,1,-1,-1,2,2,-2,-2},yy[8]={2,-2,2,-2,1,-1,1,-1};
+int dis[105][105];
+int qx[10005],qy[10005];
+void bfs()
+{
+	memset(dis,-1,sizeof(dis));
+	int head=0,tail=1;
+	qx[0]=x;qy[0]=y;dis[x][y]=0;
+	while(head!=tail)
+	{
+		int x=qx[head],y=qy[head];head++;
+		for(int k=0;k&lt;8;k++)
+		{
+			int nowx=x+xx[k],nowy=y+yy[k];
+			if(nowx&lt;0||nowy&lt;0||nowx&gt;100||nowy&gt;100)continue;
+			if(dis[nowx][nowy]!=-1)continue;
+			dis[nowx][nowy]=dis[x][y]+1;
+			qx[tail]=nowx;qy[tail]=nowy;tail++;
+			if(nowx==50&amp;&amp;nowy==50)return;
+		}
+	}
+}
+int main()
+{
+	xp=read();yp=read();xs=read();ys=read();
+	x=abs(xp-xs);y=abs(yp-ys);
+	while(x+y&gt;=50)
+	{
+		if(x&lt;y)swap(x,y);
+		if(x-4&gt;=2*y)x-=4;
+		else x-=4,y-=2;	
+		ans+=2;
+	}
+	x+=50;y+=50;
+	bfs();
+	printf(&quot;%d\n&quot;,ans+dis[50][50]);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-3023"><strong>开心就好</strong>
+<small>2015-09-22 16:34</small><p>黄学长,可以解释一下OI大神都喜欢水B站,看萌妹子吗?</p><div class="old" id="comment-3030"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-09-22 23:25</small><p>毕竟都是宅男
+毕竟都是男的</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-5147" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

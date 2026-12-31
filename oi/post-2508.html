@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」翻转排序 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2508.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」翻转排序</h1><div class="muted">2014-04-05 · 题解</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>我的想法比较奇怪</p><p>如果每次只能翻转俩个，那么显然是求逆序对</p><p>而这题每次可以翻转一个递减的序列，如果它的长度为l</p><p>则我们多翻转了（l+1）*l/2-1</p><p>于是我们再扫一遍将答案减去每一段递减序列的（l+1）*l/2-1</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,a[100001],temp[100001];
+long long sum;
+void sort(int l,int r)
+{
+    int i,j,k;
+    if(l&lt;r)
+    {
+        k=0;
+        int mid=(r+l)&gt;&gt;1;
+        sort(l,mid);sort(mid+1,r);
+        for(i=l,j=mid+1;i&lt;=mid&amp;&amp;j&lt;=r;)
+        {
+            if(a[i]&gt;a[j])temp[k++]=a[j++];
+            else
+            {
+                sum+=j-mid-1;
+                temp[k++]=a[i++];
+            }
+        }
+        while(i&lt;=mid)
+        {
+            sum+=j-mid-1;
+            temp[k++]=a[i++];
+        }
+        while(j&lt;=r)temp[k++]=a[j++];
+        j=l;
+        for(i=0;i&lt;k;i++)a[j++]=temp[i];
+    }
+}
+int main()
+{
+	//freopen(&quot;sort.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;sort.out&quot;,&quot;w&quot;,stdout);
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+	int t=a[1],tot=1;
+	for(int i=2;i&lt;=n;i++)
+	{
+		if(a[i]&lt;t)tot++;
+		else {sum-=(tot*(tot-1)/2-1);tot=1;}
+		t=a[i];
+	}
+	sum-=(tot*(tot-1)/2-1);
+	sort(1,n);	
+	printf(&quot;%I64d&quot;,sum);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2508" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

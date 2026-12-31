@@ -1,0 +1,145 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2286」[SDOI2011] 消耗战 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6188.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2286」[SDOI2011] 消耗战</h1><div class="muted">2015-01-20 · 短解 · 树形动规 · 虚树</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>每次按照关键点的dfs序排序，维护栈构建一棵新的树，在新的树上dp</p><details class="code"><summary>展开代码 · 132 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;bitset&gt;
+#include&lt;stack&gt;
+#define inf 1e60
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[20];
+int n,m,cnt,ind,top;
+int last[250005],last2[250005],fa[250005][20];
+ll mn[250005],f[250005];
+int h[250005],mark[250005],deep[250005];
+int st[250005];
+struct edge{
+    int to,next,v;
+}e[500005],ed[500005];
+void insert(int u,int v,int w)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+    e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void insert2(int u,int v)
+{
+    if(u==v)return;
+    ed[++cnt].to=v;ed[cnt].next=last2[u];last2[u]=cnt;
+}
+bool cmp(int a,int b)
+{
+    return mark[a]&lt;mark[b];
+}
+void pre(int x)
+{
+    mark[x]=++ind;
+    for(int i=1;bin[i]&lt;=deep[x];i++)
+        fa[x][i]=fa[fa[x][i-1]][i-1];
+    for(int i=last[x];i;i=e[i].next)
+        if(e[i].to!=fa[x][0])
+        {
+            mn[e[i].to]=min(mn[x],(ll)e[i].v);
+            deep[e[i].to]=deep[x]+1;
+            fa[e[i].to][0]=x;
+            pre(e[i].to);
+        }
+}
+int lca(int x,int y)
+{
+    if(deep[x]&lt;deep[y])swap(x,y);
+    int t=deep[x]-deep[y];
+    for(int i=0;bin[i]&lt;=t;i++)
+        if(t&amp;bin[i])x=fa[x][i];
+    for(int i=19;i&gt;=0;i--)
+        if(fa[x][i]!=fa[y][i])
+            x=fa[x][i],y=fa[y][i];
+    if(x==y)return x;
+    return fa[x][0];
+}
+void dp(int x)
+{
+    f[x]=mn[x];
+    ll tmp=0;
+    for(int i=last2[x];i;i=ed[i].next)
+    {
+        dp(ed[i].to);
+        tmp+=f[ed[i].to];
+    }
+    last2[x]=0;
+    if(tmp==0)f[x]=mn[x];
+    else if(tmp&lt;=f[x])f[x]=tmp;
+}
+void solve()
+{
+    cnt=0;
+    int K=read();
+    for(int i=1;i&lt;=K;i++)
+        h[i]=read();
+    sort(h+1,h+K+1,cmp);
+    int tot=0;
+    h[++tot]=h[1];
+    for(int i=2;i&lt;=K;i++)
+        if(lca(h[tot],h[i])!=h[tot])h[++tot]=h[i];
+    st[++top]=1;
+    for(int i=1;i&lt;=tot;i++)
+    {
+        int now=h[i],f=lca(now,st[top]);
+        while(1)
+        {
+            if(deep[f]&gt;=deep[st[top-1]])
+            {
+                insert2(f,st[top--]);
+                if(st[top]!=f)st[++top]=f;
+                break;
+            }
+            insert2(st[top-1],st[top]);top--;
+        }
+        if(st[top]!=now)st[++top]=now;
+    }
+    while(--top)insert2(st[top],st[top+1]);
+    dp(1);
+    printf(&quot;%lld\n&quot;,f[1]);
+}
+int main()
+{
+    bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    n=read();
+    for(int i=1;i&lt;n;i++)
+    {
+        int u=read(),v=read(),w=read();
+        insert(u,v,w);
+    }
+    mn[1]=inf;pre(1);
+    m=read();
+    for(int i=1;i&lt;=m;i++)
+        solve();
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6188" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

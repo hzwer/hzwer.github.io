@@ -1,0 +1,149 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1251」序列终结者 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2571.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1251」序列终结者</h1><div class="muted">2014-07-21 · 短解 · splay</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>splay练习题，上网搜索伸展树有很多材料</p><details class="code"><summary>展开代码 · 127 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define inf 0x7fffffff
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,sz,rt;
+int fa[50005],c[50005][2],id[50005];
+int tag[50005],v[50005],mx[50005],size[50005];
+bool rev[50005];
+inline void pushup(int k)
+{
+    int l=c[k][0],r=c[k][1];
+    mx[k]=max(mx[l],mx[r]);
+    mx[k]=max(mx[k],v[k]);
+    size[k]=size[l]+size[r]+1;
+}
+void pushdown(int k)
+{
+    int l=c[k][0],r=c[k][1],t=tag[k];
+    if(t)
+    {
+		tag[k]=0;
+		if(l){tag[l]+=t;mx[l]+=t;v[l]+=t;}
+		if(r){tag[r]+=t;mx[r]+=t;v[r]+=t;}
+    }
+    if(rev[k])
+    {
+		rev[k]=0;
+		rev[l]^=1;rev[r]^=1;
+		swap(c[k][0],c[k][1]);
+    }
+}
+void rotate(int x,int &amp;k)
+{
+    int y=fa[x],z=fa[y],l,r;
+    if(c[y][0]==x)l=0;else l=1;r=l^1;
+    if(y==k)k=x;
+    else {if(c[z][0]==y)c[z][0]=x;else c[z][1]=x;}
+    fa[x]=z;fa[y]=x;fa[c[x][r]]=y;
+    c[y][l]=c[x][r];c[x][r]=y;
+    pushup(y);pushup(x);
+}
+void splay(int x,int &amp;k)
+{
+    while(x!=k)
+    {
+		int y=fa[x],z=fa[y];
+		if(y!=k)
+		{
+			if(c[y][0]==x^c[z][0]==y)
+				rotate(x,k);
+			else rotate(y,k);
+		}
+		rotate(x,k);
+    }
+}
+int find(int k,int rank)
+{
+    if(tag[k]||rev[k])pushdown(k);
+    int l=c[k][0],r=c[k][1];
+    if(size[l]+1==rank)return k;
+    else if(size[l]&gt;=rank)return find(l,rank);
+    else return find(r,rank-size[l]-1);
+}
+inline void update(int l,int r,int val)
+{
+    int x=find(rt,l),y=find(rt,r+2);
+    splay(x,rt);splay(y,c[x][1]);
+    int z=c[y][0];
+    tag[z]+=val;v[z]+=val;mx[z]+=val;
+}
+inline void rever(int l,int r)
+{
+    int x=find(rt,l),y=find(rt,r+2);
+    splay(x,rt);splay(y,c[x][1]);
+    int z=c[y][0];
+    rev[z]^=1;
+}
+inline void query(int l,int r)
+{
+    int x=find(rt,l),y=find(rt,r+2);
+    splay(x,rt);splay(y,c[x][1]);
+    int z=c[y][0];
+    printf(&quot;%d\n&quot;,mx[z]);
+}
+inline void build(int l,int r,int f)
+{
+    if(l&gt;r)return;
+    int now=id[l],last=id[f];
+    if(l==r)
+    {
+		fa[now]=last;size[now]=1;
+		if(l&lt;f)c[last][0]=now;
+		else c[last][1]=now;
+		return;
+    }
+    int mid=(l+r)&gt;&gt;1;now=id[mid];
+    build(l,mid-1,mid);build(mid+1,r,mid);
+    fa[now]=last;pushup(now);
+    if(mid&lt;f)c[last][0]=now;
+    else c[last][1]=now;
+}
+int main()
+{
+    mx[0]=-inf;
+    n=read();m=read();
+    for(int i=1;i&lt;=n+2;i++)
+		id[i]=++sz;
+    build(1,n+2,0);rt=(n+3)&gt;&gt;1;
+    for(int i=1;i&lt;=m;i++)
+    {
+		int f=read(),l,r,val;
+		switch(f)
+		{
+		case 1:l=read();r=read();val=read();update(l,r,val);break;
+		case 2:l=read();r=read();rever(l,r);break;
+		case 3:l=read();r=read();query(l,r);break;
+		}
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 8</summary><div class="old" id="comment-3486"><strong>%%%hzwer</strong>
+<small>2016-01-12 09:40</small><p>为什么build（1，n+2，0）是n+2</p></div><div class="old" id="comment-3434"><strong>M_axssi</strong>
+<small>2016-01-03 14:13</small><p>黄学长 rotate 到底是干什么的啊
+</p><div class="old" id="comment-3435"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-01-03 14:19</small><p>旋转咯</p></div></div><div class="old" id="comment-1916"><strong>涵丶</strong>
+<small>2015-04-05 14:01</small><p>mx[0]=-inf; 为什么少这句话就会WA。。</p><div class="old" id="comment-1917"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-04-05 14:02</small><p>因为有可能最大值是负数</p></div></div><div class="old" id="comment-223"><strong>zhouleyu</strong>
+<small>2014-04-30 14:26</small><p>变权限题了5555</p></div><div class="old" id="comment-198"><strong>mxh</strong>
+<small>2014-04-22 19:34</small><p>变权限题了5555</p><div class="old" id="comment-200"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2014-04-23 17:50</small><p>我是权限狗0.0</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2571" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

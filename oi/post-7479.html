@@ -1,0 +1,124 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ4203」「FJ2015集训」同桌的你 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7479.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ4203」「FJ2015集训」同桌的你</h1><div class="muted">2015-07-14 · 短解 · 树形动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>懒得输出方案了QAQ</p><p>环套树，环上相邻的两条边不会同时存在，选择其中一条断开成树，做个简单树形dp</p><details class="code"><summary>展开代码 · 109 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;vector&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define mp(x,y) make_pair(x,y)
+#define pa pair&lt;int,int&gt;
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+struct data{
+	int x,y,from;
+	friend bool operator&lt;(data a,data b){
+		if(a.x==b.x)return a.y&lt;b.y;
+		return a.x&lt;b.x;
+	}
+	friend data operator+(data a,data b){
+		return (data){a.x+b.x,a.y+b.y};
+	}
+	friend data operator-(data a,data b){
+		return (data){a.x-b.x,a.y-b.y};
+	}
+}f[1000005][2];
+int T,n,C,top,cnt;
+int q[1000005],a[1000005],b[1000005],last[1000005];
+int vis[1000005],ind;
+struct edge{
+	int to,next;
+}e[1000005];
+void insert(int u,int v)
+{
+	e[++cnt]=(edge){v,last[u]};last[u]=cnt;
+}
+void dfs(int x)
+{
+	vis[x]=ind;
+	q[++top]=x;
+	if(!vis[a[x]])dfs(a[x]);
+	else if(vis[a[x]]==ind)C=x;
+	top--;
+}
+void dp(int x)
+{
+	data sum,tmp;
+	sum=tmp=(data){0,0};
+	for(int i=last[x];i;i=e[i].next)
+	{
+		dp(e[i].to);
+		sum=sum+max(f[e[i].to][0],f[e[i].to][1]);
+		data v=f[e[i].to][0]-f[e[i].to][1];
+		v.x+=1;
+		v.y+=(b[x]!=b[e[i].to]);
+		if(tmp&lt;v)
+		{
+			tmp=v;
+			tmp.from=e[i].to;
+		}
+    }
+	f[x][0]=sum;
+	f[x][1]=sum+tmp;
+	f[x][1].from=tmp.from;
+}
+data solve(int x)
+{
+	memset(f,0,sizeof(f));
+	cnt=0;memset(last,0,sizeof(last));
+	for(int i=1;i&lt;=n;i++)
+		if(i!=x)
+			insert(a[i],i);
+	data ans=(data){0,0};
+	dp(x);
+	ans=ans+max(f[x][0],f[x][1]);
+	return ans;
+}
+int main()
+{
+//	freopen(&quot;deskmate.in&quot;,&quot;r&quot;,stdin);
+//	freopen(&quot;deskmate.out&quot;,&quot;w&quot;,stdout);
+	T=read();
+	while(T--)
+	{
+		memset(vis,0,sizeof(vis));ind=0;
+		n=read();
+		for(int i=1;i&lt;=n;i++)
+		{
+			a[i]=read(),b[i]=read();
+		}
+		data ans=(data){0,0};
+		for(int i=1;i&lt;=n;i++)
+			if(!vis[i])
+			{
+				C=0;ind++;dfs(i);
+				if(C)ans=ans+max(solve(C),solve(a[C]));
+			}
+		cout&lt;&lt;ans.x&lt;&lt;&#x27; &#x27;&lt;&lt;ans.y&lt;&lt;endl;
+	}
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-3961"><strong>习近平</strong>
+<small>2016-04-05 16:53</small><p>直接sum+temp有问题吧
+</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-7479" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

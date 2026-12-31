@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1648」[Usaco2006 Dec] Cow Picnic 奶牛野餐 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2486.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1648」[Usaco2006 Dec] Cow Picnic 奶牛野餐</h1><div class="muted">2014-04-05 · 短解 · 深度搜索</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>对于每只牛所在的牧场进行一遍dfs，将能到达的牧场s[i]++，并用v[i]防止环</p><p>最后如果牧场的s[i]==k则ans++</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int k,n,m,cnt,ans,a[101],s[1001],head[1001];
+bool v[1001];
+struct data{int to,next;}e[10001];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;
+}
+void dfs(int x)
+{
+	v[x]=1;s[x]++;
+	for(int i=head[x];i;i=e[i].next)
+	{
+		if(v[e[i].to])continue;
+		dfs(e[i].to);
+	}
+}
+int main()
+{
+	scanf(&quot;%d%d%d&quot;,&amp;k,&amp;n,&amp;m);
+	for(int i=1;i&lt;=k;i++)
+	    scanf(&quot;%d&quot;,&amp;a[i]);
+	for(int i=1;i&lt;=m;i++)
+	{int x,y;scanf(&quot;%d%d&quot;,&amp;x,&amp;y);insert(x,y);}
+	for(int i=1;i&lt;=k;i++)
+	   {memset(v,0,sizeof(v));dfs(a[i]);}
+	for(int i=1;i&lt;=n;i++)
+	   if(s[i]==k)ans++;
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2486" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

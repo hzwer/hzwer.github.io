@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>树状数组入门 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-914.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>树状数组入门</h1><div class="muted">2013-12-28 · 教程 · 树状数组</div>
+<div class="prose"><p>如果给定一个数组，要你求里面所有数的和，一般都会想到累加。但是当那个数组很大的时候，累加就显得太耗时了，时间复杂度为O(n)，并且采用累加的方法还有一个局限，那就是，当修改掉数组中的元素后，仍然要你求数组中某段元素的和，就显得麻烦了。所以我们就要用到树状数组，他的时间复杂度为O（lgn），相比之下就快得多。下面就讲一下什么是树状数组：</p><p>一般讲到树状数组都会少不了下面这个图：</p><figure><img alt="树状数组中各节点对应的区间" src="/oi/images/fenwick.jpg"/><figcaption><a href="https://images.cnblogs.com/cnblogs_com/yykkciwei/TArry.jpg">原图出处 ↗</a></figcaption></figure><p>下面来分析一下上面那个图看能得出什么规律：</p><p>据图可知：c1=a1，c2=a1+a2，c3=a3，c4=a1+a2+a3+a4，c5=a5，c6=a5+a6，c7=a7，c8=a1+a2+a3+a4+a5+a6+a7+a8，c9=a9，c10=a9+a10，c11=a11........c16=a1+a2+a3+a4+a5+.......+a16。</p><p>分析上面的几组式子可知，当 i 为奇数时，ci=ai ；当 i 为偶数时，就要看 i 的因子中最多有二的多少次幂，例如，6 的因子中有 2 的一次幂，等于 2 ，所以 c6=a5+a6（由六向前数两个数的和），4 的因子中有 2 的两次幂，等于 4 ，所以 c4=a1+a2+a3+a4（由四向前数四个数的和）。</p><p>（一）有公式：cn=a(n-a^k+1)+.........+an（其中 k 为 n 的二进制表示中从右往左数的 0 的个数）。</p><p>那么，如何求 a^k 呢？求法如下：</p><details class="code"><summary>展开代码 · 4 行</summary><button class="copy" type="button">复制代码</button><pre><code>int lowbit(int x)
+{
+     return x&amp;(-x);    
+}</code></pre></details><p>lowbit（）的返回值就是 2^k 次方的值。</p><p>求出来 2^k 之后，数组 c 的值就都出来了，接下来我们要求数组中所有元素的和。</p><p>（二）求数组的和的算法如下：</p><p>（1）首先，令sum=0，转向第二步；</p><p>（2）接下来判断，如果 n&gt;0 的话，就令sum=sum+cn转向第三步，否则的话，终止算法，返回 sum 的值；</p><p>（3）n=n - lowbit（n）（将n的二进制表示的最后一个零删掉），回第二步。</p><p>代码实现：</p><details class="code"><summary>展开代码 · 10 行</summary><button class="copy" type="button">复制代码</button><pre><code>int Sum(int n)
+{
+    int sum=0;
+    while(n&gt;0)
+    {
+         sum+=c[n];
+         n=n-lowbit(n);
+    }   
+    return sum;
+}</code></pre></details><p>（三）当数组中的元素有变更时，树状数组就发挥它的优势了，算法如下（修改为给某个节点 i 加上 x ）：</p><p>（1）当 i&lt;=n 时，执行下一步；否则的话，算法结束;</p><p>（2）ci=ci+x ，i=i+lowbit（i）（在 i 的二进制表示的最后加零），返回第一步。</p><p>代码实现：</p><details class="code"><summary>展开代码 · 8 行</summary><button class="copy" type="button">复制代码</button><pre><code>void update(int i,int x)
+{
+     while(i&lt;=n)
+     {
+          c[i]=c[i]+x;
+          i=i+lowbit(i);
+     }
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-4314"><strong>ksq2013</strong>
+<small>2016-06-28 19:15</small><p>请问树状数组区间修改怎么写？</p><div class="old" id="comment-4315"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-06-28 23:19</small><p>我并没有掌握。。。</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-914" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

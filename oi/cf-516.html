@@ -1,0 +1,212 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF516 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-516.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF516</h1><div class="muted">2015-02-25 · Codeforces · 拓扑排序 · 深度搜索 · 贪心</div><p class="muted"><a href="https://codeforces.com/contest/516">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a></div>
+<div class="prose"><h2 id="a">A. Drazil and Factorial <a class="problem" href="https://codeforces.com/contest/516/problem/A">原题 ↗</a></h2><small>2015-02-25 · 贪心</small><p>定义函数F(a) 为a的数位阶乘乘积。例如 F(135) = 1! * 3! * 5! 。求 max{x}，F(x) = F(a)，且组成 x 的数字中没有0和1</p><p>质因数分解以后按素数贪心即可</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool flag;
+int n;
+int fac[25],t[10];
+char ch[25];
+void solve(int num,int val)
+{
+    for(int x=2;x*x&lt;=num;x++)
+    {
+        while(num%x==0)num/=x,t[x]+=val;
+    }
+    if(num&gt;1)t[num]+=val;
+}
+int main()
+{
+    fac[1]=1;
+    for(int i=2;i&lt;=9;i++)fac[i]=fac[i-1]*i;
+    n=read();
+    scanf(&quot;%s&quot;,ch+1);
+    for(int i=1;i&lt;=n;i++)
+        solve(fac[ch[i]-&#x27;0&#x27;],1);
+    while(t[7]!=0)solve(fac[7],-1),printf(&quot;7&quot;);
+    while(t[5]!=0)solve(fac[5],-1),printf(&quot;5&quot;);
+    while(t[3]!=0)solve(fac[3],-1),printf(&quot;3&quot;);
+    while(t[2]!=0)solve(fac[2],-1),printf(&quot;2&quot;);
+    return 0;
+}</code></pre></details><h2 id="b">B. Drazil and Tiles <a class="problem" href="https://codeforces.com/contest/516/problem/B">原题 ↗</a></h2><small>2015-02-25 · 拓扑排序 / 深度搜索</small><p>无脑爆搜会T。。。</p><p>正解拓扑排序。。。然后就不用说了吧。。</p><p>爆搜</p><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+#define inf 1000000000
+#define dfsnxt(x,y) y==m?dfs(x+1,1):dfs(x,y+1)
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,flag;
+char a[2005][2005],b[2005][2005];
+bool s1(int i,int j)
+{
+    if(a[i+1][j]==&#x27;.&#x27;&amp;&amp;i+1&lt;=n)
+    {a[i][j]=&#x27;^&#x27;,a[i+1][j]=&#x27;v&#x27;;return 1;}
+    return 0;
+}
+bool s2(int i,int j)
+{
+    if(a[i][j+1]==&#x27;.&#x27;&amp;&amp;j+1&lt;=m)
+    {a[i][j]=&#x27;&lt;&#x27;,a[i][j+1]=&#x27;&gt;&#x27;;return 1;}
+    return 0;
+}
+void dfs(int x,int y)
+{
+    if(flag==2)return;
+    if(x==n+1)
+    {
+        if(!flag)
+        {
+            for(int i=1;i&lt;=n;i++)
+                for(int j=1;j&lt;=m;j++)
+                    b[i][j]=a[i][j];
+            flag=1;
+        }
+        else flag=2;
+        return;
+    }
+    if(a[x][y]!=&#x27;.&#x27;)
+    {
+        dfsnxt(x,y);
+        return;
+    }
+    if(s1(x,y))
+    {
+        dfsnxt(x,y);
+        a[x][y]=a[x+1][y]=&#x27;.&#x27;;
+    }
+    if(s2(x,y))
+    {
+        dfsnxt(x,y);
+        a[x][y]=a[x][y+1]=&#x27;.&#x27;;
+    }
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%s&quot;,a[i]+1);
+    dfs(1,1);
+    if(flag!=1)puts(&quot;Not unique&quot;);
+    else 
+        for(int i=1;i&lt;=n;i++)
+            printf(&quot;%s\n&quot;,b[i]+1);
+    return 0;
+}</code></pre></details><p>拓扑排序</p><details class="code"><summary>展开代码 · 85 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int d[2005][2005];
+int qx[4000005],qy[4000005],top;
+char ch[2005][2005];
+int xx[4]={1,-1,0,0},yy[4]={0,0,1,-1};
+void update(int nx,int ny)
+{
+    for(int i=0;i&lt;4;i++)
+    {
+        int x=nx+xx[i],y=ny+yy[i];
+        if(ch[x][y]!=&#x27;.&#x27;||x&lt;1||y&lt;1||x&gt;n||y&gt;m)continue;
+        d[x][y]--;
+        if(d[x][y]==1)
+        {           
+            top++;
+            qx[top]=x;qy[top]=y;
+        }
+    }
+}
+void solve()
+{
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            if(ch[i][j]==&#x27;.&#x27;)
+            for(int k=0;k&lt;4;k++)
+            {
+                int x=i+xx[k],y=j+yy[k];
+                if(ch[x][y]!=&#x27;.&#x27;||x&lt;1||y&lt;1||x&gt;n||y&gt;m)continue;
+                d[i][j]++;
+            }
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            if(d[i][j]==1)
+            {
+                top++;qx[top]=i;qy[top]=j;
+            }
+    while(top)
+    {
+        int nx=qx[top],ny=qy[top];top--;
+        for(int k=0;k&lt;4;k++)
+        {
+            int x=nx+xx[k],y=ny+yy[k];
+            if(ch[x][y]!=&#x27;.&#x27;||x&lt;1||y&lt;1||x&gt;n||y&gt;m)continue;
+            if(k==0)ch[nx][ny]=&#x27;^&#x27;,ch[x][y]=&#x27;v&#x27;;
+            if(k==1)ch[nx][ny]=&#x27;v&#x27;,ch[x][y]=&#x27;^&#x27;;
+            if(k==2)ch[nx][ny]=&#x27;&lt;&#x27;,ch[x][y]=&#x27;&gt;&#x27;;
+            if(k==3)ch[nx][ny]=&#x27;&gt;&#x27;,ch[x][y]=&#x27;&lt;&#x27;;
+            d[nx][ny]=d[x][y]=0;
+            update(x,y);
+        }
+    }
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%s&quot;,ch[i]+1);
+    solve();
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            if(ch[i][j]==&#x27;.&#x27;)
+            {
+                puts(&quot;Not unique&quot;);
+                return 0;
+            }
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%s\n&quot;,ch[i]+1);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-516" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

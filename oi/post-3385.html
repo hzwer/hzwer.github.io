@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2661」[BJ WC2012] 连连看 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3385.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2661」[BJ WC2012] 连连看</h1><div class="muted">2014-06-05 · 短解 · 费用流</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>拆点费用流。。</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define ll long long
+#define inf 0x7fffffff
+#define T 2001
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int a,b,cnt=1;
+int ans1,ans2;
+int head[2005],q[2005],dis[2005],from[2005];
+bool inq[2005];
+struct data{int to,from,next,v,c;}e[2000005];
+void ins(int u,int v,int w,int c)
+{
+	e[++cnt].to=v;e[cnt].from=u;
+	e[cnt].next=head[u];head[u]=cnt;
+	e[cnt].v=w;e[cnt].c=c;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+inline int gcd(int a,int b){return b==0?a:gcd(b,a%b);}
+bool spfa()
+{
+	for(int i=0;i&lt;=T;i++)dis[i]=-inf;
+	int t=0,w=1;
+	dis[0]=0;q[0]=0;inq[0]=1;
+	while(t!=w)
+	{
+		int now=q[t];t++;if(t==2001)t=0;
+		for(int i=head[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;e[i].c+dis[now]&gt;dis[e[i].to])
+			{
+				dis[e[i].to]=e[i].c+dis[now];
+				from[e[i].to]=i;
+				if(!inq[e[i].to])
+				{
+					inq[e[i].to]=1;
+					q[w++]=e[i].to;
+					if(w==2001)w=0;
+				}
+			}
+		inq[now]=0;
+	}
+	if(dis[T]==-inf)return 0;
+	return 1;
+}
+void dfs()
+{
+	int x=inf;
+	for(int i=from[T];i;i=from[e[i].from])
+	    x=min(e[i].v,x);
+	for(int i=from[T];i;i=from[e[i].from])
+	    {ans2+=x*e[i].c;e[i].v-=x;e[i^1].v+=x;}
+}
+bool jud(int x,int y)
+{
+	if(x&lt;y)swap(x,y);
+	int t=int(sqrt(x*x-y*y));
+	return (gcd(y,t)==1&amp;&amp;x*x-y*y==t*t);
+}
+int main()
+{
+	a=read();b=read();
+	for(int i=a;i&lt;=b;i++)
+	    for(int j=a;j&lt;=b;j++)
+	        if(jud(i,j)&amp;&amp;i!=j)insert(i,j+1000,1,i+j);
+	for(int i=a;i&lt;=b;i++)
+	    insert(0,i,1,0),insert(i+1000,T,1,0);
+	while(spfa())dfs();
+	for(int i=2;i&lt;=cnt;i+=2)
+	    if(e[i].to==T&amp;&amp;!e[i].v)ans1++;
+	printf(&quot;%d %d&quot;,ans1/2,ans2/2);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 8</summary><div class="old" id="comment-4086"><strong>YBJaiWYX</strong>
+<small>2016-04-27 21:07</small><p>这道题其实是一个二分图，但是需要打表验证一下，黄学长直接就说了=-=</p></div><div class="old" id="comment-3855"><strong>DaD3zZ</strong>
+<small>2016-03-21 21:10</small><p>黄学长，同样的处理，跑的zkw就会WA，但是跑mcmf就能A，请问是怎么个情况QAQ...</p><div class="old" id="comment-4012"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-04-11 20:53</small><p>写错了。。。</p></div></div><div class="old" id="comment-3710"><strong>Alisa</strong>
+<small>2016-02-24 16:51</small><p>黄学长，为什么是gcd(x,y)==1而不是gcd（y,z）==1，题目说的是y与z互质啊。。。</p><div class="old" id="comment-3772"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2016-03-06 00:51</small><p>已更正</p></div></div><div class="old" id="comment-3288"><strong>llama</strong>
+<small>2015-11-20 10:46</small><p>黄学长，为什么只建从大的数到小的数的边，然后输出an1,ans2就wa掉了</p></div><div class="old" id="comment-2330"><strong>sad</strong>
+<small>2015-05-28 11:08</small><p>黄学长，你的代码好像WA掉了</p><div class="old" id="comment-2340"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-05-29 09:15</small><p>已更正</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3385" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

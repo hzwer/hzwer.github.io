@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」水灾 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3303.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」水灾</h1><div class="muted">2014-06-01 · 短解 · 广度搜索</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>先bfs出每个点被水淹没的时间，然后再次bfs</p><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#define inf 0x7fffffff
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x*=10;x+=ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,bx,by,ex,ey;
+int t,w;
+int xx[4]={1,-1,0,0},yy[4]={0,0,1,-1};
+char ch[55];
+bool mp[55][55];
+int tim[55][55];
+struct data{int x,y,step,f;}q[10005];
+void bfs1()
+{
+     while(t!=w)
+     {
+         int x=q[t].x,y=q[t].y;t++;
+         for(int i=0;i&lt;4;i++)
+         {
+             int nowx=x+xx[i],nowy=y+yy[i];
+             if(nowx&gt;n||nowy&gt;m||nowx&lt;1||nowy&lt;1||mp[nowx][nowy])continue;
+             if((nowx==ex&amp;&amp;nowy==ey)||tim[nowx][nowy]!=inf)continue;
+             tim[nowx][nowy]=tim[x][y]+1;
+             q[w].x=nowx;q[w].y=nowy;w++;
+         }
+     }
+}
+void bfs2()
+{
+     t=0,w=1;q[0].x=bx;q[0].y=by;
+     while(t!=w)
+     {
+               
+         int x=q[t].x,y=q[t].y,step=q[t].step;t++;
+         for(int i=0;i&lt;4;i++)
+         {
+             int nowx=x+xx[i],nowy=y+yy[i];
+             if(nowx&gt;n||nowy&gt;m||nowx&lt;1||nowy&lt;1||mp[nowx][nowy]||step+1&gt;=tim[nowx][nowy])
+                 continue;
+             mp[nowx][nowy]=1;
+             if(nowx==ex&amp;&amp;nowy==ey){printf(&quot;%d&quot;,step+1);return;}
+             q[w].x=nowx;q[w].y=nowy;q[w].step=step+1;w++;
+         }
+     }
+     printf(&quot;ORZ hzwer!!!&quot;);
+}
+int main()
+{
+    n=read(),m=read();
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            tim[i][j]=inf;
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf(&quot;%s&quot;,ch);
+        for(int j=1;j&lt;=m;j++)
+        {
+            if(ch[j-1]==&#x27;D&#x27;){ex=i;ey=j;}
+            if(ch[j-1]==&#x27;S&#x27;){bx=i;by=j;}
+            if(ch[j-1]==&#x27;X&#x27;)mp[i][j]=1;
+            if(ch[j-1]==&#x27;*&#x27;){q[w].x=i;q[w].y=j;tim[i][j]=0;w++;}
+        }
+    }
+    bfs1();
+    bfs2();
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3303" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

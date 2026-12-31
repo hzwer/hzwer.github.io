@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」藏宝图 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4929.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」藏宝图</h1><div class="muted">2014-10-31 · 题解 · STL · prim · 广度搜索</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>对于每个点与其它所有点的距离，显然距离最小的点一定与它直接相连</p><p>所以按照矩阵构造出最小生成树，对最小生成树bfs得出距离矩阵，与给出的矩阵对比</p><p>第二问在建树的过程中得出每个点的度数和连出的边权和最后更新答案</p><p>注意特判n=1，dis[i][j]=0(i&lt;&gt;j)的情况</p><details class="code"><summary>展开代码 · 112 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define linf 9223372036854775807LL
+#define ll long long
+#define pa pair&lt;ll,int&gt;
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+double mx;
+int ans,T,n,tot;
+int last[2505],from[2505],cnt[2505],q[2505];
+ll d[2505][2505],dis[2505],sum[2505];
+bool vis[2505];
+struct edge{int to,next;ll v;}e[5005];
+void insert(int u,int v,ll w)
+{
+    e[++tot].to=v;e[tot].next=last[u];last[u]=tot;e[tot].v=w;
+    e[++tot].to=u;e[tot].next=last[v];last[v]=tot;e[tot].v=w;
+}
+void prim()
+{
+    priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt;q;
+    for(int i=1;i&lt;=n;i++)dis[i]=linf;
+    q.push(make_pair(0,1));dis[1]=0;
+    while(!q.empty())
+    {
+		int now=q.top().second;q.pop();
+		if(vis[now])continue;vis[now]=1;
+		if(from[now])
+		{
+			cnt[now]++;cnt[from[now]]++;
+			sum[now]+=dis[now];sum[from[now]]+=dis[now];
+			insert(now,from[now],dis[now]);
+		}
+		for(int i=1;i&lt;=n;i++)
+			if(!vis[i]&amp;&amp;d[now][i]&lt;dis[i])
+			{
+				dis[i]=d[now][i];
+				from[i]=now;
+				q.push(make_pair(dis[i],i));
+			}
+    }
+}
+void bfs(int x)
+{
+    for(int i=1;i&lt;=n;i++)dis[i]=linf;
+    int head=0,tail=1;
+    q[0]=x;dis[x]=0;
+    while(head!=tail)
+    {
+		int now=q[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+			if(dis[e[i].to]==linf)
+			{
+				dis[e[i].to]=dis[now]+e[i].v;
+				q[tail++]=e[i].to;
+			}
+    }
+}
+bool jud()
+{
+    for(int i=1;i&lt;=n;i++)
+    {
+		bfs(i);
+		for(int x=1;x&lt;=n;x++)
+			if(dis[x]!=d[i][x])return 0;
+			else if(x!=i&amp;&amp;d[i][x]==0)return 0;
+    }
+    return 1;
+}
+int main()
+{
+    T=read();
+    while(T--)
+    {
+		memset(last,0,sizeof(last));
+		memset(vis,0,sizeof(vis));
+		memset(cnt,0,sizeof(cnt));
+		memset(dis,0,sizeof(dis));
+		memset(sum,0,sizeof(sum));
+		ans=mx=tot=0;
+		n=read();
+		for(int i=1;i&lt;=n;i++)
+			for(int j=1;j&lt;=n;j++)
+				d[i][j]=read();
+		prim();
+        if(!jud()){puts(&quot;No&quot;);continue;}
+		puts(&quot;Yes&quot;);
+		if(n==1){puts(&quot;1&quot;);continue;}
+		for(int i=1;i&lt;=n;i++)
+		{
+			if(double(sum[i])/cnt[i]&gt;=mx)
+				ans=i,mx=(double)(sum[i])/cnt[i];
+		}
+		printf(&quot;%d\n&quot;,ans);
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4929" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

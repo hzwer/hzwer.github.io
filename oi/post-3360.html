@@ -1,0 +1,124 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「zoj3229」Shoot the Bullet · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3360.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「zoj3229」Shoot the Bullet</h1><div class="muted">2014-06-03 · 题解 · 有上下界网络流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>首先S向每天连[0,day]的边，每一天与拍照的妹子连[l,r]的边，每个女孩和汇连[g,oo]的边</p><p>对于有源和汇的上下界网络流，只要T到S连一条[0,inf]的边，那么原图成为一个无源点汇点的循环流图，那么新建SS和TT，向每个点连边（即每一点的入流为正则源向其连，否则向汇连），求SS到TT的最大流判断满流</p><p>判断有解之后求最大流再做一次S到T的最大流</p><p>同时要去掉原来T到S的[0,inf]的边</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x*=10;x+=ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt,ans;
+int head[1505],cur[1505],h[1505],q[1505],in[1505];
+int day[505],low[100005];
+struct data{int to,next,v;}e[100005];
+void ins(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;e[cnt].v=w;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,0);}
+bool bfs(int S,int T)
+{
+     memset(h,-1,sizeof(h));
+     int t=0,w=1;q[0]=S;h[S]=0;
+     while(t!=w)
+     {
+          int now=q[t];t++;
+          for(int i=head[now];i;i=e[i].next)
+              if(e[i].v&amp;&amp;h[e[i].to]==-1)
+              {
+                   h[e[i].to]=h[now]+1;
+                   q[w++]=e[i].to;
+              }
+     }
+     if(h[T]==-1)return 0;
+     return 1;
+}
+int dfs(int x,int f,int T)
+{
+     if(x==T)return f;
+     int w,used=0;
+     for(int i=cur[x];i;i=e[i].next)
+          if(h[e[i].to]==h[x]+1)
+          {
+               w=f-used;w=dfs(e[i].to,min(e[i].v,w),T);
+               e[i].v-=w;if(e[i].v)cur[x]=i;e[i^1].v+=w;
+               used+=w;if(used==f)return f;
+          }
+     if(!used)h[x]=1;
+     return used;
+}
+void dinic(int S,int T)
+{while(bfs(S,T)){for(int i=0;i&lt;=n+m+3;i++)cur[i]=head[i];dfs(S,inf,T);}}
+bool jud()
+{
+     int SS=n+m+2,TT=n+m+3;
+     for(int i=0;i&lt;=n+m+1;i++)
+     {
+          if(in[i]&gt;0)insert(SS,i,in[i]);
+          if(in[i]&lt;0)insert(i,TT,-in[i]);
+     }
+     dinic(SS,TT);
+     for(int i=head[SS];i;i=e[i].next)
+         if(e[i].v)return 0;
+     return 1;
+}
+int main()
+{
+     while(scanf(&quot;%d%d&quot;,&amp;n,&amp;m)!=EOF)
+     {
+          cnt=1;int S=0,T=n+m+1;
+          ans=0;
+          memset(head,0,sizeof(head));
+          memset(in,0,sizeof(in));
+          for(int i=1;i&lt;=m;i++)
+          {
+               int g=read();
+               in[T]+=g;
+               in[i+n]-=g;
+          }
+          int ed=0;
+          for(int i=1;i&lt;=n;i++)
+          {
+               int x=read();day[i]=read();
+               for(int j=1;j&lt;=x;j++)
+               {
+                   int num=read();
+                   low[++ed]=read();int r=read();
+                   insert(i,n+num+1,r-low[ed]);
+                   in[i]-=low[ed];
+                   in[n+num+1]+=low[ed];
+               }
+          }
+          for(int i=1;i&lt;=n;i++)insert(S,i,day[i]);
+          for(int i=1;i&lt;=m;i++)insert(i+n,T,inf);
+          insert(T,S,inf);
+          if(jud())
+          {
+               dinic(S,T);insert(T,S,-inf);
+               for(int i=head[S];i;i=e[i].next)
+                   ans+=e[i^1].v;
+               printf(&quot;%d\n&quot;,ans);
+               for(int i=1;i&lt;=ed;i++)
+                   printf(&quot;%d\n&quot;,e[(i&lt;&lt;1)^1].v+low[i]);
+          }
+          else printf(&quot;-1\n&quot;);
+          puts(&quot;&quot;);
+     }
+     return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-7808"><strong>233</strong>
+<small>2017-09-15 10:26</small><p>这题zoj上好像挂了，一直Judge Internal Error</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3360" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

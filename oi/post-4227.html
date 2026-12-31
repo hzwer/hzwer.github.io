@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1069」[SCOI2007] 最大土地面积 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4227.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1069」[SCOI2007] 最大土地面积</h1><div class="muted">2014-09-03 · 短解 · 凸包 · 旋转卡壳</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>n=2000。。。所以可以枚举一条对角线</p><p>然后在两边分别找一个最大面积三角形，旋转卡壳。。。</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;deque&gt;
+#define inf 2000000000
+using namespace std;
+int n,top;
+struct P{double x,y;}p[2005],s[2005];
+double dis(P a,P b)
+{
+	return (a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);
+}
+P operator-(P a,P b)
+{
+	P t;t.x=a.x-b.x;t.y=a.y-b.y;return t;
+}
+double operator*(P a,P b)
+{
+	return a.x*b.y-a.y*b.x;
+}
+bool operator&lt;(P a,P b)
+{
+	double t=(a-p[1])*(b-p[1]);
+	if(t==0)return dis(a,p[1])&lt;dis(b,p[1]);
+	return t&lt;0;
+}
+void graham()
+{
+	int k=1;
+	for(int i=2;i&lt;=n;i++)
+		if(p[k].y&gt;p[i].y||(p[k].y==p[i].y&amp;&amp;p[k].x&gt;p[i].x))
+			k=i;
+	swap(p[1],p[k]);
+	sort(p+2,p+n+1);
+	s[++top]=p[1];s[++top]=p[2];
+	for(int i=3;i&lt;=n;i++)
+	{
+		while(top&gt;1&amp;&amp;(p[i]-s[top-1])*(s[top]-s[top-1])&lt;=0)
+			top--;
+		s[++top]=p[i];
+	}
+}
+double RC()
+{
+	s[top+1]=p[1];
+	double ans=0;
+	int a,b;
+	for(int x=1;x&lt;=top;x++)
+	{
+		a=x%top+1;b=(x+2)%top+1;
+		for(int y=x+2;y&lt;=top;y++)
+		{
+			while(a%top+1!=y&amp;&amp;(s[y]-s[x])*(s[a+1]-s[x])&gt;(s[y]-s[x])*(s[a]-s[x]))
+				a=a%top+1;
+			while(b%top+1!=x&amp;&amp;(s[b+1]-s[x])*(s[y]-s[x])&gt;(s[b]-s[x])*(s[y]-s[x]))
+				b=b%top+1;
+			ans=max((s[y]-s[x])*(s[a]-s[x])+(s[b]-s[x])*(s[y]-s[x]),ans);
+		}
+	}
+	return ans;
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+		scanf(&quot;%lf%lf&quot;,&amp;p[i].x,&amp;p[i].y);
+	graham();
+	printf(&quot;%.3lf&quot;,RC()/2);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-2568"><strong>orzwzh</strong>
+<small>2015-06-24 11:25</small><p>黄XZ，为什么这里的最大四边形一定有三个点是相邻的？（程序里枚举的对角线都是编号差2的，这不就意味着在对角线有一边的三角形是位移确定的吗）</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4227" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

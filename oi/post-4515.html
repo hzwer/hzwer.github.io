@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「codechefSUBLCM」Subarray LCM · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4515.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「codechefSUBLCM」Subarray LCM</h1><div class="muted">2014-09-24 · 题解 · 筛法</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>首先筛法求100w以内的素数，同时记录每个质数最小的质因数</p><p>然后用last[x]记录质因数x的最后出现位置，用tmp表示max{</p><p>i}（满足i到当前位置now间的所有数互质）</p><p>每次读入一个数a[now]，对a[now]分解质因数，更新tmp，更新last[x]</p><p>tmp=max(tmp,last[t]);</p><p>last[t]=i;</p><p>最后用i-tmp更新答案</p><p>我表达能力极弱啊。。。</p><details class="code"><summary>展开代码 · 63 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;set&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int T,n,tot,ans,tmp;
+int pri[1000005];
+int last[1000005],a[1000005];
+int mn[1000005];
+void getpri()
+{
+	for(int i=2;i&lt;=1000000;i++)
+	{
+		if(!mn[i])
+		{
+			mn[i]=i;
+			pri[++tot]=i;
+		}
+		for(int j=1;j&lt;=tot&amp;&amp;pri[j]*i&lt;=1000000;j++)
+		{
+			mn[pri[j]*i]=pri[j];
+			if(i%pri[j]==0)break;
+		}
+	}
+}
+int main()
+{
+	getpri();
+	T=read();
+	while(T--)
+	{
+		memset(last,0,sizeof(last));
+		n=read();
+		ans=tmp=0;
+		for(int i=1;i&lt;=n;i++)
+		{
+			int x=read();
+			while(x!=1)
+			{
+				int t=mn[x];
+				tmp=max(tmp,last[t]);
+				last[t]=i;
+				while(x%t==0)x/=t;
+			}
+			ans=max(ans,i-tmp);
+		}
+		if(ans!=1)printf(&quot;%d\n&quot;,ans);
+		else puts(&quot;-1&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4515" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

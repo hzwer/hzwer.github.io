@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「点分治练习」[hdu4812] multik · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6107.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「点分治练习」[hdu4812] multik</h1><div class="muted">2015-01-12 · 短解 · 乘法逆元 · 点分治</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>预处理逆元</p><p>点分治查询的时候用个map就行了</p><p>复杂度O(nlogn^2)</p><details class="code"><summary>展开代码 · 131 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;vector&gt;
+#pragma comment(linker,&quot;/STACK:102400000,102400000&quot;)
+#define inf 1000000000
+#define P 1000003
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,K,cnt,rt,sum,top;
+int id[100005],f[100005],size[100005],last[100005];
+int ans1,ans2;
+ll tmp[100005],val[100005],dis[100005];
+ll ine[1000005],mp[1000005];
+bool vis[100005];
+struct edge{
+    int to,next;
+}e[200005];
+void pre()
+{
+    ine[1]=1;
+    for(int i=2;i&lt;P;i++)
+    {
+        int a=P/i,b=P%i;
+        ine[i]=(ine[b]*(-a)%P+P)%P;
+    }
+}
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void getrt(int x,int fa)
+{
+    f[x]=0;size[x]=1;
+    for(int i=last[x];i;i=e[i].next)
+        if(!vis[e[i].to]&amp;&amp;e[i].to!=fa)
+        {
+            getrt(e[i].to,x);
+            size[x]+=size[e[i].to];
+            f[x]=max(f[x],size[e[i].to]);
+        }
+    f[x]=max(f[x],sum-size[x]);
+    if(f[x]&lt;f[rt])rt=x;
+}
+void dfs(int x,int fa)
+{
+    tmp[++top]=dis[x];id[top]=x;
+    for(int i=last[x];i;i=e[i].next)
+        if(!vis[e[i].to]&amp;&amp;e[i].to!=fa)
+        {
+            dis[e[i].to]=(dis[x]*val[e[i].to])%P;
+            dfs(e[i].to,x);
+        }
+}
+void query(int x,int id)
+{
+    x=ine[x]*K%P;
+    int y=mp[x];
+    if(y==0)return;
+    if(y&gt;id)swap(y,id);
+    if(y&lt;ans1||(y==ans1&amp;&amp;id&lt;ans2))
+        ans1=y,ans2=id;
+}
+void solve(int x)
+{
+    vis[x]=1;
+    mp[val[x]]=x;
+    for(int i=last[x];i;i=e[i].next)
+        if(!vis[e[i].to])
+        {
+            top=0;dis[e[i].to]=val[e[i].to];
+            dfs(e[i].to,x);
+            for(int j=1;j&lt;=top;j++)query(tmp[j],id[j]);
+            top=0;dis[e[i].to]=(val[x]*val[e[i].to])%P;
+            dfs(e[i].to,x);
+            for(int j=1;j&lt;=top;j++)
+            {
+                int now=mp[tmp[j]];
+                if(!now||id[j]&lt;now)mp[tmp[j]]=id[j];
+            }
+        }
+    mp[val[x]]=0;
+    for(int i=last[x];i;i=e[i].next)
+         if(!vis[e[i].to])
+        {
+            top=0;dis[e[i].to]=(val[x]*val[e[i].to])%P;
+            dfs(e[i].to,x);
+            for(int j=1;j&lt;=top;j++)
+                mp[tmp[j]]=0;
+        }
+    for(int i=last[x];i;i=e[i].next)
+        if(!vis[e[i].to])
+        {
+            rt=0;sum=size[e[i].to];
+            getrt(e[i].to,0);
+            solve(rt);
+        }
+}
+int main()
+{
+    pre();
+    while(scanf(&quot;%d%d&quot;,&amp;n,&amp;K)!=EOF)
+    {
+        memset(vis,0,sizeof(vis));
+        cnt=0;ans1=ans2=inf;
+        memset(last,0,sizeof(last));
+        for(int i=1;i&lt;=n;i++)val[i]=read();
+        for(int i=1;i&lt;n;i++)
+        {
+            int u=read(),v=read();
+            insert(u,v);
+        }
+        rt=0;sum=n;f[0]=n+1;
+        getrt(1,0);
+        solve(rt);
+        if(ans1==inf)puts(&quot;No solution&quot;);
+        else printf(&quot;%d %d\n&quot;,ans1,ans2);
+    }
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 5</summary><div class="old" id="comment-4442"><strong>fuboat</strong>
+<small>2016-07-30 10:20</small><p>目测学长的代码只有一个log
+我用map结果T掉了QAQ</p></div><div class="old" id="comment-4440"><strong>夜末蓅-灵魂</strong>
+<small>2016-07-29 23:11</small><p>请问下，逆元我这里不理解为什么可以这样子用啊</p><div class="old" id="comment-4441"><strong>fuboat</strong>
+<small>2016-07-30 10:13</small><p>对于两条路径的权值积x,y,满足要求的条件为xy=k(mod p)(p=10^6+3)
+如果已知一条到根的路径的权值积为x,那么就要确定是否存在权值积y=k*x^(-1)(mod p)
+x^(-1)(mod p)即为x的逆元
+好象就是这么用？我也不清楚...</p></div></div><div class="old" id="comment-2384"><strong>郭天成</strong>
+<small>2015-06-03 22:01</small><p>学长您这题第一次ｔｌｅ最后是怎么解决的？是常数问题吗？</p><div class="old" id="comment-2386"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-06-03 22:44</small><p>freopen没去掉貌似</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6107" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

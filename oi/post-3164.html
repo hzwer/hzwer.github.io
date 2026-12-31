@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1631」[Usaco2007 Feb] Cow Party · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3164.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1631」[Usaco2007 Feb] Cow Party</h1><div class="muted">2014-05-23 · 短解 · spfa</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>正反俩次spfa求出终点到每个点/每个点到终点的距离。。。取个和的最小值</p><p>然后没了。。</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define mod 1000000009
+#define ll long long
+#define inf 0x7fffffff
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,X,cnt,mx;
+int u[100005],v[100005],w[100005];
+int q[1005],dis[1005],head[1005],ans[1005];
+bool inq[1005];
+struct edge{int to,next,v;}e[100005];
+void insert(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;e[cnt].v=w;}
+void spfa(int x)
+{
+	memset(dis,127,sizeof(dis));
+	int t=0,w=1;
+	q[t]=x;dis[x]=0;inq[x]=1;
+	while(t!=w)
+	{
+		int now=q[t];t++;if(t==1001)t=0;
+		for(int i=head[now];i;i=e[i].next)
+		    if(dis[now]+e[i].v&lt;dis[e[i].to])
+		    {
+		        dis[e[i].to]=dis[now]+e[i].v;
+		        if(!inq[e[i].to])
+		        {inq[e[i].to]=1;q[w++]=e[i].to;if(w==1001)w=0;}
+		    }
+		inq[now]=0;
+	}
+}
+int main()
+{
+	n=read(),m=read(),X=read();
+	for(int i=1;i&lt;=m;i++)
+		u[i]=read(),v[i]=read(),w[i]=read();
+	for(int i=1;i&lt;=m;i++)
+	    insert(u[i],v[i],w[i]);
+	for(int i=1;i&lt;=n;i++)
+	    {spfa(i);ans[i]=dis[X];}
+	spfa(X);
+	for(int i=1;i&lt;=n;i++)
+	    mx=max(mx,dis[i]+ans[i]);
+	printf(&quot;%d&quot;,mx);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3164" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

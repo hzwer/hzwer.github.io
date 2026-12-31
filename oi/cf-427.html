@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codeforces · CF427 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/cf-427.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>Codeforces · CF427</h1><div class="muted">2014-05-03 · Codeforces · 图的连通 · 模拟</div><p class="muted"><a href="https://codeforces.com/contest/427">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#c">C</a></div>
+<div class="prose"><h2 id="a">A. Police Recruits <a class="problem" href="https://codeforces.com/contest/427/problem/A">原题 ↗</a></h2><small>2014-05-03 · 模拟</small><p>题意大概是告诉你n个事件，1雇佣警察，-1发生犯罪</p><p>问有几次犯罪发生时没有警察。。</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,m,now,ans;
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+    {
+        int x;scanf(&quot;%d&quot;,&amp;x);
+        now+=x;
+        if(now&lt;0)
+        {
+            now=0;
+            ans++;
+        }
+    }
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="c">C. Checkposts <a class="problem" href="https://codeforces.com/contest/427/problem/C">原题 ↗</a></h2><small>2014-05-03 · 图的连通</small><p>找强连通分量，然后在一个连通块中找最小值以及最小值的个数</p><p>然后乘法原理。。。</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 0x7fffffff
+#define ll long long
+#define N 100001
+#define M 300001
+#define mod 1000000007
+using namespace std;
+struct data{int to,next;}e[M];
+int head[N];
+int n,m,now,cnt,top;
+int v[N],dfn[N],low[N],q[N];
+int scc,mn[N],belong[N],num[N];
+bool vis[N],inq[N];
+ll ans1=1,ans2;
+void dfs(int a)
+{
+    vis[a]=inq[a]=1;
+    low[a]=dfn[a]=++cnt;
+    q[++top]=a;
+    int c=head[a];
+    while(c)
+    {
+        if(!vis[e[c].to])
+        {
+            dfs(e[c].to);
+            low[a]=min(low[a],low[e[c].to]);
+        }
+        else if(inq[e[c].to])low[a]=min(low[a],dfn[e[c].to]);
+        c=e[c].next;
+    }
+    if(low[a]==dfn[a])
+    {
+        scc++;
+        belong[a]=scc;
+        mn[scc]=inf;
+        do
+        {
+            now=q[top--];
+            inq[now]=0;
+            belong[now]=scc;
+            if(v[now]&lt;mn[scc]){mn[scc]=v[now];num[scc]=0;}
+            if(v[now]==mn[scc])num[scc]++;
+        }
+        while(now!=a);
+    }
+}
+void tarjan()
+{
+    for(int i=1;i&lt;=n;i++)
+        if(!vis[i])dfs(i);
+}
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%d&quot;,&amp;v[i]);
+    scanf(&quot;%d&quot;,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int x,y;
+        scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+        e[i].to=y;
+        e[i].next=head[x];
+        head[x]=i;
+    }
+    tarjan();
+    for(int i=1;i&lt;=scc;i++)
+    {
+       ans1*=num[i];ans2+=mn[i];
+       ans1%=1000000007;
+    }
+    printf(&quot;%I64d %I64d&quot;,ans2,ans1);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / cf-427" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

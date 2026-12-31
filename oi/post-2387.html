@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1699」[Usaco2007 Jan] Balanced Lineup排队 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2387.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1699」[Usaco2007 Jan] Balanced Lineup排队</h1><div class="muted">2014-03-29 · 短解 · ST表</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>裸rmq</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+using namespace std;
+int n,q,x,y,a[50001],mn[50001][16],mx[50001][16];
+void pre()
+{
+	for(int i=1;i&lt;=n;i++)
+	   mx[i][0]=mn[i][0]=a[i];
+	int t=log(n)/log(2);
+    for(int i=1;i&lt;=t;i++)
+       for(int j=n;j&gt;0;j--)
+       {
+       	   mx[j][i]=mx[j][i-1];
+       	   if(j+(1&lt;&lt;(i-1))&lt;=n)
+       	   mx[j][i]=max(mx[j][i],mx[j+(1&lt;&lt;(i-1))][i-1]); 
+       }
+    for(int i=1;i&lt;=t;i++)
+       for(int j=n;j&gt;0;j--)
+       {
+       	   mn[j][i]=mn[j][i-1];
+       	   if(j+(1&lt;&lt;(i-1))&lt;=n)
+       	   mn[j][i]=min(mn[j][i],mn[j+(1&lt;&lt;(i-1))][i-1]); 
+       }
+}
+int rmq(int l,int r)
+{
+    int m=log(r-l+1)/log(2);
+    int a=max(mx[l][m],mx[r-(1&lt;&lt;m)+1][m]);
+    int b=min(mn[l][m],mn[r-(1&lt;&lt;m)+1][m]);
+    return a-b;
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;q);
+	for(int i=1;i&lt;=n;i++)
+	    scanf(&quot;%d&quot;,&amp;a[i]);
+	pre();
+	while(q--)
+	{
+		scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+		printf(&quot;%d\n&quot;,rmq(x,y));
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2387" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

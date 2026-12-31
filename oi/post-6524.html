@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3522」[POI2014] Hotel · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6524.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3522」[POI2014] Hotel</h1><div class="muted">2015-04-02 · 短解 · 树形动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>暴力。。。</p><p>枚举三个点的中心</p><p>依次对其各子树暴力</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,mx,cnt;
+int last[5005],deep[5005],tmp[5005];
+ll s1[5005],s2[5005],ans;
+struct edge{
+	int to,next;
+}e[10005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void dfs(int x,int fa)
+{
+	mx=max(deep[x],mx);
+	tmp[deep[x]]++;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa)
+		{
+			deep[e[i].to]=deep[x]+1;
+			dfs(e[i].to,x);
+		}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	for(int x=1;x&lt;=n;x++)
+	{
+		memset(s1,0,sizeof(s1));
+		memset(s2,0,sizeof(s2));
+		for(int i=last[x];i;i=e[i].next)
+		{
+			deep[e[i].to]=1;
+			dfs(e[i].to,x);
+			for(int j=1;j&lt;=mx;j++)
+			{
+				ans+=s2[j]*tmp[j];
+				s2[j]+=tmp[j]*s1[j];
+				s1[j]+=tmp[j];
+			}
+			for(int j=1;j&lt;=mx;j++)
+				tmp[j]=0;
+		}
+	}
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-6524" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

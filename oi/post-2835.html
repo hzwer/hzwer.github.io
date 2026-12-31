@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1901」Zju2112 Dynamic Rankings · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2835.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1901」Zju2112 Dynamic Rankings</h1><div class="muted">2014-04-28 · 短解 · 主席树 · 树状数组</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>此题之前用树套树水过。。。。</p><p>然后orz主席领悟了新技能233333</p><details class="code"><summary>展开代码 · 101 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#define N 2200001
+using namespace std;
+int n,m,tot,top,sz;
+int v[10001],num[20001],hash[20001];
+int flag[10001],A[10001],B[10001],K[10001],root[10001];
+int sum[N],ls[N],rs[N];
+int L[30],R[30],a,b;
+int lowbit(int x)
+{return x&amp;(-x);}
+int find(int x)
+{
+    int l=1,r=tot,mid;
+    while(l&lt;=r)
+    {
+         int mid=(l+r)&gt;&gt;1;
+         if(hash[mid]&lt;x)l=mid+1;
+         else r=mid-1;
+        } 
+    return l;
+}
+void updata(int last,int l,int r,int &amp;rt,int w,int x)
+{
+     rt=++sz;
+     sum[rt]=sum[last]+x;ls[rt]=ls[last];rs[rt]=rs[last];
+     if(l==r)  return;
+     int mid=(l+r)&gt;&gt;1;
+     if(w&lt;=mid)  updata(ls[last],l,mid,ls[rt],w,x);
+     else  updata(rs[last],mid+1,r,rs[rt],w,x);
+}
+int query(int l,int r,int k)
+{
+     if(l==r)  return l;
+     int i,suml=0,sumr=0;
+     for(i=1;i&lt;=a;i++)  suml+=sum[ls[L[i]]];
+     for(i=1;i&lt;=b;i++)  sumr+=sum[ls[R[i]]];
+     int mid=(l+r)&gt;&gt;1;
+     if(sumr-suml&gt;=k) 
+     {
+         for(i=1;i&lt;=a;i++)  L[i]=ls[L[i]];
+         for(i=1;i&lt;=b;i++)  R[i]=ls[R[i]];
+         return query(l,mid,k);
+     }
+     else
+     {
+         for(i=1;i&lt;=a;i++)  L[i]=rs[L[i]];
+         for(i=1;i&lt;=b;i++)  R[i]=rs[R[i]];
+         return query(mid+1,r,k-(sumr-suml));
+     }
+}
+int main()
+{
+	char s[3];
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+	{
+	    scanf(&quot;%d&quot;,&amp;v[i]);
+	    num[++top]=v[i];
+    }
+    for(int i=1;i&lt;=m;i++)
+    {
+    	scanf(&quot;%s&quot;,s);
+    	scanf(&quot;%d%d&quot;,&amp;A[i],&amp;B[i]);
+    	if(s[0]==&#x27;Q&#x27;){scanf(&quot;%d&quot;,&amp;K[i]);flag[i]=1;}
+    	else num[++top]=B[i];
+    }
+    sort(num+1,num+top+1);
+    hash[++tot]=num[1];
+    for(int i=2;i&lt;=top;i++)
+       if(num[i]!=num[i-1])
+          hash[++tot]=num[i];
+    for(int i=1;i&lt;=n;i++)
+    {
+    	int t=find(v[i]);
+    	for(int j=i;j&lt;=n;j+=lowbit(j))
+    	    updata(root[j],1,tot,root[j],t,1);
+    }
+    for(int i=1;i&lt;=m;i++)
+    	if(flag[i])
+    	{
+    		a=0;b=0;A[i]--;
+    		for(int j=A[i];j&gt;0;j-=lowbit(j))
+    		   L[++a]=root[j];
+ 		    for(int j=B[i];j&gt;0;j-=lowbit(j))
+ 		       R[++b]=root[j];
+            printf(&quot;%d\n&quot;,hash[query(1,tot,K[i])]);
+    	}
+    	else
+        {
+             int t=find(v[A[i]]);
+             for(int j=A[i];j&lt;=n;j+=lowbit(j))
+			     updata(root[j],1,tot,root[j],t,-1);
+             v[A[i]]=B[i];
+             t=find(B[i]);
+             for(int j=A[i];j&lt;=n;j+=lowbit(j))
+                 updata(root[j],1,tot,root[j],t,1);
+        }
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-16217"><strong>qiudaozhe</strong>
+<small>2021-08-24 09:22</small><p>请问这么写主席树跟权值线段树有什么区别？</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2835" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3196」JoyOI 1730 二逼平衡树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2734.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3196」JoyOI 1730 二逼平衡树</h1><div class="muted">2014-04-20 · 短解 · treap · 树套树 · 线段树</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>学了树套树就来水一水。。。</p><p>写完整个人都二逼了，突然发现这几天我bzoj的rank掉了。。。</p><p>这题重复结点的处理和普通平衡树相同</p><p>不注意就是一直50分</p><p>一个数的rank是比它小的数的个数+1</p><details class="code"><summary>展开代码 · 141 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstdio&gt;
+#define inf 100000000
+#define N 200001
+#define M 3000001
+using namespace std;
+int n,m,sz,tmp,a[N];
+int ls[M],rs[M],rnd[M],v[M],s[M],w[M];
+int root[N];
+void update(int k)
+{s[k]=s[ls[k]]+s[rs[k]]+w[k];}
+void rturn(int &amp;k)
+{int t=ls[k];ls[k]=rs[t];rs[t]=k;s[t]=s[k];update(k);k=t;}
+void lturn(int &amp;k)
+{int t=rs[k];rs[k]=ls[t];ls[t]=k;s[t]=s[k];update(k);k=t;}
+void insert(int &amp;k,int num)
+{
+    if(!k){k=++sz;s[k]=w[k]=1;v[k]=num;rnd[k]=rand();return;}
+    s[k]++;
+    if(num==v[k])w[k]++;
+    else if(num&lt;v[k]){insert(ls[k],num);if(rnd[ls[k]]&lt;rnd[k])rturn(k);}
+    else {insert(rs[k],num);if(rnd[rs[k]]&lt;rnd[k])lturn(k);}
+}
+void del(int &amp;k,int num)
+{
+    if(v[k]==num)
+    {
+        if(w[k]&gt;1){w[k]--;s[k]--;return;}
+        if(ls[k]*rs[k]==0)k=ls[k]+rs[k];
+        else if(rnd[ls[k]]&lt;rnd[rs[k]]){rturn(k);del(k,num);}
+        else {lturn(k);del(k,num);}
+    }
+    else if(num&lt;v[k])
+       {del(ls[k],num);s[k]--;}
+    else {del(rs[k],num);s[k]--;}
+}
+void build(int k,int l,int r,int x,int num)
+{
+    insert(root[k],num);
+    if(l==r)return;
+    int mid=(l+r)&gt;&gt;1;
+    if(x&lt;=mid)build(k&lt;&lt;1,l,mid,x,num);
+    else build(k&lt;&lt;1|1,mid+1,r,x,num);
+}
+void ask_rank(int k,int num)
+{
+    if(!k)return;
+    if(num==v[k]){tmp+=s[ls[k]];return;}
+    else if(num&lt;v[k])ask_rank(ls[k],num);
+    else {tmp+=s[ls[k]]+w[k];ask_rank(rs[k],num);}
+}
+void get_rank(int k,int l,int r,int x,int y,int num)
+{
+    if(l==x&amp;&amp;r==y){ask_rank(root[k],num);return;}
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)get_rank(k&lt;&lt;1,l,mid,x,y,num);
+    else if(mid&lt;x)get_rank(k&lt;&lt;1|1,mid+1,r,x,y,num);
+    else
+    {
+        get_rank(k&lt;&lt;1,l,mid,x,mid,num);
+        get_rank(k&lt;&lt;1|1,mid+1,r,mid+1,y,num);
+    }
+}
+void get_index(int x,int y,int z)
+{
+    int l=0,r=inf,ans;
+    while(l&lt;=r)
+    {
+        int mid=(l+r)&gt;&gt;1;
+        tmp=1;get_rank(1,1,n,x,y,mid);
+        if(tmp&lt;=z){l=mid+1;ans=mid;}
+        else r=mid-1;
+        }
+    printf(&quot;%d\n&quot;,ans);
+}
+void change(int k,int l,int r,int x,int num,int y)
+{
+    del(root[k],y);
+    insert(root[k],num);
+    if(l==r)return;
+    int mid=(l+r)&gt;&gt;1;
+    if(x&lt;=mid)change(k&lt;&lt;1,l,mid,x,num,y);
+    else change(k&lt;&lt;1|1,mid+1,r,x,num,y);
+}
+void before(int k,int num)
+{
+    if(!k)return;
+    if(v[k]&lt;num){tmp=max(v[k],tmp);before(rs[k],num);}
+    else before(ls[k],num);
+}
+void after(int k,int num)
+{
+    if(!k)return;
+    if(v[k]&gt;num){tmp=min(v[k],tmp);after(ls[k],num);}
+    else after(rs[k],num);
+}
+void ask_after(int k,int l,int r,int x,int y,int num)
+{
+    if(l==x&amp;&amp;r==y){after(root[k],num);return;}
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)ask_after(k&lt;&lt;1,l,mid,x,y,num);
+    else if(mid&lt;x)ask_after(k&lt;&lt;1|1,mid+1,r,x,y,num);
+    else
+    {
+        ask_after(k&lt;&lt;1,l,mid,x,mid,num);
+        ask_after(k&lt;&lt;1|1,mid+1,r,mid+1,y,num);
+    }
+}
+void ask_before(int k,int l,int r,int x,int y,int num)
+{
+    if(l==x&amp;&amp;r==y){before(root[k],num);return;}
+    int mid=(l+r)&gt;&gt;1;
+    if(mid&gt;=y)ask_before(k&lt;&lt;1,l,mid,x,y,num);
+    else if(mid&lt;x)ask_before(k&lt;&lt;1|1,mid+1,r,x,y,num);
+    else
+    {
+        ask_before(k&lt;&lt;1,l,mid,x,mid,num);
+        ask_before(k&lt;&lt;1|1,mid+1,r,mid+1,y,num);
+    }
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+    for(int i=1;i&lt;=n;i++)build(1,1,n,i,a[i]);
+    for(int i=1;i&lt;=m;i++)
+    {
+        int f;scanf(&quot;%d&quot;,&amp;f);
+        int x,y,k;
+        switch(f)
+        {
+            case 1:scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;k);tmp=1;get_rank(1,1,n,x,y,k);printf(&quot;%d\n&quot;,tmp);break;
+            case 2:scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;k);get_index(x,y,k);break;
+            case 3:scanf(&quot;%d%d&quot;,&amp;x,&amp;y);change(1,1,n,x,y,a[x]);a[x]=y;break;
+            case 4:scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;k);tmp=0;ask_before(1,1,n,x,y,k);printf(&quot;%d\n&quot;,tmp);break;
+            case 5:scanf(&quot;%d%d%d&quot;,&amp;x,&amp;y,&amp;k);tmp=inf;ask_after(1,1,n,x,y,k);printf(&quot;%d\n&quot;,tmp);break;
+            } 
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2734" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,132 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1577」泥泞的道路 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3827.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「JoyOI1577」泥泞的道路</h1><div class="muted">2014-07-26 · 短解 · 广度搜索 · 树上倍增</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>知道为什么这题通过率低么！！！</p><p>n绝对不止10W，然后si-1的（i-1）是下标，而且这里会爆int！</p><p>据说递归还会爆栈</p><p>我整个人都跪烂了</p><p>其实说白了就是NOIP货车运输T T</p><details class="code"><summary>展开代码 · 119 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[20];
+int n,m,K,lastans=1,cnt;
+int fa[200005][18],mx[200005][18],deep[200005];
+int f[200005],last[200005],father[200005],q[200005];
+bool vis[200005];
+struct edge{int to,next,v;}e[400005];
+struct data{int x,y,w;}a[300005];
+inline bool operator&lt;(data a,data b)
+{
+	return a.w&lt;b.w;
+}
+inline void ins(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+}
+inline void insert(int u,int v,int w)
+{
+	ins(u,v,w);ins(v,u,w);
+}
+int find(int x)
+{
+	return x==father[x]?x:father[x]=find(father[x]);
+}
+void pre()
+{
+	int head=0,tail=1;
+	q[0]=1;vis[1]=1;
+	while(head!=tail)
+	{
+		int now=q[head];head++;
+		for(int i=1;i&lt;=17;i++)
+			if(deep[now]&gt;=bin[i])
+			{
+				fa[now][i]=fa[fa[now][i-1]][i-1];
+				mx[now][i]=max(mx[now][i-1],mx[fa[now][i-1]][i-1]);
+			}
+			else break;
+		for(int i=last[now];i;i=e[i].next)
+		{
+			if(vis[e[i].to])continue;
+			vis[e[i].to]=1;
+			deep[e[i].to]=deep[now]+1;
+			fa[e[i].to][0]=now;
+			mx[e[i].to][0]=e[i].v;
+			q[tail++]=e[i].to;
+		}
+	}
+}
+int query(int x,int y)
+{
+	int tmp=0;
+	if(deep[x]&lt;deep[y])swap(x,y);
+	int t=deep[x]-deep[y];
+	for(int i=0;i&lt;=17;i++)
+		if(bin[i]&amp;t)
+		{
+			tmp=max(tmp,mx[x][i]);
+			x=fa[x][i];
+		}
+	for(int i=17;i&gt;=0;i--)
+		if(fa[x][i]!=fa[y][i])
+		{
+			tmp=max(tmp,mx[x][i]);
+			tmp=max(tmp,mx[y][i]);
+			x=fa[x][i];y=fa[y][i];
+		}
+	if(x!=y)
+	{
+		tmp=max(tmp,mx[x][0]);
+		tmp=max(tmp,mx[y][0]);
+	}
+	return tmp;
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=(bin[i-1]&lt;&lt;1);
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)father[i]=i;
+	for(int i=1;i&lt;=m;i++)
+		a[i].x=read(),a[i].y=read(),a[i].w=read();
+	sort(a+1,a+m+1);
+	int tot=0;
+	for(int i=1;;i++)
+	{
+		int p=find(a[i].x),q=find(a[i].y);
+		if(p!=q)
+		{
+			insert(a[i].x,a[i].y,a[i].w);
+			father[p]=q;
+			tot++;
+			if(tot==n-1)break;
+		}
+	}
+    pre();
+	K=read();
+	for(int i=1;i&lt;=K;i++)
+	{
+		int p1=read(),p2=read(),q1=read(),q2=read();
+	 	int x=(ll)(lastans+p1)*p2%n+1;
+	    int y=(ll)(lastans+q1)*q2%n+1;
+	 	lastans=query(x,y);
+		printf(&quot;%d\n&quot;,lastans);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3827" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

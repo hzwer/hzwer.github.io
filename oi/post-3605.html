@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1692」[Usaco2007 Dec] 队列变换 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3605.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1692」[Usaco2007 Dec] 队列变换</h1><div class="muted">2014-07-07 · 短解 · 后缀数组</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>后缀数组</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define inf 0x7fffffff
+#define ll long long
+#define N 60005
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,tot;
+int p,q,k;
+int a[N],v[N];
+int sa[2][N],rank[2][N];
+void calsa(int sa[N],int rank[N],int SA[N],int Rank[N])
+{
+     for(int i=1;i&lt;=n;i++)v[rank[sa[i]]]=i;
+     for(int i=n;i&gt;=1;i--)
+         if(sa[i]&gt;k)
+             SA[v[rank[sa[i]-k]]--]=sa[i]-k;
+     for(int i=n-k+1;i&lt;=n;i++)
+         SA[v[rank[i]]--]=i;
+     for(int i=1;i&lt;=n;i++)
+         Rank[SA[i]]=Rank[SA[i-1]]+(rank[SA[i-1]]!=rank[SA[i]]||rank[SA[i-1]+k]!=rank[SA[i]+k]);
+}
+void work()
+{
+    p=0,q=1;a[0]=-1;
+    memset(v,0,sizeof(v));
+    for(int i=1;i&lt;=n;i++)v[a[i]]++;
+    for(int i=1;i&lt;=200;i++)v[i]+=v[i-1];
+    for(int i=1;i&lt;=n;i++)
+       sa[p][v[a[i]]--]=i;
+    for(int i=1;i&lt;=n;i++)
+        rank[p][sa[p][i]]=rank[p][sa[p][i-1]]+(a[sa[p][i]]!=a[sa[p][i-1]]);
+    k=1;
+    while(k&lt;n)
+    {
+        calsa(sa[p],rank[p],sa[q],rank[q]);
+        p^=1;q^=1;k&lt;&lt;=1;
+    }
+}
+void getans()
+{
+    int l=1,r=(n&gt;&gt;1)+2;
+    for(int i=1;i&lt;=(n&gt;&gt;1);i++)
+    {
+        if(rank[p][l]&lt;rank[p][r])
+            printf(&quot;%c&quot;,a[l++]+&#x27;A&#x27;-1);
+        else printf(&quot;%c&quot;,a[r++]+&#x27;A&#x27;-1);
+        if(!(i%80))printf(&quot;\n&quot;);
+    }
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        char ch;
+        cin&gt;&gt;ch;
+        a[++tot]=(int)ch-&#x27;A&#x27;+1;
+    }
+    a[++tot]=0;
+    for(int i=n;i;i--)
+        a[++tot]=a[i];
+    n=tot;
+    work();
+    getans();
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3605" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

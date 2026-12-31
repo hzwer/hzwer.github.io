@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1131」[POI2008] Sta · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4673.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1131」[POI2008] Sta</h1><div class="muted">2014-10-11 · 短解 · 树形动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>发现从根从某个位置移到它的一个子树得出ans只要O1的时间</p><p>那么树形dp即可</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll f[1000005];
+int n,cnt,ans;
+int last[1000005],deep[1000005],size[1000005];
+struct edge{int to,next;}e[2000005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void dfs1(int x,int fa)
+{
+	size[x]=1;
+	f[x]=deep[x];
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa)
+		{
+			deep[e[i].to]=deep[x]+1;
+			dfs1(e[i].to,x);
+			f[x]+=f[e[i].to];
+			size[x]+=size[e[i].to];
+		}
+}
+void dfs2(int x,int fa)
+{
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa)
+		{
+			f[e[i].to]=f[x]+n-2*size[e[i].to];
+			dfs2(e[i].to,x);	
+		}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int a=read(),b=read();
+		insert(a,b);
+	}
+	dfs1(1,0);
+	dfs2(1,0);
+	for(int i=1;i&lt;=n;i++)
+		if(f[i]&gt;f[ans])ans=i;
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4673" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

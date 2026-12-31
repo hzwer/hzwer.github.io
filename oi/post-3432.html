@@ -1,0 +1,188 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「省选模拟赛」小奇挖矿 3 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3432.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「省选模拟赛」小奇挖矿 3</h1><div class="muted">2015-12-17 · 题解 · 广度搜索 · 深度搜索 · 递推与动规</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>30%的数据n&lt;=15</p><p>2^15搜索所有点设立/不设立仓库，每个点bfs得到最近点，计算费用</p><p>20%的数据是一条链</p><p>不用关心图的连边情况，fi = min{fj + w(j+1 ,i)}</p><p>在j+1到i中枚举一个点设立仓库，w(j+1 ,i)为该区间最小费用。复杂度n^3</p><p>对于100%的数据</p><p>设计状态f(u,Cu)表示距离u的最近仓库为Cu（未建）时，u子树所有点的费用和。</p><p>转移时只要枚举结点u的所有儿子，假设当前处理的是儿子v，如果距离v的最近仓库也是Cu，那么直接用f(v,Cu)；否则意味着子树v的内部有一个仓库Cv离v最近，那么枚举Cv，转移时再加上设立仓库Cv的费用</p><p>取f(1,C1)的最小值+K即为答案。</p><p>50分</p><details class="code"><summary>展开代码 · 107 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstring&gt;
+#include&lt;ctime&gt;
+#define ll long long
+#define inf 0x7fffffff
+using namespace std;
+//----------------------------------------------------------------
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+//----------------------------------------------------------------快速读入 
+int n,K,cnt,sum;
+int mn=inf;
+int f[505],d[505],head[505],q[505],step[505];
+bool used[505],vis[505];
+struct data{int to,next;}e[1005];
+void ins(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=head[v];head[v]=cnt;
+}
+int bfs(int x)
+{
+	memset(vis,0,sizeof(vis));
+	int t=0,w=1;
+	q[t]=x;vis[x]=1;
+	while(t!=w)
+	{
+		int now=q[t],s=step[t];t++;
+		for(int i=head[now];i;i=e[i].next)
+		   if(!vis[e[i].to])
+		   {
+				vis[e[i].to]=1;
+				if(used[e[i].to])return s+1;
+				else {step[w]=s+1;q[w++]=e[i].to;}
+		   }
+	}
+	return -1;
+}
+void getans()
+{
+	int ans=sum;
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(used[i])continue;
+		int t=bfs(i);
+	    if(t!=-1)ans+=d[t];
+	    else return;
+	}
+	mn=min(ans,mn);
+}
+void dfs(int k)
+{
+	if(k==n+1){getans();return;}
+	used[k]=1;sum+=K;
+	dfs(k+1);
+	used[k]=0;sum-=K;
+	dfs(k+1);
+}
+int cal1(int x,int y)
+{
+	int sum=0;
+	for(int i=x;i&lt;=y;i++)
+	    sum+=min(d[i-x],d[y-i]);
+	return sum;
+}
+int cal2(int x)
+{int sum=0;for(int i=x+1;i&lt;=n;i++)sum+=d[i-x];return sum;}
+int cal3(int x)
+{int sum=0;for(int i=1;i&lt;x;i++)sum+=d[i];return sum;}
+void solve()
+{
+	for(int i=1;i&lt;=n;i++)f[i]=1000000000;
+	for(int i=1;i&lt;=n;i++)
+	{
+		f[i]=cal3(i);
+	    for(int j=i-1;j;j--)
+	       f[i]=min(f[i],f[j]+cal1(j,i));
+	    f[i]+=K;
+	    mn=min(mn,f[i]+cal2(i));
+    }
+	printf(&quot;%d&quot;,mn);
+}
+int main()
+{
+	freopen(&quot;mining.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;mining.out&quot;,&quot;w&quot;,stdout);
+	n=read();K=read();
+	for(int i=1;i&lt;n;i++)
+	    d[i]=read();
+	if(n&gt;15){solve();return 0;}
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		ins(u,v);
+	}
+    dfs(1);
+	printf(&quot;%d&quot;,mn);
+	return 0;
+}</code></pre></details><p>100分</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define LL long long
+#define inf 1000000000
+using namespace std;
+LL read()
+{
+    LL x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,K,cnt;
+int d[205],last[205],dis[205][205],f[205][205];
+struct edge{
+    int to,next;
+}e[405];
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void getdis(int u,int v,int fa,int d)
+{
+    dis[u][v]=d;
+    for(int i=last[v];i;i=e[i].next)
+        if(e[i].to!=fa)
+            getdis(u,e[i].to,v,d+1);
+}
+void dp(int x,int fa)
+{
+    for(int i=1;i&lt;=n;i++)
+        f[x][i]=d[dis[x][i]];
+    for(int i=last[x];i;i=e[i].next)
+        if(e[i].to!=fa)           
+        {
+            dp(e[i].to,x);
+            int mn=inf;
+            for(int j=1;j&lt;=n;j++)
+                mn=min(mn,f[e[i].to][j]+K);
+            for(int j=1;j&lt;=n;j++)
+                f[x][j]+=min(mn,f[e[i].to][j]);
+        }
+}
+int main()
+{
+	freopen(&quot;mining.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;mining.out&quot;,&quot;w&quot;,stdout);
+    n=read();K=read();
+    for(int i=1;i&lt;=n-1;i++)
+        d[i]=read();
+    for(int i=1;i&lt;n;i++)
+    {
+        int u=read(),v=read();
+        insert(u,v);
+    }
+    for(int i=1;i&lt;=n;i++)
+          getdis(i,i,0,0);
+    dp(1,0);
+    int ans=inf;
+    for(int i=1;i&lt;=n;i++)
+        ans=min(ans,f[1][i]+K);
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3432" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

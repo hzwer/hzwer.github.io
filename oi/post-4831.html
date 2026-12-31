@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1891」学姐的逛街计划 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4831.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「vijos1891」学姐的逛街计划</h1><div class="muted">2014-10-25 · 题解 · 费用流</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>设a[i]为第i天是否去逛街，v[i]为第i天智商</p><p>对于第i个不等式，添加辅助变量y[i]</p><p>设p[i]=a[i]+a[i+1]+...a[i+n-1]</p><p>则</p><p>a[1]+a[2]+...+a[n]+y[1]=k</p><p>a[2]+a[3]+...+a[n+1]+y[2]=k</p><p>...</p><p>a[2n+1]+a[2n+2]+...+a[3n]+y[2n+1]=k</p><p>ans=max{∑ a[i]*v[i]}</p><p>将相邻两式相减</p><p>得</p><p>a[1]+a[2]+...+a[n]+y[1]=k  ---------&gt; 1</p><p>y[1]+a[1]=a[n+1]+y[2]  ---------&gt; 2</p><p>y[2]+a[2]=a[n+2]+y[3]  ---------&gt; 3</p><p>...</p><p>y[n+1]+a[n+1]=a[2n+1]+y[n+1]  ---------&gt; n+1</p><p>...</p><p>y[2n]+a[2n]=a[3n]+y[2n+1]  ---------&gt; 2n</p><p>a[2n+1]+a[2n+2]+...+a[3n]+y[2n+1]=k  ---------&gt; 2n+1</p><p>然后把等式当做点，变量当做边</p><p>等号左右两边为流出/流入流量</p><p>最大费用最大流。。。</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n,K,T,cnt=1;
+ll a[605],d[605];
+int q[605],last[605];
+bool mark[605];
+struct data{int to,next,v;ll c;}e[100005];
+void ins(int u,int v,int w,ll c)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;e[cnt].c=c;
+}
+void insert(int u,int v,int w,ll c)
+{
+    ins(u,v,w,c);
+    ins(v,u,0,-c);
+}
+void build()
+{
+    for(int i=2;i&lt;=n+1;i++)insert(1,i,1,a[i-1]);
+    for(int i=n+2;i&lt;=2*n+1;i++)insert(i-n,i,1,a[i-1]);
+    for(int i=n+2;i&lt;=2*n+1;i++)insert(i,2*n+2,1,a[i-1+n]);
+    for(int i=2;i&lt;=2*n+2;i++)insert(i-1,i,K,0);
+    insert(0,1,K,0);
+    insert(2*n+2,T,K,0);
+}
+bool spfa()
+{
+    memset(mark,0,sizeof(mark));
+    for(int i=0;i&lt;=T;i++)d[i]=-1;
+    int head=0,tail=1;
+    q[0]=T;mark[T]=1;d[T]=0;
+    while(head!=tail)
+    {
+		int now=q[head];head++;if(head==605)head=0;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i^1].v&amp;&amp;d[now]+e[i^1].c&gt;d[e[i].to])
+			{
+				d[e[i].to]=d[now]+e[i^1].c;
+				if(!mark[e[i].to])
+				{
+					mark[e[i].to]=1;
+					q[tail++]=e[i].to;
+					if(tail==605)tail=0;
+				}
+			}
+		mark[now]=0;
+    }
+    return d[0]!=-1;
+}
+int dfs(int x,int f)
+{
+    mark[x]=1;
+    if(x==T)return f;
+    int w,used=0;
+    for(int i=last[x];i;i=e[i].next)
+		if(d[e[i].to]==d[x]-e[i].c&amp;&amp;e[i].v&amp;&amp;!mark[e[i].to])
+		{
+			w=f-used;
+			w=dfs(e[i].to,min(w,e[i].v));
+			ans+=w*e[i].c;
+			e[i].v-=w;e[i^1].v+=w;
+			used+=w;if(used==f)return f;
+		}
+    return used;
+}
+void zkw()
+{
+    while(spfa())
+    {
+		mark[T]=1;
+		while(mark[T])
+		{
+			memset(mark,0,sizeof(mark));
+			dfs(0,inf);
+		}
+    }
+}
+int main()
+{
+    n=read();K=read();T=2*n+3;
+    for(int i=1;i&lt;=3*n;i++)a[i]=read();
+    build();
+    zkw();
+    printf(&quot;%lld&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4831" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

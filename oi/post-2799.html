@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2393」Cirno的完美算数教室 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2799.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ2393」Cirno的完美算数教室</h1><div class="muted">2014-04-26 · 短解 · 容斥原理</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>此题数据范围应该是10^9</p><p>10^9中只含2和9的数，且不被其它这样的数整除的baka数只有30个左右</p><p>于是我们可以利用容斥原理，加上奇数个集合的并，减去偶数个集合的并</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt; 
+#define ll long long 
+#define N 2001
+using namespace std;
+ll gcd(ll a,ll b){return b?gcd(b,a%b):a;}
+int l,r;
+int t,n,m,ans;
+ll a[N],b[N];
+bool vis[N];
+void pre(int x,int y)
+{
+	if(x&gt;t||y&gt;r)return;
+	if(x&gt;0)a[++m]=y;
+	pre(x+1,y*10+2);
+	pre(x+1,y*10+9);
+}
+void dfs(int x,int y,ll z)
+{
+	if(x&gt;n)
+	{
+		if(y&amp;1)ans+=r/z-(l-1)/z;
+		else if(y)ans-=r/z-(l-1)/z;
+		return;
+	}
+	dfs(x+1,y,z);
+	ll next=a[x]*z/gcd(a[x],z);
+	if(next&lt;=r)
+	   dfs(x+1,y+1,next);
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;l,&amp;r);
+	t=(int)(log(r)/log(10))+1;
+	pre(0,0);
+	sort(a+1,a+m+1);
+	for(int i=1;i&lt;=m;i++)
+	   if(!vis[i])
+	   {
+	   	   b[++n]=a[i];
+	   	   for(int j=i+1;j&lt;=m;j++)
+	   	       if(!(a[j]%a[i]))
+	   	           vis[j]=1;
+	   }
+	for(int i=1;i&lt;=n;i++)
+	   a[n-i+1]=b[i];
+	dfs(1,0,1);
+	printf(&quot;%lld&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-2226"><strong>黄学长的小号</strong>
+<small>2015-05-12 14:19</small><p>这题和只含2和9的质数有什么关系？</p><div class="old" id="comment-2236"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-05-13 07:57</small><p>求区间内 质因数只有2，9，29。。。这样的数 个数</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2799" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

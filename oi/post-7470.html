@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「FJ2015集训」热身题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7470.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「FJ2015集训」热身题</h1><div class="muted">2015-07-12 · 题解 · 乘法逆元 · 快速幂 · 高斯消元</div><p class="muted">保留原题解与代码，省略题面和样例。</p>
+<div class="prose"><p>50分是裸高斯消元</p><p>lazycal：</p><p>F1   F2   ... Fk</p><p>F1^2 F2^2 ... Fk^2</p><p>F1^3 F2^3 ... Fk^3</p><p>F1^4 F2^4 ... Fk^4</p><p>...</p><p>F1^k F2^k ... Fk^k</p><p>可以发现系数是有规律的。我们可以用第i行减掉第i-1行*F1，这样就可以将第1列中除了第1行的数清零。同理第2列，第3列。。。这样就可以得到一个上三角矩阵。而且第i行第j列的数为Fj*(Fj-F1)*(Fj-F2)*…*(Fj-Fi-1)。然后就可以解出a1…ak。然后算出Fk+1，得到答案。</p><p>上述做法常数实现的好的话应该可以过。</p><p>但是这题毕竟不需要求出a1…ak，所以我们可以将第k+1个方程写在最下方，也参与消元。最终最后一个方程的系数都被消为0，此时等号右边的值即为答案。</p><p>50分</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#define ll long long 
+#define inf 1000000000
+#define ine(x) mul(x,P-2)
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,P;
+ll f[105],tmp[105],c[105][105],a[105];
+ll ans;
+ll mul(ll a,ll b)
+{
+	ll ans=1;
+	for(ll i=b;i;a=a*a%P,i&gt;&gt;=1)
+		if(i&amp;1)ans=ans*a%P;
+	return ans;
+}
+void solve()
+{
+	for(int i=1;i&lt;=n;i++)
+	{
+		int j=i;
+		while(c[j][i]==0)j++;
+		for(int k=1;k&lt;=n+1;k++)swap(c[j][k],c[i][k]);
+		for(j=1;j&lt;=n;j++)
+			if(j!=i)
+			{
+				ll t=c[j][i]*ine(c[i][i])%P;
+				for(int k=1;k&lt;=n+1;k++)
+					c[j][k]=(c[j][k]-t*c[i][k]%P+P)%P;
+			}
+		
+	}
+}
+int main()
+{
+//	freopen(&quot;j.in&quot;,&quot;r&quot;,stdin);
+//	freopen(&quot;j.out&quot;,&quot;w&quot;,stdout);
+	n=read();P=read();
+	f[1]=1;f[2]=2;
+	for(int i=3;i&lt;=n;i++)f[i]=(f[i-1]+f[i-2])%P;
+	for(int i=1;i&lt;=n;i++)tmp[i]=f[i];
+	for(int i=1;i&lt;=n;i++)c[i][n+1]=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+		{
+			c[i][j]=f[j];f[j]=f[j]*tmp[j]%P;
+		}
+	solve();
+	for(int i=1;i&lt;=n;i++)
+	{
+		ll b=c[i][n+1];
+		a[i]=b*ine(c[i][i])%P;
+	}
+	for(int i=1;i&lt;=n;i++)
+		ans=(ans+a[i]*f[i])%P;
+	cout&lt;&lt;ans&lt;&lt;endl;
+//	fclose(stdin);
+//	fclose(stdout);
+	return 0;
+}</code></pre></details><p>100分</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#define ll long long 
+#define inf 1000000000
+#define ine(x) mul(x,P-2)
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,P;
+ll f[5005],tmp[5005],a[5005];
+ll ans;
+int main()
+{
+	//freopen(&quot;j.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;j.out&quot;,&quot;w&quot;,stdout);
+	n=read();P=read();
+	f[1]=1;f[2]=2;
+	for(int i=3;i&lt;=n;i++)f[i]=(f[i-1]+f[i-2])%P;
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=n+1;j&gt;=i+1;j--)
+			a[j]=(a[j]-a[j-1]*f[i]%P+P)%P;
+	cout&lt;&lt;(P-a[n+1])%P&lt;&lt;endl;
+//	fclose(stdin);
+//	fclose(stdout);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-7470" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

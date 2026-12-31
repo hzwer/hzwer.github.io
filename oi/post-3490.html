@@ -1,0 +1,132 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3295」[CQOI2011] 动态逆序对 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3490.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3295」[CQOI2011] 动态逆序对</h1><div class="muted">2014-06-17 · 短解 · 树套树 · 树状数组 · 线段树</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>树状数组套线段树</p><p>删除某个数，只要统计它之前还存在的比它大的数的个数，和之后还存在的比它小的数的个数</p><details class="code"><summary>展开代码 · 119 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define ll long long
+#define N 100005
+#define M 5000005
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n,m,sz;
+int A[30],B[30];
+int num[N],pos[N],a1[N],a2[N];
+int t[N],root[N];
+int ls[M],rs[M],sum[M];
+inline int lowbit(int x){return x&amp;(-x);}
+inline int getans(int x)
+{
+	int tmp=0;
+	for(int i=x;i;i-=lowbit(i))
+	    tmp+=t[i];
+	return tmp;
+}
+void update(int &amp;y,int l,int r,int x)
+{
+    if(!y)y=++sz;
+    sum[y]++;
+    if(l==r)return;
+    int mid=(l+r)&gt;&gt;1;
+    if(x&lt;=mid)update(ls[y],l,mid,x);
+    else update(rs[y],mid+1,r,x);
+}
+int askmore(int x,int y,int num)
+{
+	A[0]=B[0]=0;int tmp=0;x--;
+	for(int i=x;i;i-=lowbit(i))A[++A[0]]=root[i];
+	for(int i=y;i;i-=lowbit(i))B[++B[0]]=root[i];
+	int l=1,r=n;
+	while(l!=r)
+	{
+		int mid=(l+r)&gt;&gt;1;
+        if(num&lt;=mid)
+        {
+            for(int i=1;i&lt;=A[0];i++)tmp-=sum[rs[A[i]]];
+            for(int i=1;i&lt;=B[0];i++)tmp+=sum[rs[B[i]]];
+            for(int i=1;i&lt;=A[0];i++)A[i]=ls[A[i]];
+            for(int i=1;i&lt;=B[0];i++)B[i]=ls[B[i]];
+            r=mid;
+        }
+		else
+        {
+            for(int i=1;i&lt;=A[0];i++)A[i]=rs[A[i]];
+            for(int i=1;i&lt;=B[0];i++)B[i]=rs[B[i]];
+            l=mid+1;
+        }
+	}
+	return tmp;
+}
+int askless(int x,int y,int num)
+{
+	A[0]=B[0]=0;int tmp=0;x--;
+	for(int i=x;i;i-=lowbit(i))A[++A[0]]=root[i];
+	for(int i=y;i;i-=lowbit(i))B[++B[0]]=root[i];
+	int l=1,r=n;
+	while(l!=r)
+	{
+		int mid=(l+r)&gt;&gt;1;
+        if(num&gt;mid)
+        {
+            for(int i=1;i&lt;=A[0];i++)tmp-=sum[ls[A[i]]];
+            for(int i=1;i&lt;=B[0];i++)tmp+=sum[ls[B[i]]];
+            for(int i=1;i&lt;=A[0];i++)A[i]=rs[A[i]];
+            for(int i=1;i&lt;=B[0];i++)B[i]=rs[B[i]];
+            l=mid+1;
+        }
+		else
+        {
+            for(int i=1;i&lt;=A[0];i++)A[i]=ls[A[i]];
+            for(int i=1;i&lt;=B[0];i++)B[i]=ls[B[i]];
+            r=mid;
+        }
+	}
+	return tmp;
+}
+int main()
+{
+	n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+    	num[i]=read();pos[num[i]]=i;
+    	a1[i]=getans(n)-getans(num[i]);
+    	ans+=a1[i];
+    	for(int j=num[i];j&lt;=n;j+=lowbit(j))
+    	    t[j]++;
+    }
+    memset(t,0,sizeof(t));
+    for(int i=n;i&gt;=1;i--)
+    {
+    	a2[i]=getans(num[i]-1);
+    	for(int j=num[i];j&lt;=n;j+=lowbit(j))
+    	    t[j]++;
+    }
+    for(int i=1;i&lt;=m;i++)
+    {
+    	printf(&quot;%lld\n&quot;,ans);
+    	int x=read();x=pos[x];
+    	ans-=(a1[x]+a2[x]-askmore(1,x-1,num[x])-askless(x+1,n,num[x]));
+        for(int j=x;j&lt;=n;j+=lowbit(j))update(root[j],1,n,num[x]);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3490" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3171」[TJOI2013] 循环格 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2087.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ3171」[TJOI2013] 循环格</h1><div class="muted">2014-03-18 · 短解 · 费用流</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>可知每个点的出度=入度=1</p><p>二分图+费用流</p><p>S向每个点连容量1费用0的边</p><p>每个点拆出的点向T连容量1，费用0的边</p><p>每个格子向四周连费用0或1的边</p><details class="code"><summary>展开代码 · 96 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define T 600
+using namespace std;
+int n,m,cnt=1,ans;
+int mp[16][16],mark[16][16],xx[4]={0,0,-1,1},yy[4]={-1,1,0,0};
+int from[601],head[601],q[601],dis[601];
+bool inq[601];
+struct data{int to,from,next,v,c;}e[1000001];
+void ins(int u,int v,int w,int c)
+{
+     e[++cnt].to=v;e[cnt].from=u;
+     e[cnt].next=head[u];head[u]=cnt;
+     e[cnt].v=w;e[cnt].c=c;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+void build()
+{
+     for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            for(int k=0;k&lt;4;k++)
+            {
+                int nowx=i+xx[k],nowy=j+yy[k];
+                if(nowx&gt;n)nowx=1;if(nowx&lt;1)nowx=n;
+                if(nowy&gt;m)nowy=1;if(nowy&lt;1)nowy=m;
+                if(k==mp[i][j])
+                   insert(mark[i][j],mark[nowx][nowy]+300,1,0);
+                else insert(mark[i][j],mark[nowx][nowy]+300,1,1);
+                }
+     for(int i=1;i&lt;=n*m;i++)
+     {insert(0,i,1,0);insert(i+300,T,1,0);}
+     }
+bool spfa()
+{
+	 for(int i=0;i&lt;=T;i++)dis[i]=inf;
+    int t=0,w=1,i,now;
+    dis[0]=0;inq[0]=1;q[0]=0;
+    while(t!=w)
+    {
+        now=q[t];t++;if(t==601)t=0;
+        for(i=head[now];i;i=e[i].next)
+        {
+                if(e[i].v&amp;&amp;e[i].c+dis[now]&lt;dis[e[i].to])
+                {
+                    dis[e[i].to]=e[i].c+dis[now];
+                    from[e[i].to]=i;
+                    if(!inq[e[i].to])
+                    {
+                        inq[e[i].to]=1;
+                        q[w++]=e[i].to;
+                        if(w==601)w=0; 
+                                     }
+                }
+        }
+        inq[now]=0;
+    }
+    if(dis[T]==inf)return 0;return 1;
+}
+void mcf()
+{
+    int x=inf;
+    for(int i=from[T];i;i=from[e[i].from])
+    {
+        x=min(e[i].v,x);
+    }
+    for(int i=from[T];i;i=from[e[i].from])
+    {
+        e[i].v-=x;e[i^1].v+=x;
+        ans+=x*e[i].c;
+    }
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=m;j++)
+          mark[i][j]=(i-1)*m+j;
+    for(int i=1;i&lt;=n;i++)
+    {
+       char ch[21];scanf(&quot;%s&quot;,ch);
+       for(int j=1;j&lt;=m;j++)
+       {
+          if(ch[j-1]==&#x27;L&#x27;)mp[i][j]=0;
+          if(ch[j-1]==&#x27;R&#x27;)mp[i][j]=1;
+          if(ch[j-1]==&#x27;U&#x27;)mp[i][j]=2;
+          if(ch[j-1]==&#x27;D&#x27;)mp[i][j]=3;
+          }
+       }
+    build();
+    while(spfa())mcf();
+    printf(&quot;%d&quot;,ans);
+    return 0;
+ }</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2087" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

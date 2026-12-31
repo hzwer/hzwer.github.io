@@ -1,0 +1,70 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2013矩阵游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7407.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOI2013矩阵游戏</h1><div class="muted">2015-06-30 · 短解 · 矩阵乘法</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>若a,p互质，则<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>x</mi><mi>a</mi></msup><mo>&#x02261;</mo><msup><mi>x</mi><mrow><mi>a</mi><mtext>&#x000A0;</mtext><mi>m</mi><mi>o</mi><mi>d</mi><mi>&#x003D5;</mi><mi>p</mi><mo>&#x0002B;</mo><mi>&#x003D5;</mi><mi>p</mi></mrow></msup><mo stretchy="false">&#x00028;</mo><mspace width="1em" /><mi>mod</mi><mspace width="0.333em" /><mtext>&#x000A0;</mtext><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>然后就直接上矩阵乘法</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+#define eps 1e-12
+using namespace std;
+ll l,n,m,a,b,c,d,phi;
+char s1[1000005],s2[1000005];
+struct M{
+	ll v[2][2];
+	M(){
+		memset(v,0,sizeof(v));
+	}
+	friend M operator*(M a,M b){
+		M c;
+		for(int i=0;i&lt;2;i++)
+			for(int j=0;j&lt;2;j++)
+				for(int k=0;k&lt;2;k++)
+					c.v[i][j]=(c.v[i][j]+a.v[i][k]*b.v[k][j])%mod;
+		return c;
+	}
+	friend M operator^(M a,ll b){
+		M c;c.v[0][0]=c.v[1][1]=1;
+		for(ll i=b;i;i&gt;&gt;=1,a=a*a)
+			if(i&amp;1)c=c*a;
+		return c;
+	}
+}A,B,f;
+int main()
+{
+	scanf(&quot;%s&quot;,s1);scanf(&quot;%s&quot;,s2);
+	scanf(&quot;%lld%lld%lld%lld&quot;,&amp;a,&amp;b,&amp;c,&amp;d);
+	phi=mod-1;if(a==1&amp;&amp;c==1)phi=mod;
+	l=strlen(s1);
+	for(int i=0;i&lt;l;i++)n=(n*10+s1[i]-&#x27;0&#x27;)%phi;
+	n=(n+phi-1)%phi;
+	l=strlen(s2);
+	for(int i=0;i&lt;l;i++)m=(m*10+s2[i]-&#x27;0&#x27;)%phi;
+	m=(m+phi-1)%phi;
+	A.v[0][0]=1;A.v[0][1]=b;A.v[1][1]=a;
+	B.v[0][0]=1;B.v[0][1]=d;B.v[1][1]=c;
+	f.v[0][0]=f.v[0][1]=1;
+	A=A^m;B=A*B;B=B^n;
+	printf(&quot;%lld\n&quot;,(f*B*A).v[0][1]);
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 3</summary><div class="old" id="comment-3499"><strong>何志明</strong>
+<small>2016-01-14 15:49</small><p>学长，你的程序在UOJ的额外数据貌似会WA。。。</p></div><div class="old" id="comment-2605"><strong>csr</strong>
+<small>2015-07-06 19:29</small><p>学长 求教 if(a==1&amp;amp;&amp;amp;c==1)phi=mod 这个特判是为什么？</p><div class="old" id="comment-2606"><strong>hzwer</strong> <span class="badge">博主</span>
+<small>2015-07-06 21:53</small><p>这个情况下费马小定理不成立</p></div></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-7407" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,142 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」聪明的打字员 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3616.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」聪明的打字员</h1><div class="muted">2014-07-08 · 短解 · 广度搜索</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>唉直接广搜即可</p><p>常数写太丑了</p><p>状态应该表示成一个六位的数字的。。。</p><p>用六位数组存会有严重后果，不过懒得改了</p><details class="code"><summary>展开代码 · 127 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+char ch[10];
+bool mark[7][1000005];
+int ed,q[1000005][7],step[1000005];
+int getint(int a[])
+{
+	int sum=0;
+	for(int i=1;i&lt;=6;i++)
+	    sum=sum*10+a[i];
+	return sum;
+}
+bool jud(int x)
+{
+	return x==ed;
+}
+void bfs()
+{
+	int t=0,w=1;q[0][0]=1;
+	int tmp=getint(q[0]);
+	mark[1][tmp]=1;
+	if(jud(tmp)){printf(&quot;0&quot;);return;}
+	while(t!=w)
+	{
+		int a[10],now=q[t][0],s=step[t];
+		for(int i=1;i&lt;=6;i++)
+		    a[i]=q[t][i];
+		t++;if(t==1000001)t=0;
+		if(now!=1)
+		{
+			swap(a[now],a[1]);
+			tmp=getint(a);
+			if(jud(tmp)){printf(&quot;%d&quot;,s+1);return;}
+			if(!mark[now][tmp])
+			{
+			    mark[now][tmp]=1;q[w][0]=now;step[w]=s+1;
+			    for(int i=1;i&lt;=6;i++)q[w][i]=a[i];
+			    w++;if(w==1000001)w=0;
+			}
+			swap(a[now],a[1]);
+		}
+		if(now!=6)
+		{
+			swap(a[now],a[6]);
+			tmp=getint(a);
+			if(jud(tmp)){printf(&quot;%d&quot;,s+1);return;}
+			if(!mark[now][tmp])
+			{
+			    mark[now][tmp]=1;q[w][0]=now;step[w]=s+1;
+			    for(int i=1;i&lt;=6;i++)q[w][i]=a[i];
+			    w++;if(w==1000001)w=0;
+			}
+			swap(a[now],a[6]);
+		}
+		if(a[now]!=9)
+		{
+			a[now]++;
+			tmp=getint(a);
+			if(jud(tmp)){printf(&quot;%d&quot;,s+1);return;}
+			if(!mark[now][tmp])
+			{
+			    mark[now][tmp]=1;q[w][0]=now;step[w]=s+1;
+			    for(int i=1;i&lt;=6;i++)q[w][i]=a[i];
+			    w++;if(w==1000001)w=0;
+			}
+			a[now]--;
+		}
+		if(a[now]!=0)
+		{
+			a[now]--;
+			tmp=getint(a);
+			if(jud(tmp)){printf(&quot;%d&quot;,s+1);return;}
+			if(!mark[now][tmp])
+			{
+			    mark[now][tmp]=1;q[w][0]=now;step[w]=s+1;
+			    for(int i=1;i&lt;=6;i++)q[w][i]=a[i];
+			    w++;if(w==1000001)w=0;
+			}
+			a[now]++;
+		}
+		if(now!=1)
+		{
+			tmp=getint(a);
+			if(!mark[now-1][tmp])
+			{
+			    mark[now-1][tmp]=1;q[w][0]=now-1;step[w]=s+1;
+			    for(int i=1;i&lt;=6;i++)q[w][i]=a[i];
+			    w++;if(w==1000001)w=0;
+			}
+		}
+		if(now!=6)
+		{
+			tmp=getint(a);
+			if(!mark[now+1][tmp])
+			{
+			    mark[now+1][tmp]=1;q[w][0]=now+1;step[w]=s+1;
+			    for(int i=1;i&lt;=6;i++)q[w][i]=a[i];
+			    w++;if(w==1000001)w=0;
+			}
+		}
+	}
+}
+int main()
+{
+	//freopen(&quot;typer.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;typer.out&quot;,&quot;w&quot;,stdout);
+    scanf(&quot;%s&quot;,ch+1);
+    for(int i=1;i&lt;=6;i++)
+        q[0][i]=ch[i]-&#x27;0&#x27;;
+    scanf(&quot;%d&quot;,&amp;ed);
+	bfs();
+	return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 2</summary><div class="old" id="comment-2893"><strong>尛虎牙</strong>
+<small>2015-08-25 17:57</small><p>黄学长您其实可以把光标左移的操作给删了，不影响正确性的，而且可以在1s内跑完</p></div><div class="old" id="comment-523"><strong>May_幸运</strong>
+<small>2014-07-08 19:43</small><p>OTZ天天虐noip模拟赛的黄学长</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3616" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

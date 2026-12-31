@@ -1,0 +1,247 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>广度搜索学习总结 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-755.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>广度搜索学习总结</h1><div class="muted">2013-12-19 · 教程 · 广度搜索</div><details class="contents"><summary>目录</summary><div><a href="#section-1">knight moves(本题是最裸的版本)</a><a href="#section-2">紧急救援(在地图中加入了障碍)</a><a href="#section-3">武士风度的牛(本题是上两题的结合)</a><a href="#section-4">倒酒问题</a></div></details>
+<div class="prose"><p class="muted">摘录原文开头及四道例题的代码，省略题面与样例。</p><p>BFS，其英文全称是Breadth First Search。 BFS并不使用经验法则算法。从算法的观点，所有因为展开节点而得到的子节点都会被加进一个先进先出的队列中。</p><h2 id="section-1">knight moves(本题是最裸的版本)</h2><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int a[300][300];
+int xx[8]={1,2,2,1,-1,-2,-2,-1};
+int yy[8]={-2,-1,1,2,2,1,-1,-2};
+int ox,oy,s;
+struct data
+{int x,y,p;}
+f[50000];
+    int pd(int x,int y)
+{
+    if(x&gt;=0&amp;&amp;y&gt;=0&amp;&amp;x&lt;s&amp;&amp;y&lt;s&amp;&amp;a[x][y]==0) return 1;
+    else return 0;
+}
+
+    int ans(int x,int y)
+{
+    if(x==ox&amp;&amp;y==oy) return 1;
+    else return 0;
+}
+
+    void search()
+{
+    memset(a,0,sizeof(a));
+    int x,y,t=1,w=1;
+    cin&gt;&gt;s&gt;&gt;x&gt;&gt;y&gt;&gt;ox&gt;&gt;oy;
+    a[x][y]=1;
+    f[t].x=x;f[t].y=y;f[t].p=0;
+    if(ans(x,y)){cout&lt;&lt;f[w].p;return;}
+    while(t&lt;=w)
+    {
+        for(int i=0;i&lt;8;i++)
+        {
+                     x=f[t].x+xx[i];
+                     y=f[t].y+yy[i];
+                     if(pd(x,y))
+                     {
+                     a[x][y]=1;
+                     w++;
+                     f[w].x=x;
+                     f[w].y=y;
+                     f[w].p=f[t].p+1;
+                     }
+                     if(ans(x,y)){cout&lt;&lt;f[w].p&lt;&lt;endl;return;}
+                     }
+                                          t++;
+                     }
+
+}
+
+int main()
+{
+    int n;
+    cin&gt;&gt;n;
+    for(int i=1;i&lt;=n;i++)
+    {
+    search();
+            }
+    return 0;
+}</code></pre></details><h2 id="section-2">紧急救援(在地图中加入了障碍)</h2><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#include &lt;cstdio&gt;
+using namespace std;
+int n;
+int a[1001][1001];
+int xp[4]={0,0,-1,1}, yp[4]={1,-1,0,0};
+int xx,yy;
+struct data{
+    int x,y,step;
+}dl[1000000];//队列
+int pr(int x,int y)//判断是否为答案
+{
+    if(x==xx&amp;&amp;y==yy)return 1;
+    else return 0;
+}
+int pd(int x,int y)//用来判断将要搜素的这个点是否可以走
+{
+    if(x&gt;=1&amp;&amp;y&gt;=1&amp;&amp;x&lt;=n&amp;&amp;y&lt;=n&amp;&amp;a[x][y]==0) return 1;
+    else return 0;
+}
+void bfs()
+{
+    int x,y,t=1,w=1;
+    cin&gt;&gt;x&gt;&gt;y&gt;&gt;xx&gt;&gt;yy;
+    a[x][y]=1;
+    dl[t].x=x;dl[t].y=y;dl[t].step=0;
+    if(pr(x,y))
+        {cout&lt;&lt;dl[t].step&lt;&lt;endl;return;}
+    while(t&lt;=w)
+    {
+         for(int i=0;i&lt;4;i++)//搜索周围四个点
+            {x=dl[t].x+xp[i];y=dl[t].y+yp[i];
+            if(pd(x,y))
+                {
+                a[x][y]=1;
+                w++;
+                dl[w].x=x;dl[w].y=y;dl[w].step=dl[t].step+1;//入队
+                if(pr(x,y)){cout&lt;&lt;dl[w].step&lt;&lt;endl; return;}
+                }
+            }
+        t++;
+       }
+}
+int main()
+{
+    cin&gt;&gt;n;
+    char s[1001];
+    for(int i=1;i&lt;=n;i++)
+    {
+    scanf("%s",s);
+     for(int j=0;j&lt;n;j++)
+        a[i][j+1]=s[j]-'0';
+    }
+    bfs();
+    return 0;
+}</code></pre></details><h2 id="section-3">武士风度的牛(本题是上两题的结合)</h2><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+struct data{
+       int x,y,step;
+       }dl[30000];
+int m,n;
+int bi,bj,ei,ej,t=0,w=1;
+bool mp[151][151];
+int xx[8]={1,1,-1,-1,2,-2,2,-2},yy[8]={2,-2,2,-2,1,1,-1,-1};
+bool pd(int i,int j)
+{
+     if(!mp[i][j]&amp;&amp;i&gt;0&amp;&amp;j&gt;0&amp;&amp;i&lt;=m&amp;&amp;j&lt;=n)return 1;
+     return 0;
+}
+void bfs()
+{
+     if(bi==ei&amp;&amp;bj==ej){cout&lt;&lt;dl[t].step;return;}
+     dl[t].x=bi;dl[t].y=bj;dl[t].step=0;
+     while(t&lt;w)
+     {
+         for(int i=0;i&lt;8;i++)
+         {
+                 int x=dl[t].x+xx[i];
+                 int y=dl[t].y+yy[i];
+                 if(pd(x,y))
+                 {
+                            mp[x][y]=1;
+                            dl[w].x=x;
+                            dl[w].y=y;
+                            dl[w].step=dl[t].step+1;
+                            if(dl[w].x==ei&amp;&amp;dl[w].y==ej){cout&lt;&lt;dl[w].step;return;}
+                            w++;
+                            }
+                 }
+         t++;
+     }
+}
+int main()
+{
+    cin&gt;&gt;n&gt;&gt;m;
+    for(int i=1;i&lt;=m;i++)
+       for(int j=1;j&lt;=n;j++)
+          {
+               char x;
+               cin&gt;&gt;x;
+               if(x=='*')mp[i][j]=1;
+               if(x=='K'){bi=i;bj=j;}
+               if(x=='H'){ei=i;ej=j;}
+           }
+    bfs();
+    return 0;
+}</code></pre></details><p>这类的广搜中还有可能加入传送门等，不过大致来说是一样的</p><p>再来一道经典的问题</p><h2 id="section-4">倒酒问题</h2><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int n,t=0,w=1,m,ans=0;
+int d[10000][4],f[10000],h[100];
+int a,b,c,e;
+bool pd(int x,int y,int z,int t)//用于判断上层是否已经有这种情况
+{
+     for(int k=0;k&lt;w;k++)
+     {
+     if(d[k][0]==t)
+         if(d[k][1]==x&amp;&amp;d[k][2]==y&amp;&amp;d[k][3]==z)
+             return 0;
+     else continue;
+     }
+     return 1;
+}
+void an()
+{
+     if(d[w][1]==e||d[w][2]==e||d[w][3]==e)
+     {
+          ans=1;
+          int s=w;
+          while(s!=0)
+          {
+               h[d[s][0]]=s;
+               s=f[s];
+          }
+     for(int i=1;i&lt;=d[w][0];i++)
+     {
+             cout&lt;&lt;"step"&lt;&lt;i&lt;&lt;':'&lt;&lt;d[h[i]][1]&lt;&lt;' '&lt;&lt;d[h[i]][2]&lt;&lt;' '&lt;&lt;d[h[i]][3]&lt;&lt;endl;
+             }
+                                           }
+}
+void search()
+{
+     d[0][1]=a;d[0][2]=0;d[0][3]=0;d[0][0]=0;
+     while(t&lt;w)
+     {
+     if(ans==1||t&gt;100)return;
+     m=min(d[t][1],b-d[t][2]);if(pd(d[t][1]-m,d[t][2]+m,d[t][3],d[t][0]))
+     {f[++w]=t;d[w][1]=d[t][1]-m;
+     d[w][2]=d[t][2]+m;d[w][3]=d[t][3];d[w][0]=d[t][0]+1;an();}//1&gt;2
+     m=min(d[t][1],c-d[t][3]);if(pd(d[t][1]-m,d[t][2],d[t][3]+m,d[t][0]))
+     {f[++w]=t;d[w][1]=d[t][1]-m;
+     d[w][2]=d[t][2];d[w][3]=d[t][3]+m;d[w][0]=d[t][0]+1;an();}//1&gt;3
+     m=min(d[t][2],c-d[t][3]);if(pd(d[t][1],d[t][2]-m,d[t][3]+m,d[t][0]))
+     {f[++w]=t;d[w][1]=d[t][1];
+     d[w][2]=d[t][2]-m;d[w][3]=d[t][3]+m;d[w][0]=d[t][0]+1;an();}//2&gt;3
+     m=min(d[t][2],a-d[t][1]);if(pd(d[t][1]+m,d[t][2]-m,d[t][3],d[t][0]))
+     {f[++w]=t;d[w][1]=d[t][1]+m;
+     d[w][2]=d[t][2]-m;d[w][3]=d[t][3];d[w][0]=d[t][0]+1;an();}//2&gt;1
+     m=min(d[t][3],a-d[t][1]);if(pd(d[t][1]+m,d[t][2],d[t][3]-m,d[t][0]))
+     {f[++w]=t;d[w][1]=d[t][1]+m;
+     d[w][2]=d[t][2];d[w][3]=d[t][3]-m;d[w][0]=d[t][0]+1;an();}//3&gt;1
+     m=min(d[t][3],b-d[t][2]);if(pd(d[t][1],d[t][2]+m,d[t][3]-m,d[t][0]))
+     {f[++w]=t;d[w][1]=d[t][1];
+     d[w][2]=d[t][2]+m;d[w][3]=d[t][3]-m;d[w][0]=d[t][0]+1;an();}//3&gt;2,???????????
+     t++;
+     }
+}
+int main()
+{
+    cin&gt;&gt;a&gt;&gt;b&gt;&gt;c&gt;&gt;e;
+    search();
+    if(ans==0)cout&lt;&lt;"no answer";
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-755" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

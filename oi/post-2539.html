@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1602」[Usaco2008 Oct] 牧场行走 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2539.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1602」[Usaco2008 Oct] 牧场行走</h1><div class="muted">2014-04-06 · 短解 · 最近公共祖先</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>dis[x]表示根到x的距离</p><p>则x,y距离为dis[x]+dis[y]-2*dis[lca(x,y)]</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,q,cnt;
+int deep[1001],head[1001],dis[1001],fa[1001][11];
+bool vis[1001];
+struct data{int to,next,v;}e[2001];
+void ins(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];e[cnt].v=w;head[u]=cnt;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,w);}
+void dfs(int x)
+{
+    vis[x]=1;
+    for(int i=1;i&lt;=9;i++)
+    {
+        if(deep[x]&lt;(1&lt;&lt;i))break;
+        fa[x][i]=fa[fa[x][i-1]][i-1];
+    }
+    for(int i=head[x];i;i=e[i].next)
+    {
+        if(vis[e[i].to])continue;
+        deep[e[i].to]=deep[x]+1;
+        dis[e[i].to]=dis[x]+e[i].v;
+        fa[e[i].to][0]=x;
+        dfs(e[i].to);
+    }
+}
+int lca(int x,int y)
+{
+    if(deep[x]&lt;deep[y])swap(x,y);
+    int d=deep[x]-deep[y];
+    for(int i=0;i&lt;=9;i++)
+       if((1&lt;&lt;i)&amp;d)x=fa[x][i];
+    for(int i=9;i&gt;=0;i--)
+       if(fa[x][i]!=fa[y][i]) 
+          {x=fa[x][i];y=fa[y][i];}
+    if(x==y)return x;
+    else return fa[x][0];
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;q);
+    for(int i=1;i&lt;n;i++)
+    {
+        int u,v,w;
+        scanf(&quot;%d%d%d&quot;,&amp;u,&amp;v,&amp;w);
+        insert(u,v,w);
+    }
+    dfs(1);
+    for(int i=1;i&lt;=q;i++)
+    {
+        int x,y;
+        scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+        printf(&quot;%d\n&quot;,dis[x]+dis[y]-2*dis[lca(x,y)]);
+    }
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2539" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

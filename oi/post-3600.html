@@ -1,0 +1,86 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」小K的农场 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3600.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「NOIP模拟赛」小K的农场</h1><div class="muted">2014-07-07 · 短解 · 差分约束</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>查分约束系统。。。然后判环用spfa就行</p><details class="code"><summary>展开代码 · 73 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt;
+int head[100005],dis[100005];
+bool flag,mark[100005];
+struct data{int to,next,v;}e[100005];
+void insert(int u,int v,int w)
+{e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;e[cnt].v=w;}
+void spfa(int x)
+{
+     mark[x]=1;
+     for(int i=head[x];i;i=e[i].next)
+         if(e[i].v+dis[x]&gt;dis[e[i].to])
+         {
+              if(mark[e[i].to]){flag=1;return;}
+              else
+              {
+                   dis[e[i].to]=e[i].v+dis[x];
+                   spfa(e[i].to);
+              }
+         }
+     mark[x]=0;
+}
+bool jud()
+{
+     for(int i=1;i&lt;=n;i++)dis[i]=mark[i]=0;
+     flag=0;
+     for(int i=1;i&lt;=n;i++)
+         {spfa(i);if(flag)return 1;}
+     return 0;
+}
+int main()
+{
+	//freopen(&quot;farm.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;farm.out&quot;,&quot;w&quot;,stdout);
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int f=read();
+		int a=read(),b=read(),c;
+		if(f==1)
+		{
+			c=read();
+			if(a==b){printf(&quot;No&quot;);return 0;}
+			insert(b,a,c);
+		}
+		else if(f==2)
+		{
+			c=read();
+			if(a==b){printf(&quot;No&quot;);return 0;}
+			insert(a,b,-c);
+		}
+		else {insert(a,b,0);insert(b,a,0);}
+	}
+	for(int i=n;i&gt;0;i--)insert(0,i,1);
+	if(jud()){printf(&quot;No&quot;);return 0;}
+	printf(&quot;Yes&quot;);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-3600" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

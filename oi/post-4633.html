@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1093」[ZJOI2007] 最大半连通子图 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4633.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1093」[ZJOI2007] 最大半连通子图</h1><div class="muted">2014-10-08 · 短解 · 图的连通 · 拓扑排序 · 递推与动规</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>缩点。。。然后用拓扑排序找最长链。。</p><p>注意缩点后连通块间重边要处理下</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int mx,ans;
+int ind,cnt,scc,top;
+int n,m,X;
+int last[100005],last2[100005];
+int dfn[100005],low[100005],hav[100005],belong[100005],q[100005];
+int r[100005],f[100005],g[100005],vis[100005];
+bool inq[100005];
+struct edge{int to,next;}e[2000005],ed[2000005];
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void ins(int u,int v)
+{
+    ed[++cnt].to=v;ed[cnt].next=last2[u];last2[u]=cnt;
+    r[v]++;
+}
+void tarjan(int x)
+{
+    dfn[x]=low[x]=++ind;
+    q[++top]=x;inq[x]=1;
+    for(int i=last[x];i;i=e[i].next)
+        if(!dfn[e[i].to])
+            tarjan(e[i].to),low[x]=min(low[x],low[e[i].to]);
+        else if(inq[e[i].to])low[x]=min(low[x],dfn[e[i].to]);
+    int now=0;
+    if(low[x]==dfn[x])
+    {
+        scc++;
+        while(now!=x)
+        {
+            now=q[top];top--;
+            inq[now]=0;
+            hav[scc]++;
+            belong[now]=scc;
+        }
+    }
+}
+void rebuild()
+{
+    cnt=0;
+    for(int x=1;x&lt;=n;x++)
+    {
+        for(int i=last[x];i;i=e[i].next)
+            if(belong[x]!=belong[e[i].to])
+                ins(belong[x],belong[e[i].to]);
+    }
+}
+void dp()
+{
+    int head=0,tail=0;
+    for(int i=1;i&lt;=scc;i++)
+	{
+		if(!r[i])q[tail++]=i;
+		f[i]=hav[i];g[i]=1;
+	}
+    while(head!=tail)
+    {
+        int now=q[head];head++;
+        for(int i=last2[now];i;i=ed[i].next)
+		{
+			r[ed[i].to]--;
+			if(!r[ed[i].to])q[tail++]=ed[i].to;
+			if(vis[ed[i].to]==now)continue;
+			if(f[now]+hav[ed[i].to]&gt;f[ed[i].to])
+			{
+				f[ed[i].to]=f[now]+hav[ed[i].to];
+				g[ed[i].to]=g[now];
+			}
+			else if(f[now]+hav[ed[i].to]==f[ed[i].to])
+				g[ed[i].to]=(g[ed[i].to]+g[now])%X;
+			vis[ed[i].to]=now;
+		}
+    }
+}
+int main()
+{
+    n=read();m=read();X=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read();
+        insert(u,v);
+    }
+    for(int i=1;i&lt;=n;i++)if(!dfn[i])tarjan(i);
+    rebuild();
+    dp();
+	for(int i=1;i&lt;=scc;i++)
+	{
+		if(f[i]&gt;mx)mx=f[i],ans=g[i];
+		else if(f[i]==mx)ans=(ans+g[i])%X;
+	}
+    printf(&quot;%d\n%d\n&quot;,mx,ans);
+    return 0;
+}</code></pre></details></div></article><details class="history"><summary>旧站留言 · 1</summary><div class="old" id="comment-3449"><strong>2333</strong>
+<small>2016-01-07 14:06</small><p>vis数组有什么作用？
+</p></div></details><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4633" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

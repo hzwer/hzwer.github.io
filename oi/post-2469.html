@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1691」[Usaco2007 Dec] 挑剔的美食家 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2469.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1691」[Usaco2007 Dec] 挑剔的美食家</h1><div class="muted">2014-04-03 · 短解 · treap</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>妈蛋 rnd[k]=rand();这句写错调了半个晚上</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+int n,m,sz,rt,tmp;
+ll ans;
+int v[100001],l[100001],r[100001],rnd[100001],w[100001];
+struct data{int a,b;}a[100001],b[100001];
+void ini()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d%d&quot;,&amp;a[i].a,&amp;a[i].b);
+    for(int i=1;i&lt;=m;i++)scanf(&quot;%d%d&quot;,&amp;b[i].a,&amp;b[i].b);
+}
+bool cmp(data a,data b){return a.b&gt;b.b;}
+void rturn(int &amp;k)
+{int t=l[k];l[k]=r[t];r[t]=k;k=t;}
+void lturn(int &amp;k)
+{int t=r[k];r[k]=l[t];l[t]=k;k=t;}
+void insert(int &amp;k,int x)
+{
+    if(!k){k=++sz;v[k]=x;w[k]=1;rnd[k]=rand();return;}
+    if(x==v[k])w[k]++;
+    else if(x&lt;v[k]){insert(l[k],x);if(rnd[l[k]]&lt;rnd[k])rturn(k);}
+    else {insert(r[k],x);if(rnd[r[k]]&lt;rnd[k])lturn(k);}
+}
+void del(int &amp;k,int x)
+{
+    if(x==v[k])
+    {
+        if(w[k]&gt;1)w[k]--;
+        else if(l[k]*r[k]==0)k=l[k]+r[k];
+        else if(rnd[l[k]]&lt;rnd[r[k]]){rturn(k);del(k,x);}
+        else {lturn(k);del(k,x);}
+    }
+    else if(x&lt;v[k])del(l[k],x);
+    else del(r[k],x);
+}
+void find(int k,int x)
+{
+    if(!k)return;
+    if(v[k]&gt;=x){tmp=v[k];find(l[k],x);}
+    else find(r[k],x);
+}
+void solve()
+{
+    sort(a+1,a+n+1,cmp);
+    sort(b+1,b+m+1,cmp);
+    int j=1;
+    for(int i=1;i&lt;=n;i++)
+    {
+        tmp=-1;
+
+        while(b[j].b&gt;=a[i].b&amp;&amp;j&lt;=m){insert(rt,b[j].a);j++;}
+        find(rt,a[i].a);
+        if(tmp==-1){puts(&quot;-1&quot;);return;}
+        ans+=tmp;del(rt,tmp);
+    }
+    printf(&quot;%lld&quot;,ans);
+}
+int main()
+{
+    ini();
+    solve();
+    return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-2469" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

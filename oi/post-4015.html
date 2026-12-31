@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1935」[SHOI2007] Tree 园丁的烦恼 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4015.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>「BZOJ1935」[SHOI2007] Tree 园丁的烦恼</h1><div class="muted">2014-08-06 · 短解 · 树状数组 · 离线处理</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>妈蛋一道水题看了半天</p><p>离线处理询问</p><p>x坐标排序，y坐标上离散化以后树状数组</p><details class="code"><summary>展开代码 · 96 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;cstring&gt;
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,tot,que;
+int disc[1500005];
+int x[500005],y[500005];
+int a[500005],b[500005],c[500005],d[500005];
+int t[1500005];
+int ans[500005][5];
+struct data{int x,y,id,f;}q[2500005];
+inline int lowbit(int x){return x&amp;(-x);}
+inline bool operator&lt;(data a,data b)
+{
+	return a.x&lt;b.x||(a.x==b.x&amp;&amp;a.f&lt;b.f);
+}
+inline void add(int x,int y)
+{
+	for(int i=x;i&lt;=tot;i+=lowbit(i))
+		t[i]+=y;
+}
+inline int query(int x)
+{
+	int sum=0;
+	for(int i=x;i;i-=lowbit(i))
+		sum+=t[i];
+	return sum;
+}
+int find(int x)
+{
+	int l=1,r=tot;
+	while(l&lt;=r)
+	{
+		int mid=(l+r)&gt;&gt;1;
+		if(disc[mid]==x)return mid;
+		else if(disc[mid]&lt;x)l=mid+1;
+		else r=mid-1;
+	}
+}
+void solve()
+{
+	sort(q+1,q+que+1);
+	for(int i=1;i&lt;=que;i++)
+	{
+		if(!q[i].f)add(q[i].y,1);
+		else 
+		{
+			int t=query(q[i].y);
+			ans[q[i].id][q[i].f]=t;
+		}
+	}
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		x[i]=read(),y[i]=read();
+	    disc[++tot]=y[i];
+	}
+	for(int i=1;i&lt;=m;i++)
+	{
+		a[i]=read(),b[i]=read(),c[i]=read(),d[i]=read();
+		disc[++tot]=b[i];disc[++tot]=d[i];
+	}
+	sort(disc,disc+tot+1);
+	for(int i=1;i&lt;=n;i++)
+	{
+	    y[i]=find(y[i]);
+		q[++que].x=x[i];q[que].y=y[i];
+	}
+	for(int i=1;i&lt;=m;i++)
+	{
+	    b[i]=find(b[i]);d[i]=find(d[i]);
+		q[++que].x=c[i];q[que].y=d[i];q[que].id=i;q[que].f=1;
+		q[++que].x=a[i]-1;q[que].y=d[i];q[que].id=i;q[que].f=2;
+		q[++que].x=c[i];q[que].y=b[i]-1;q[que].id=i;q[que].f=3;
+		q[++que].x=a[i]-1;q[que].y=b[i]-1;q[que].id=i;q[que].f=4;
+	}
+	solve();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int t=ans[i][1]+ans[i][4]-ans[i][2]-ans[i][3];
+		printf(&quot;%d\n&quot;,t);
+	}
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-4015" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

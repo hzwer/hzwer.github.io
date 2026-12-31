@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2011多项式系数 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-19.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script></head>
+<body id="top"><header class="mast"><a class="brand" href="/oi/">hzwer <span>/</span> OI</a>
+<nav><a href="/zh/">博客</a><a href="/guestbook.html">留言板</a><a href="/zh/about.html">关于</a></nav></header><main><a class="back" href="/oi/">← 作品集</a><article>
+<h1>NOIP2011多项式系数</h1><div class="muted">2014-04-24 · 短解 · 乘法逆元 · 排列组合</div><p class="muted">这是当年的简短笔记，可能只包含部分思路。代码未重新评测。</p>
+<div class="prose"><p>2013.11.6</p><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#define N 1005
+#define M 10007
+using namespace std;
+int f[N][N];
+int main()
+{
+	int a,b,k,n,m,i,j,ans;
+	cin&gt;&gt;a&gt;&gt;b&gt;&gt;k&gt;&gt;n&gt;&gt;m;
+	a=a%M;b=b%M;
+	for(i=1;i&lt;=k;i++) {f[i][i]=f[i][0]=1;f[i][1]=i;}
+	for(i=3;i&lt;=k;i++)
+		for(j=2;j&lt;i;j++)
+			f[i][j]=(f[i-1][j]+f[i-1][j-1])%M;
+	ans=f[k][m]%M;
+	for(i=1;i&lt;=n;i++) ans=(ans*a)%M;
+	for(i=1;i&lt;=m;i++) ans=(ans*b)%M;
+	cout&lt;&lt;ans;
+	return 0;
+}</code></pre></details><p>2014.4.24</p><p>乘法逆元可以用于求C</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define P 10007
+#define ll long long
+#define inf (1LL&lt;&lt;60)
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int k,a,b,n,m;
+int qpow(int x,int y)
+{
+	int ans=1;
+	x%=P;
+	for(int i=y;i;i&gt;&gt;=1,x=x*x%P)
+		if(i&amp;1)ans=ans*x%P;
+	return ans;
+}
+int C(int n,int m)
+{
+	int s1=1,s2=1;
+	if(m&gt;n-m)m=n-m;
+	for(int i=1;i&lt;=m;i++)
+	{
+		s1=s1*(n-i+1)%P;
+		s2=s2*i%P;
+	}
+	return s1*qpow(s2,P-2)%P;
+}
+int main()
+{
+	a=read();b=read();k=read();n=read();m=read();//C(K,n)*a^n*b^m
+	printf(&quot;%d\n&quot;,C(k,n)%P*qpow(a,n)%P*qpow(b,m)%P);
+	return 0;
+}</code></pre></details><p>逆元用费马小定理+快速幂来求，当然也可以exgcd</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define P 10007
+#define ll long long
+#define inf (1LL&lt;&lt;60)
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int k,a,b,n,m;
+void exgcd(int a,int b,int &amp;x,int &amp;y)
+{
+	if(b==0){x=1;y=0;return;}
+	exgcd(b,a%b,x,y);
+	int t=x;x=y;y=t-a/b*y;
+}
+int qpow(int x,int y)
+{
+	int ans=1;
+	x%=P;
+	for(int i=y;i;i&gt;&gt;=1,x=x*x%P)
+		if(i&amp;1)ans=ans*x%P;
+	return ans;
+}
+int ine(int T)//ax%P=1-&gt;ax+Py=1
+{
+	int x,y;
+	exgcd(T,P,x,y);
+	x%=P;
+	while(x&lt;=0)x+=P;
+	return x;
+}
+int C(int n,int m)
+{
+	int s1=1,s2=1;
+	if(m&gt;n-m)m=n-m;
+	for(int i=1;i&lt;=m;i++)
+	{
+		s1=s1*(n-i+1)%P;
+		s2=s2*i%P;
+	}
+	return s1*ine(s2)%P;//s1*qpow(s2,P-2)%P;
+}
+int main()
+{
+	a=read();b=read();k=read();n=read();m=read();//C(K,n)*a^n*b^m
+	printf(&quot;%d\n&quot;,C(k,n)%P*qpow(a,n)%P*qpow(b,m)%P);
+	return 0;
+}</code></pre></details></div></article><section class="discussion"><h2>讨论</h2>
+<p class="muted">使用 GitHub 账号就可以留言和回复，无需审核。</p>
+<div class="giscus" id="comments"></div>
+<script src="https://giscus.app/client.js" data-repo="hzwer/hzwer.github.io"
+data-repo-id="R_kgDOWo8moA" data-category="Announcements" data-category-id="DIC_kwDOWo8moM4DO2lr"
+data-mapping="specific" data-term="hzwer OI / post-19" data-strict="1" data-reactions-enabled="0"
+data-input-position="top" data-theme="light" data-lang="zh-CN" data-loading="lazy" crossorigin="anonymous" async></script></section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
