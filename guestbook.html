@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://giscus.app; script-src 'unsafe-inline' https://giscus.app; frame-src https://giscus.app; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <title>留言板 · hzwer’s blog</title>
 <style>
 *{box-sizing:border-box}
@@ -16,7 +16,15 @@ nav{padding:24px 0 16px;border-bottom:1px solid #ced6e1}
 nav a:first-child{font:700 25px Georgia,serif;letter-spacing:-.7px;color:#172238}
 nav,small,footer,.date,.reply,output,.pager{font-size:14px;color:#606e82}
 h1{font:600 38px/1.25 "Songti SC","Noto Serif CJK SC",serif;margin:34px 0 6px}
-.lede{color:#506078;margin:0 0 18px}
+.heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+#write{background:#214b91;color:white;padding:10px 19px;border:0}
+#write:hover{background:#16366a}
+.lede{color:#506078;margin:8px 0 24px;font-size:15px}
+#compose{margin-bottom:24px}
+#compose p{color:#526279;font-size:14px}
+.giscus{min-height:90px}
+.giscus-frame{display:block;width:100%;border:0}
+.respond{font-size:13px}
 pre{background:#f6f8fc;border-left:3px solid #3459b1;padding:14px 18px;overflow-wrap:anywhere;white-space:pre-wrap;font:14px/1.75 ui-monospace,monospace;margin:14px 0 3px}
 input,select,button{border:1px solid #ccd5e0;border-radius:6px;background:#fff;color:inherit;padding:9px 11px;font:15px system-ui,sans-serif}
 input{flex:1;min-width:140px}
@@ -43,9 +51,14 @@ footer{margin-bottom:24px}
 <body id="top">
 <nav><a href="https://hzwer.github.io/">hzwer’s blog</a><a href="https://hzwer.com/sample-page" rel="noreferrer">旧站原页 ↗</a></nav>
 <main>
-<h1>留言板</h1>
-<p class="lede">2013–2025 · hzwer.com 历史留言</p>
-<section id="archive" aria-label="历史留言">
+<div class="heading"><h1>留言板</h1><button id="write" aria-expanded="false" aria-controls="compose" hidden>写留言</button></div>
+<p class="lede">欢迎来这里坐坐。<a href="https://github.com/hzwer/hzwer.github.io/discussions/1">在 GitHub 上留言或查看讨论 ↗</a></p>
+<section id="compose" aria-label="写留言" hidden>
+<p>用 GitHub 账号登录后即可留言。留言会立即公开在 GitHub，博主回复或点 ❤️ 后会同步到下方列表。请勿发布广告或私人联系方式。</p>
+<div class="giscus" id="giscus"><small>正在连接 GitHub 讨论区…</small></div>
+<p id="feedback" role="status"></p>
+</section>
+<section id="archive" aria-label="留言与回复">
 <div class="controls" hidden>
 <input type="search" id="search" aria-label="搜索留言" placeholder="搜索昵称或留言内容">
 <select id="year" aria-label="年份"><option value="">全部年份</option><option>2025</option><option>2024</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option><option>2016</option><option>2015</option><option>2014</option><option>2013</option></select>
@@ -1416,11 +1429,44 @@ Never limited yourself.
 <div class="pager" hidden><button id="prev">上一页</button><span id="number"></span><button id="next">下一页</button></div>
 </section>
 </main>
-<footer><span>历史留言只读 · 时间为北京时间</span><a href="#top">回到顶部 ↑</a></footer>
+<footer><span>时间为北京时间 · 旧站留言保留原日期</span><a href="#top">回到顶部 ↑</a></footer>
 <script>
 const byId = id => document.getElementById(id)
 const search = byId('search'), year = byId('year'), order = byId('order')
 const container = byId('threads')
+const write = byId('write')
+const compose = byId('compose')
+function toggleWriter(open) {
+  compose.hidden = !open
+  write.setAttribute('aria-expanded',String(open))
+  write.textContent = open ? '收起' : '写留言'
+  if (!open || byId('giscus-client')) return
+  const client = document.createElement('script')
+  client.id = 'giscus-client'
+  client.src = 'https://giscus.app/client.js'
+  client.async = true
+  client.crossOrigin = 'anonymous'
+  Object.assign(client.dataset,{
+    repo:'hzwer/hzwer.github.io',repoId:'R_kgDOWo8moA',
+    category:'Announcements',categoryId:'DIC_kwDOWo8moM4DO2lr',
+    mapping:'number',term:'1',inputPosition:'top',lang:'zh-CN',
+    reactionsEnabled:'0',emitMetadata:'1',
+    theme:'https://hzwer.github.io/guestbook-giscus.css'
+  })
+  client.onerror = () => {byId('giscus').textContent = '评论组件暂时无法加载，请使用上方 GitHub 链接。'}
+  compose.append(client)
+}
+write.hidden = false
+write.onclick = () => toggleWriter(compose.hidden)
+let previousTotal
+window.addEventListener('message',event=>{
+  if(event.origin!=='https://giscus.app' || event.source!==document.querySelector('#giscus iframe')?.contentWindow) return
+  const discussion=event.data?.giscus?.discussion
+  if(discussion?.id!=='D_kwDOWo8moM4AszzJ') return
+  if(discussion.totalCommentCount>previousTotal) byId('feedback').textContent='讨论区有新留言。你可以在 GitHub 查看，本站列表将在审核后更新。'
+  previousTotal=discussion.totalCommentCount
+})
+if(new URLSearchParams(location.search).has('giscus') || location.hash==='#giscus') toggleWriter(true)
 const threads = [...container.children]
 const entries = [...container.querySelectorAll('article')].map(element => ({
   element,
@@ -1465,6 +1511,67 @@ function reveal() {
   show(Math.floor((order.value === 'new' ? threads.length - 1 - index : index)/pageSize))
   entry.element.scrollIntoView()
 }
+function renderNote(note,parent) {
+  const item=document.createElement('article')
+  if(!Number.isSafeInteger(note.id) || note.id<=0) throw Error('invalid id')
+  item.id='github-'+note.id
+  item.dataset.year=note.date.slice(0,4)
+  const header=document.createElement('header')
+  function add(tag,text,style,link) {
+    const node=document.createElement(tag)
+    node.textContent=text
+    node.className=style
+    if(link) node.href=link
+    header.append(node)
+    return node
+  }
+  add('strong',note.name,'')
+  if(note.owner) add('span','博主','owner')
+  if(parent) add('a','回复 '+parent.name,'reply','#github-'+parent.id)
+  const date=add('a','','date','#'+item.id)
+  const stamp=document.createElement('time')
+  stamp.dateTime=note.date
+  stamp.textContent=note.date.slice(0,16).replace('T',' ')
+  date.append(stamp)
+  const text=document.createElement('p')
+  text.textContent=note.text
+  item.append(header,text)
+  if(!parent) {
+    const respond=document.createElement('a')
+    respond.href='https://github.com/hzwer/hzwer.github.io/discussions/1#discussioncomment-'+note.id
+    respond.className='respond'
+    respond.textContent='回复 ↗'
+    item.append(respond)
+    if(note.replies.length) {
+      const children=document.createElement('div')
+      children.className='children'
+      for(const reply of note.replies) children.append(renderNote(reply,note))
+      item.append(children)
+    }
+  }
+  return item
+}
+async function loadNew() {
+  const response=await fetch('https://raw.githubusercontent.com/hzwer/hzwer.github.io/main/guestbook-data.json',{credentials:'omit',referrerPolicy:'no-referrer'})
+  if(!response.ok) throw Error('unavailable')
+  const notes=await response.json()
+  if(!notes.length) return
+  const additions=notes.map(note=>renderNote(note,null))
+  const years=new Set([...year.options].map(option=>option.value))
+  for(const thread of additions) {
+    threads.push(thread)
+    for(const element of [thread,...thread.querySelectorAll('article')]) {
+      entries.push({element,thread,text:(element.querySelector('strong').textContent+' '+element.querySelector('p').textContent).toLowerCase()})
+      years.add(element.dataset.year)
+    }
+  }
+  const selectedYear=year.value
+  year.replaceChildren(new Option('全部年份',''),...[...years].filter(Boolean).sort().reverse().map(value=>new Option(value,value)))
+  year.value=selectedYear
+  container.append(...additions)
+  show(current)
+  if(location.hash.startsWith('#github-') || location.hash.startsWith('#comment-')) reveal()
+}
 document.querySelector('.controls').hidden = false
 byId('prev').onclick = () => turn(-1)
 byId('next').onclick = () => turn(1)
@@ -1473,6 +1580,7 @@ search.oninput = year.onchange = order.onchange = () => show()
 window.addEventListener('hashchange',reveal)
 show()
 reveal()
+loadNew().catch(()=>{byId('status').textContent+=' · 新留言暂时无法加载'})
 </script>
 </body>
 </html>

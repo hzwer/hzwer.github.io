@@ -1,0 +1,30 @@
+name: Sync approved guestbook messages
+on:
+  discussion_comment:
+    types: [created, edited, deleted]
+  schedule:
+    - cron: '27 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  discussions: read
+
+concurrency:
+  group: guestbook-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'discussion_comment' || (github.event.discussion.number == 1 && (github.actor == 'hzwer' || github.event.action != 'created')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+          sparse-checkout-cone-mode: false
+      - run: python3 .github/guestbook_sync.py --publish
+        env:
+          GH_TOKEN: ${{ github.token }}
