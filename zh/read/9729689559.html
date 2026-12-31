@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两篇 ICLR25 的生成式插帧投稿：Framer 和 Generative Inbetweening · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/9729689559.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/9729689559" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">两篇 ICLR25 的生成式插帧投稿：Framer 和 Generative Inbetweening</h1>
+<div id="read-meta">黄哲威  ·  2024.12.02</div>
+<div id="copy-body"><p>接上文：<a data-read="" href="/zh/read/705793016.html">CVPR24 一些视频插帧新 paper 阅读 SGM、IQ-VFI、SportsSloMo、PerVFI</a>，下一篇：<a data-read="" href="/zh/read/13720478033.html">ICLR25 高分论文 ViBiDSampler，SoTA 插帧只要 Stable Video Diffusion 改采样</a></p>
+<p>ICLR 审稿还在讨论阶段，我没审这两篇，趁新鲜读一下，目前看分数都有能中的希望</p>
+<p><a href="https://openreview.net/forum?id=Lp40Z40N07" rel="noopener noreferrer" target="_blank">Framer: Interactive Frame Interpolation</a> 和 <a href="https://openreview.net/forum?id=ykD8a9gJvy" rel="noopener noreferrer" target="_blank">Generative Inbetweening: Adapting Image-to-Video Models for...</a></p>
+<h2>Framer：交互式插帧</h2>
+<p>这篇目前评分是 5668</p>
+<p>一人得道，鸡犬升天。生成扩散模型大火了以后，插帧模型一方面提供视频生成的后处理就能涨不少引用，另一方面终于可以从本来就很相近的视频帧插帧解脱，转而研究一些非常夸张的插帧，或者我更愿意叫它们视频过渡以示区分</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-bcd201909e6b465754ca7c98851ed6b1_r.jpg"/></p>
+<p>要说上图 (a) 的小狗尚且还能用光流计算一下大致运动，(b) 的小火龙变身只能说能看出来尾巴部分有点关系</p>
+<p>因为传统上光流法都是说在物体外观不太改变的情况下去计算匹配</p>
+<p>动漫插帧尤其是一个需要特做的领域，插帧结果大家经常说似乎变丝滑了，但是味不对</p>
+<p>动画帧的时间流动其实非常不均匀，而且前后帧可能间隔很大，还不一定提供了充分信息，中割需要一定的创作性介入而不是纯无脑（比方说在睁眼闭眼之间插帧，在手部运动插帧时手指的细节变化）</p>
+<p>这篇论文试图实现用关键点拖拽交互式的插帧方案：Framer 不仅接受起始帧和结束帧作为输入，还支持通过调整选定关键点的轨迹来定制转换过程。这种设计有两个主要优点：首先，通过引入人类交互来，将一个图像转换为另一个图像时可能出现的多种可能性降低，从而实现对局部运动的更精细控制；其次，作为最基本的交互形式，关键点有助于建立帧之间的对应关系，增强模型处理具有挑战性的情况的能力，例如起始帧和结束帧中的物体具有不同的形状和风格。</p>
+<p>也可以没有任何的交互，让 Framer “自动驾驶”。</p>
+<h3>方法</h3>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-3d454eda882fe3858d9ce09d888fcded_r.jpg"/></p>
+<p>(a)(b) 介绍了人工交互和基于关键点匹配的“自动驾驶”模式</p>
+<p>做法上先看上图 (d)，把微调预训练视频扩散模型 Stable Video Diffusion (SVD) 的 3D-UNet 来支持插帧，然后再插入一个控制分支 (c)</p>
+<p>**SVD 改造：**原始 SVD 可以输入第一帧特征和它的带噪声特征，改造加入最后一帧特征和它的带噪声特征</p>
+<p>而且额外还把用 CLIP 提取的图像特征放进去</p>
+<p><strong>控制分支：</strong> 然后还需要在训练集上标出一些关键点的运动来训练控制分支</p>
+<p>做法是先在稀疏网格上采一些点，用 ECCV24 的方法 CoTracker 追踪这些点，过滤掉在一半帧中被遮挡的点，以高概率采样运动更大的点，在训练的时候采样 1-10 个控制轨迹</p>
+<p>把控制点转成高斯热力图用 3D-Unet 的编码器编码，如上图 (c) 所示</p>
+<p><strong>自动模式</strong>：在推理的时候，如果用户不给控制点，就用 SIFT 算法来求一下匹配点</p>
+<p>这里 SIFT 用的特征可以是之前 UNet 提取的特征，还可以迭代优化匹配过程</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-c04a337c02faa65222a41e90de813778_r.jpg"/></p>
+<h3>实验</h3>
+<p><strong>实验设置</strong></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-cfc7e7e0cf7084cd8af754676bede34e_r.jpg"/></p>
+<p>基于SVD，在高质量的 OpenVidHD-0.4M 上进行训练。首先微调 U-Net 以接受结束帧条件。然后训练控制分支以进行点轨迹引导。U-Net 训练过程中固定空间注意力和残差块，只微调了输入卷积层和时间注意力层。模型使用 AdamW，学习率为1e-5，共训练了 100K 个迭代。在训练控制模块时，固定 U-Net 并优化控制模块 10K 步，学习率为1e-5。训练大概要 16 卡 2 天。采样过程中，平均生成单个插值帧需要 0.67 秒。</p>
+<p>Diffusion-based 的方法，会拿这种运动比较大的例子展示，让光流法都挂掉</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-a6a2840191c504b980090b95fd17cfb9_r.jpg"/></p>
+<p>从量化结果看，FVD 会比较有优势，神奇的是 FID 竟然是 FILM 比较高</p>
+<p>为了进一步强调效果优势，放了一个用户评测</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-02a781399d782010c444f88bbd1d26d8_r.jpg"/></p>
+<p>还展示了一些不同场景的例子</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-5ca53b45a0b3d9d647f64ef1e997804c_r.jpg"/><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-5240ede64f6a5a5248811c702682fd7d_r.jpg"/></p>
+<p>用跃问总结了一下审稿人对论文优点的讨论：</p>
+<ol>
+<li><strong>创新性</strong>：本文提出了一种名为 Framer 的交互式帧插值方法，该方法允许用户通过自定义所选关键点的运动轨迹来生成两个图像之间的平滑过渡帧，从而增强控制并处理具有挑战性的案例。</li>
+<li><strong>用户交互</strong>：通过引入用户交互，Framer 解决了从一个图像转换到另一个图像的众多可能性问题，从而实现了对局部运动的更精细控制。</li>
+<li><strong>关键点建模</strong>：作为最基本的交互形式，关键点有助于在帧之间建立对应关系，增强模型处理具有挑战性的案例（例如，起始帧和结束帧上的对象具有不同的形状和样式）的能力。</li>
+<li><strong>自动驾驶模式</strong>：系统还提供了一种“自动驾驶”模式，其中引入了一个模块来自动估计关键点并优化轨迹，以简化实际使用。</li>
+<li><strong>广泛的应用</strong>：Framer 在各种应用中都表现出了令人满意的性能，例如图像变形、延时视频生成、卡通插值等。</li>
+<li><strong>开源贡献</strong>：作者承诺将代码、模型和界面公开发布，以促进进一步的研究</li>
+</ol>
+<p>这篇有个好的选题，同时在开发方法的时候，把重点落在功能性的完善上</p>
+<h2>生成式插值：图像模型到视频模型</h2>
+<p>目前论文评分 666，作者没给简称，以下把这个方法简称 GenIN</p>
+<h3>方法</h3>
+<p>GenIN 有两个主要步骤：</p>
+<ol>
+<li><strong>模型适应</strong>：将一个预训练的大型图像到视频的扩散模型（和上篇一样是 SVD，最初训练为从单个输入图像生成随时间向前移动的视频）进行适应，以进行关键帧插值。先通过轻量级的微调实现一个模型，能从单个输入图像预测随时间向后移动的视频。</li>
+<li><strong>双方向扩散采样</strong>：使用原始的向前移动模型和微调后的向后移动模型进行双方向扩散采样。这个过程结合了从两个关键帧开始的重叠模型估计，以生成连贯的视频。</li>
+</ol>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-31328cd8af7ca51e471dec96c541e608_r.jpg"/></p>
+<p>我看到这个图的时候感觉这个 idea 还是脑洞有点大的</p>
+<p>相信扩散模型的积木特性，搭得有点合理就行！</p>
+<p>一般人的搞法都是基于一个模型，把目标帧做 condition 放进去，这里直接把模型的时间注意力转过来，然后把两个对称的模型加在一起去生成</p>
+<p>听起来对原始模型的改动不需要特别大，论文只微调 SVD 的 2% 参数</p>
+<p>翻译下论文的介绍逻辑：“我们的方法基于以下观察：一个关键帧插值模型需要知道如何完成三个目标：（1）给定一个起始帧，它需要预测从该帧开始并进入未来的连贯运动；（2）给定一个结束帧，它需要预测从该帧开始并进入过去的连贯运动；（3）给定这两个预测，产生一个具有连贯组合的视频。由于现有的图像到视频模型已经能够完成这三个目标中的第一个，我们将努力集中在后两个目标上，即产生一个单帧条件的模型，该模型能够生成向后移动的时间的运动，以及一个将向前和向后运动的预测组合成连贯视频的机制。</p>
+<p>有人可能会认为，产生这样一个单图像条件的模型，该模型产生向后的运动应该是微不足道的：简单地将一个图像输入到一个常规的图像到视频模型中，并反转输出。不幸的是，现实世界的运动本质上是不对称的，反向进入未来的动作与进入过去的动作明显不同。因此，我们首先提出了一种新颖的、轻量级的微调机制，该机制通过旋转时间自注意力地图（即反转时间交互）来反转时间箭头，从而实现对现有学习运动统计信息的重用，并实现对少量训练视频的泛化。”</p>
+<p>这里有些细节，就是讨论应该要微调哪些参数，具体我先不展开了</p>
+<h3>实验</h3>
+<p>效果指标：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-400da1da5149f893a8474d04ac5dc465_r.jpg"/></p>
+<ul>
+<li>与基于光流的帧插值方法对比，比如 FILM，面临两个问题。首先，在具有大运动的场景中，它难以找到对应关系。其次，它试图在两帧之间取最短路径来获得明确运动预测。</li>
+<li>与类似工作 TRF 对比：TRF 通过融合从第一个帧开始的向前视频生成和从第二个帧开始的反向向前视频生成，两者都使用原始的SVD。从第二个帧开始的反向向前视频生成创建了一个向后运动的视频，该视频在第二个帧结束。融合这些生成路径导致生成的视频中出现来回运动。我们观察到TRF的一个显著效果是，生成的视频表现出一种模式，即首先向前移动，然后反向移动到结束帧。</li>
+</ul>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-7dc9307361ebd2b243890feac803183a_r.jpg"/></p>
+<p>关于 SVD 的讨论：</p>
+<p>GenIN 受限于SVD所学习的运动质量和先验知识。首先，实证实验表明，SVD 在生成刚体运动方面表现良好，但在处理非刚体、关节运动时遇到困难。它难以准确渲染动物/人的肢体运动。在图5中，尽管我们的方法显著优于FILM和TRF，但与真实运动相比，它仍然显得不自然。、</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-41ab2d99ee7a4ae4d64dfa98ba25572d_r.jpg"/></p>
+<p>给定了 SVD 模型，这个工作试图在只变一小部分参数的情况下把它适应到插帧任务上</p>
+<p>这里好处是省了很多训练开销，效果也可以，但上限难免受到影响</p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

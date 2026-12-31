@@ -1,0 +1,230 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 52] rStar-Coder：合成大规模可验证的编程题 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/1931361040467227769.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/1931361040467227769" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 52] rStar-Coder：合成大规模可验证的编程题</h1>
+<div id="read-meta">黄哲威  ·  2025.07.23</div>
+<div id="copy-body"><p class="series">专栏上一篇：<a data-read="" href="/zh/read/1924474709468231293.html">[大模型 51] Noam Brown 专访笔记：推理模型，测试时扩展和多智能体</a>，下一篇 <a data-read="" href="/zh/read/1934648487649220398.html">[大模型 53] StepFun-Prover Preview 逐步思考和验证</a></p>
+<p>论文：<a href="https://arxiv.org/pdf/2505.21297" rel="noopener noreferrer" target="_blank">https://arxiv.org/pdf/2505.21297</a></p>
+<p>数据：<a href="https://huggingface.co/datasets/microsoft/rStar-Coder" rel="noopener noreferrer" target="_blank">https://huggingface.co/datasets/microsoft/rStar-Coder</a></p>
+<p>最近发现 rStar-Coder 开源数据还挺火的，来读一下原论文</p>
+<p>量给的很大，美中不足是蒸馏 qwq，试了一下并不好用，要是 R1 可能就更好了</p>
+<blockquote>
+<p>摘要：提升大语言模型（LLM）的代码推理能力从根本上受限于高质量、高难度数据集的稀缺，尤其是那些带有可验证输入-输出测试用例的数据集——这对于在大规模场景下严格验证解法至关重要。我们提出 <strong>rStar-Coder</strong>，通过构建一个<strong>大规模、可验证的数据集</strong>，显著提升了 LLM 的代码推理能力。该数据集包含 <strong>41.8 万道竞赛级编程题</strong>、<strong>58 万条带有详细推理过程的解题方案</strong>，以及覆盖多种难度的丰富测试用例。<br/>
+我们提出了三项核心贡献：<br/>
+从竞赛平台（如 IOI、Codeforces）精选专家编写的题目及其标准解法作为种子，合成出<strong>新颖且可解的高难度问题</strong>；<br/>
+提出一种<strong>可靠的测试用例生成流程</strong>，将生成过程解耦为三步输入生成法 + 互验证机制，确保输出标签的准确性；<br/>
+为题目补充<strong>高质量、经过测试验证的长链推理解法</strong>，提升训练数据的可解释性和鲁棒性。<br/>
+在多个代码推理基准（如 LiveCodeBench、USACO 2025）上，我们在 Qwen 模型（1.5B–14B）上进行了大量实验，结果表明 rStar-Coder 数据集显著优于现有方法，<strong>以远小于前沿模型的参数量达到了可比甚至更优的性能</strong>。例如：<br/>
+在 <strong>LiveCodeBench</strong> 上，Qwen2.5-7B 的准确率从 17.4% 提升至 <strong>57.3%</strong>；<br/>
+Qwen2.5-14B 从 23.3% 提升至 <strong>62.5%</strong>，<strong>超过 o3-mini (low) 3.1%</strong>；<br/>
+在更具挑战的 <strong>USACO 2025</strong> 上，7B 模型平均 pass@1 准确率为 <strong>16.15%</strong>，<strong>超过了前沿模型 QWQ-32B</strong>。</p>
+</blockquote>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-28187f82f113bdf006b1be269479a571_r.jpg"/></p>
+<h3>介绍</h3>
+<p>现存的编程题实在有点少，不考虑编程语言的变化大概只能收集到 30-50K，更大的集合一般都是模型介入编写的</p>
+<p>即使各种自演化方法，其实模型还是很难出一些有高价值的题，而且做生成可靠的相关测例更难</p>
+<p>这篇基于大量整理好的现有的题和解答为种子，生成可解的问题，听起来有希望</p>
+<blockquote>
+<p>近年来，大语言模型（LLM）在推理能力方面取得了显著进展，像 OpenAI 的 o1/o3 [17] 和 DeepSeek-R1 [9] 等模型在复杂代码问题上展现出强大性能。然而，要进一步推进<strong>高级代码推理能力</strong>的发展，一个持续的挑战是：<strong>缺乏大规模、高质量、可验证的高难度编程问题数据集</strong>——这类问题既需要算法思维，又要求高效的代码实现。<br/>
+与数学题数据集不同，后者的正确性可以通过简单的规则匹配参考答案来验证 [9, 8]，而代码推理问题则需要通过<strong>多样化的测试用例</strong>执行代码来检测逻辑和实现错误。这些输入-输出测试用例必须在内容、规模和复杂度上各不相同，并满足题目特定的约束条件。<strong>最关键的是，每个测试输出必须准确标注其对应输入的预期结果</strong>，以便可靠地验证解法。<br/>
+然而，<strong>在大规模场景下获取这样可靠且可验证的输入-输出测试用例极其困难</strong>。人工整理的数据集（如 CodeContests [22] 和 TACO [20]）虽然题目质量高，但通常缺乏全面的测试覆盖，往往只提供少数简单测试，无法涵盖不同输入规模或边界条件。合成数据集（如 WizardCoder [24]、Magicoder [30] 和 KodCode [31]）则主要面向函数级代码生成，其正确性验证只需极少甚至无需测试用例，因此不足以支撑<strong>竞赛级的高阶代码推理</strong>。<br/>
+尽管前沿 LLM 提供了一种可扩展的测试用例合成方法，但面临两大挑战：<br/>
+<strong>如何生成语义有效、满足约束、且规模和难度各异的输入数据</strong>；<br/>
+<strong>在没有标准解法的情况下，如何为输入准确标注输出</strong>，尤其是合成问题本身缺乏参考实现。<br/>
+在本论文中，我们提出 <strong>rStar-Coder</strong>，一种新颖的方法，能够可靠地构建<strong>大规模、高难度、可验证的数据集</strong>，用于训练具备高级代码推理能力的 LLM。该数据集包含：<br/>
+<strong>41.8 万道</strong>独特的竞赛级编程题；<br/>
+<strong>58 万条</strong>经过测试验证的长链推理解题方案；<br/>
+每道题都配有<strong>多样化、跨难度等级的合成测试用例</strong>。<br/>
+rStar-Coder 包含三项关键设计：<br/>
+<strong>精选并清洗 3.77 万道专家编写的竞赛题</strong>及其标准解法，作为种子，用于合成<strong>新颖且可解的问题</strong>。与以往强调多样性的研究不同，我们优先保证<strong>可解性与正确性</strong>，因为种子集本身已覆盖广泛主题和难度；<br/>
+<strong>提出可靠的测试用例生成流程</strong>，将生成过程解耦为：<br/>
+<strong>三步输入生成法</strong>：生成满足约束、规模可控的多样化输入；<br/>
+<strong>互验证机制</strong>：通过多解法一致性验证输出标签，实现 96.8% 的准确率；<br/>
+<strong>为精选题补充高质量、带详细推理过程的解法</strong>，并通过我们生成的测试用例进行验证，确保训练数据的可靠性。<br/>
+大量实验表明，rStar-Coder 在多个代码推理基准上<strong>显著优于现有方法</strong>，使小模型（1.5B–14B）达到甚至超越前沿大模型的性能。</p>
+</blockquote>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-29d0dacd50b3b5d70bd8f9d31ae89f57_r.jpg"/></p>
+<h3>方法</h3>
+<p>感觉改题面还合理，但是改约束和难度总觉得很可能搞错</p>
+<blockquote>
+<p>3.1 竞赛级代码问题的采集<br/>
+3.1.1 专家设计题目的收集<br/>
+我们从公开可用的资源中整理出一份种子数据集，涵盖各大程序设计竞赛网站与开源数据集，其中的题目和测试用例均由领域专家设计。来源包括：TACO [21]、APPS [10]、CodeContests [22]、CodeContests-Python-Submission [14]、OpenR1 项目中的 CodeForces 题库 [26]，以及 2011–2023 年间的美国计算机奥林匹克（USACO）题库 [27]。此外，我们还收集了 2002–2023 年国际信息学奥林匹克（IOI）的题目；由于 IOI 题目以 PDF 形式发布，我们参考 NuminaMath [19] 的做法，使用 Mathpix 将其转换为 LaTeX 格式。<br/>
+共收集 57,215 道题。为确保质量，我们去重并剔除无参考解法的题目，最终保留 <strong>37,754 道</strong>高质量、带至少一份参考解法的独特题目。<br/>
+3.1.2 可解新题的合成<br/>
+以这 37,754 道专家编写的竞赛题为种子，我们合成新的题目。这些种子题已覆盖丰富的算法主题与数据结构，但每类题目数量稀疏。因此，与以往强调“最大化多样性”的工作 [31, 24, 13, 32] 不同，我们专注于<strong>生成可解且难度高</strong>的新题。<br/>
+直接将种子题喂给 LLM（如 GPT-4o）往往失败：即使 GPT-4o 也难以独立解决竞赛级题目，因此缺乏对核心知识点和推理路径的深入理解，导致生成的新题可能无效或不可解。<br/>
+为此，我们设计<strong>结构化提示</strong>，同时包含：<br/>
+种子题题目；<br/>
+其参考解法；<br/>
+逐步合成指令。<br/>
+参考解法帮助 LLM 内化种子题的核心算法思想。具体指令如下：<br/>
+理解种子题及其解法；<br/>
+从解法中提炼被考察的知识点和推理步骤；<br/>
+设计一道<strong>全新</strong>但可用相同知识点解决的题目。<br/>
+最终合成 <strong>156.5 万</strong>道新题（表 1）。相比种子题，这些新题通过以下方式保持新颖性：<br/>
+保留原算法策略（如动态规划），但更换背景；<br/>
+调整或增加约束，改变难度或计算复杂度；<br/>
+同时更改背景与约束。<br/>
+这些合成题原本没有可验证测试用例和参考解法，部分甚至不可解；我们通过后续章节介绍的测试用例生成与互验证机制来解决这一问题。</p>
+</blockquote>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-b89bbe62a5f704e5c3e2d74289245ffd_r.jpg"/></p>
+<p>有好几篇都类似这样做的论文，让模型生成 generator 和 case validator；这篇还把种子题的测例补了一下</p>
+<blockquote>
+<p>3.2 测试用例生成<br/>
+仅检查代码是否通过语法或运行时错误不足以验证正确性；正确解法必须在逻辑上无懈可击。标准做法是使用<strong>输入-输出测试用例</strong>：给定测试输入（图 2），正确解法应输出预期结果。<br/>
+有效的测试用例需满足两个核心要求：<br/>
+<strong>输入应覆盖多种规模与复杂度</strong>，以评估正确性和效率（如 10^5 规模数据）；<br/>
+<strong>输出必须准确</strong>，才能可靠地验证解法。<br/>
+然而，获取如此高质量的测试用例极具挑战：人工整理的数据集通常只提供少量公开测试，而合成题则完全没有测试用例；在没有标准解法的情况下准确标注输出更是难上加难。<br/>
+为此，我们将测试用例生成过程<strong>解耦为两个阶段</strong>：<br/>
+<strong>阶段一</strong>：三步法生成<strong>多样化、满足约束的测试输入</strong>；<br/>
+<strong>阶段二</strong>：通过<strong>互验证机制</strong>可靠地为输入标注正确输出。<br/>
+3.2.1 多样化复杂度的有效输入生成<br/>
+测试输入格式<br/>
+如图 2 所示，竞赛类测试输入通常是<strong>多行字符串</strong>：首行给出控制规模的参数（如数组长度、网格维度），后续行给出具体内容。<br/>
+三步法（Algorithm 1）<br/>
+<strong>步骤 1：生成工具函数</strong><br/>
+我们提示 GPT-4o 为每道题生成两个 Python 函数（图 3）：<br/>
+<code>generate_test_input(...)</code>：使用 CYaRon 库[^1] 依据规模参数生成输入；<br/>
+<code>validate_test_input(input_str)</code>：解析输入字符串并检查是否满足题意约束。<br/>
+提示中允许调用 CYaRon，以减少幻觉并确保输入结构正确。<br/>
+<strong>步骤 2：定义规模范围</strong><br/>
+从 <code>generate_test_input</code> 暴露的规模参数出发，我们为每个参数设定范围，覆盖从简单（10^0）到极难（10^5）的复杂度。<br/>
+<strong>步骤 3：执行函数并筛选</strong><br/>
+对每个参数组合，调用生成函数得到输入字符串，再用验证函数检查，仅保留通过验证的输入。<br/>
+此外，我们还将此流程应用于原始种子题，以<strong>补充更复杂、多样的测试输入</strong>，弥补其公开测试用例不足的问题。<br/>
+3.2.2 互验证：无标准解法时的输出标注<br/>
+测试输入来源有两类：<br/>
+<strong>种子题的扩充输入</strong>：直接运行其参考解法即可获得正确输出；<br/>
+<strong>合成题的新输入</strong>：无参考解法，需通过互验证机制标注。<br/>
+互验证机制（图 4）</p>
+</blockquote>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-5192f050f387d4588a850e93b50ddaac_r.jpg"/></p>
+<blockquote>
+<p>对于每道合成题：<br/>
+使用 QWQ-32B 采样 <strong>16 条长链推理解法</strong>；<br/>
+在至少 50 个难度多样的测试输入上执行这些解法；<br/>
+若大多数解法在所有输入上输出完全一致，则将这些一致输出视为<strong>正确标签</strong>，并将产生这些输出的解法视为<strong>正确解法</strong>。<br/>
+错误解法往往在不同输入上产生不同错误输出，而正确解法趋于一致，因此一致性可作为正确性的强信号。<br/>
+3.3 数据增强与后处理<br/>
+3.3.1 种子题增强<br/>
+专家编写的种子题虽然质量高，但原解法通常缺少详细推理步骤。我们使用 QWQ-32B 为每道题生成 16 条长链 CoT 解法，并用我们生成的测试用例过滤，仅保留全部通过的解法。对于极难题目，若 QWQ-32B 无法给出正确解，我们保留所有解法以保留潜在有价值的中间推理。<br/>
+3.3.2 合成数据后处理<br/>
+<strong>过滤无效题</strong>：若互验证后不足 60% 的解法达成一致，则丢弃该题；对于源自 Codeforces 的难题（rating &gt; 1600），阈值放宽至 40%。<br/>
+<strong>保留最快解法</strong>：对 38 万道验证通过的合成题，最初有 225 万条解法，我们仅保留每条 CPU 运行时间最短的解法，以便高效微调。<br/>
+<strong>去污染</strong>：使用 16-gram 检测，移除与评估基准（HumanEval、LiveCodeBench、USACO 2025 等）重复的题目，确保公平评估。<br/>
+最终得到 <strong>41.8 万道验证通过的问题</strong> 和 <strong>58 万条长链推理解法</strong>。</p>
+</blockquote>
+<h3>实验</h3>
+<p>context length 搞太短了呀</p>
+<blockquote>
+<p>使用我们构造的 58 万条“问题-长链推理解答”样本，对 <strong>Qwen2.5-Coder-Instruct</strong> 三个规模（1.5B / 7B / 14B）进行指令微调。<br/>
+训练 6 个 epoch，AdamW 优化器，batch size 96，最大序列长度 16k；<br/>
+学习率 4e-5，cosine 衰减；<br/>
+采用 FlashAttention-2 与 DeepSpeed ZeRO-0 加速；<br/>
+1.5B、7B 模型使用 8×MI300X AMD GPU，14B 模型使用 32×MI300X。</p>
+</blockquote>
+<h3>4.1.2 评估基准</h3>
+<table>
+<thead>
+<tr>
+<th>基准</th>
+<th>简介</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LiveCodeBench v5 [18]</td>
+<td>2024.8–2025.2 期间 LeetCode、AtCoder、Codeforces 新题</td>
+<td>严格防污染</td>
+</tr>
+<tr>
+<td>USACO 2025</td>
+<td>美国计算机奥赛 2025 公开赛 12 题（铜~白金）</td>
+<td>零样本 pass@1</td>
+</tr>
+<tr>
+<td>HumanEval / HumanEval+ [6, 23]</td>
+<td>经典函数级代码生成</td>
+<td>通用能力</td>
+</tr>
+<tr>
+<td>MBPP / MBPP+ [3, 23]</td>
+<td>基础 Python 编程题</td>
+<td>通用能力</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>4.1.3 对比系统<br/>
+<strong>前沿大模型</strong><br/>
+GPT-4o、Claude-3.5-Sonnet、OpenAI o3-mini(low)、o1、DeepSeek-R1、QWQ-32B、Gemini-2.5-Pro。<br/>
+<strong>同规模长链推理代码模型</strong><br/>
+DeepSeek-R1-Distill、Bespoke-Stratos、OpenThinker/-2、OlympicCoder、OCR-Qwen 等。<br/>
+其中 OCR 与 OpenThinker-2 的训练数据量（736k / 1M）显著大于我们的 580k。<br/>
+<strong>推理参数</strong><br/>
+temperature=0.6，最大生成长度 32k tokens；每题采样 16 个解答，报告平均 pass@1。<br/>
+4.2 主要结果<br/>
+表 2 给出 rStar-Coder 与各类强基线的对比。我们总结三大发现：<br/>
+① 小模型→大性能<br/>
+仅用 1.5B–14B 参数就逼近或超越前沿大模型。<br/>
+<strong>1.5B</strong>：LiveCodeBench 从 6.5% → <strong>40.1%</strong>，超过 GPT-4o(30.0%) 与 R1-Distill-1.5B(16.9%)。<br/>
+<strong>7B</strong>：57.3%，<strong>超过 32B 的 R1-Distill-Qwen-32B(57.2%)</strong>。<br/>
+<strong>14B</strong>：62.5%，<strong>超过 o3-mini(59.4%) 3.1%</strong>，也优于所有开源 32B–70B 模型。<br/>
+② 数据质量 &gt; 数据规模<br/>
+OCR 与 OpenThinker-2 虽然数据量更大（736k / 1M vs. 580k），但 rStar-Coder 在 7B 上分别高出 <strong>+6.0% 和 +19.9%</strong>；14B 时仍优于它们的 32B 模型。</p>
+</blockquote>
+<p>蒸馏超过 teacher</p>
+<blockquote>
+<p>③ 强推理数据通用泛化<br/>
+尽管数据集专为竞赛推理设计，rStar-Coder 在 HumanEval、MBPP 等通用任务上同样刷新 SOTA：<br/>
+<strong>7B 模型</strong> HumanEval 95.9%，MBPP 87.9%，<strong>与 Claude-3.5-Sonnet 持平</strong>。<br/>
+4.2.1 极具挑战的奥赛结果（USACO 2025）<br/>
+USACO 2025 含 12 题，从青铜到白金，考察创造性与深邃算法洞察。<br/>
+<strong>o3-mini 仅 32.03%，且所有白金题得 0 分</strong>；<br/>
+rStar-Coder-7B 平均 <strong>16.15%</strong>；14B <strong>17.19%</strong>，<strong>均超越 QWQ-32B (15.62%)</strong>。<br/>
+值得注意的是，<strong>QWQ-32B 正是为我们生成长链解法的 teacher 模型</strong>，小模型逆袭再次验证了我们数据的质量与多样性。</p>
+</blockquote>
+<p>消融比较奇怪，为什么原题和合成题有明显互补？感觉不太符合直觉呀</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-79ed76418c953d5f8bb45aaa28fc32c0_r.jpg"/></p>
+<blockquote>
+<p>4.3 消融实验与分析<br/>
+4.3.1 种子题 vs. 合成题<br/>
+仅用种子题或仅用合成题对 7B 模型微调，结果均显著优于 R1-Distill-7B（表 4），且两者互补：合并后性能最佳。<br/>
+4.3.2 互验证机制的可靠性<br/>
+随机抽取 64 道有标准答案的种子题，共 3150 个测试输入：<br/>
+<strong>互验证</strong>准确率为 <strong>96.8%</strong>；<br/>
+<strong>直接让 GPT-4o 生成输入-输出</strong>仅 12.7%。<br/>
+4.3.3 三步法输入生成 vs. 直接提示<br/>
+对比在 150k 合成题上：<br/>
+三步法生成的输入训练出的 7B 模型在 LiveCodeBench 各难度均优于直接提示，证明<strong>复杂且多样的输入对验证与训练都至关重要</strong>。</p>
+</blockquote>
+<p>直接让模型生成数据当然是不可行的，GPT4o 在这个任务上其实比预计的更差</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-f0a7893e73fe1351c3e15248ef1efc3b_r.jpg"/></p>
+<blockquote>
+<p>4.3.4 输入规模分布<br/>
+抽样 1k 题显示：<br/>
+rStar-Coder 的输入规模均匀覆盖 10^0–10^5；<br/>
+直接让 GPT-4o 生成输入则集中在 10^0–10^2，几乎无 10^3 以上样本（图 5）。<br/>
+4.3.5 扩展维度：问题数 vs. 解法数<br/>
+固定 37.7k 题，仅增加解法数（1→8→16），性能提升迅速饱和；而增加<strong>问题多样性</strong>（到 480k 题）带来的收益更大、更高效（表 6）。</p>
+</blockquote>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-bfcdb9cfa67c4e505108f855213e0657_r.jpg"/></p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

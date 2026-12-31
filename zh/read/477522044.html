@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[科(xuan)学炼丹] NIPS2021-ML4CO Dual 赛道冠军方案总结 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/477522044.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASAAAAEgCAIAAACb4TnXAAALsElEQVR4nO3dsavl5Z0G8Mk6lf9AIMXCZmFH0s0wa2MjdhZCWNhFEWyCmNIQC0EkSCKkULBUhjQDomyxBCzsgiHYmGHSBe9CXFgkjP/AdoG0ye+5zP367u855547n0/5cuecc8+dhx88fN/3/c5XZ7+79mj4p3/8l83K62++u1l55eXnLvxXE9988afNys3n/32z8vlnH1/4Xv/zv/+98O5cHv9w7A8AV5mAQZGAQZGAQZGAQdH1Y3+Almzk/vO/Pt2s3Lr5g83K4w8e26x882DbB+7lgzufbFZ++fOflt6LY/EEgyIBgyIBgyIBgyIBg6Ir2yLmFN/9P/xxs/KT5354oE9z7doTN24c7L24PDzBoEjAoEjAoEjAoEjAoOiKtIiT3co56Zf7jvfy26+3HeaTt29vVr64d2+zks2nPc6nzhMMigQMigQMigQMigQMik6yRZzsVs4TDnud4V5+f2/7CddOZeTy8ASDIgGDIgGDIgGDIgGDopNsESe7lf/j357drPROOEz5eVJOJ05+C06LJxgUCRgUCRgUCRgUCRgUnUCLeFUnD1PucebUeYJBkYBBkYBBkYBBkYBB0Qm0iCln9v719j/v8srffXKf17n19fb257XpxOSkxNPiCQZFAgZFAgZFAgZFAgZFJ9kipscfPLZZyT5w0rbllOP7d+5e+K8mN6fkz9y6uW0a873y89jjfFo8waBIwKBIwKBIwKBIwKDoJFvE3L/8f9f+sll55tkXLnydyezfl2dnm5UnbtxYeOXsDNOPX35ps5K9Yk5dTm5gMa94LJ5gUCRgUCRgUCRgUCRgUPSdr85+d+zP8HcmpyC++tobm5WXXnxxl3fPrm/yXpOGMHc057xiNpYT2Wr+5tOPLvxXesXD8ASDIgGDIgGDIgGDIgGDoiO3iJNT/p56+vmFV17rFSf3m+TEYDaEdz/8cOHdUzaEa+/++Wcfb1acr3gYnmBQJGBQJGBQJGBQJGBQdNAWcdJc/eiVn21WJvuOf/nzn/5/PthDTE5KnJyLuNb+vffO2xd+wpyWTNlG/uqDtzYresUGTzAoEjAoEjAoEjAoEjAoKraIk/P6vvf9W5uVnCHMRm6yY7dnrVdMkxtYJiaNZcrucTKveFyn2Gp6gkGRgEGRgEGRgEGRgEHRQW9Xef3Ndy/8mezEcmpuIm9XWTt18M9f3d+s5C3J2chlH9iblpx8qzn3mNamQNdMTpJcu0dm4pBtpCcYFAkYFAkYFAkYFAkYFO3WIk72w05OC8zmatIdZZO21hmmbCNzEjL3HWfT2JON3No5jZN7pSdt5EROb573M7u81TmTmZN+cq+m0RMMigQMigQMigQMigQMinbb0Zw9TDZ7a7cS5zRgyp3RPfl5snE65F7gtR3W2Svudff0msm9Nnvt+J70pdkDr/WKnmBQJGBQJGBQJGBQJGBQNJpF/P29P21WcporO5ZsZnJXbzaN2W5lS3bISb+J/H6Oe6JgtmSvvPzcZmXtFulJP7k2wbg2MbiX/H+41/8xTzAoEjAoEjAoEjAoEjAoGrWI2eekD+58slmZnASYPzNpGrPhyTm6tZYs5e3GKVuyy99z7iX7yez61vrA7KXXpgEff/DYZuW3X1/ceO/FEwyKBAyKBAyKBAyKBAyKdptFTHvt882eKnvFSWM56RWzM8xTEPP3yk942UymASdNWk4eZnv8k+d+uFl5/Nq2x/vmwcWtZv6rNd99cvt/9f4nv96s5F/QuYhwAgQMigQMigQMigQMinY7F3GtaVzrFbPhWZuEXLPWYfbkju+1swrXTkHMUwc/eusXC+++l+wM8+91yNbXEwyKBAyKBAyKBAyKBAyKzplFnOx+nTSEKTvDbMAmu19zZbIPOq2d4HfcznBir5tK1u56PqRJZ5h/5d6NzMkTDIoEDIoEDIoEDIoEDIp2m0XMacC1ia/JTONx7y7pmXRZe/3uzzz7wmYle8VJG5l+9cFbm5U8mXBNdoaTOcxsfXudYfIEgyIBgyIBgyIBgyIBg6LRuYgpu6yc+NqrV7xsvvf9W5uVP391/8J/lc1V9qV5J0u+18TkdMdcyV4x701OeWvzXrIzzO/wsnWGyRMMigQMigQMigQMigQMihZbxGxmcmIwG57JHF12a2vTd73TCz//7OOFfzU5uXGtM0xfnp1tVnJmLxvL7AyzIZz0ivn3mtylMukMJ9/hcTvD5AkGRQIGRQIGRQIGRQIGRYstYppMJ05ku7WXyZ3Rk5+ZtJrZ2h13DvPV197YrOT3nCvZIk7OjczvMG9bvqqdYfIEgyIBgyIBgyIBgyIBg6LdWsSJQ95uvHbfSp4EmDt/1xz3LMfc4zwxuYElf+acO3TuxemFn/x6s5Kd8yl2hskTDIoEDIoEDIoEDIoEDIp2u11lcv9yTsRNThQ8pMnO34m1ybrsOfe6E3nte84d1u+98/ZmJacTJzOokxtzTrEzTJ5gUCRgUCRgUCRgUCRgUFScRZzsfs0bPfaa/VuT7dba/OTa5GG+cu6Dfurp5zcrk7tUJrJBTZO7VCbfTzaEV6MzTJ5gUCRgUCRgUCRgUCRgULQ4izhpyXKSbdJ3HXLX88Ta3coTl+03zUY3dyvnbOTa/dSPDk8wKBIwKBIwKBIwKBIwKNqtRZzsX07ZQa3tBb5sJre0pOwVcxZxbcox/zo5VZidYZ4SmXc0Z4P6KHeGyRMMigQMigQMigQMigQMinZrEXOS7cuzs83K2ul82YDlXunL1itOdgdPzgbMec700osvblay/UuTm1Mmd83oDB/OEwyKBAyKBAyKBAyKBAyKRi3i2v7l3s0pk3nFvab41j5P7nrOzjBNbhjJcxFT7hzfqzNMWsSH8wSDIgGDIgGDIgGDIgGDosUW8fLfv5y7g1OvaVzrFSfvnq/8o1d+9i0/3fl0hg2eYFAkYFAkYFAkYFAkYFC0eEfz5P7l48o9zpMJxls3f3DhK0/uUsk+cDJnOJGvM7mhJq3dpMy35QkGRQIGRQIGRQIGRQIGRYuziJP7fC/bWYUTkxnCbFAn3WOavE7+TM5PTrpQd6AciycYFAkYFAkYFAkYFAkYFJ3TIq6dgpiOu6P5sllr7bIhTJOpS47FEwyKBAyKBAyKBAyKBAyKRjuaJ61U3hTM39rrxMWcRcwzKic3uaxZ+y0e5VbTEwyKBAyKBAyKBAyKBAyKFs9FTGu7evm21m5/XrM2lfreO29vVh7l/dSeYFAkYFAkYFAkYFAkYFB0fdIUPfX08wf4KEwct5HLucf0/p27m5XJfTRXlScYFAkYFAkYFAkYFAkYFJ0zizhpijiML+7dO/ZH+DvZEPJwnmBQJGBQJGBQJGBQJGBQdE6L+Oprb2xWco/qZTO5W3kyEff6m+9uVvIcwr1OOJz48uxss5KfcK/bVSa/V34eHs4TDIoEDIoEDIoEDIoEDIquTxqn7BVT3q5yyH2se50WmKc75iv3WsScAn3ixo3Nyt0PP9ysZIs4Mfktnnn2hYVXvqrW/u6eYFAkYFAkYFAkYFAkYFB0PVuyyeTh/T/8cbNy3L23+XnWOszsHvP7OaQfv/zSZiUb3eyB1/qu7AyfvH174fPkz5yi/A7ze87zQjM7nmBQJGBQJGBQJGBQJGBQdD37t5x2yznDlI3TXu3Wo2Pyt1iTU475XrlbOVdu3dy2ZDkteYp3qUz+Z0765PxWPcGgSMCgSMCgSMCgSMCg6Hru4f3i3sW7aFO2SXmiIA83+VuknIjLv0X2gedNnG674vy75+Th5599fOEnPOQt0hN7zRlOpnY9waBIwKBIwKBIwKBIwKDoeu7hff/O9oeyLcmZq+wMD3mi4FWV7V82hCnnQlPetpw7ke9GeZz/EyaN3GUzmZKdfM+T80I9waBIwKBIwKBIwKBIwKDoevYn2VxN2pK84+O4JwpeftllZaM76W/3ujc5XznnDE+xM5zI3+I3n3504b/SIsKRCRgUCRgUCRgUCRgU/RXS7WXnmhTA8wAAAABJRU5ErkJggg==" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a href="/ml4co.html" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/477522044" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[科(xuan)学炼丹] NIPS2021-ML4CO Dual 赛道冠军方案总结</h1>
+<div id="read-meta">黄哲威  ·  2022.03.08</div>
+<div id="copy-body"><h3>参赛成员</h3>
+<p>曹子轩（主代码手）、徐洋（数学专业，正经理论指导）是北大在读，我们组的实习生。<a href="https://scholar.google.com/citations?user=zJEkaG8AAAAJ&amp;hl=zh-CN&amp;oi=sra" rel="noopener noreferrer" target="_blank">我</a> （炼丹术支持），我们组的 leader <a href="https://zsc.github.io/" rel="noopener noreferrer" target="_blank">周舒畅</a> 博士。NIPS workshop 的报告见 <a href="https://www.bilibili.com/video/BV1nG411W71Y?spm_id_from=333.999.0.0&amp;vd_source=7b27810c765723ac19f7bec457e85478" rel="noopener noreferrer" target="_blank">B站视频</a>。</p>
+<p>组里去年暑期招了不少实习生，找了个有趣比赛来锻炼，<a href="https://www.ecole.ai/2021/ml4co-competition/" rel="noopener noreferrer" target="_blank">比赛主页</a>。</p>
+<p><strong>一句话总结：科学打底，玄学加成，乱拳打死老师傅。</strong></p>
+<p>我们队伍名是 Nuri（起名是我跟大家说很多台风的名字起的很不错，Nuri 是鹦鹉台风，不是某国的火箭），最后方案名是：KIDA: Knowledge Inheritance in Dataset Aggregation。</p>
+<p>Dual 赛道是这个比赛中最容易理解和上手的，需要的基础知识是 Branch and Bound 框架（可参考<a href="https://www.gurobi.com/resource/mip-basics/" rel="noopener noreferrer" target="_blank">Gurobi网站</a>）；我们最后对这个框架也仅仅是形式理解。</p>
+<p>大白话理解，这个赛道要解决若干个实际问题，是从一些服务器中的调度、资源分配问题中抽象出来的线性规划，求解器一般解法属于一种启发式搜索，在搜索树的每个结点上，选一个分支展开，每个分支有一个求解器给出的 score（不一定是全局较优的，只是求解器策略给出了一个 score）。</p>
+<p>我们的目标是训练一个模型，来最终替代求解器做分支展开。最终整个搜索树的求解越快越好，得到的解越优越好。有三个要解决的实际数据集，为了简便就 A B C 吧。</p>
+<h3>7-9 月 - 模仿学习 + 基建</h3>
+<p>官方给的是一个图卷积网络模型，模型结构最终我们其实只做了一点微调（参考 <a href="https://proceedings.mlr.press/v80/xu18c/xu18c.pdf" rel="noopener noreferrer" target="_blank">JKNet</a>），加了 Dropout 正则化。</p>
+<p>首先一般思路，我们要用求解器生成大量的分支决策数据，然后拿网络去把专家知识给学下来。</p>
+<p>数据还是比较容易能拟合的，每一步分支分类 top1 正确率在 80% 左右（最多有数百个分支）。</p>
+<p>但是在部署这个模型的时候，准确率会低一些。这个实际上非常符合教科书：假如你让一个 AI 学开车，给它的数据都是那些正常驾驶的数据，那它在快撞车的极端情况下就不会处理。</p>
+<p>这个问题的经典解法是 <a href="http://proceedings.mlr.press/v15/ross11a" rel="noopener noreferrer" target="_blank">数据集聚合</a>。就是让 AI 主要来做决策，在线收集数据，专家给出一些参考意见让 AI 来纠正自己的行为。真正训练的时候，可能是 AI 训练一个阶段，收集一个新阶段数据集，再训练，如此往复，所以称为数据集聚合。</p>
+<h3>10月 - 玄学模型融合</h3>
+<p>本来一般的比赛，到了搭好框架的刷榜阶段，就应该堆各种大模型。但问题是这个比赛限定了模型的求解时间，我们发现大模型虽然效果好，但是损失速度，最后实际上得分更差了。我们经过一些模型调整只在 C 数据集上取得第一，A B 数据集还差得很远。</p>
+<p>我们以往比赛的经验是，模型训不好不要紧，训多个模型一起上（<a href="https://arxiv.org/abs/1712.08987" rel="noopener noreferrer" target="_blank">我刚入门深度学习的时候靠这个打死了老师傅</a>）。力大砖飞，但是限了算力怎么办？</p>
+<p>我们想到了一些奇怪的模型融合方法，mean teacher！或者叫 weight average，其实有不少 paper 但我们是从 mean teacher 了解的。意思是训练 n 个模型，把它们参数平均以后，得到的模型更好。在我们的框架下，我们就把数据聚合中，用不同数据训练出来的模型参数平均。我们称这个方法为 KIDA。</p>
+<p>本来我们也就是抱着试一试的心态搞的，结果性能好到出乎意料！</p>
+<p><img alt="文章配图" height="816" loading="lazy" referrerpolicy="no-referrer" src="/images/selected/ml4co-9.jpg" width="1388"/></p>
+<p>模型平均 CWA</p>
+<p>在 A 数据集上，我们从第六变成第一了。</p>
+<h3>11月 - bug？feature？</h3>
+<p>我们此时 A C 数据集已经稳住了，但 B 数据集还很落后，新的尝试都没有带来性能提升。依托我们组做模型压缩的经验，病急乱投医想做一个 float16 加速，看看能不能稍微提一点。结果工程组的同学发现，我们 B 数据集提交的模型没有加载一些层参数，意味着这些层是随机的。</p>
+<p>仿佛看到了曙光。正应了那句话，只要你塞的 bug 足够多，后续就能成为改进点！</p>
+<p>过了一个周末，实验得到结论，把随机层换成训练后的层，模型性能不升反降？我们又尝试检查了各种细节，发现一个惊人的结论 =&gt; 模型准确率和最终部署性能不能说是有偏差，可以说是毫无关系？！这把我们吓得不轻。</p>
+<p>接着我们得到一个更可怕的结论，B 数据集上，<strong>专家知识不如纯随机</strong>。问了一些做组合的同学，理论上来说，求解器失败是非常正常的。这里虽然专家知识给的解略好于随机，但是随机不需要计算开销，综合来说得分更高。</p>
+<p>比较有趣的是大部分参赛选手并没有意识到这个数据集随机可能能拿到第五名。。。</p>
+<p>这个结论我们反复验证，因为无法人工解读数据集的含义，我们只能接受强迫自己接受现实。</p>
+<p>最后比赛只剩两三天了，我们追悔莫及，怎么能理所当然地认为专家知识是对的呢？</p>
+<p>计划躺平在 B 数据集上交随机，leader 惊呆了，搞个半年交随机？颇有一种要我们一起在军令状上按手印的感觉。</p>
+<h3>Finally，奇迹出现</h3>
+<p>最后结果，我们三个数据集排名 1，6，1，总得分取相乘 = 6。B 数据集随机解还是踩了很多其它队伍。</p>
+<p>第二名排名 2，1，4，得分相乘 = 8，我们险胜。特别是数据集 C 的差别毫厘之间。后来看第二名写的 <a href="https://arxiv.org/abs/2112.12251" rel="noopener noreferrer" target="_blank">技术报告</a>，感觉满满的怨念渗出（实在对不起老哥）。</p>
+<p>最终结果：B 数据集设计算法不如随机，C 数据集也是随机胜过 baseline，A 数据集的 KIDA 降维打击。</p>
+<p><img alt="文章配图" height="354" loading="lazy" referrerpolicy="no-referrer" src="/images/selected/ml4co-11.jpg" width="1950"/></p>
+<p>做 talk 的时候，比赛主持者听说我们交了一个随机并且表示专家知识失效，空气有点凝固。另外两个赛道的解法也挺有料的，有兴趣的朋友可以看底部视频链接。还有幸偶遇了 <a href="https://www.zhihu.com/people/9819f6938be0d3bb133ad0151eefd188" rel="noopener noreferrer" target="_blank">@田渊栋</a> 大佬。</p>
+<p>我们的各种实验观察实际上也得到了其它参赛队伍的报告应证，几个有趣的结论点：</p>
+<ol>
+<li>数据集聚合很优美，好在我们同学都是强化学习出身，比较熟悉这套方法论。</li>
+<li>良好的基础代码建设永远是扎实实验的基础。</li>
+<li>不能用专家知识模仿的准确率评价模型性能，我们发现分类 loss 是个与最终性能更相关的指标。</li>
+<li>KIDA 模型能超越专家知识，我们推测是：如果我们学习一种策略的时候，将 learning-based 模型进行比较强的正则化，模型可能总结出更 general 的知识。这是我的一点直觉，但有待进一步的理论研究。</li>
+</ol>
+<h3>扩展材料</h3>
+<p>公司 PR 贴：<a href="https://zhuanlan.zhihu.com/p/440726459" rel="noopener noreferrer" target="_blank">旷视科技：旷视研究院夺得 NeurIPS 2021 ML4CO 组合优化比赛 Dual task 赛道第一</a></p>
+<p>NIPS Talk：<a href="https://www.youtube.com/watch?v=aFTkMKf77eU" rel="noopener noreferrer" target="_blank">Zixuan Cao - NIPS 2021ML4CO Dual Task 1st Solution</a></p>
+<p>技术报告：<a href="https://arxiv.org/abs/2201.10328" rel="noopener noreferrer" target="_blank">https://arxiv.org/abs/2201.10328</a></p>
+<p>官方汇总 paper：<a href="https://arxiv.org/pdf/2203.02433.pdf" rel="noopener noreferrer" target="_blank">https://arxiv.org/pdf/2203.02433.pdf</a></p>
+<p>开源复现代码：<a href="https://github.com/megvii-research/NeurIPS2021-ML4CO-KIDA" rel="noopener noreferrer" target="_blank">https://github.com/megvii-research/NeurIPS2021-ML4CO-KIDA</a></p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

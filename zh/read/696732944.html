@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 07] 相比 PPO ，DPO 还是个弟弟：Is DPO Superior to PPO for LLM Alignment? · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/696732944.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/696732944" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 07] 相比 PPO ，DPO 还是个弟弟：Is DPO Superior to PPO for LLM Alignment?</h1>
+<div id="read-meta">黄哲威  ·  2024.05.09</div>
+<div id="copy-body"><p>接上一篇文章：<a data-read="" href="/zh/read/696588130.html">[大模型06] 大模型强化学习面试题学习笔记</a>，下一篇文章 <a data-read="" href="/zh/read/697473051.html">[大模型 08] 水多加面面多加水——参数量和数据的缩放定律</a></p>
+<p>论文地址：<a href="https://arxiv.org/pdf/2404.10719v2" rel="noopener noreferrer" target="_blank">https://arxiv.org/pdf/2404.10719v2</a></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-2aea50b4d47f6b72dd4b609545d09801_r.jpg"/></p>
+<p>这是一篇四月份的新论文，一作单位是清华</p>
+<p>这篇主要有三个部分，1. 从理论和实验上看，DPO 可能有本质缺陷 2. 研究了 PPO 提升的几个重要因素 3. 实验证实 PPO 可以在硬核任务上（编程比赛）碾压 DPO 达到新的 SoTA</p>
+<p>论文先指出了一个令业界困惑的现状，即大部分的开源的榜单上，DPO 占据了领先的位置，但是众所周知，最好的闭源模型 GPT4 和 Claude，用的都是 PPO 方案。所以这里就自然引出两个问题，即 1. DPO 相对 PPO 真的有优势吗？2. 如何让 PPO 也很能刷榜呢？</p>
+<h3>DPO 的缺陷</h3>
+<p>在调教 PPO 的时候，一种常见的现象是语言模型发现了奖励模型的缺陷，而构造出不符合人类偏好，但是却能拿到高奖励的解，即 reward hacking 现象。作者首先指出，虽然 DPO 没有显式的奖励模型，它也会遇到类似的问题。作者的理论指出，PPO 找到的解同样最小化 DPO 目标函数，因此这些 reward hacking 的解也存在于 DPO 的求解空间里。而且，DPO 可能会有过度偏离参考策略的风险。</p>
+<p>理论 1：在给定真值奖励 r 和偏好数据集 D 时，PPO 导出的策略是 DPO 导出策略的真子集</p>
+<p>直觉理解此时的策略完美的学会了 r，那么从 DPO 的角度看也是最优的</p>
+<p>然后作者给了一个在 DPO 的解空间但不在 PPO 解空间的例子，是说 DPO 没有直接拉近当前策略和参考策略，产生了一个符合偏好但是偏离参考策略的解</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-255645b936522b8475c7d8eac0e861cd_r.jpg"/><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-a4d263a2075fd9e38805ffc5542be04a_r.jpg"/></p>
+<p>作者做了一个验证性实验，发现在偏好数据集没有覆盖的数据点上，DPO 可能分配了比参考模型更高的概率，奖励模型也会在这些数据点赋予偏高的奖励，而 PPO 在 KL 约束下，却能优化出一个优秀的解</p>
+<p>所以在真实场景下，DPO 会不断冒出在数据分布外的回复，导致无法预期的行为</p>
+<p>PS：DPO 也可以做更显式的 KL 约束，效果会怎么样呢？</p>
+<h3>SafeRLHF 实验</h3>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-b60e1e287f06d2315ae634c9c0f93bd3_r.jpg"/></p>
+<p>在这个场景下，可以通过减轻分布漂移的方式来提高 DPO 的性能，做法是先通过 SafeSFT 来给 DPO 一个更贴近偏好数据的起点，也可以通过迭代 DPO，即训练 -&gt; 生成新样本 -&gt; 奖励模型标注 -&gt; 训练的方式来提高性能；还可以通过降低偏好数据集中的噪声来提高 DPO 性能，但依然无法胜过 PPO</p>
+<h3>提高 PPO 效果的关键因素</h3>
+<p>作者使用的奖励方式是对每个回复奖励一次，而不是稠密奖励</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-bc60a7ff16bb9a20f486e0335cc2b398_r.jpg"/></p>
+<p>这里涨点的三个技巧是优势函数规范化，大 Batch 训练，以及对参考模型做滑动更新；当 batchsize 太小的时候，PPO 的性能甚至差于 SFT</p>
+<h3>Benchmark 结果</h3>
+<p>这一部分大部分就是在说 PPO &gt; Iter DPO &gt; DPO</p>
+<p>我最关心的实验结果是编程：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-441e5216a357f9d91844229283e152ce_r.jpg"/><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-7fdccb3c880757b198d6639a12b39471_r.jpg"/></p>
+<p>对于解编程题来说，不需要人工标注或者训练奖励模型，因为可以直接测试测例来得到结果，正确的回复给高奖励，错误的回复给低奖励，形成成对数据</p>
+<p>而最终结果是 DPO 训炸了，产生的都是无意义的结果，Iter DPO 稍微好点，但都不如 SFT</p>
+<p>而 PPO 刷新了 SoTA</p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

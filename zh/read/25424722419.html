@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 29] ORZ：开源的 Qwen32B-R1 长推理 PPO 实现 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/25424722419.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/25424722419" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 29] ORZ：开源的 Qwen32B-R1 长推理 PPO 实现</h1>
+<div id="read-meta">黄哲威  ·  2025.02.21</div>
+<div id="copy-body"><p class="series">专栏上一篇：<a data-read="" href="/zh/read/21706980653.html">[大模型 28] deepseek-r1 长链思维 Long CoT 的机制研究</a>，下一篇：<a data-read="" href="/zh/read/26792881958.html">[大模型 30] SWE-RL 强化学习提高模型软件工程能力</a></p>
+<p>宣传一下我司的工作，刚放出来</p>
+<p>项目地址：<a href="https://github.com/Open-Reasoner-Zero/Open-Reasoner-Zero/tree/main" rel="noopener noreferrer" target="_blank">https://github.com/Open-Reasoner-Zero/Open-Reasoner-Zero</a></p>
+<p>复现 R1 并没有那么简单，有不少细节问题需要考虑，而且训崩或者长度、奖励不增长的时候，就会想着调各种超参数，所以这篇对于复现工作还是很有意义的</p>
+<p>首先看到很多公众号评论说，PPO 比 GRPO 复杂所以这个工作不好，我觉得这个完全不是重点，这篇并没有踩 GRPO 的意思，只是细致地报告了在用 PPO 复现相关现象的一些发现</p>
+<blockquote>
+<p>本文介绍了Open-Reasoner-Zero，这是第一个开源的、面向大规模推理任务的强化学习（RL）训练方法，重点关注可扩展性、简单性和可访问性。通过广泛的实验，我们展示了一个极简主义的方法，即使用带有广义优势估计（GAE）的纯PPO算法（ = 1, = 1）和简单的基于规则的奖励函数，而不需要任何KL正则化，就足以在推理任务上扩展响应长度和基准性能，类似于在DeepSeek-R1-Zero中观察到的现象。值得注意的是，我们的实现在GPQA Diamond基准上优于DeepSeek-R1-Zero-Qwen-32B，而只需要1/30的训练步骤。本着开源的精神，我们发布了我们的源代码、参数设置、训练数据和模型权重。</p>
+</blockquote>
+<h3>论文介绍</h3>
+<p>这篇就是想要复现 Deepseek 的一些结果，主要期待就是看看文中分享了什么踩坑</p>
+<blockquote>
+<p>本文介绍了一种名为Open-Reasoner-Zero（ORZ）的开源实现，用于在大型语言模型（LLM）上进行大规模的、面向推理的强化学习（RL）训练。该方法旨在提高模型在复杂问题解决场景中的推理能力，包括算术、逻辑、编码和常识推理等任务。<br/>
+开源：ORZ是第一个开源的大规模推理导向RL训练实现，旨在促进研究和应用。<br/>
+简单性：采用纯PPO算法和简单的基于规则的奖励函数，无需复杂的正则化技术。<br/>
+可扩展性：在不同的模型大小和训练数据规模下，实现了响应长度和基准性能的稳定扩展。</p>
+<ul>
+<li>实验结果<br/>
+优越性：ORZ-32B在GPQA Diamond基准上优于DeepSeek-R1-Zero-Qwen-32B，训练步骤仅为其1/30。<br/>
+鲁棒性：在广泛的消融研究中，验证了方法的稳定性和有效性。</li>
+<li>贡献<br/>
+开源实现：提供完整的训练资源，包括代码、参数设置、数据和模型权重。<br/>
+经验分享：分享在规模化RL训练过程中的经验和教训。</li>
+<li>未来方向<br/>
+数据扩展：增加训练数据的数量、质量和多样性。<br/>
+模型扩展：探索更复杂的模型架构以提升推理能力。<br/>
+测试时间扩展：研究如何在测试时进行更高效的推理。<br/>
+场景扩展：将推理能力应用于更广泛的任务和领域。</li>
+</ul>
+</blockquote>
+<h3>从基模型扩展强化学习</h3>
+<blockquote>
+<ul>
+<li>基本设置<br/>
+基模型：使用Qwen2.5-{7B, 32B}作为基模型，直接进行大规模RL训练，未进行任何微调。<br/>
+数据集：精心策划了涵盖STEM、数学和推理任务的数据集，以增强模型在复杂问题解决中的能力。<br/>
+奖励函数：采用简单的基于规则的奖励函数，仅检查答案正确性，避免了潜在的奖励破解问题。<br/>
+RL算法：使用PPO算法，并结合GAE（ = 1.0， = 1.0）进行优势估计，不使用任何KL相关正则化。</li>
+</ul>
+</blockquote>
+<p>比较意外的是不做 reward 设计，只有最终奖励，这种情况下，模型也会快速学会我们想要的推理格式</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-84c6133198f0fd53d4de4ffa934fe375_r.jpg"/></p>
+<blockquote>
+<ul>
+<li>关键发现<br/>
+RL算法：纯PPO算法在不同的模型规模和训练持续时间下表现出良好的稳定性和鲁棒性。<br/>
+奖励函数：简单的基于规则的奖励函数足以实现响应长度和基准性能的稳定扩展。<br/>
+损失函数：无需KL正则化技术，实现了稳定的训练过程。<br/>
+数据规模：扩大数据规模和多样性对Reasoner-Zero训练至关重要，能够实现持续的训练和测试性能提升。<br/>
+这些发现为从基模型进行大规模的RL训练提供了宝贵的见解，并强调了简单性和可扩展性在训练有效性中的关键作用。</li>
+</ul>
+</blockquote>
+<h3>实验</h3>
+<p>看 AIME（难数学题），在训练 200 步的时候，回复长度就涨了很多了</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-23bcdfeef7984d0bf9fcf56e7607bdb1_r.jpg"/></p>
+<p>这里看看有什么细节，critic 比 actor 更新快感觉是基础操作，然后 batchsize 搞的很大 128 个提示词 * 64 个回复</p>
+<blockquote>
+<p>训练细节和超参数<br/>
+<strong>模型初始化</strong>：使用Qwen-2.5基模型（7B和32B变体）初始化策略和批评网络。<br/>
+<strong>优化器</strong>：使用AdamW优化器，学习率分别为1e-6（策略网络）和5e-6（批评网络）。<br/>
+<strong>训练设置</strong>：每个生成步骤包含128个独特提示，每个提示生成64个响应。策略网络采用严格的on-policy优化，批评网络采用12个小批次进行优化。<br/>
+训练结果<br/>
+<strong>训练曲线</strong>：训练奖励和响应长度曲线显示一致的改进，表明模型在训练过程中持续学习。<br/>
+<strong>响应长度扩展</strong>：与DeepSeek-R1-Zero相比，Open-Reasoner-Zero在更少的训练步骤内实现了可比的响应长度。<br/>
+<strong>质量分析</strong>：通过分析响应中的反思模式，观察到模型在训练过程中逐渐发展出更复杂的推理能力。</p>
+</blockquote>
+<p>有意把 KL 约束给去掉</p>
+<p>这里的实验看起来，正确回复的长度大概始终是错误长度一半左右，说明长度并不是靠恶性重复什么的上去的</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-2bc1e7b609b26dd5ce8613c0c7230196_r.jpg"/></p>
+<blockquote>
+<p>消融研究<br/>
+<strong>GAE分析</strong>：GAE参数 =1.0在训练稳定性和最终性能方面表现最佳。<br/>
+<strong>约束分析</strong>：去除KL损失和KL惩罚可实现最佳训练稳定性和最终性能。<br/>
+<strong>数据规模</strong>：更大的数据规模导致更好的训练和评估性能，表明数据规模对训练性能至关重要。<br/>
+评估结果<br/>
+<strong>基准测试</strong>：Open-Reasoner-Zero在各种基准测试中表现出色，包括GPQA DIAMOND、AIME2024、AIME2025、MATH500和LIVECODEBENCH。<br/>
+<strong>泛化能力</strong>：在MMLU和MMLU_PRO基准测试中，Open-Reasoner-Zero表现出强大的泛化能力。<br/>
+这些实验结果验证了Open-Reasoner-Zero的有效性，并强调了其在大规模RL训练中的潜力。</p>
+</blockquote>
+<p>一个大坑，lambda = 0.95 时，长回复的 advantage 衰减太快，导致没法学习，但是这是一般 ppo 默认配置</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-48e78c64e472248d3ca318d1e1d1d9eb_r.jpg"/></p>
+<p>然后，有各种 kl 总体上都不太好</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-58d4733c21db8806651745c7c4e03d31_r.jpg"/></p>
+<p>数据集的选取也不能过于简单，不然就在局部最优不动</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-4f1db80cd226d9307af501001c3b1f0a_r.jpg"/></p>
+<p>看 AIME 和 MMLU 的最终效果，感觉还是挺有说服力的，做得挺 work</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-ae3f297bab7c675d68cf87ec5784ed48_r.jpg"/></p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

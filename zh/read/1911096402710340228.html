@@ -1,0 +1,225 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 38] 最会搞大模型蒸馏的开源团队来自链家贝壳 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/1911096402710340228.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/1911096402710340228" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 38] 最会搞大模型蒸馏的开源团队来自链家贝壳</h1>
+<div id="read-meta">黄哲威  ·  2025.05.28</div>
+<div id="copy-body"><p>这条不是卖房广告，专栏上文：<a data-read="" href="/zh/read/1908484126413158239.html">[大模型 37] 戏说不是胡说 我们开源了一个 32B 对话体推理模型</a>，下一篇 <a data-read="" href="/zh/read/1910384647860380964.html">[大模型 39] 俺图图呢？我们搞了个故事可视化基准 ViStoryBench</a></p>
+<p>23 年 3 月，当大家还在纠结投点钱蒸馏 chatGPT 值不值的时候，贝壳开源了一个中文对话大模型 <a href="https://github.com/LianjiaTech/BELLE" rel="noopener noreferrer" target="_blank">BELLE 项目</a></p>
+<p>他们当时开源了 150w 对话数据，还有 7B 的对话模型，火了一阵子，后来好长时间没怎么听说了</p>
+<p>最近发现了一个组织 a-m-team，来自贝壳，又是熟悉的感觉。有两篇文章，一篇讲强化学习做了个强 32B 推理模型 AM-Thinking-v1，第二篇讲从这个模型输出一份蒸馏数据。</p>
+<p>论文写得很平实，开源数据我验了确实相当好</p>
+<p>强化学习：<a href="https://arxiv.org/pdf/2505.08311" rel="noopener noreferrer" target="_blank">https://arxiv.org/pdf/2505.08311</a></p>
+<p>蒸馏：<a href="https://arxiv.org/pdf/2505.14464" rel="noopener noreferrer" target="_blank">https://arxiv.org/pdf/2505.14464</a></p>
+<p>模型：<a href="https://huggingface.co/a-m-team/AM-Thinking-v1" rel="noopener noreferrer" target="_blank">https://huggingface.co/a-m-team/AM-Thinking-v1</a></p>
+<h2>太长不看版</h2>
+<h3>1. 强化学习研究</h3>
+<p><strong>数据部分</strong></p>
+<blockquote>
+<p><strong>数据来源</strong>：涵盖数学推理、代码生成、科学推理、指令遵循和一般聊天等任务。<br/>
+<strong>数据过滤</strong>：排除与评测集相同的内容，移除包含图像或外部链接的题目。<br/>
+<strong>数学题答案过滤</strong>：使用LLM分析并过滤描述不清晰或不完整的查询，对正确答案进行严格验证和纠正。<br/>
+<strong>响应过滤</strong><br/>
+<strong>基于困惑度的过滤</strong>：使用32B模型计算每个响应的困惑度，超过阈值的响应将被丢弃。<br/>
+<strong>基于N-gram的过滤</strong>：丢弃包含连续重复短语的响应。<br/>
+<strong>基于结构的过滤</strong>：确保多轮对话的最终一轮是助手的响应，每个响应都包含完整的“思考”和“回答”部分。<br/>
+<strong>验证与奖励</strong><br/>
+<strong>可验证查询</strong>：对于数学、代码和指令遵循查询，使用基于规则的验证或代码执行来评估模型响应的正确性。<br/>
+<strong>不可验证查询</strong>：使用基于奖励模型的方法，为每个生成的响应提供有用性、正确性和连贯性分数，并计算平均值作为最终奖励分数。</p>
+</blockquote>
+<p><strong>训练</strong></p>
+<blockquote>
+<p><strong>监督微调训练</strong>：使用大学习率和大batchsize进行训练，以确保稳定的收敛和有效的学习。<br/>
+<strong>强化学习</strong>：选择适当挑战性的题目进行训练，并在第二阶段移除简单的题，加入聊天和指令遵循数据。</p>
+</blockquote>
+<p><strong>RL框架</strong></p>
+<blockquote>
+<p><strong>展开速度优化</strong>：通过静态负载平衡和动态分配推理实例来优化展开速度。<br/>
+<strong>奖励计算</strong>：为每个来源设置奖励，并添加奖励类用于指令遵循和其他一般问题。</p>
+</blockquote>
+<h3>2. 蒸馏研究</h3>
+<p><strong>查询过滤</strong></p>
+<blockquote>
+<p><strong>去重</strong>：删除完全相同的查询。<br/>
+<strong>过滤</strong>：丢弃具有高Unicode字符比例的查询，排除不完整或空的查询，过滤掉包含URL或表格结构的实例。<br/>
+<strong>去污染</strong>：进行精确匹配过滤和语义去重，删除与评估集相似度超过0.9的查询。</p>
+</blockquote>
+<p><strong>数据蒸馏</strong></p>
+<blockquote>
+<p><strong>蒸馏框架</strong>：对于每个预处理过的查询，采用增量的蒸馏策略，使用三个先进模型（AM-Thinking-v1、Qwen3-235B-A22B和DeepSeek-R1）进行蒸馏。每个查询最多产生三个高质量的蒸馏输出。<br/>
+<strong>自动验证和评分</strong>：采用针对每个数据类别定制的自动验证程序，为每个模型生成的响应分配验证分数。</p>
+</blockquote>
+<p><strong>质量保证措施</strong></p>
+<blockquote>
+<p><strong>基于困惑度的过滤</strong>：使用32B语言模型计算困惑度分数，采用不同阈值进行过滤。<br/>
+<strong>高频Ngram过滤</strong>：识别并删除出现超过20次的20个令牌的ngram。<br/>
+<strong>逻辑和结构验证</strong>：确保对话数据的回合数均匀，每个样本中明确存在推理和答案部分。</p>
+</blockquote>
+<p><strong>结果与分析</strong></p>
+<blockquote>
+<p><strong>AM蒸馏模型</strong>：表现出适应性生成长度，在更困难的任务上产生更长的响应，在更简单的基准上产生更短的响应。<br/>
+<strong>性能比较</strong>：从AM-Thinking-v1蒸馏的模型在多个基准上表现最好，表明AM-Thinking-v1是一个强大的蒸馏源。</p>
+</blockquote>
+<h2>强化学习</h2>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-d51af239bdb4f8e88481091f2a06e603_r.jpg"/></p>
+<p>虚的不说，直接来说方法</p>
+<h3>数据</h3>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-6076501580a18e044fe871b5cf41078e_r.jpg"/></p>
+<p>涵盖了数学推理、代码生成、科学推理、指令遵循和一般聊天等任务。</p>
+<p>数据过滤，排除和评测集相同的内容。移除包含图像或者外部链接的题目。</p>
+<p>对数学题的答案进行了比较严格的过滤和纠正：</p>
+<blockquote>
+<p>在分析数学数据时，我们发现存在描述不清晰或不完整的查询以及错误的正确答案的问题。为了解决前者，我们使用一个LLM来分析并过滤掉描述不清晰或不完整的查询。对于后者，我们实施了一个严格的正确答案验证过程：<br/>
+对于每个查询，我们提示DeepSeek-R1[1]生成多个响应，并使用math_verify比较出现频率最高的答案（Deepseek-R1-common）和原始正确答案。<br/>
+如果模型预测与原始正确答案存在差异，我们会重新评估某些标注的正确性。对于这些情况，我们咨询o4-mini[47]以获得替代答案（o4-mini-answer）。<br/>
+如果math_verify确定o4-mini-answer和Deepseek-R1-common产生等效结果，我们认为原始正确答案可能不正确，并将其修改为o4-mini-answer。<br/>
+在处理后，我们进一步识别并处理不适合训练的特定数据类型：数学证明问题和包含多个子问题的查询被过滤掉。虽然多项选择题也不适合，但由于其数量庞大，我们选择将它们重写为填空题而不是丢弃。</p>
+</blockquote>
+<p>响应过滤（这部分应该是 sft）<br/>
+在进行查询过滤后，我们应用三种方法来过滤低质量的合成响应：</p>
+<blockquote>
+<p>基于困惑度（Perplexity）的过滤：我们使用之前训练的32B模型[48]来计算每个模型生成响应的困惑度（PPL）。<br/>
+超过预定义阈值的响应将被丢弃。<br/>
+基于N-gram的过滤：我们丢弃包含连续重复的、长度达到一定最小值的短语的模型响应。<br/>
+基于结构的过滤：对于多轮对话，我们确保最终一轮是助手的响应。<br/>
+我们要求每个模型生成的回复都包含完整的“思考”和“回答”部分。<br/>
+对于每个查询，生成多个响应。然后，我们为每个查询计算一个验证分数，以评估响应质量或查询难度。<br/>
+对于有正确答案的查询，我们计算生成响应的通过率。<br/>
+对于没有正确答案的查询，我们使用一个大型语言模型（LLM）基线的奖励模型为每个响应打分，并使用平均分数作为最终的验证信号。</p>
+</blockquote>
+<h3>奖励验证</h3>
+<p>好像没有非常特别的</p>
+<blockquote>
+<p>3.1 可验证的查询<br/>
+对于具有可用正确答案或测试用例的数学、代码和指令遵循（IF）查询，我们使用基于规则的验证或代码执行来评估模型响应的正确性。<br/>
+3.1.1 数学<br/>
+对于数学查询，奖励由验证模型的最终答案来确定。该过程从模型答案内容的最后一个方括号（{}）中提取答案开始。这个提取的答案然后使用math_verify与参考答案进行验证。这个工具将答案规范化以处理不同的表示形式进行比较，并在匹配时输出true，否则输出false。奖励分数为1表示正确答案，0表示错误答案。<br/>
+3.1.2 代码<br/>
+对于配备预定义测试用例的代码查询，验证过程在安全的代码沙箱环境中执行。这个沙箱目前支持多种编程语言的评估，包括Python和C++。<br/>
+<strong>代码段提取</strong>：<br/>
+通过特定的分隔符促进代码段的提取。例如，Python代码块通过将其包围在<code>python和</code>之间进行标识，而C++代码块则使用<code>cpp和</code>。这种分隔方法类似于Markdown中常用的方法。<br/>
+<strong>测试用例</strong>：<br/>
+代码在我们的数据集中的执行主要有两种形式：方法调用和标准输入/输出。对于这两种形式，使用两种不同的测试用例类型。每种类型的细节如下：<br/>
+<strong>方法调用测试用例</strong>：这些查询需要实现一个特定的方法或函数。测试用例由特定的函数名称、输入值及其相应的预期输出定义。为了在沙箱环境中促进高效执行，这些测试用例被自动转换为断言语句。<br/>
+<strong>标准输入/输出测试用例</strong>：这些查询通常不指定一个单独的入口函数，在竞争性编程或脚本任务等场景中很常见，其中代码从标准输入读取并写入标准输出。对于这些查询，测试用例通过标准输入（stdin）和标准输出（stdout）进行处理。</p>
+<p><strong>鲁棒的云沙箱环境</strong>：<br/>
+满足安全代码执行（减轻恶意内容风险）和在高并发下鲁棒性能（防止意外超时）的双重要求是我们代码沙箱设计的核心。这通过将沙箱部署为利用多台机器的分布式云服务来实现。分布式架构与负载均衡和队列管理相结合，确保了安全性所需的隔离和可靠性所需的容量。<br/>
+对于每个代码查询及其通常相关的多个测试用例，最终奖励分数为1，如果所有测试通过，否则为0。<br/>
+3.1.3 指令遵循<br/>
+为了获得指令遵循的奖励分数，我们使用IFEval[49]验证器作为我们的验证器。验证器接收指令标识符（instruction_id_list）及其参数（kwargs）。这里有一个例子：<br/>
+对于给定的响应，它为每个单独的指令返回一个布尔结果（True/False），表示是否成功遵循。我们使用IFEval[49]验证器的严格模式，它只评估原始响应，被认为比宽松模式更严格。由于一个实例可以与多个指令相关联，最终奖励分数为1，如果所有这些指令都成功遵循，否则为0。<br/>
+3.2 不可验证的查询<br/>
+对于缺乏客观验证标准的查询，奖励分数使用基于奖励模型的方法进行。我们使用奖励模型，它为每个生成的响应提供三个不同的分数，测量有用性、正确性和连贯性。<br/>
+让SHelp、SCorr和SCoher分别表示有用性、正确性和连贯性的分数。<br/>
+响应的最终奖励分数Sfinal然后计算为这三个分数的平均值。</p>
+</blockquote>
+<h3>训练</h3>
+<h3>监督微调训练</h3>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-3dda34f2bad6aab69c70d9575a034674_r.jpg"/></p>
+<p>重要细节是大学习率和大 batchsize</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-964db66cba1786b593c88cfaa2733aef_r.jpg"/></p>
+<p>作者说一般的 sft 可能是 8 * 1e-6 学习率，batchsize 0.5M。这个工作把学习率放大 10 倍，batchsize 放大四倍。</p>
+<blockquote>
+<p>我们的监督微调（SFT）训练使用了大约2.84百万个样本，涵盖了五大类别：数学、代码、科学、指令遵循和一般聊天。图4展示了SFT数据在实例级别和令牌级别的分布。对于一些样本相对较少的数据，如指令遵循，我们通过在训练期间重复数据几次来上采样它们，以确保任务之间的平衡学习。对于更具有挑战性的查询，我们包括多个合成响应来增强训练的多样性和鲁棒性。<br/>
+<strong>训练配置</strong>：<br/>
+我们基于Qwen2.5-32B[6, 7]基础模型进行SFT。<br/>
+我们观察到了监督微调模式的转变[50]（详见第5.3节），这促使我们采用更大的学习率和批次大小，以确保稳定的收敛和有效的学习。<br/>
+训练使用学习率为8e-5，最大序列长度为32k，并丢弃超过32k令牌的样本。全局批次大小设置为64，模型训练2个周期。<br/>
+我们采用余弦变暖策略，变暖步数设置为总训练步数的5%，之后学习率衰减到0。<br/>
+对于多轮对话数据，只有包含推理过程的最终响应作为训练目标，并贡献给损失，以集中学习推理组件。</p>
+</blockquote>
+<h3>强化学习</h3>
+<p>主要的是选择有适当挑战性的 math/code 题目，然后在第二阶段把简单的题丢掉，加入聊天和指令遵循数据</p>
+<p>math/code 的部分开源在 <a href="https://huggingface.co/datasets/a-m-team/AM-Thinking-v1-RL-Dataset" rel="noopener noreferrer" target="_blank">https://huggingface.co/datasets/a-m-team/AM-Thinking-v1-RL-Dataset</a></p>
+<blockquote>
+<p>4.2 强化学习（RL）<br/>
+我们观察到，在强化学习（RL）阶段，选择适当难度的训练查询对于确保性能的稳定提升起着关键作用[51]。为此，在RL之前，我们根据从SFT模型获得的通过率过滤数学和代码查询：我们只保留那些通过率严格在0和1之间的查询。这确保了训练数据仍然具有足够的挑战性来驱动学习，同时避免了过于简单或过于困难的实例，这些实例可能导致训练停滞或不稳定。我们最终保留了32k和22k数学和代码查询，分别。<br/>
+我们的RL管道由两个阶段组成。当模型在第一阶段的性能达到平台期时，我们过渡到第二阶段。在第二阶段，我们移除所有在第一阶段以100%准确率正确回答的数学和代码查询，并补充15k一般聊天和5k指令遵循数据，以改善更广泛的泛化。<br/>
+我们调整了组相对策略优化（GRPO）[52]作为我们的训练算法。尽管它是策略优化（PPO）[53]的一个简化和轻量级的变体，但我们发现GRPO提供了强大的训练稳定性和有效的性能提升。</p>
+</blockquote>
+<p>还有一些重要的配置</p>
+<blockquote>
+<p><strong>训练配置</strong>：<br/>
+<strong>无KL约束</strong>：我们移除GRPO中最初使用的KL惩罚，允许进行更大幅度的策略更新。<br/>
+<strong>处理过长的响应</strong>：对于在展开过程中超过一定长度阈值的响应，我们将其优势设置为零，以防止它们影响参数更新。<br/>
+<strong>严格的on-policy训练</strong>：每个训练批次由256个查询组成，对于每个查询，我们采样16个展开。策略模型在每次探索阶段后只更新一次。<br/>
+<strong>两阶段生成和学习率调度</strong>：在第一阶段，我们将最大响应长度限制为24K令牌，并使用相对较高的学习率4×10^-6。在第二阶段，我们将最大响应长度增加到32K，并将学习率降低到1×10^-6。<br/>
+在我们对不同参数规模的模型的早期实验中，我们观察到，在第一个训练阶段使用较大的学习率可以使模型更快地达到收敛，而较小的学习率则需要显著更多的训练步数来达到类似的性能。尽管两种方法最终都导致了类似的结果，但我们在第一阶段采用了较大的学习率，以加速收敛并减少总体训练成本。<br/>
+4.3 RL框架<br/>
+我们的训练管道基于verl框架[54]构建，使用GRPO[52]进行强化学习。verl是一个开源的RL框架，与vLLM[55]、FSDP和Megatron-LM[56]集成，使在1000多个GPU上进行可扩展的RL训练成为可能。我们进一步扩展了verl，以最好地适应我们的训练策略。</p>
+</blockquote>
+<p>这部分是工程优化</p>
+<blockquote>
+<p>4.3.1 展开速度优化<br/>
+在大型LLM上进行带有在线样本生成（展开）的RL通常会导致训练时间过长。每个训练步可能需要几分钟到几十分钟。与SFT或DPO不同，在线GRPO需要在每个步中生成策略模型样本，增加了每个步的延迟。根据我们的观察，这个展开阶段占据了一个训练步超过70%的时间，因此需要进行优化。一些最近的工作也调查了展开阶段的效率。<br/>
+[57]提出了部分展开，将长序列分成每个展开步。虽然可行，但它引入了额外的工作来管理重放缓冲区。<br/>
+[11]试图将模型演变与运行时执行分离，允许动态混合on/off-policy样本。<br/>
+我们在这项工作中使用了纯粹的on-policy。尽管已经通过快速推理框架如vLLM和sglang加速，但verl中的展开速度仍然可以优化：<br/>
+<strong>第一</strong>，训练是同步的。整个生成批次必须在进入下一阶段之前完成。我们必须等待批次中最长的序列完成，导致长尾效应。此外，较长的序列由于自我注意的非线性成本和有限的GPU内存带宽用于kv缓存，每秒令牌数较低。对于在典型4x A100 vLLM实例上的32B模型，我们可以看到，当序列长度较短时，大约为60令牌/秒，而在32k长度时，只有大约50令牌/秒。这种长尾效应导致更快的工作者之间存在大量空闲时间，并且GPU容量未得到充分利用。<br/>
+<strong>第二</strong>，生成长度在不同的提示和随机样本之间变化，这进一步在推理实例之间造成了不平衡的负载，例如，一个困难问题的随机样本可能需要更多的令牌，并且都在一个实例上。这种不平衡，加上内存带宽问题，使长尾问题更加严重。在32k长度和批次大小为16的情况下，从同一个实例可以看到总共460令牌/秒的吞吐量，使单个序列只有28令牌/秒。批次大小为32进一步将单个序列的令牌吞吐量降低到19。在实践中，我们发现这些“拥挤”的实例在展开时可能比其他实例多花费30%的时间。<br/>
+相反，我们选择优化负载平衡策略：<br/>
+<strong>对于我们的第一个方法</strong>，我们使用静态负载平衡来将一个提示的随机采样分布在多个实例上。verl应用了一种SPMD设计。通过将展开和更新工作者耦合，它实现了更快的权重分片和数据共享，具有更简单的设计。然而，随机采样是在展开工作者中完成的，使用批处理推理调用，使同一个提示绑定到同一个推理实例上。简单地将重复采样移出展开工作者，进入训练器，并添加额外的打乱，放松了这个约束。这个变化减轻了不平衡的负载，缓解了拥挤的实例不得不运行许多长序列，每个序列的吞吐量较低，并解耦了world_size和batch_size：现在batch_size可以小于GPU的数量world_size除以张量并行大小tp_size。<br/>
+<strong>我们进一步将展开工作者与推理引擎分离</strong>，使系统能够通过一个了解实时系统指标的自定义负载均衡器，动态分配推理实例。现在系统具有灵活性，可以实时为每个生成样本动态分配推理实例。为了实现这一点，我们在展开工作者内的离线vLLM引擎中添加了前端服务器，公开了一个API端点，将所有实例的端点附加到一个自定义负载均衡器上，然后从每个展开工作者调用这个聚合端点。通过实现了解每个实例的当前负载和速度指标的负载均衡器，我们可以将拥挤工作者上的长序列重新路由到不太拥挤的副本上。即使没有分离的预填充和解码系统，流式负载均衡器仍然可以实现更优化的全局调度和吞吐量。这种“分离”（见图5）设计使展开逻辑独立于引擎，更适合未来的工作，例如代理和工具使用场景。<br/>
+4.3.2 奖励计算<br/>
+verl本地域支持为每个来源设置奖励。我们进一步添加了奖励类，用于指令遵循（IF）和其他一般问题。部分资源密集型或有风险的操作通过远程API执行，例如LLM作为裁判和代码沙箱。</p>
+</blockquote>
+<p>结果非常强，可惜并没有什么消融实验：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-c78a3fcdd2f89dbafd6dfcc097ab709b_r.jpg"/></p>
+<h2>蒸馏</h2>
+<p>《蒸馏对开源语言模型推理能力的提升效果：实证研究》</p>
+<p>虽然没有原来模型好，但是还是挺高的。论文强调说对于同样的 prompt，从 AM-thinking-v1 / R1 / qwen3-235B 蒸馏，结果是从 AM-thinking-v1 最好。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-cac990c567f5f657350707d7995abfec_r.jpg"/></p>
+<h3>查询过滤</h3>
+<blockquote>
+<p><strong>去重</strong>：删除完全相同的查询（文本相同）。<br/>
+<strong>过滤</strong>：<br/>
+丢弃具有高 Unicode 字符比例的查询，以消除损坏或无意义的样本。<br/>
+排除不完整或空的查询。<br/>
+过滤掉包含 URL 或表格结构的实例，以减少噪音和产生幻觉的风险。<br/>
+<strong>去污染</strong>：为减轻数据污染，尤其是关于核心评估集（例如，AIME2024 [5]），我们进行了精确匹配过滤和语义去重。后者利用了 bge-m3 嵌入模型 [26] 来计算语义相似度，删除与评估集相似度超过 0.9 的查询。</p>
+</blockquote>
+<h3>数据蒸馏</h3>
+<p>每个查询出三个输出，而且迭代细化到通过自动验证（做得好细致）</p>
+<p><strong>蒸馏框架</strong></p>
+<blockquote>
+<p>对于每个预处理过的查询，我们采用了一种增量的蒸馏策略，使用了三个先进的模型：AM-Thinking-v1 [4]、Qwen3-235B-A22B [3] 和 DeepSeek-R1 [1]。每个查询都由这三个模型独立蒸馏。对于每个模型，蒸馏过程在同一个查询上重复进行，直到生成的响应满足验证标准（即验证分数 ≥0.9）。因此，每个查询最多产生三个高质量的蒸馏输出，对应于三个模型，每个输出都经过迭代细化，直到通过自动验证。</p>
+</blockquote>
+<p><strong>自动验证和评分</strong></p>
+<blockquote>
+<p>为确保蒸馏数据的可靠性和正确性，我们采用了针对每个数据类别定制的自动验证程序，为每个模型生成的响应分配一个验证分数（verify_score）：<br/>
+<strong>数学推理</strong>：响应使用两阶段过程进行验证——首先使用 Math-Verify，然后，如果需要，随后使用 Qwen2.5-7B-Instruct [27, 28]。每个结果都分配一个二元验证分数。<br/>
+<strong>代码生成</strong>：每个代码响应都在沙箱环境中使用多达 10 个测试用例（assert 和输入输出用于 Python；输入输出用于 C++）进行验证，验证分数反映了通过率。<br/>
+<strong>科学推理</strong>：使用 Qwen2.5-7B-Instruct [27, 28] 评估预测答案和参考答案之间的相似度，产生一个归一化分数。<br/>
+<strong>指令遵循</strong>：响应使用 ifeval 验证器进行验证，使用 Qwen2.5-72B-Instruct [27, 28] 补充缺失的约束。所有约束的平均通过率作为验证分数。<br/>
+<strong>多轮对话和一般推理</strong>：使用 Decision-Tree-Reward-Llama-3.1-8B [29] 评估连贯性、正确性和有用性，这些被汇总成一个归一化的复合分数。<br/>
+所有数据类别都使用统一的验证分数阈值 0.9。</p>
+</blockquote>
+<p><strong>质量保证措施</strong></p>
+<blockquote>
+<p>为进一步提高数据质量，我们引入了几个额外的验证和过滤策略：<br/>
+<strong>基于困惑度的过滤</strong>：我们使用一个强大的 32B 语言模型 [30] 计算困惑度分数，每个模型采用不同的阈值。值得注意的是，从 AM-Thinking-v1 蒸馏的响应在三个模型中表现出最低的困惑度。<br/>
+<strong>高频 Ngram 过滤</strong>：识别并删除出现超过 20 次的 20 个令牌的 ngram，以减少模板式的冗余。<br/>
+<strong>逻辑和结构验证</strong>：检查包括确保对话数据的回合数均匀，明确存在推理（“思考”）和答案部分在每个样本中。<br/>
+最终，这个过程产生了一个包含 1.89 百万个查询的综合数据集，每个查询都配有从所有三个模型蒸馏的高质量、经过验证的响应。</p>
+</blockquote>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-a10429d77c1bca33a2516d6b8f980bfc_r.jpg"/></p>
+<p>看起来 AM 这个模型的回答长度多样性比较好<br/>
+“AM蒸馏模型表现出适应性生成长度——在更困难的任务上产生更长的响应，而在更简单的基准上产生更短的响应——表明它能够根据任务难度进行调整”</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-e2c3e995247c570a9995cd42b4c7e103_r.jpg"/></p>
+<p>这里看起来用 AM 来蒸馏明显比用更大的模型好</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-46976056ec669d0309b44ce253e5b768_r.jpg"/></p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

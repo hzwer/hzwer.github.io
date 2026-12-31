@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 10] 编程能力微调相关数据 WizardCoder, OctoPack, XCodeEval, CodeFeedback · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/698103899.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/698103899" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 10] 编程能力微调相关数据 WizardCoder, OctoPack, XCodeEval, CodeFeedback</h1>
+<div id="read-meta">黄哲威  ·  2024.05.16</div>
+<div id="copy-body"><p>Talk is cheap, show me the code!</p>
+<p>接上文 <a data-read="" href="/zh/read/697911144.html">[大模型 09] 大模型代码预训练 Code Llama</a>，这篇讨论代码微调，下一篇 <a data-read="" href="/zh/read/698772852.html">[大模型 11] 从开源模型观察缩放定律</a></p>
+<p>我挑了几篇我觉得相关数据集比较好用的论文读一下，尽量摘取有信息量的内容</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-6039fa873376405a20839f77490d2d68_r.jpg"/></p>
+<h3>WizardCoder</h3>
+<p><a href="https://openreview.net/pdf?id=UnUwSIgK5W" rel="noopener noreferrer" target="_blank">WizardCoder: Empowering Code Large Language Models with Evol-Instruct</a>，ICLR24</p>
+<p>huggingface 找不到论文数据集，但有一个<a href="https://huggingface.co/datasets/ise-uiuc/Magicoder-Evol-Instruct-110K" rel="noopener noreferrer" target="_blank">类似数据集</a></p>
+<p>WizardCoder 是把 WizardLM 提出的指令进化利用在编程领域的工作，对通用指令进化做了编程领域改造。</p>
+<p>进化框架非常直观，包含一些方法和一个问题：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-b7215ee1b83892fbd268f8b6d9087ca0_r.jpg"/></p>
+<p>用 GPT3.5 做的数据生成。进化方法有几种，1. 增加约束项 2. 具体化某个约束 3. 要求增加题目的推理步骤 4. 提供一段错误代码误导模型 5. 增加时空复杂度要求</p>
+<p>种子数据是 20K 的 <a href="https://github.com/sahil280114/codealpaca" rel="noopener noreferrer" target="_blank">codealpaca</a>，然后迭代生成多轮数据训练，每一轮数据和之前所有数据合并训练，直到观察到 HumanEval 的正确率下降停止迭代</p>
+<p>总体效果：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-dbab115224721490326010b51a7bc935_r.jpg"/></p>
+<p>因为多轮迭代是加数据量的，所以做了一个消融实验说明即使只用某一轮的，相同样本 / token 数的数据，进化后也比初始轮要好；而且作者验证了新生成内容和 humaneval 测试集的相关性比原始种子还低一些</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-98f7be8f89680616491a1cc5c5138796_r.jpg"/></p>
+<p>用不同模型生成数据的差异：GPT3.5 和 GPT4 差别不大，CodeLlama 差一些</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-a9d5a461efdba59cf086edd2914c9b2a_r.jpg"/></p>
+<h3>OctoPack</h3>
+<p><a href="https://openreview.net/forum?id=mw1PWNSWZP" rel="noopener noreferrer" target="_blank">OctoPack: Instruction Tuning Code Large Language Models</a>, ICLR24 spotlight</p>
+<p>这篇提出了 commit pack 4T 预训练数据；还提出了 humanevalpack benchmark，包括六种编程语言下的写代码、修代码、代码解释任务<br/>
+commit pack 的子集 (74w sample) 做 sft，使得 6B 模型超过之前 starcoder 16B 的效果</p>
+<p>CommitPack 就是 Github 上的一个 Commit，各种编程语言都有：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-5611cd1ffc5e0c331ef3fef0f5fb5d3c_r.jpg"/></p>
+<p>以 python 为例</p>
+<p>GPT4 对 CommitPack 的分类：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-03386f2926ea5600fc62c9924514ec2b_r.jpg"/></p>
+<p>虽然作者收集了 4T 预训练数据，本文工作主要考虑在一个子集上微调的效果，用来微调的数据集：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-dac18ca65ea290b1320217647c60c2d3_r.jpg"/></p>
+<p>作者考虑几类任务 EVALFIX (NL+C→C) ，EXPLAIN (NL+C→NL) ，SYNTHESIZE (NL→C) ；其中 EXPLAIN 的评测方式，是让模型解释代码，根据解释重新生成一份代码，再看新代码通过率</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-fa0b079133459caffcca5435b213850c_r.jpg"/></p>
+<p>主要有三个结论：</p>
+<ol>
+<li>CommitPack 主要在 Code Fixing 帮助涨点 2. 只有代码预训练的模型，不会解释代码 3. COMMITPACKFT+OASST 效果比较好</li>
+</ol>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-b90ecb1b26bc812fdd503ad8149fff84_r.jpg"/></p>
+<p>名字解释一下：StarCoder -&gt; OCTOCODER (16B)，CodeGeeX2 -&gt; OCTOGEEX (6B)</p>
+<p>一个有趣的事情：预训练的 bloomz，在 Go 和 Rust 上是 0 分（因为语料相对太少），但是经过 sft 后有一些分数，而 sft 数据中并没有 Go 和 Rust 相关内容，因此作者认为指令遵循的能力在不同语言之间有一些泛化性；以及作者提出某种编程语言在预训练见的越多，sft 后该语言的性能就越好，比如 Rust 占的比重最少 (1.5%)，因此表现就最差，很符合直觉</p>
+<p>模型遇到的困难：即使两个任务非常相近，模型也可能会做其中一个而不会做另一个；模型在代码和自然语言之间切换困难；不会数字数</p>
+<p>附录中还有一些过滤词表等有价值的内容</p>
+<h3>XcodeEval</h3>
+<p><a href="https://openreview.net/forum?id=wpTitXWGNO&amp;referrer=%5Bthe%20profile%20of%20Weishi%20Wang%5D(%2Fprofile%3Fid%3D~Weishi_Wang2)" rel="noopener noreferrer" target="_blank">xCodeEval: An Execution based Large Scale Multilingual Multitask Benchmark for Code Understanding, Generation, Translation and Retrieval</a>, ICLR24 被拒稿</p>
+<p>收集了 codeforces 的 7.5k 题目和相关的 5M+ 解答，构造七个任务，分析 chatGPT 的表现</p>
+<p>数据集的特点是量大、题多、语言多、有测例</p>
+<p>收集的一份数据是这样，解答既有通过的代码，也有未通过的</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-7d65e8219f731e9f1a41c2eed7697e2d_r.jpg"/></p>
+<p>ChatGPT 在 humaneval 上 pass@1 达到 67，但是在 codeforces 上 pass@5 也只有 30，直观说明 codeforces 难很多</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-841aec3fb07252c83913ae9799bf8857_r.jpg"/></p>
+<p>各个语言通过率和 pass@k 中 k 的关系如上</p>
+<p>注意不同语言的测试集其实不一样，几乎所有语言都有 c++ 解答，然而可能只有简单题有 python 解</p>
+<p>作者提供了在检索、编译、写代码、修改代码、翻译任务上的模型表现</p>
+<p>除了 c++ 和 Java，模型修改代码的通过率都显著大于直接写代码，我猜测是因为这两种语言涵盖了比较多的难题，对于难题来说，要 chatGPT 做出来可能只能是背一份标准答案。在语言翻译上，当翻译目标是 c++ 或者 python 时模型表现比较好。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-0de05ce351f55376e8b2eccb69162b4e_r.jpg"/></p>
+<p>从右图看，chatGPT 竟然在 1600 分段有 10% 的通过率，而常识告诉我 chatGPT 应该不可能做对 1200 分及以上的题。再看左图，对于某个时间点以后的题，chatGPT 的通过率大幅下降，说明 chatGPT 应该是在互联网上见过原题。</p>
+<p>剩下值得 LLM 研究者看的内容不多，略过。</p>
+<h3>CodeFeedback</h3>
+<p><a href="https://arxiv.org/pdf/2402.14658" rel="noopener noreferrer" target="_blank">OpenCodeInterpreter: Integrating Code Generation with Execution and Refinement</a></p>
+<p>造了一个大量，多轮，包含大模型和人类反馈的数据集 <a href="https://huggingface.co/datasets/m-a-p/Code-Feedback" rel="noopener noreferrer" target="_blank">Code-Feedback</a></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-7b4e507d598bfc429f9eb2b27852190d_r.jpg"/></p>
+<p>薅开源羊毛：先从 Magicoder-OSS-Instruct、Python code of ShareGPT、Magicoder-Evol-Instruct 和 Evol-Instruct-Code 收集了 28w 问题，然后用 Qwen72B 进行难度打分 1-5，只保留难度为 4-5 的问题</p>
+<p>编多轮数据的时候，使用 Packing 方法，用 BERT + KNN 把相似的单轮问题打包在一起</p>
+<p>为了模型真实场景，对于每个问题，GPT3.5 生成一个初步回答，然后抽取代码片段并执行。将执行的输出和编译器结果给 GPT4，GPT4 给出一个认为正确的答案或者达到最大迭代次数才终止。<br/>
+​然后再模拟人类反馈：定义常见的人类反馈类别，包含语法和格式、效率、功能、清晰度、bug 等相关问题。然后让 GPT4 模型选择一个反馈，再自问自答。</p>
+<p>生成的过程中，还会让 GPT4 估计生成错代码再 debug。</p>
+<p>消融实验：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-a9364f2b4d39d7f8070df74782d439cf_r.jpg"/></p>
+<p>这里比较有趣的是发现要用两份 110k 的 WizardCoder 混上 CodeFeedback 效果最好，看起来 WizardCoder 带来的涨幅还比较显著</p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

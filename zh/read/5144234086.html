@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 21] 大模型的词表还不够大 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/5144234086.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/5144234086" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 21] 大模型的词表还不够大</h1>
+<div id="read-meta">黄哲威  ·  2024.11.05</div>
+<div id="copy-body"><p>接上文：<a href="https://zhuanlan.zhihu.com/p/713593419" rel="noopener noreferrer" target="_blank">[大模型 20] 新评测集 LiveBench &amp; CoverBench</a>，下一篇 <a data-read="" href="/zh/read/11145240604.html">[大模型 22] VAR 团队新作：Infinity∞: 高分辨率图像合成的按位自回归建模的扩展</a></p>
+<p>论文链接：<a href="https://arxiv.org/pdf/2407.13623" rel="noopener noreferrer" target="_blank">https://arxiv.org/pdf/2407.13623</a></p>
+<p>先前研究扩展定律的工作，通常没有细致分析词表大小带来的影响，所以各家出的模型词表大小差异很大，比如说 Llama2-7B 用了 32K 的词表，而 Gemma-7B 用了 256K 大小的词表</p>
+<p>作者发现市面上大部分大模型的词表应该要更大一些，比如 Llama2-70B 理想词表大小是 216K，实际上只是 32K（LLama3 升级到了 128K）</p>
+<p>直觉上，词表大小越大，对语言有更高的编码效率，模型也会掌握更多的概念，但是会使得训练变得更困难，因为覆盖整个词表需要更多的数据</p>
+<p>词表大小和编码压缩率的关系 f(V)（导数逐渐变小，即词表过大的边际效益是递减的）：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-2e9127c71d55797df93284696466a388_r.jpg"/></p>
+<p>这几张图的压缩率计算只使用单一数据集，所以比实际训练的分词器要高</p>
+<p>这篇文章希望求出对于不同大小的模型，理论上最优的词表大小</p>
+<p>作者设计了一种归一化的损失函数来评估不同词表大小的模型性能</p>
+<p>和很多扩展定律的研究工作很像，本文通过几个方法来探索模型大小和词表大小的关系，最后成果：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-9cbad0eac7ee3c5046503fb29c04c225_r.jpg"/></p>
+<p>这个图比较怪，越大的圆圈表示作者观测到的越大的 loss，实线是最后得到的关系拟合曲线（包括三种方法），虚线是 Llama2 的选择。作者使用的三种实验方法：</p>
+<ol>
+<li>
+<p>在固定的算力下，训练不同配置的模型，找到最优词表大小和计算预算的关系</p>
+</li>
+<li>
+<p>引入一种基于导数的方法，通过使用 FLOPs 关于词汇量大小的导数并找到相应的零解来估计最优词汇量大小</p>
+</li>
+<li>
+<p>对 Chinchilla 得出的扩展定律进行修改，以纳入词汇量，以根据非词汇参数、词汇参数和训练字符数量共同预测归一化损失函数</p>
+</li>
+</ol>
+<p><strong>归一化损失函数</strong></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-66afc9d0ac4d9c5d0f21711edbafcda1_r.jpg"/></p>
+<p>和标准的损失函数相比多了一个分母项，直觉上来说词表越大 loss 本来越高，但是每个词出现的频率会下降，拿概率去归一化一下，根据引文 [54] 的证明，Lu 反映词表大小无关的模型能力</p>
+<h2>实验</h2>
+<p><strong>通过IsoFLOPs分析估计幂律</strong></p>
+<p>在固定的算力下，训练不同配置的模型，非词表参数从 33M 到 1.13B，词表从 4K 到 96K</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-5192060aaa5c96ed3a2f1f7cd9ce9415_r.jpg"/></p>
+<p>然后记录下最优配置的（Nnv, Nv, H) 组合，即非词表参数，词表参数和训练字符量（token 数 = f(V) * H)</p>
+<p>然后为三个参数拟合 f = k * C^{alpha}</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-aa7cda0a103d7ffea1a9b3b02e92f739_r.jpg"/><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-2bf8a75139844aab359721ea9bd8fb50_r.jpg"/></p>
+<p>得到的结论</p>
+<ol>
+<li>
+<p>大语言模型是数据饥饿的：相比于增加模型参数，应该增加更多数据 H</p>
+</li>
+<li>
+<p>模型越大，词表也应该扩大</p>
+</li>
+<li>
+<p>扩增词表参数应该慢于非词表参数</p>
+</li>
+</ol>
+<p><strong>基于导数的估计</strong></p>
+<p>固定数据量和非词表参数不变，改变词表大小是会影响训练开销的，我们可以进一步探索训练开销 C 和词表大小 V 的关系（这里假设 C 是按扩展定律选择了 6ND）：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-d6d121424409b079d9d2a922600ec45f_r.jpg"/></p>
+<p>可以通过数值搜索求解</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-4a02a77afcd1722d68d2d81e0ec087de_r.jpg"/></p>
+<p>我的理解：因为在投入算力不变的情况下，扩大词表一方面会提高编码效率（让模型训练变快），另一方面会让模型本身变大，所以存在取舍</p>
+<p><strong>损失函数的参数拟合</strong></p>
+<p>作者最后把训练的所有模型的（损失函数，非词表参数，词表参数，训练字符量）放在一起预测损失</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-956b61c5b2293a79b5deb2ca9228e02d_r.jpg"/></p>
+<h2>讨论</h2>
+<p>这张表列出了对于不同大小模型理论上最优的词表大小</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-90f9f46b88509533a6c5ca09bdef1749_r.jpg"/></p>
+<p>市面上大多数模型的词表都太小：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-b69165ce9e12812a05dd9eb5c5b00df5_r.jpg"/></p>
+<p>在现实情况下，我们可能因为数据短缺而没有充分训练模型，也可能要节省推理开销而过训练模型</p>
+<p>无论在哪种情况下，作者发现都可以通过调整词表大小来提高模型性能：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-285c569acdb27e62375973d6dc978840_r.jpg"/></p>
+<p>简而言之，训练投入越大，词表应该越大。不过很可惜，这部分实验规模还是很小，所以并不能充分验证作者的结论外推是否是有效的。</p>
+<p>以 Nnv = 302M 为例，作者通过实验来找出不同训练开销下的最优词表大小</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-e09900a861fafacef2d727a45a735a17_r.jpg"/></p>
+<p>当可用数据成为瓶颈时，最优词汇大小要减少，即从16K减少到10K（可能是一种防止过拟合的机制）。相反，在过度训练的场景，例如 Llama3-8B 使用比其预算计算最优的情况多得多的数据，最优词汇大小会增加，即从 16K 增加到 24K。</p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

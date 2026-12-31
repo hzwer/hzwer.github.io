@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 12] MoE 混合专家模型知识扫盲 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/698944848.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/698944848" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 12] MoE 混合专家模型知识扫盲</h1>
+<div id="read-meta">黄哲威  ·  2024.05.21</div>
+<div id="copy-body"><p>接上一篇文章 <a data-read="" href="/zh/read/698772852.html">[大模型 11] 从开源模型观察扩展定律</a>，下一篇 <a data-read="" href="/zh/read/700076035.html">[大模型 13] 偏好学习新作，ODPO 和 SimPO</a></p>
+<p>我曾有篇做动态网络的论文 <a data-read="" href="/zh/read/617680461.html">DMVFN-视频预测</a>，如果再给我一次机会，我会改名 MoE Video Prediction</p>
+<p>现在找几篇论文补补 MoE 知识，相关 AI 总结由 <a href="https://yuewen.cn/chats/new" rel="noopener noreferrer" target="_blank">跃问</a> 生成。</p>
+<h3>背景知识</h3>
+<p>关于基础部分，推荐阅读：<a href="https://zhuanlan.zhihu.com/p/675216281" rel="noopener noreferrer" target="_blank">Verlocksss：Mixture of Experts（MoE）学习笔记</a> 或 <a href="https://www.zhihu.com/question/634844209/answer/3364787819" rel="noopener noreferrer" target="_blank">MoE(Mixture-of-Experts)大模型架构的优势是什么？为什么？</a>，稍微概括如下：</p>
+<p>23 年 12 月 Mixtral 发布的 7B x 8 的 MoE 模型在多项指标超越 Llama2，而且它推理计算量只相当于 13B 模型，MoE 架构的优势是可以快速堆参数量但是不显著增加推理成本。据说 GPT4 是 8 个 GPT3 级别的模型组成一个 220B x 8 的 MoE 模型。最近的 DeepSeekMoE 145B，只需要 28.5% 的计算量匹配 67B dense 的性能。</p>
+<p>MoE 类似于将 Ensemble 方法（多个的推理结果）的平均改成加权平均，Ensemble 可以结合不同的权重，不同结构，甚至不同方法的结果。13 年 12 月 Ilya 团队在神经网络上做了 Deep MoE，每一层有多个权重矩阵，通过一个独立的分配网络来给出平均的加权，训练过程中约束单个权重被选中的概率不要过高。这篇做的模型参数量还比较小，而且推理时所有专家都要参与。</p>
+<p>17 年 1 月，Hinton 团队在机器翻译上做了 MoE 大模型（137B），在 Deep MoE 基础上，把 LSTM 中的线性层做 MoE 扩展，而且每层权重由门控网络分配给权重最高的 k=4 个专家。门控网络通常是一个带有 softmax 函数的简单的网络，它学习将输入发送给哪个 expert。训练时可以加 noise 为分配提供随机性，还通过 importance loss 和 load loss 来给不同专家平均分配 logits 和训练样本数。因为实验发现分配机制具有马太效应，某些专家可能一直分配不到训练 token。</p>
+<p>21 年 1 月，Google Brain 的 William Fedus（现在在 OpenAI）将 T5 模型中的 FFN（transformer 中的某全连接层）做 MoE 扩展，提出 Switch Transformer，特点是每个 token 只分配一个专家。以上两篇 paper 还着手解决一些工程问题，因为我们希望集群利用率。Barret Zopn（Google Brain -&gt; OpenAI）的 ST-MoE 提出 z-loss，要求路由的 logits 在绝对值上尽可能地小，还用了一些 trick 来提高训练稳定性（防止 loss 炸飞）和泛化性，给出了很多实践调试经验。Expert Choice Routing （谷歌）发表于 2022 年的 NeurIPS，提出让每个专家来选 k 个 token，这样的好处主要是负载均衡，收敛速度快，但这种做法需要足够大的 batchsize。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-fc3512dccf910e15820c1e48e270823d_r.jpg"/></p>
+<p>Switch Transformer 展示了用 MoE 方法堆参数量可以达到更低的测试损失和更高效的预训练</p>
+<p>以下讨论的 MoE，指 Sparse Activated MoE，和推荐系统的术语有所区别。</p>
+<p>一般认为 MoE 的优点是多任务学习能力强（可能脑容量大），相同参数推理成本低</p>
+<p>缺点是模型复杂性提高，稳定训练的工艺更复杂，训练需要额外通信，而且下游任务微调手感和 dense 模型会有差异</p>
+<h3>从 Dense 升级到 MoE</h3>
+<p>ICLR23 - <a href="https://openreview.net/forum?id=T5nUQDrM4u" rel="noopener noreferrer" target="_blank">Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints</a></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-a67e25d3bf233975e30fc2d19ad1c668_r.jpg"/></p>
+<p>从头训一个 MoE 可能有更多的工程问题（冷启动问题），比如 warmup 的时候超参数要手工调整，最麻烦的是训的好不好不能很快知道</p>
+<p>拿一个 dense 模型的参数来做初始化可以白嫖：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-326f84caebbbbaf51ea80b824c91e7c1_r.jpg"/></p>
+<p>把 MLP 扩展 E 份参数组在一起加上 Router，和之前讨论的 transformer MoE 是一个做法，不同之处是每份参数是从训练好的 dense 模型中复制来的</p>
+<p>技术选择：</p>
+<ol>
+<li>Expert Choice 路由（容量为 2，即每个专家选两个 token）在 NLP 模型效果好，Top-K 路由则在视觉模型效果好。</li>
+<li>在 NLP 任务中，专家越多越好，而视觉任务中存在饱和点。</li>
+<li>增加 MoE 层数也可以增加模型容量，但视觉任务中同样存在饱和点。</li>
+<li>恢复优化器状态（一些统计量）和路由权重归一化可以提高视觉 MoE 模型的性能，对 NLP 任务无效。</li>
+</ol>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-6e58289ed8c7c89d497b548f4c0dee31_r.jpg"/></p>
+<p>对于视觉任务，作者使用了 JFT300M 数据集进行预训练，并使用 ImageNet 数据集进行微调。对于 NLP 任务，作者使用了 C4 数据集进行预训练，并使用 SuperGLUE 数据集进行微调。</p>
+<p>对于额外的预训练或者微调（微调的图没贴在这，差不多意思），Upcycled MoE 模型比 Dense 模型更有性价比！</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-9d0528a86335ea17ae013bb764ddd407_r.jpg"/></p>
+<p>用 Upcycled MoE，比起随机初始化好得很，从头训 MoE 模型需要相当大的算力才能抹平起始差距：在 NLP C4 数据集的预训练上，用了 120% 的 dense 模型预训练算力才让随机初始化的 MoE 模型追上来。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-59c7c400da0c236277ef8418e61e045b_r.jpg"/></p>
+<p>这里对比的是 Sparse upcycling（从 dense 模型变成 MoE）和 dense upcycling（给原来 dense 模型加层），前者的效果更好</p>
+<p><strong>消融实验</strong></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-c2781f4f2465904d142bc2762f61699c_r.jpg"/></p>
+<p>视觉任务：以不同水平的 dense 模型作为起点，Upcycling 有类似的提升幅度</p>
+<p>还有一些有意义的失败尝试：比如直觉上我们在初始化每个专家的时候，可以加一些 noise 使得它们的初值不太一样，但是作者发现这样做没有任何收益。还有改变模型的学习率、为路由 softmax 增加改变温度，探索路由的不同初始化方法等，都没有明显提升。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-28eb8b899bc6db649ef5d75ef8cd6390_r.jpg"/></p>
+<p>MoE 多少层也是一个可以调优的点，改造的层太多会降低模型训练推理速度，导致性价比下降。实验发现把最浅层转成 MoE 会有训练问题，把 12 层网络的后 6 层转成 MoE 比较好。</p>
+<h3>MoE 指令微调</h3>
+<p>ICLR24 - <a href="https://openreview.net/forum?id=6mLjDwYte5" rel="noopener noreferrer" target="_blank">Mixture-of-Experts Meets Instruction Tuning: A Winning Combination for Large Language Models</a></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-ed336e30ae3f9b152cf824e267e0934b_r.jpg"/></p>
+<p>这篇论文发现，没有大规模指令微调时，MoE 在下游任务的效果不如一般 dense 模型，而经过 FLAN 的大规模指令微调后，MoE 模型很强（不管是 few-shot 还是 zero-shot）</p>
+<p>这篇论文的训练集是 FLAN，FLAN 包含 1800 个指令微调任务，Google 把它们微调进一个 T5 模型里，参考阅读：<a href="https://zhuanlan.zhihu.com/p/580468546" rel="noopener noreferrer" target="_blank">nghuyong：Flan-T5: One Model for ALL Tasks</a>，测试集是 MMLU，BBH，Reasoning 和 QA</p>
+<p>本文的 FLAN-ST32B（MoE） 超过了 PlaM 62B（后者是前者三倍推理开销），发现 Plam 62B 在指令微调前后的准确率是 51% -&gt; 57.6%，而 ST32B 从 18.4% 提升到 63.6%</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-771c32d7cb0a3bc0ca070b4a4e93e30c_r.jpg"/></p>
+<p>在指令微调时，MoE 会受益更多，专家数量加到 32 以后，模型的整体能力会下降：从下图上看，作者说单项任务可能在专家多到一定数量后饱和。但是这个图特别怪，左边蓝色橙色的图例不见了（我看 review 也有审稿人问），而且 BBH 也还没见到饱和。（所以我不太确定这一段的结论）</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-5e32a94d0ef2585d612be17c45361ad3_r.jpg"/></p>
+<p>在训练时的路由策略上，FLAN-Switch（每个 token 分给一个专家）&lt; FLAN-GS（每个 token 分给俩专家）&lt; FLAN-EC（每个专家选两个 token）。不过 ST-MoE 论文说用更先进的辅助 loss 能让 -GS 和 -EC 差不多，为了做个大实验，作者选了 ST32B。这一点从 paper 上看很奇怪，因为 ST32B 起始点很低，但是从 rebuttal 看，他们没有算力从头训一个 32B-MoE，只能这么选了。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-003993125cb5c1ffbd11d2daf8d873fc_r.jpg"/></p>
+<p>在微调时 balance-loss 适用 FLAN-EC 而 Z-loss 适用 FLAN-ST，推测说明微调时的约束要和预训练接近比较好。微调时冻结门控会稍微提升性能，再冻结其它部分参数则不好。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-e619ef10a8300278e561edc1f7efd057_r.jpg"/></p>
+<p>当只有一个下游任务时，以 FLAN-MoE 为起点比预训练 MoE 起点显著好，说明大规模的指令微调的重要性。</p>
+<p>随着 MoE 模型变大，专家的专业化程度提升（我的理解是对于一类数据，激活的专家数会更少），但是没说指标具体怎么算的（rebuttal 作者说在之后版本补充，不知道打算什么时候更新出来）</p>
+<p>FLAN-MoE 在英语以外的语言表现不好，可能说明在预训练和微调时需要纳入更多其他语言的数据。</p>
+<h3>MoE 合并</h3>
+<p><a href="https://arxiv.org/pdf/2404.15247" rel="noopener noreferrer" target="_blank">XFT: Unlocking the Power of Code Instruction Tuning by Simply Merging Upcycled Mixture-of-Experts</a></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-336f6e8b68444b42d45a5a885f622413_r.jpg"/></p>
+<p>论文先说 Sparse Upcycling（Dense-&gt;MoE）有两个缺点：1. 要比较大的算力才能看到相对 Dense 模型的提升 2. 推理开销会增加。而这篇论文做了一个新的训练框架：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-e7f5725a09e9a83ff9b8c07abaa77827_r.jpg"/></p>
+<p>在微调阶段后，借鉴 Model Soup，把多个专家的参数进行合并</p>
+<p><strong>Upcycling</strong> 相比于 dense 模型来说，在微调阶段每个专家分到的数据会变少，采用类似 Deepseek 的方案，固定选择一个专家（共享专家），而且注意在整个 MoE 扩展过程中，要让输出的数值尺度和原来对齐。每一层总共有八个专家，训练的时候对于每个 token 激活其中六个。（这里我感觉有点奇怪，如果随机 dropout，最后合并会怎么样？）</p>
+<p><strong>Merging</strong> 在训练过程中，为每个专家设置一个可学习参数，最后把各个专家的网络权重进行参数加权合并，这里的工艺是把共享专家的权重定为 0.75，其它专家的参数和为 0.25。论文发现如果不做这样的设定，在训练过程中共享专家的权重会不断上升。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-0cb84436be3121e82e94afebd0731b3a_r.jpg"/></p>
+<p>实验结果 XFT 比 MoE 略好，而且只要 1/8 的参数量。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-f2e69e79c70cadb1904bd8b336b3e846_r.jpg"/></p>
+<p>如果没有共享专家，或者为共享专家设置的权重太小，都会让模型性能下降</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-e1b1ced2ec92d235507a2d4a50708fbf_r.jpg"/></p>
+<p>这两个图一个是说提出的方法对于不同的基座都是适用的，另一个是因为 XFT 引入了额外训练开销，所以在相似训练开销下和 SFT 进行对比</p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

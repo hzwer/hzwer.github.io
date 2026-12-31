@@ -1,0 +1,71 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 13] 偏好学习新作，ODPO 和 SimPO · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/700076035.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/700076035" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 13] 偏好学习新作，ODPO 和 SimPO</h1>
+<div id="read-meta">黄哲威  ·  2024.05.27</div>
+<div id="copy-body"><p>接上一篇文章：<a data-read="" href="/zh/read/698944848.html">[大模型 12] MoE 混合专家模型知识扫盲</a>，下一篇文章 <a href="https://zhuanlan.zhihu.com/p/704700678" rel="noopener noreferrer" target="_blank">[大模型 14] 多模态对齐预训练：CVPR23-IMAGEBIND 和 NeurIPS23-4M</a>，相关 AI 总结由<a href="https://yuewen.cn/chats/new" rel="noopener noreferrer" target="_blank">跃问</a>生成。</p>
+<p>最近被大佬的论文刷屏：“全面超越DPO：陈丹琦团队提出简单偏好优化SimPO，还炼出最强8B开源模型”，一作孟瑜是 UVA 的新 AP</p>
+<p>SimPO 的形式上看起来把 DPO 的参考模型改成用样本长度归一化，并加了一个超参数 offset</p>
+<p>因为 ODPO 标题就有 offset，所以我第一反应是 idea 撞车了？所以就打算仔细读一下有没有瓜</p>
+<p>ODPO 的核心就是在损失函数中放一个 offset，但是 offset 是根据 reward 确定的，SimPO 引用了 ODPO 但是没讨论，引出 offset 的时候提的是 IPO，因为 IPO 的 offset 是也定值</p>
+<p>ODPO：<a href="https://arxiv.org/pdf/2402.10571" rel="noopener noreferrer" target="_blank">https://arxiv.org/pdf/2402.10571</a></p>
+<p>SimPO：<a href="https://arxiv.org/pdf/2405.14734" rel="noopener noreferrer" target="_blank">https://arxiv.org/pdf/2405.14734</a></p>
+<p>接下来是这两篇论文的阅读，广告位 -&gt; <a href="https://yuewen.cn/chats/106282944039133184" rel="noopener noreferrer" target="_blank">跃问</a></p>
+<p>作为背景知识，DPO 我就不介绍了，参考阅读：<a href="https://zhuanlan.zhihu.com/p/671780768" rel="noopener noreferrer" target="_blank">DPO 是如何简化 RLHF 的</a></p>
+<h3>Direct Preference Optimization with an Offset</h3>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-c42b707fde3ab1c37621b705137af6d5_r.jpg"/><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-808da3e72203a492ff608860164f516e_r.jpg"/></p>
+<p>ODPO 的想法挺直观的，既然我们正负样本常常是人工标注或者机器打 reward 来的，我们能不能利用这些标注，设定一个正负样本拉开的距离？</p>
+<p>作者先推了一点理论，简单来说：证明如果将 Gumbel 噪声添加到响应的估计奖励中，则两个响应的估计奖励之间的差异大于 0 的概率等于Bradley-Terry模型预测的一个人选择该响应的概率，而奖励差异大于 d 的概率是 σ(原始奖励差 - d)；并且作者发现 offset &gt;= 0 时， ODPO 的损失函数等价于 softmax margin 损失。</p>
+<p>然后作者开始设定偏移量，通用形式 alpha * f(正样本分数 - 负样本分数)，alpha 是一个超参数，f 是接下来实验要选的函数，作者先直接用 log(正样本分数 - 负样本分数), alpha=1</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-6cb15f18f1ab844fbd16dbc3605e5636_r.jpg"/></p>
+<p>第一个实验做的是 GPT2 的正面影评生成，纵轴越往上说明生成的约正面，横轴越往左是模型偏离 SFT 越少</p>
+<p>在不同的数据集大小上，ODPO 都实现了帕累托改进</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-a5c2b26e8fa5f810f668e88a234eb8c6_r.jpg"/></p>
+<p>毒性降低，实验模型是 GPT-neo-2.7b，对于每个问题生成两个回答，用一个毒性分类器打标签，这里有点奇怪的是，使用全数据集时 DPO 的效果突然变好了不少</p>
+<p>还有一个 GPTJ-6B 的实验，做文章总结的，打标用的是 GPT4，在这个实验中 ODPO 略好于 DPO</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-c3508fe4b2ab80e468c487740fd90586_r.jpg"/></p>
+<p>这部分是对于偏差设计的消融；作者也消融了一下 alpha，总体来说更高的 alpha 会获得更高的奖励，但是也会让模型偏离 SFT 更远一点</p>
+<p>总体感觉这篇论文做的实验规模都不大，用的模型也不是非常现代，不过覆盖了三个话题可信度还行</p>
+<h3>SimPO: Simple Preference Optimization with a Reference-Free Reward</h3>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-fc781af799665ca250f8adb68f87022d_r.jpg"/><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-996fceb2c2850a7fcc92f990a754edab_r.jpg"/></p>
+<p>改进 DPO 的论文一般都会把提出方法和 DPO 放在一起对比，从左边我们很直观看到 SimPO 删掉了参考模型，改成用样本长度去归一化（缩放），然后也是加了一个 offset，不过用的是一个定值</p>
+<p>这个改进在 Mistral 和 Llama3 小模型上平均提高了 4～5% 的胜率，还是很猛的，榜单是 AlpacaEval 2 和 Arena-Hard，这样的实验设计感觉比上文确实现代很多</p>
+<p>作者说他们的改进不仅简单，而且不会增加回复长度（因为很多先前工作认为增加生成长度是一种在主观榜上取巧的方式）</p>
+<p>这篇论文写的相当好，他先指出说 DPO 有一些问题，即使在训练的时候把 reward 学对了，也不代表生成正样本的概率确实大于了生成负样本的概率，看下面这个图 4(b)</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-9243c9b0b999323fa1b9debcdcde1fb6_r.jpg"/></p>
+<p>4(c) 可以看出来，DPO 学出来的奖励判别准确率也要低 2%～5%</p>
+<p>那么很自然地，想消除 reward 学习和生成目标的差异，就把 DPO 损失函数改造一下</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-2f2f86c21ed0ab4eb4809f27512e6c30_r.jpg"/></p>
+<p>关于超参数，beta 是 2～2.5，gamma 是 0.5～1.5</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-5bfbcc92fad5c7ca15a82c59af2cdb68_r.jpg"/></p>
+<p>实验做的相当全面，把很多变种都拉进来比较，这些变种各有特点，比如 IPO 和 KTO 都不用成对数据，ORPO 也不需要参考模型，R-DPO 是加长度相关正则化，主表不贴了，比前述五种方法都好</p>
+<p>用的训练集是 UltraFeedback，有 20w 条数据，实验规模也还不错</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-3f859ff88b7d98bc55c8e48b23d8016f_r.jpg"/></p>
+<p>没有长度归一化和 offset 的时候，水平退化和 DPO 差不多</p>
+<p>长度归一化能避免 SimPO 快速学会用长度 bias 来判别正负样本</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-12cec3b2911afc78b404586239d080dd_r.jpg"/></p>
+<p>当增大 offset 时，奖励准确率会持续升高，但是生成质量是先升高后下降</p>
+<p>贴心地附上和 DPO 的细节对比分析：1. DPO 的奖励公式隐式地促进了长度归一化，不过 SimPO 在这方面略胜一点，用直接归一化效果更好 2. 奖励公式与生成似然的不匹配 3. SimPO 奖励分类准确性更高、内存开销更小</p>
+<p>作者最后说，现在的方法还是需要调参，期待更深入的理论分析</p>
+<p>附录，下游任务上，还没观察到 SimPO 表现出明显优势，可能是 UltraFeedback 和这些基准测试的交集不大</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-963886421ed4c7934bcc112a88e91f26_r.jpg"/></p>
+<p>数学水平和 ORPO、KTO 的显著区别比较奇怪</p>
+<p>我已经开了一波实验，看起来 SimPO 的 loss 能很正常的下降，但是正负样本的原始 DPO reward 都在往负数狂奔</p>
+<p>训练完直接炸了。。。</p>
+<p>加了一些约束项，比如约束 chosen 样本和参考模型的 KL，最后感觉也就和 DPO 平分秋色</p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

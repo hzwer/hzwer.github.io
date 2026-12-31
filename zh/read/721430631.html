@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Github 5K star经验｜深度学习视频插帧模型迭代中的坑 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/721430631.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a href="/rife.html" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/721430631" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">Github 5K star经验｜深度学习视频插帧模型迭代中的坑</h1>
+<div id="read-meta">黄哲威  ·  2024.09.22</div>
+<div id="copy-body"><blockquote>
+<p>《画质迭代》某天产品经理反馈，最近一版模型效果超预期，回去一查，发的模型是不小心回退了一年前的</p>
+</blockquote>
+<p>本文主要面向 想自己训一个面向应用的图像 / 视频后处理模型的读者（比如超分、超帧率、去压缩等等）；可能对做其它视频模型的读者也会有启发</p>
+<p>一旦想超越刷榜走实用路线，会迅速踩到非常多的坑</p>
+<p>很多问题没法通过看论文解决，因此我写了一些迭代插帧模型 <a href="https://github.com/hzwer/Practical-RIFE" rel="noopener noreferrer" target="_blank">Practical-RIFE</a> 和 <a href="https://github.com/hzwer/ECCV2022-RIFE" rel="noopener noreferrer" target="_blank">RIFE</a> 的经验（求 star）</p>
+<h3>落地中的问题（被毒打过的读者可以跳过）</h3>
+<ol>
+<li>评价指标缺陷</li>
+</ol>
+<p>论文一般用的是 psnr/ssim 评价指标（主要考量对应像素误差），因为容易和先前工作对齐，而且计算方式也比较简单，根据 <a href="https://openaccess.thecvf.com/content_cvpr_2018/papers/Blau_The_Perception-Distortion_Tradeoff_CVPR_2018_paper.pdf" rel="noopener noreferrer" target="_blank">已有论文</a>，这些指标确实很大程度反映模型的水平，但是这些模型是难以直接实用的，给实用选型带来非常大困难</p>
+<p>模型 psnr 虽高，但是单图上却产生高频纹理的失真，所谓“油画感”“涂抹感”，帧间也会互相交叠模糊</p>
+<p>做画质也特别容易陷入主观评测迷信，每天看图调图迎合用户喜好。对于个人或小团队来说，无法量化的目标就是无法达成的。我个人认为主观评测只能帮忙否决掉一些高分低能模型，但是无法为迭代提供持续梯度</p>
+<ol start="2">
+<li>泛化性缺陷</li>
+</ol>
+<p>泛化性缺陷主要有两种来源，一是用户可能有很多没训过的场景，比如动漫、各种矢量化视频等等，二是用户喜欢超大分辨率视频（都来找超帧率技术了，超分可能都做过了，4K/8K 遍地走，模型没个大几百有效感受野根本顶不住）</p>
+<ol start="3">
+<li>bad case 解不完</li>
+</ol>
+<p>怕的不是效果差那么一点，而是经常出现莫名其妙模型挂掉的情况，常见于栅栏、密集窗户</p>
+<h3>以下列了一些 trick，希望能有帮助</h3>
+<p><strong>trick 1：主要看 LPIPS 指标</strong></p>
+<p>LPIPS 其实非常能反映模型的实际画质，如果你没有专门的评估团队支持，基本上就依赖这个指标迭代</p>
+<p>这个总目标正确了，迭代自然就能转起来</p>
+<p>LPIPS 和 psnr 就是有 trade-off，不可能二者同高，面向实用建议直接放弃看 psnr</p>
+<p><strong>trick 2：用检验过的 vgg loss + 0.1 L1 loss 打底</strong></p>
+<p>vgg loss 虽好，但有魔法参数要调，<a href="https://github.com/hzwer/ECCV2022-RIFE/blob/main/model/loss.py" rel="noopener noreferrer" target="_blank">建议从这里直接复制</a>，我没细致调过，但是我知道无脑选几个层取平均不太有用</p>
+<p>l1 loss 要加一点，不然会出现奇怪的彩色条纹状伪影</p>
+<p><strong>trick 3：训它上千个 epoch，用 cosine 方式把学习率降到 0</strong></p>
+<p>low-level 的深度学习模型都相当奇怪，似乎永远不会过拟合，一般多训一倍时间质量都能显著提升，比起要烧脑做实验改进，这部分收益实在太值得拿了</p>
+<p>顶峰学习率设一个不至于训崩的最大值</p>
+<p><strong>trick 4：堆参数量</strong></p>
+<p>论文都爱比参数量小，但是大参数量泛化一般更好，而且 GPU 场景上用户只不过是多花了一点下载流量</p>
+<p><strong>trick 5：堆感受野</strong></p>
+<p>和上一条纠缠在一起，扩参数量又不想增加推理时间，那就在特征图小的地方堆卷积</p>
+<p>RIFE 用的是图片金字塔形式，论文里就三层（1/4，1/2，1），但是实用的模型已经做到五层了（1/16，1/8，1/4，1/2，1）</p>
+<p>比较遗憾的是大核卷积似乎不好用</p>
+<p><strong>trick 6：模型设计：放一些长的跳边，去掉归一化</strong></p>
+<p>image2image 的模型，想着做一点 Unet 方式的设计，经常会有用</p>
+<p>BN / LN / IN 等归一化，会让模型更好训，但是时常伤害模型收敛性能，而且降低推理速度</p>
+<p>当然 transformer-based 的可能 LN 是标配，斟酌使用</p>
+<p><strong>trick 7：像素从相邻帧来</strong></p>
+<p>对于插帧模型，从相邻帧用光流 / 核方法取像素（deep voxel flow），能够很大程度提高模型的泛化性，特别是适应不同分辨率时 （<a data-read="" href="/zh/read/617680461.html">视频预测也有类似观察</a>）</p>
+<p>这里有个经验是，不加残差项（让模型自己再修图），这样虽然指标略微降低，但是既省事也不容易泛化失败</p>
+<p><strong>trick 8：狠狠加尺寸增广</strong></p>
+<p>加增广：除了常用的裁剪旋转增广，最好要对图片尺寸进行增广（如果用经典的 Vimeo90K 训练，可以考虑训练时做 1.5x 2x 4x 的随机放大）</p>
+<p>这会极快地提升模型在 720p 及以上场景的实测表现</p>
+<p><strong>trick 9：考虑在结构上的分辨率尺寸增广</strong></p>
+<p>Practical-RIFE 训练的时候，会把图像金字塔各层的分辨率做一些随机变换</p>
+<p>因为光流场可以通过 resize + scaling 来</p>
+<p>这样的另一个好处时，用户甚至可以在推理的时候设计一些放缩策略来达到更好的效果</p>
+<p><strong>trick 10：用大 patch 训练</strong></p>
+<p>比起论文常用的 128*128 patch，最好用大一些，我一般用 384*384，如果显存充足还想更大</p>
+<p>这里可能会遇到训练集图片不够长的问题，可以多图拼一起训练（方便的做法是把单图左右翻转上下拼）</p>
+<p>另外是一些迭代流程上的思考：</p>
+<p><strong>trick 11：适当对光流做正则化</strong></p>
+<p>视频对齐中光流方法还挺主流，如果做一些平滑性约束，似乎会改善重复 pattern 的流紊乱情况</p>
+<p><strong>trick 12：把选择交给用户，多拿反馈</strong></p>
+<p>开源社区力量超乎想象，当你不确定迭代是否走在正确的路上，尽早放出去挨骂</p>
+<p>有的时候虽然几个模型各有千秋，开源老哥会写一套精妙的 if else 来挽救它们</p>
+<p><strong>trick 13：模型结构不要花里胡哨，尽快稳定，少做修改</strong></p>
+<p>有很多推理框架可以帮助把模型编译加速，通常会有两三倍的加速效果</p>
+<p>但是这里面有些开发的活，如果用了很多新算子，可能框架不支持或者效果不好从而得不偿失</p>
+<p>我特别喜欢纯 3x3 卷积网络，硬件优化好</p>
+<p>模型最好改参数，少动结构，因为会影响到其它开发流程和软件适配</p>
+<h3><strong>一些不成功尝试</strong></h3>
+<ol>
+<li>直接蒸馏光流网络</li>
+</ol>
+<p>虽然伪标签有一些用，但是上限比较有限，毕竟光流网络不是专为视频处理场景设计的</p>
+<p>把光流作为网络一部分或许可以，但一般推理开销暴增；而且光流模型通常要联调</p>
+<ol start="2">
+<li>直接用光流网络计算 loss</li>
+</ol>
+<p>实现困难而且问题非常多，据我所知还没有人成功实践</p>
+<ol start="3">
+<li>太早扩数据量</li>
+</ol>
+<p>迭代初期，其实 Vimeo90K 和 Adobe240 已经很够用了，扩数据量不解决大部分问题，但是却会耗费非常大精力组织 / 清洗数据</p>
+<p>可能在修特定场景的 bad case 比较有用</p>
+<ol start="4">
+<li>迷信大模型</li>
+</ol>
+<p>模型大几倍以后，推理 / 训练开销都是等比提高，换来的质量提升可能不明显；世上还是穷人多，模型慢了用的人就变少</p>
+<ol start="5">
+<li>特训动漫场景</li>
+</ol>
+<p>目前看，加入 ATD12K 这种动漫数据只能起到一点锦上添花的效果，但是把通用插帧模型在动漫场景上特训还没有做成过</p>
+<ol start="6">
+<li>设计一致性损失函数</li>
+</ol>
+<p>比如图片翻转以后超分，和原始图片超分后翻转，听起来可以联系起来计算损失函数</p>
+<p>这种设计可以搞很多，但是我目前还没做出过效果</p>
+<ol start="7">
+<li>训一个 GAN（大坑）</li>
+</ol>
+<p>比起视频超分不 GAN 不行，插帧这边 GAN 只能说有一点点效果，聊胜于无而且非常难调</p>
+<p>推荐论文：<a href="https://arxiv.org/abs/1809.00219" rel="noopener noreferrer" target="_blank">ESRGAN: Enhanced Super-Resolution Generative Adversarial Networks</a></p>
+<p><a href="https://arxiv.org/abs/2007.04356" rel="noopener noreferrer" target="_blank">Journey Towards Tiny Perceptual Super-Resolution</a></p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

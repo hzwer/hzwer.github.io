@@ -1,0 +1,163 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 44] Seed 开源 11K 编程题的测试数据，真做慈善 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/1916877317160038643.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/1916877317160038643" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 44] Seed 开源 11K 编程题的测试数据，真做慈善</h1>
+<div id="read-meta">黄哲威  ·  2025.06.13</div>
+<div id="copy-body"><p class="series">专栏上期：<a href="https://zhuanlan.zhihu.com/p/1916526271317378534" rel="noopener noreferrer" target="_blank">[大模型43] 从合成的强化学习任务中学点推理 SynLogic</a>，下一篇 <a href="https://zhuanlan.zhihu.com/p/1916816237389914512" rel="noopener noreferrer" target="_blank">[大模型45] 大模型打数学建模比赛 MM-Agent</a></p>
+<p>人工搞这种测试数据的话，几百块买一个题，所以我说这波是真的慈善</p>
+<p>论文链接：<a href="https://arxiv.org/pdf/2506.05817" rel="noopener noreferrer" target="_blank">https://arxiv.org/pdf/2506.05817</a> 《CodeContests+：面向竞赛编程的高质量测试用例生成》</p>
+<p>这篇贡献我认为很棒，但是还需要炼丹员真的把数据威力挖掘出来</p>
+<blockquote>
+<p>太长不看：这篇论文介绍了一种基于大型语言模型（LLM）的代理系统，用于为竞赛编程问题生成高质量的测试用例。该系统由两个代理组成：生成器代理和验证器代理。生成器代理为每个问题编写一个生成程序，以构建各种测试用例，包括随机数据、边界情况和棘手情况，从而全面测试各种可能的解决方案和潜在的错误模式，以及通过大型测试用例来检验算法的效率。验证器代理则编写一个验证程序，检查生成的测试用例是否满足问题中的所有约束条件。不正确的测试用例及其具体错误原因将反馈给生成器进行修改，直到所有测试用例都满足条件为止。<br/>
+论文的主要贡献包括：<br/>
+提出了基于LLM的生成器-验证器（G-V）代理系统，这是第一个为竞赛编程问题构建高质量测试用例而设计的LLM代理系统。<br/>
+使用G-V代理系统创建了CodeContests+数据集，这是第一个具有经过验证的测试用例的竞赛级代码数据集。通过使用1.72万个标记解决方案评估每个问题的真阳性率（TPR）和真阴性率（TNR），验证了测试用例的覆盖范围和正确性。<br/>
+研究表明，在相同的TPR和TNR阈值下，CodeContests+可以产生比CodeContests多两倍的有效问题数量，从而验证了CodeContests+的测试用例质量明显优于CodeContests。<br/>
+论文还比较了CodeContests+与其他代码数据集和基准测试，并指出CodeContests+在训练过程中具有明显优势。</p>
+</blockquote>
+<h3>介绍</h3>
+<p>竞赛平台不会轻易把测试数据公开出去，所以要训强化学习就只能想一些办法来造测例</p>
+<blockquote>
+<p>竞赛编程被广泛认为是评估LLMs推理和编码能力的重要基准[5]。解决复杂的竞赛编程问题需要强大的推理能力，以及掌握广泛的算法、数据结构和数学知识。更重要的是，竞赛编程问题是客观可验证的任务；因此，它们不仅被广泛用于基准测试，而且还可以为强化学习提供准确的奖励，并成为训练大型推理模型的重要数据基础[2, 6]。<br/>
+现有的开源竞赛编程数据集通常从竞赛平台如CodeForces [14]、LeetCode和AtCoder收集问题。然而，这些竞赛平台并不公开发布他们的测试用例。因此，尽管有大量带有陈述和解决方案的问题公开可用，但缺乏测试用例阻碍了这些问题被有效地构建成RL训练数据集。因此，现有数据集主要使用自己创建的测试用例，而不是完全使用官方的测试用例。</p>
+</blockquote>
+<p>哪怕是 gpt4，直接生成测例也是非常难的，不仅可能逻辑上不正确，而且原理上也无法生成大规模的测试用例</p>
+<blockquote>
+<p>常用的自动化测试用例生成方法包括遗传算法-变异，以及一些基于LLM的方法。然而，这些自动生成的测试用例的质量仍然远远低于专业人类问题设定者设计的测试用例。具体而言，主要差距在于以下两个方面：<br/>
+<strong>有限的覆盖范围</strong>：一些方法，如变异，只能盲目地构建大量随机数据。它们难以生成需要深入算法理解才能发现的棘手情况和边界情况，难以涵盖深层次、复杂的边界条件或问题逻辑中的特殊情况。此外，一些方法，如通过LLM直接输出测试用例，往往无法生成大规模的测试用例。因此，它们无法识别逻辑上正确但因时间或内存复杂度过高而失败的错误解决方案。有限的覆盖范围可能导致假阳性，意味着错误的解决方案可能被判定为正确。</p>
+</blockquote>
+<p>测例不仅可能是弱的，还有可能是错的，比如说是有向无环图，但是实际上生成的图并不满足</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-ad782f9cecf976db3251189c22d7c926_r.jpg"/></p>
+<blockquote>
+<p><strong>不正确的测试用例</strong>：如图1所示，典型的编程问题通常对测试用例本身施加约束。现有方法难以确保生成的测试用例能够满足这些约束，而不正确的测试用例可以同时导致假阳性和假阴性。就我们所知，不正确的测试用例问题在先前的研究中没有得到关注。我们检查了CodeContests数据集中的测试用例，发现不正确的测试用例是评估不准确的主要原因之一。</p>
+</blockquote>
+<p>开源集合的质量相当差，先从后文截出一段：</p>
+<blockquote>
+<p>在 <strong>CodeContests</strong> 中，有超过 4000 个问题的真正率 TPR ≤ 0.1 且真负率 TNR ≥ 0.9，这表明这些问题几乎将所有正确的提交错误地分类为错误，使得这些问题实际上无法解决，也无法用于训练。我们分析了这些问题，并确定了两个主要原因：首先，<strong>CodeContests</strong> 包含大量错误的测试用例，导致程序输出无意义或程序无法正常运行；其次，<strong>CodeContests</strong> 没有为多解问题提供定制检查器</p>
+</blockquote>
+<p>非常自然的，我们需要一个数据生成器和一个数据验证器（这也是人类出题比较标准的做法），这两者可以寄希望于让 LLM 帮我们写</p>
+<blockquote>
+<p>在本文中，我们提出了一种基于LLM的代理系统，用于为编程问题构建具有更全面覆盖范围和更好正确性的测试用例。这将允许进一步改进代码RL数据集的质量和规模。具体而言，为了解决上述两个限制，我们提出了以下解决方案：<br/>
+<strong>测试用例生成代理</strong>：我们设计了一个生成器代理，为每个问题编写一个生成程序，以专门构建各种测试用例，包括随机数据、边界情况和棘手情况，从而全面测试各种可能的解决方案和潜在的错误模式，以及通过大型测试用例来检验算法的效率。这个生成程序可以运行任意次数，使用不同的随机种子，从而获得任意数量的测试用例，进一步改进覆盖范围。<br/>
+<strong>测试用例验证代理</strong>：尽管这个生成器代理有意识地试图满足问题中的约束，但它仍然有明显的概率会犯错误。因此，我们设计了一个验证器代理。这个代理编写一个验证程序来检查生成的测试用例的输入是否满足问题中的所有约束条件。不正确的测试用例及其具体错误原因将反馈给生成器进行修改，直到所有测试用例都满足条件为止。</p>
+</blockquote>
+<p>本文的贡献总结如下：</p>
+<blockquote>
+<p><strong>基于LLM的测试用例构建代理系统</strong>：我们提出了生成器-验证器（G-V）代理系统，这是第一个为竞赛编程问题构建高质量测试用例而设计的LLM代理系统。<br/>
+<strong>具有经过验证的测试用例的代码数据集</strong>：使用G-V代理系统，我们创建了CodeContests+，这是第一个具有经过验证的测试用例的竞赛级代码数据集。我们通过使用1.72万个标记解决方案评估每个问题的真阳性率（TPR）和真阴性率（TNR），验证了测试用例的覆盖范围和正确性。CodeContests+与CodeContests共享相同的问题集，但将测试用例替换为由我们的G-V代理系统生成的测试用例。<br/>
+<strong>研究</strong>：在相同的TPR和TNR阈值下比较，CodeContests+可以产生比CodeContests多两倍的有效问题数量，从而验证了CodeContests+的测试用例质量明显优于CodeContests。我们分别使用CodeContests+和CodeContests训练了一个32B推理模型，并在训练过程中观察到CodeContests+具有明显优势。</p>
+</blockquote>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-3ccd0b4889ddb31fa440b17471946a07_r.jpg"/></p>
+<h3>The Generator-Validator Agent System</h3>
+<p>生成器先出20个命令行参数，以覆盖从小到大的数据规模和特殊类型（比如说 n 的 20 种取值）</p>
+<p>然后接着用一个经过改造的 testlib （Codeforces为比赛出题者开发的工具库）实现生成器</p>
+<blockquote>
+<p>为了同时解决测试用例构建中的正确性和覆盖率问题，我们提出了一种生成器-验证器（Generator-Validator, G-V）代理系统。生成器代理是一个基于大语言模型（LLM）的代理，负责根据问题描述编写测试输入生成器；验证器代理同样基于LLM，负责编写测试输入验证器，用于监督生成器代理，确保生成的测试输入符合问题约束条件。这一代理系统能够利用公开的问题描述和标准答案等数据，自动构建大规模且严谨的数据集，用于LLM的训练。图2展示了该系统的整体工作流程。以下是生成器和验证器的具体实现细节。<br/>
+3.1 生成器<br/>
+<strong>生成器程序</strong><br/>
+生成器程序通过命令行参数接收输入数据的条件（如数据大小和特性），生成符合指定条件的一段输入数据。这些输入数据随后被输入到标准答案程序中生成输出，从而形成完整的测试用例。这种设计的优势在于，单个生成器程序结合不同的命令行参数可以生成多样化的测试用例，包括随机数据、边界用例和特殊用例，从而全面测试各种可能的解决方案和潜在错误模式，同时通过大规模测试用例检验算法的效率。生成器程序可以运行任意次数，并通过不同的随机种子生成任意数量的测试用例，进一步提升覆盖率。<br/>
+<strong>代理工作流程</strong><br/>
+生成器代理首先接收问题描述，仔细阅读并识别输入数据的约束条件。随后，代理会分析问题，预测参赛者可能犯的错误，并设计针对性的对抗性测试用例。基于这些分析，代理最终生成符合要求的生成器程序。由于代理需要决定生成器程序接收哪些命令行参数，我们要求代理提供约20条命令，覆盖从小到大的数据规模以及所有相关的特殊类型。执行这些命令后，即可获得测试输入。<br/>
+<strong>实现细节</strong><br/>
+生成器代理被指示使用<code>testlib</code>（Codeforces为比赛出题者开发的工具库）实现生成器。<code>testlib</code>提供了一些实用函数，如随机数生成器和命令行参数解析工具。我们在<code>testlib</code>的基础上开发了更适配LLM的版本，降低了LLM的使用难度，减少了编译错误和幻觉的概率。使用<code>testlib</code>有助于规范LLM编写的生成器行为。例如，我们强制使用<code>testlib</code>的随机数生成器而非C++标准库的随机工具，以确保随机数的一致性——即相同的命令和生成器在不同平台上会生成完全相同的测试用例。<br/>
+<strong>可扩展性</strong><br/>
+代理提供的某些命令不仅可以生成单个测试用例，还能通过改变随机种子生成任意数量的测试用例。生成器程序的随机种子基于命令的哈希值计算。代理不允许修改生成器程序中的随机种子，从而确保相同的命令始终生成相同的测试用例。通过在命令末尾附加无关标签，可以灵活改变随机种子，同时保证跨平台的一致性。测试用例的数量可以根据实际需求调整，例如在训练时减少数量以降低评估时间开销，或在基准测试时增加数量。<br/>
+<strong>监督机制</strong><br/>
+生成器代理在编写生成器程序时很可能犯错。尽管代理可能识别问题描述中的部分约束，但由于注意力有限或理解不完善，仍可能遗漏某些细节。因此，需要监督机制帮助代理识别和纠正错误。我们使用验证器检查测试输入是否满足问题描述中的所有约束。如果发现错误，验证器会提供具体的错误位置和原因，并将这些错误报告反馈给生成器代理。代理随后进行反思并修正问题，提供修订后的生成器程序和命令。此外，编译错误或生成器超时等常见错误的特定信息也会反馈给代理以进一步修正。图6展示了监督和反思过程的示例。验证器的具体实现将在3.2节中讨论。</p>
+</blockquote>
+<p>验证器会经过题目样例的验证结果，进行多轮反复修改，但是仍有可能忽略了问题描述中的某些约束</p>
+<blockquote>
+<p>3.2 验证器<br/>
+<strong>验证器程序</strong><br/>
+生成测试用例是一项非常复杂的任务，即使是专业的编程竞赛出题者有时也会因疏忽而犯错。例如，在2007年ACM ICPC世界总决赛中，问题J因出题者的错误而包含了一个错误的测试用例。验证器的作用不仅是对测试用例的正确性进行双重检查，还为生成器代理提供重要的监督信息，帮助其反思和纠正错误。验证器是一个程序，它接收一个输入数据并判断该数据是否满足问题的所有约束。如果存在错误，验证器会输出具体违反的约束条件；对于可以精确定位位置的错误，验证器还会提供错误位置（例如输入数据中的行号）。验证器的示例如附录D.1所示。<br/>
+<strong>代理工作流程</strong><br/>
+验证器代理首先接收问题描述，仔细阅读并识别所有输入数据的约束条件（包括数据范围、格式要求和结构约束），并进行总结。随后，代理编写验证器程序以检查这些约束。<br/>
+<strong>监督机制</strong><br/>
+尽管验证器代理犯错的概率远低于生成器代理，但错误仍可能发生。根据我们的观察，常见错误分为两类：第一类是代理正确理解了约束条件，但在编写验证器程序时出错；第二类是<strong>代理忽略了问题描述中的某些约束</strong>。第一类错误可能导致程序无法编译或运行，或者导致有效输入数据无法通过验证。因此，对于第一类错误，我们将问题描述中的示例输入输入验证器，检查这些数据是否能通过验证。如果未通过，则表明验证器存在错误。此时，示例数据、验证器输出和错误信息会被反馈给验证器代理，代理根据反馈进行反思和修正。此外，验证器还会接收编译失败、运行时错误和超时等常见问题的特定错误信息。这种监督机制可以检测到代理的大部分错误。然而，目前仍缺乏自动监督方法来解决第二类错误，这可能导致少量错误数据被生成。详细的统计数据和案例分析将在4.4节中展示。</p>
+</blockquote>
+<h3>CodeContests+: A Competitive Coding Dataset with Verified Test Cases</h3>
+<p>数据清洗，把 CodeContests 的 13,610 题清洗到 11,690 题</p>
+<blockquote>
+<p>我们对 CodeContests 数据集中的题目进行了检查，发现部分题目存在错误或不适合用于训练，因此进行了清理。具体移除了以下类型的题目：<br/>
+无题目描述的题目 交互式题目 无正确提交的题目 涉及文件输入/输出的题目 特殊题目（如愚人节题目） 需要图片辅助理解的题目 爬取错误的题目 其他低质量题目</p>
+</blockquote>
+<p><strong>使用 G-V 代理系统生成测试用例</strong></p>
+<p>都能自动造了，测例理论上可以造无限个</p>
+<blockquote>
+<p><strong>动态生成（Dynamic Generation）</strong><br/>
+使用提供的<strong>生成器和验证器</strong>按需生成测试用例。<br/>
+这种方法灵活性更高，可根据具体需求和计算资源生成任意数量的测试用例。<br/>
+如 3.1 节所述，我们确保了<strong>随机一致性</strong>（即相同的生成器和命令在不同平台上生成完全相同的测试用例）。<br/>
+为了支持这些生成器和验证器的执行以及自动化评估，我们开源了 <strong>SandboxFusion⁺</strong>，它支持 20 多种编程语言（如 C++、Java、Python、Rust、Go 等）和 10 多个开源数据集（如 MBPP、HumanEval、CodeContests 等）。<br/>
+<strong>预生成测试用例（Pre-Processed Test Cases）</strong><br/>
+我们发布了 <strong>5 个版本的预生成测试用例</strong>，分别标记为 CodeContests⁺ 1x 至 5x。<br/>
+这些版本对应每个生成器命令运行 1 至 5 次，每次使用不同的随机种子。<br/>
+1x 版本平均每道题目包含 <strong>25 个测试用例</strong>，而 2x、3x、4x 和 5x 版本分别平均包含 <strong>44、62、80 和 98 个测试用例</strong>。<br/>
+使用这些预生成测试集可以更轻松地与其他沙盒和评估环境兼容。</p>
+</blockquote>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-220c303a0f3506ce652c8654a465336f_r.jpg"/></p>
+<blockquote>
+<p>用验证器检查了 CodeContests 中<strong>118 万个生成的测试用例</strong>，其中仅**79 万个（67.1%）**通过了验证。</p>
+</blockquote>
+<p>用 LLM 写 Special Judge</p>
+<blockquote>
+<p><strong>为多答案题目定制检查器</strong><br/>
+编程竞赛中，<strong>允许多种正确答案的题目</strong>非常常见。对于这类题目，同一输入可能对应多个有效输出。例如：<br/>
+<strong>拓扑排序问题</strong>：一个有向无环图（DAG）可能有多种有效的拓扑排序顺序，任何一种都是可接受的输出。<br/>
+<strong>某些数学问题</strong>：可能存在多个满足条件的解。<br/>
+CodeContests 等现有数据集虽然收集了许多多答案题目，但<strong>缺乏针对它们的定制化评判逻辑</strong>。为此，我们开发了一个 <strong>Checker Agent</strong>，为所有题目提供定制化的检查器程序。<br/>
+<strong>检查器程序（Checker Program）</strong><br/>
+检查器用于判断某个代码的输出是否正确，其输入包括：<br/>
+<strong>输入数据 程序输出 参考答案</strong><br/>
+对于多答案题目，检查器需实现更复杂的逻辑（例如验证拓扑排序的有效性）。<br/>
+即使对于普通题目，检查器也可能需要额外逻辑（如处理浮点输出的相对误差或忽略多余空格）。<br/>
+<strong>代理工作流程</strong><br/>
+Checker Agent 接收问题描述，判断题目是否允许多种正确答案。<br/>
+如果是，则根据题目要求实现自定义检查逻辑。<br/>
+如果不是，则从预置检查器中选择合适的（如整数检查器、浮点数检查器、全文比对检查器等）。<br/>
+<strong>监督机制</strong><br/>
+我们将题目的<strong>示例输入和输出</strong>输入检查器，验证其是否能正确判断。<br/>
+如果检查器失败，则将错误反馈给 Checker Agent 进行修正。<br/>
+尽管如此，仍有少数题目的检查器无法正确实现，具体案例将在 4.4 节分析。</p>
+</blockquote>
+<h3>测试用例质量验证</h3>
+<p>主旨就是说比原来的 CodeContests 强，然后造越多测例能测的越准</p>
+<p>准不准可以把 codeforces 过往提交拿下来回测</p>
+<p>当然因为人特别会骗分，“虽然我不会做，但是AC还是没有问题的”，可能大模型并不需要如此强的测例</p>
+<blockquote>
+<p><strong>任务</strong>：测试用例用于确定代码的正确性。因此，我们将代码评估视为一个二分类问题。这种方法允许我们将测试用例本身视为二分类器，评估它们准确区分正确和错误解决方案的能力。通过这种方式，我们可以客观且严格地评估代码数据集中测试用例的质量，包括其覆盖范围和正确性。据我们所知，<strong>CodeContests+</strong> 是第一个对测试用例准确性进行如此严格验证的数据集项目。我们认为这种水平的评估对于建立数据集的可信度至关重要。<br/>
+<strong>数据</strong>：<strong>CodeContests</strong> 收集了数千万条带有“正确”/“错误”标签的提交记录。我们为每个问题采样了 100 个正样本（正确提交）和 100 个负样本（错误提交）。对于样本不足的问题，我们尽可能多地包含了所有可用的提交记录。通过这种方式，我们选择了包含至少 10 个正样本和负样本的 10,166 个问题，以及对应的 172 万条提交记录。我们使用这些问题和样本，来评估 <strong>CodeContests+</strong> 和 <strong>CodeContests</strong> 中测试用例的准确性。<br/>
+<strong>工程实现</strong>：由于每个提交需要在平均约 200 个测试用例上进行评估，因此总程序执行次数超过 3 亿次。我们实现了一个云架构，用于这种大规模评估，该架构在拥有 25,000 个 CPU 核心和 70 TB 内存的集群上运行，并在这个平台上完成了实验。一些工程细节在附录 C 中呈现。<br/>
+<strong>评估指标</strong>：我们使用真正率（True Positive Rate, TPR）和真负率（True Negative Rate, TNR）来定量评估准确性。TPR 衡量测试用例正确分类正实例（正确解决方案）的能力，从而反映测试用例本身的正确性。这是因为如果测试用例满足问题的所有约束条件，正确解决方案不应被错误分类为错误。因此，低 TPR 主要表明测试用例本身存在缺陷。TNR 衡量测试用例正确将负实例（错误解决方案）分类为错误的能力，主要反映测试用例的覆盖范围。过于简单的测试用例可能无法识别错误代码中的错误，从而导致假阳性（即错误解决方案被认为是正确的）。<br/>
+<strong>结果</strong>：我们计算了 <strong>CodeContests</strong> 和 <strong>CodeContests+5x</strong> 中每个问题的 TPR 和 TNR，并绘制了直方图，如图 3 所示。从结果中可以清楚地观察到，在 <strong>CodeContests</strong> 中，有超过 4000 个问题的 TPR ≤ 0.1 且 TNR ≥ 0.9，这表明这些问题几乎将所有正确的提交错误地分类为错误，使得这些问题实际上无法解决，也无法用于训练。我们分析了这些问题，并确定了两个主要原因：首先，<strong>CodeContests</strong> 包含大量错误的测试用例，导致程序输出无意义或程序无法正常运行；其次，<strong>CodeContests</strong> 没有为多解问题提供定制检查器。相比之下，我们提出的代理系统能够更好地确保测试用例的正确性，并为多解问题提供定制检查器，因此类似现象并不突出。</p>
+</blockquote>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-eecaa9a67118d7598e641cc7d18b0743_r.jpg"/></p>
+<blockquote>
+<p>此外，我们还可以观察到，随着测试用例数量的增加（从 1x 到 5x），整体评估准确性有所提高。如图 4 所示，随着测试用例数量的增加，TPR&amp;TNR ≥ 0.9 的问题数量逐渐增加。为了更好地展示这种变化，我们统计了 TPR&amp;TNR 大于给定阈值的问题数量，结果如图 3c 所示。结果表明，在各种阈值下，<strong>CodeContests+</strong> 中合格问题的数量随着测试用例数量的增加而增加。特别是，<strong>CodeContests+ 5x</strong> 的合格问题数量几乎是 <strong>CodeContests</strong> 的两倍。即使测试用例数量只有 <strong>CodeContests</strong> 的四分之一，<strong>CodeContests+ 1x</strong> 的评估准确性和合格问题数量也显著高于 <strong>CodeContests</strong>，分别增加了 80% 以上。<br/>
+这一大规模验证工作使我们能够进一步筛选出具有高质量测试用例的问题，并排除有问题的测试用例。因此，我们选择了 TPR&amp;TNR ≥ 0.9 的问题，形成了一个精简的子集，命名为 <strong>CodeContests+HQ</strong>。在下一节中，我们将使用 <strong>CodeContests+HQ</strong> 和原始的 <strong>CodeContests</strong> 进行 RL 训练，以证明高质量的测试用例对训练过程有显著的好处。在我们的数据集中，我们为每个问题提供了 TPR 和 TNR，使用户能够根据具体需求设置适当的阈值，进行基于质量的筛选。</p>
+</blockquote>
+<p>最后还附赠了一个 RL 对比实验，感觉 LCB 太弱了体现不出来呀，应该测测最新的 Codeforces 题</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-36a0aa6c53db20aad25fe13566b582ca_r.jpg"/></p>
+<h3>总结</h3>
+<p>很期待后续工作，这篇搞了 10K 编程题，如果能继续扩充到 100K，应该会更有用</p>
+<blockquote>
+<p>在本文中，我们提出了一个基于大型语言模型（LLM）的生成器-验证器（Generator-Validator）代理系统，该系统能够利用公开的问题数据构建高质量的竞赛编程问题测试用例。这一系统有助于扩大高质量代码数据集的规模。通过使用该代理系统，我们开发了 <strong>CodeContests+</strong>，通过改进测试用例增强了原始的 <strong>CodeContests</strong> 数据集。实验结果表明，<strong>CodeContests+</strong> 中的测试用例质量显著优于 <strong>CodeContests</strong>，并且在强化学习（RL）训练中也表现出显著优势。<br/>
+据我们粗略估计，目前有超过 10 万个编程问题，它们的问题描述和正确解决方案都是公开可用的。因此，我们提出的代理系统将能够充分利用这些数据资源，从而为进一步提升大型语言模型（LLM）的推理和编程能力奠定数据基础。</p>
+</blockquote>
+<p>一些难题真的非常难造数据，比如说 <a href="https://codeforces.com/problemset/problem/1338/E" rel="noopener noreferrer" target="_blank">1338/E</a> 这个题，看了一下给出的验证器是不充分的（我都不知道怎么写一个复杂度还行的验证器），这样的话不同标程可能会跑出不一样的结果（当然也可以继续用标程过滤一下），论文中也描述了这种 “代理忽略了问题描述中的某些约束” 的情况。还有好多坑要填。</p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

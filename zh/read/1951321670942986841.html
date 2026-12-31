@@ -1,0 +1,182 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 60] SGD、Adam 到 Muon，优化器知识扫盲 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/1951321670942986841.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/1951321670942986841" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 60] SGD、Adam 到 Muon，优化器知识扫盲</h1>
+<div id="read-meta">黄哲威  ·  2025.09.16</div>
+<div id="copy-body"><p class="series">专栏上一篇：<a href="https://zhuanlan.zhihu.com/p/1949519308641272467" rel="noopener noreferrer" target="_blank">[大模型 59] IFEval 大模型指令遵循测试</a></p>
+<p>自 17 年的 AdamW 以来，新的优化算法不少，但是被社区广泛关注和验证的并不多</p>
+<p>最近 Muon 有越来越火的趋势，来学习一下</p>
+<p>参考资料：<a href="https://zhuanlan.zhihu.com/p/1941915712949051758" rel="noopener noreferrer" target="_blank">Muon：有望成为下一代Adam的优化器</a>；<a href="https://zhuanlan.zhihu.com/p/28129254107" rel="noopener noreferrer" target="_blank">Muon续集：为什么我们选择尝试Muon？</a>；<a href="https://zhuanlan.zhihu.com/p/1928077863275467521" rel="noopener noreferrer" target="_blank">QK-Clip：让Muon在Scaleup之路上更进一步</a>；<a href="https://zhuanlan.zhihu.com/p/1929938106150257267" rel="noopener noreferrer" target="_blank">Kimi k2 中的Muon 优化器</a>；<a href="https://zhuanlan.zhihu.com/p/1943999201227810425" rel="noopener noreferrer" target="_blank">AdaMuon：能否进一步助力Muon替代Adam？</a></p>
+<p>深度学习模型一次优化的步骤：</p>
+<ol>
+<li>
+<p>前向传播：模型接收输入数据，逐层计算并生成输出。这个过程会得到一个预测结果，然后将预测结果与真实标签进行比较，计算出损失函数 L(θt​) 的值。</p>
+</li>
+<li>
+<p>反向传播：利用链式法则，从损失函数开始，逐层向后计算损失函数对模型参数的梯度∂L(θt​)。</p>
+</li>
+<li>
+<p>参数更新：利用前面计算出的梯度，根据特定的优化器算法来更新模型参数。</p>
+</li>
+</ol>
+<p>形式化地：</p>
+<ol>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo>→</mo><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow></math></li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo>→</mo><mi>h</mi><mo stretchy="false">(</mo><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>（ h 代表一种优化器算法）</li>
+<li><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>→</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo>−</mo><mi class="greek" mathvariant="normal">η</mi><mi>h</mi><mo stretchy="false">(</mo><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math> （选一个学习率，把参数改一下）</li>
+</ol>
+<p>h(⋅) 决定了如何将原始梯度 ∂L(θt​) 转化为最终用于更新参数的“方向”和“步长”。设计 h(⋅) 的目标是：</p>
+<ul>
+<li>加速收敛：让模型更快地找到最优解。</li>
+<li>避免陷入局部最优或鞍点：找到更好的全局解。</li>
+<li>提高训练稳定性：防止参数更新过大导致模型发散。</li>
+<li>处理稀疏梯度：对于含有大量零梯度的场景，能更有效地更新参数。</li>
+</ul>
+<h3>1. 基础的 h(\cdot)：SGD (随机梯度下降)</h3>
+<p>这是最简单也是最基础的设计。 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>=</mo><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow></math> ，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><mo>·</mo><mo stretchy="false">)</mo></mrow></math> 实际上是恒等函数。参数更新公式直接就是： <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>→</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo>−</mo><mi class="greek" mathvariant="normal">η</mi><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow></math></p>
+<p>缺陷：</p>
+<ul>
+<li>震荡：如果损失函数的等高线是狭长的，SGD 会在梯度方向上反复震荡，收敛速度慢。</li>
+</ul>
+<blockquote>
+<p>想象一下一个二维的损失函数，有两个参数，比如 w1​ 和 w2​。这个损失函数就像一个山谷，而等高线就是山谷中相同高度的点的连线。<br/>
+等高线是狭长的椭圆形的情况：<br/>
+在长轴方向（比如 w1​ 方向），损失函数的变化很小，坡度非常平缓。需要走很远才能看到损失值的显著变化。<br/>
+在短轴方向（比如 w2​ 方向），损失函数的变化很大，坡度非常陡峭。走一小步，损失值就会急剧变化。<br/>
+当使用基础的 SGD 时，每次更新都是沿着梯度的负方向。由于在陡峭的短轴方向上梯度很大，在平缓的长轴方向上梯度很小，SGD 的更新路径就会是这样的：<br/>
+在陡峭方向上快速下降，但很容易“冲过头”。因为梯度太大，一步跨得太远，导致它在谷底的两侧反复震荡。<br/>
+在平缓方向上进展缓慢。因为梯度太小，它只能一点一点地向最低点挪动。<br/>
+这种“之”字形或“锯齿形”的震荡路径，就是“狭长”等高线导致的问题。模型在陡峭方向上浪费了大量的更新次数来回震荡，而在平缓方向上却进展缓慢，导致收敛速度非常慢。</p>
+</blockquote>
+<h3><strong>2. 引入动量 (Momentum)</strong></h3>
+<p>为了解决 SGD 的震荡问题，我们可以为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><mo>·</mo><mo stretchy="false">)</mo></mrow></math> 引入一个“惯性”。 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>t</mi></msub><mo>=</mo><mi class="greek" mathvariant="normal">β</mi><msub><mi>v</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>=</mo><msub><mi>v</mi><mi>t</mi></msub></mrow></math> 其中，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>t</mi></msub></mrow></math> 是动量项，它累积了过去所有梯度的指数加权平均值。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">β</mi></mrow></math> 是动量系数，通常设为 0.9。 原理：</p>
+<ul>
+<li>在梯度方向一致时，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>t</mi></msub></mrow></math> 会逐渐增大，加速收敛。</li>
+<li>在梯度方向反复变化（震荡）时，正负梯度会相互抵消，使得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>t</mi></msub></mrow></math> 减小，从而抑制震荡。</li>
+</ul>
+<p><strong>动量 (Momentum) 的一个变体：Nesterov 动量</strong></p>
+<ul>
+<li><strong>标准动量</strong>：先计算当前位置的梯度，然后加上历史动量的“惯性”来共同决定更新方向。</li>
+<li><strong>Nesterov 动量</strong>：它有一个“向前看”的步骤。它首先按照历史动量的方向“预估”一下参数下一步会到达的位置，然后计算<strong>那个未来位置</strong>的梯度。最后用这个“未来梯度”来修正最终的更新方向。</li>
+</ul>
+<p><strong>直观理解</strong>：想象一下你从山坡上滚下一个球。</p>
+<ul>
+<li><strong>标准动量</strong>：球在当前位置感受坡度，然后结合自身速度决定下一步怎么滚。</li>
+<li><strong>Nesterov 动量</strong>：球先根据自身速度预判一下自己下一瞬间会滚到哪里，然后去感受那个“预判点”的坡度，再结合自身速度来修正方向。这使得它能更早地“察觉”到前方的坡度变化（比如上坡），从而提前减速，避免冲过头。</li>
+</ul>
+<h3><strong>3. 引入自适应学习率</strong></h3>
+<p>不同的参数可能需要不同的学习率。例如，出现频率低的特征对应的参数需要更大的学习率。Adagrad 和 RMSprop 就是这种思想的代表。</p>
+<p><strong>Adagrad：</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mi>t</mi></msub><mo>=</mo><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mi>t</mi></msub><mo>=</mo><msub><mi>G</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msubsup><mi>g</mi><mi>t</mi><mn>2</mn></msubsup></mrow></math> （所有历史梯度的平方和） <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><msub><mi>g</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mi>g</mi><mi>t</mi></msub></mrow><mrow><msqrt><mrow><msub><mi>G</mi><mi>t</mi></msub><mo>+</mo><mi class="greek" mathvariant="normal">ϵ</mi></mrow></msqrt></mrow></mfrac></mrow></math> 其中，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>G</mi><mi>t</mi></msub></mrow></math> 是一个对角矩阵，其对角线元素是所有历史梯度平方的累积和。</p>
+<p>原理： 累积的梯度越大（即参数变化越频繁），学习率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><mi class="greek" mathvariant="normal">η</mi></mrow><mrow><msqrt><mrow><msub><mi>G</mi><mi>t</mi></msub><mo>+</mo><mi class="greek" mathvariant="normal">ϵ</mi></mrow></msqrt></mrow></mfrac></mrow></math> 就越小。这使得不频繁更新的参数获得更大的学习率，而频繁更新的参数学习率逐渐衰减。</p>
+<p><strong>RMSprop：</strong> 为了解决 Adagrad 学习率持续衰减导致后期训练困难的问题，RMSprop 引入了指数加权平均来代替简单的累积。 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>=</mo><mi class="greek" mathvariant="normal">β</mi><msub><mi>s</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi class="greek" mathvariant="normal">β</mi><mo stretchy="false">)</mo><msubsup><mi>g</mi><mi>t</mi><mn>2</mn></msubsup></mrow></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><msub><mi>g</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mi>g</mi><mi>t</mi></msub></mrow><mrow><msqrt><mrow><msub><mi>s</mi><mi>t</mi></msub><mo>+</mo><mi class="greek" mathvariant="normal">ϵ</mi></mrow></msqrt></mrow></mfrac></mrow></math></p>
+<p>原理： 只关心最近一段时间内的梯度平方，使得学习率不会无限衰减，更适合处理非凸优化问题。</p>
+<h3><strong>4. 动量 + 自适应学习率 (Adam)</strong></h3>
+<p>Adam (Adaptive Moment Estimation) 结合了动量和自适应学习率的优点，是目前最常用的优化器。 Adam 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><mo>·</mo><mo stretchy="false">)</mo></mrow></math> 涉及两个动量项：</p>
+<ol>
+<li>一阶矩（梯度 g 的指数加权平均）：类似于动量。 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>t</mi></msub><mo>=</mo><msub><mi class="greek" mathvariant="normal">β</mi><mn>1</mn></msub><msub><mi>m</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi class="greek" mathvariant="normal">β</mi><mn>1</mn></msub><mo stretchy="false">)</mo><msub><mi>g</mi><mi>t</mi></msub></mrow></math></li>
+<li>二阶矩（梯度 g 平方的指数加权平均）：类似于 RMSprop。 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>t</mi></msub><mo>=</mo><msub><mi class="greek" mathvariant="normal">β</mi><mn>2</mn></msub><msub><mi>v</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi class="greek" mathvariant="normal">β</mi><mn>2</mn></msub><mo stretchy="false">)</mo><msubsup><mi>g</mi><mi>t</mi><mn>2</mn></msubsup></mrow></math> 为了在训练初期修正偏差，Adam 对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>t</mi></msub></mrow></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>t</mi></msub></mrow></math> 进行了校正： <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover accent="true"><mrow><mi>m</mi></mrow><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>m</mi><mi>t</mi></msub></mrow><mrow><mn>1</mn><mo>−</mo><msubsup><mi class="greek" mathvariant="normal">β</mi><mn>1</mn><mi>t</mi></msubsup></mrow></mfrac></mrow></math> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mover accent="true"><mrow><mi>v</mi></mrow><mo>^</mo></mover><mi>t</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>v</mi><mi>t</mi></msub></mrow><mrow><mn>1</mn><mo>−</mo><msubsup><mi class="greek" mathvariant="normal">β</mi><mn>2</mn><mi>t</mi></msubsup></mrow></mfrac></mrow></math> 最终的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><mo>·</mo><mo stretchy="false">)</mo></mrow></math> 为： <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>h</mi><mo stretchy="false">(</mo><msub><mi>g</mi><mi>t</mi></msub><mo stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mover accent="true"><mrow><mi>m</mi></mrow><mo>^</mo></mover><mi>t</mi></msub></mrow><mrow><msqrt><mrow><msub><mover accent="true"><mrow><mi>v</mi></mrow><mo>^</mo></mover><mi>t</mi></msub></mrow></msqrt><mo>+</mo><mi class="greek" mathvariant="normal">ϵ</mi></mrow></mfrac></mrow></math></li>
+</ol>
+<blockquote>
+<p>（随机变量的<strong>矩</strong>是描述其分布形态的量）</p>
+</blockquote>
+<ol start="3">
+<li>原理： Adam 综合了动量和 RMSprop 的优点，为每个参数维护独立的动量和自适应学习率。</li>
+</ol>
+<h3><strong>5. 从 Adam 到 AdamW</strong></h3>
+<p><strong>核心思想：权重衰减（Weight Decay）解耦</strong></p>
+<ul>
+<li><strong>L2 正则化与权重衰减</strong>：为了防止过拟合，我们经常在损失函数中加入 L2 正则化项：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>L</mi><mrow><mi>t</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>l</mi></mrow></msub><mo stretchy="false">(</mo><mi class="greek" mathvariant="normal">θ</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>L</mi><mrow><mi>o</mi><mi>r</mi><mi>i</mi><mi>g</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>l</mi></mrow></msub><mo stretchy="false">(</mo><mi class="greek" mathvariant="normal">θ</mi><mo stretchy="false">)</mo><mo>+</mo><mfrac><mrow><mi class="greek" mathvariant="normal">λ</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo stretchy="false">|</mo><mo stretchy="false">|</mo><mi class="greek" mathvariant="normal">θ</mi><mo stretchy="false">|</mo><msup><mo stretchy="false">|</mo><mn>2</mn></msup></mrow></math>。在计算梯度时，这会产生一个额外的梯度项 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">λ</mi><mi class="greek" mathvariant="normal">θ</mi></mrow></math>。因此，参数更新变为：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo>−</mo><mi class="greek" mathvariant="normal">η</mi><mo stretchy="false">(</mo><mo>∇</mo><msub><mi>L</mi><mrow><mi>o</mi><mi>r</mi><mi>i</mi><mi>g</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>l</mi></mrow></msub><mo>+</mo><mi class="greek" mathvariant="normal">λ</mi><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow></math>。这个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">λ</mi><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub></mrow></math> 项就是所谓的<strong>权重衰减</strong>，它让权重在每次更新时都“衰减”一点。</li>
+<li><strong>Adam 的原始实现</strong>：在 Adam 的原始实现中，这个 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">λ</mi><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub></mrow></math> 项被包含在梯度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∂</mo><mi>L</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow></math> 中，并一起参与了二阶矩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>t</mi></msub></mrow></math> 的计算。这意味着，权重越大，其对应的自适应学习率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">η</mi><mo>/</mo><mo stretchy="false">(</mo><msqrt><mrow><msub><mover accent="true"><mrow><mi>v</mi></mrow><mo>^</mo></mover><mi>t</mi></msub></mrow></msqrt><mo>+</mo><mi class="greek" mathvariant="normal">ϵ</mi><mo stretchy="false">)</mo></mrow></math> 就越小。对于那些需要较大权重的参数，L2 正则化带来的惩罚反而因为自适应学习率的存在而被削弱了。这使得 L2 正则化在 Adam 中效果不佳。</li>
+<li><strong>AdamW 的修正</strong>：AdamW (Adam with Decoupled Weight Decay) 修正了这一点。它将权重衰减的步骤与梯度更新的步骤<strong>解耦</strong>（分开）。</li>
+</ul>
+<ol>
+<li><strong>梯度更新</strong>：先只用原始梯度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo>∇</mo><msub><mi>L</mi><mrow><mi>o</mi><mi>r</mi><mi>i</mi><mi>g</mi><mi>i</mi><mi>n</mi><mi>a</mi><mi>l</mi></mrow></msub></mrow></math> 来计算 Adam 的更新量（包含动量和自适应学习率）。</li>
+<li><strong>权重衰减</strong>：然后，在应用这个更新量之后，再单独对权重进行衰减。</li>
+</ol>
+<p><strong>形式化对比：</strong></p>
+<ul>
+<li><strong>Adam:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo>−</mo><mfrac><mrow><mi class="greek" mathvariant="normal">η</mi></mrow><mrow><msqrt><mrow><msub><mover accent="true"><mrow><mi>v</mi></mrow><mo>^</mo></mover><mi>t</mi></msub></mrow></msqrt><mo>+</mo><mi class="greek" mathvariant="normal">ϵ</mi></mrow></mfrac><mo stretchy="false">(</mo><msub><mover accent="true"><mrow><mi>m</mi></mrow><mo>^</mo></mover><mi>t</mi></msub><mo>+</mo><mi class="greek" mathvariant="normal">λ</mi><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow></math></li>
+<li><strong>AdamW:</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">θ</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo>−</mo><mi class="greek" mathvariant="normal">η</mi><mrow><mo fence="true" form="prefix" stretchy="true">(</mo><mfrac><mrow><msub><mover accent="true"><mrow><mi>m</mi></mrow><mo>^</mo></mover><mi>t</mi></msub></mrow><mrow><msqrt><mrow><msub><mover accent="true"><mrow><mi>v</mi></mrow><mo>^</mo></mover><mi>t</mi></msub></mrow></msqrt><mo>+</mo><mi class="greek" mathvariant="normal">ϵ</mi></mrow></mfrac><mo>+</mo><mi class="greek" mathvariant="normal">λ</mi><msub><mi class="greek" mathvariant="normal">θ</mi><mi>t</mi></msub><mo fence="true" form="postfix" stretchy="true">)</mo></mrow></mrow></math></li>
+</ul>
+<p>简单来说，AdamW 让权重衰减变得更纯粹、更有效，不会受到梯度历史（二阶矩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>t</mi></msub></mrow></math>）的影响。这在训练大型模型（如 Transformers）时，被证明能够带来更好的泛化性能和更稳定的训练过程。</p>
+<h3>6. 几何视角看网络权重（Muon）</h3>
+<p>Muon 优化器的核心思想，是将其优化对象从独立的、扁平化的参数向量，转变为具有内在结构的<strong>权重矩阵</strong>本身。这与 Adam 等基于一阶矩和二阶矩进行逐元素调整的优化器形成了鲜明对比。Muon 认为，理想的权重更新应该是一种能够保持网络良好几何性质的变换，而不仅仅是数值上的加减。</p>
+<p>在训练 Transformer 等模型时，研究人员通过检查发现，由 SGD-Momentum 或 Adam 计算出的更新矩阵通常具有非常高的条件数。这意味着这些矩阵接近低秩，更新过程被少数几个方向主导。</p>
+<blockquote>
+<p>“条件数”就是用来描述优化空间更像一个规则的“圆形碗”（条件数低），还是更像一个崎岖的“狭长峡谷”（条件数高）。<br/>
+<strong>Hessian 矩阵 (Hessian Matrix)</strong>: 这个地形的“曲率”（弯曲程度）可以用一个叫做 Hessian 矩阵 (H) 的东西来描述。它告诉我们在不同方向上，这个地形是陡峭还是平缓。<br/>
+<strong>特征值 (Eigenvalues)</strong>: Hessian 矩阵的特征值 (λ) 就对应了各个主要方向上的曲率大小。最大的特征值 (λ_max) 代表了最陡峭方向的曲率，最小的特征值 (λ_min) 代表了最平缓方向的曲率。<br/>
+<strong>条件数的定义</strong>: 条件数 (Condition Number, 通常用 k 或 C 表示) 就是<strong>最大特征值与最小特征值的比值</strong>。<br/>
+k = λ_min / λ_max​</p>
+</blockquote>
+<p><strong>Muon 的核心思想：矩阵正交化</strong></p>
+<p>为了实现这个“几何”目标，Muon 在优化过程中引入了<strong>矩阵正交化</strong>。这个概念可以理解为：</p>
+<ul>
+<li>在每次更新权重矩阵时，Muon 都试图让它保持某种形式的“正交性”。</li>
+<li>正交矩阵有一个重要的性质：它能保持向量的长度不变，只改变其方向。在深度学习中，这意味着权重更新不会过度放大或缩小特征空间，从而增强训练的稳定性。</li>
+</ul>
+<p>Muon 通过一种叫做牛顿-舒尔茨迭代 (Newton-Schulz iteration) 的方法来近似实现这种正交化。这是一种高效的矩阵运算，它将 SGD 动量产生的原始梯度进行后处理，从而得到一个既有动量方向，又具备良好几何性质的更新方向。</p>
+<p><strong>具体更新过程</strong></p>
+<p>我们可以将一次权重矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math> 的更新看作两个阶段：</p>
+<p><strong>计算“提议”更新</strong></p>
+<ul>
+<li><strong>Adam/AdamW</strong>: 基于梯度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>g</mi><mi>t</mi></msub></mrow></math> 计算出一阶矩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>t</mi></msub></mrow></math> 和二阶矩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>v</mi><mi>t</mi></msub></mrow></math>，然后得到最终的更新方向和步长 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">Δ</mi><msub><mi>W</mi><mi>t</mi></msub><mo>=</mo><mi class="greek" mathvariant="normal">η</mi><mfrac><mrow><msub><mover accent="true"><mrow><mi>m</mi></mrow><mo>^</mo></mover><mi>t</mi></msub></mrow><mrow><msqrt><mrow><msub><mover accent="true"><mrow><mi>v</mi></mrow><mo>^</mo></mover><mi>t</mi></msub></mrow></msqrt><mo>+</mo><mi class="greek" mathvariant="normal">ϵ</mi></mrow></mfrac></mrow></math>。</li>
+<li><strong>Muon</strong>: 通常使用一个更简单的方式来提议更新，比如<strong>带动量的 SGD</strong>。它计算出动量项 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>m</mi><mi>t</mi></msub></mrow></math>，得到一个临时的、未经过几何校正的更新 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">Δ</mi><msub><mi>W</mi><mrow><mi>p</mi><mi>r</mi><mi>o</mi><mi>p</mi></mrow></msub><mo>=</mo><mi class="greek" mathvariant="normal">η</mi><mo>·</mo><msub><mi>m</mi><mi>t</mi></msub></mrow></math>。</li>
+</ul>
+<p><strong>应用/校正更新</strong></p>
+<ul>
+<li><strong>Adam/AdamW</strong>: 直接应用更新：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>W</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>W</mi><mi>t</mi></msub><mo>−</mo><mi class="greek" mathvariant="normal">Δ</mi><msub><mi>W</mi><mi>t</mi></msub></mrow></math>。</li>
+<li><strong>Muon</strong>: 这是关键区别。它<strong>不直接减去</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">Δ</mi><msub><mi>W</mi><mrow><mi>p</mi><mi>r</mi><mi>o</mi><mi>p</mi></mrow></msub></mrow></math>。相反，它先进行一个临时的更新：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>W</mi><mrow><mi>t</mi><mi>e</mi><mi>m</mi><mi>p</mi></mrow></msub><mo>=</mo><msub><mi>W</mi><mi>t</mi></msub><mo>−</mo><mi class="greek" mathvariant="normal">Δ</mi><msub><mi>W</mi><mrow><mi>p</mi><mi>r</mi><mi>o</mi><mi>p</mi></mrow></msub></mrow></math>。然后，它对这个临时的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>W</mi><mrow><mi>t</mi><mi>e</mi><mi>m</mi><mi>p</mi></mrow></msub></mrow></math> <strong>执行牛顿-舒尔茨迭代</strong>，将其“拉向”一个更接近正交矩阵的状态，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>W</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow></math>。</li>
+</ul>
+<p><strong>Muon 为什么强大？</strong></p>
+<p>Muon 的这种设计带来了几个显著的优势：</p>
+<ul>
+<li><strong>更强的训练稳定性</strong>：通过控制权重矩阵的“几何”变化，Muon 能有效防止梯度爆炸或消失，使得训练过程更加平稳。</li>
+<li><strong>出色的泛化能力</strong>：有理论研究表明，Muon 隐式地对权重矩阵的谱范数 (spectral norm) 进行了约束。这是一种正则化形式，可以防止模型过度自信，从而提高其在未见过数据上的表现。</li>
+</ul>
+<blockquote>
+<p>谱范数：<br/>
+在神经网络中，每个线性层（比如一个全连接层）的权重矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math> 都扮演着一个<strong>线性变换</strong>的角色。当一个输入向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math> 经过这一层时，它会被变换成一个新的向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo>=</mo><mi>W</mi><mi>x</mi></mrow></math>。这个过程可以被看作是<strong>对输入向量的拉伸、旋转或压缩</strong>。<br/>
+<strong>谱范数：最大拉伸倍数</strong><br/>
+一个向量经过矩阵变换后，它的长度（或“大小”）通常会发生变化。有些向量经过 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math> 变换后长度会变得很小，而有些则会变得很大。<br/>
+<strong>权重矩阵的谱范数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>W</mi><msub><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msub></mrow></math> 正是所有可能输入向量中，被这个矩阵拉伸</strong>（或“放大”）<strong>的最大倍数。</strong><br/>
+用数学语言说： <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>W</mi><msub><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msub><mo>=</mo><msub><mo>max</mo><mrow><mi>x</mi><mo>≠</mo><mn>0</mn></mrow></msub><mfrac><mrow><mo fence="false" stretchy="false">‖</mo><mi>W</mi><mi>x</mi><msub><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msub></mrow><mrow><mo fence="false" stretchy="false">‖</mo><mi>x</mi><msub><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msub></mrow></mfrac></mrow></math><br/>
+其中，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo fence="false" stretchy="false">‖</mo><mi>x</mi><msub><mo fence="false" stretchy="false">‖</mo><mn>2</mn></msub></mrow></math> 表示向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math> 的欧几里得范数（也就是向量的长度）。这个公式就是在寻找一个向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math>，使得它被矩阵 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>W</mi></mrow></math> 变换后，<strong>长度变化率达到最大</strong>。这个最大的变化率就是谱范数。<br/>
+<strong>为什么谱范数很重要？</strong><br/>
+现在，我们把这个概念放到深度学习的背景下。一个深度神经网络由许多层组成，每一层都有一个权重矩阵。当数据通过网络时，它会经过一系列的矩阵乘法：<br/>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>x</mi><mrow><mi>o</mi><mi>u</mi><mi>t</mi></mrow></msub><mo>=</mo><msub><mi>W</mi><mi>L</mi></msub><msub><mi>W</mi><mrow><mi>L</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>…</mo><msub><mi>W</mi><mn>1</mn></msub><msub><mi>x</mi><mrow><mi>i</mi><mi>n</mi></mrow></msub></mrow></math><br/>
+如果每个权重矩阵的谱范数都大于 1，那么向量的长度在每层都会被放大。这个放大效应会像滚雪球一样积累，导致：<br/>
+<strong>梯度爆炸</strong>：当反向传播时，梯度也会被这些权重矩阵的转置（其谱范数与原矩阵相同）连续相乘。如果每个层的谱范数都大于 1，梯度就会指数级增长，导致训练不稳定。<br/>
+<strong>模型过拟合</strong>：如果模型中的权重矩阵被训练得谱范数非常大，这意味着它对输入中的微小扰动会产生巨大的反应。这使得模型对训练数据过于敏感，泛化能力差。<br/>
+<strong>Muon</strong> 通过<strong>正交化</strong>来控制权重矩阵的谱范数。<br/>
+正交矩阵的谱范数恒等于 1。这意味着一个正交矩阵不会改变任何向量的长度。<br/>
+Muon 的<strong>牛顿-舒尔茨迭代</strong>就是一种将矩阵<strong>近似地</strong>推向正交化的方法。<br/>
+通过这种方式，Muon 在优化过程中<strong>隐式地约束了权重矩阵的谱范数</strong>，使其不会变得过大。这带来了两个关键好处：<br/>
+<strong>稳定性</strong>：由于每层的最大放大倍数被限制，梯度爆炸问题得到缓解，训练过程变得更加稳定。<br/>
+<strong>正则化</strong>：这种对谱范数的约束相当于一种正则化，它可以防止模型过度放大输入中的噪声或无关信息，从而提高模型的泛化能力。</p>
+</blockquote>
+<ul>
+<li><strong>计算效率更高</strong>：在处理大型 LLM 时，Muon 已经被证明能够比 AdamW 等传统优化器提供更高的计算效率，用更少的训练计算量（FLOPs）达到更好的性能。</li>
+</ul>
+<p><strong>Muon 的局限性</strong></p>
+<ul>
+<li><strong>针对性强</strong>：Muon 的主要设计是针对神经网络中的隐藏层权重矩阵。对于其他类型的参数，例如嵌入层、分类头或偏置项，它仍然需要配合 AdamW 等标准优化器来使用（相当于可能要调两套超参数）。</li>
+<li><strong>实现复杂</strong>：由于涉及矩阵正交化等复杂的矩阵运算，Muon 的实现比 AdamW 要复杂得多，这可能会增加其应用和调试的学习曲线。</li>
+<li><strong>对小模型优势不明显</strong>：Muon 的优势主要体现在<strong>大规模模型</strong>的训练上。对于小型模型或非LLM任务，AdamW 由于其简单和普适性，可能仍然是更好的选择。</li>
+</ul>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

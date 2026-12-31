@@ -1,0 +1,221 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 62] 大模型评测的科学与踩坑 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/2039737306895087076.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a href="/evaluating-llms.html" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/2039737306895087076" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 62] 大模型评测的科学与踩坑</h1>
+<div id="read-meta">黄哲威  ·  2026.05.18</div>
+<div id="copy-body"><p class="series">专栏上期：<a data-read="" href="/zh/read/1982045414728427021.html">[大模型 61] PaCoRe：给我的 8B 小模型来 200 万推理 token</a></p>
+<p>本文是 <a href="https://www.zhihu.com/people/0fbe614a3556d49de6ffa650d2e83867" rel="noopener noreferrer" target="_blank">@P2oileen</a> 和 <a href="https://www.zhihu.com/people/f643dd67f1c3a09b48f4d5e409a47f8a" rel="noopener noreferrer" target="_blank">@AlanSP</a> 做的一个阶跃星辰组内 talk，主要向大家阐述一些评测的基本知识和踩坑，我修改整理得到此文。</p>
+<p>评测本质是通过各类基准测试的表现，对模型禀赋或能力做近似量化刻画，模型预训练 - midtrain - 后训练，各有不同的监控指标。</p>
+<p>大模型的思维过程对人类是个半黑箱，能力边界也是复杂变化的，为了引导迭代，全面正确的评测对于每个大模型研究团队都非常重要。</p>
+<p>模型评测的坑不少，更坑的是时常会不知道某处有坑。</p>
+<h2>预训练</h2>
+<h3>1. 压缩率相关评测</h3>
+<p>困惑度：<br/>
+平均每 token 的负对数似然。由于不同模型的 Tokenizer 不同，一般不用于横向对比。只用来 trace 单个模型的训练过程。<br/>
+压缩率：<br/>
+平均每字符的负对数似然。消除了 Tokenizer 的影响，可以与各家的 base model 进行对比。<br/>
+实际评测压缩率时采用滑动窗口策略，每次只计算新增的 logprobs。这样做有两点原因：一是解决了超长文本等问题，二是保证了上下文的相关性。<br/>
+压缩率测试集会涵盖多个领域的知识（Book，Web，Code 等），需要总 token 量&gt; 1M 才能保证结果置信。在对点时，会在一系列 size 的模型上进行测试，并观察压缩率是否与总参数量负相关（压缩即智能）。</p>
+<h3>2. 预训练模型评测方式</h3>
+<p>虽然 Loss 和压缩率能够衡量模型对语料库的适配程度。然而，较低压缩率并不直接等同于模型在具体任务上具备更高的禀赋。因此，我们需要在预训练阶段引入 Benchmark，通过具体任务来试图量化能力，从而获取模型的表现。</p>
+<ul>
+<li>评测通常会在输入中添加 Few-shot，以确保模型提供的示例与目标格式保持一致。同时可以在 few-shot 中加入 cot，测试 pretrain model 的 thinking 能力。</li>
+<li>同时 Few-shot 存在明显局限，例如模型可能会受到 Shot 内容分布的影响或者引导性弱。因此，另一种评估方式是基于 Perplexity（困惑度），但这种方法仅适用于答案固定且简短的客观题。</li>
+<li>对于代码生成等任务，采用 Fill-in-the-Middle（FIM）模式进行预训练评测，通过引导让模型在程序中填空，再通过测试用例进行评分。</li>
+</ul>
+<h3>3. 预训练阶段的监控指标选择</h3>
+<p>在预训练阶段，如何通过监控合适的指标，来检验模型在未来的表现。这种相关性很大程度上是基于直觉的判断。针对这一问题的可能解决方法（抛砖引玉讨论性质，仅供参考）：<br/>
+持续监测一致的 Benchmark：<br/>
+对于很多能力类指标，在预训练阶段往往难以有效监控。其核心瓶颈在于模型此时尚缺失指令遵循能力，且上下文较短等。并且部分 Benchmark 的指令引导性较弱，即使通过 Few-shot 引导，基座模型仍难以产生有效的遵循行为，所以应该筛选出一个适合监控的指标 list。<br/>
+可在预训练阶段有效监控的：<br/>
+单选题类 benchmark（MMLU / CEVAL / FinEval / AGIEval 等），通过 few-shot + 续写截断即可获取稳定信号；BBH 类推理题也可通过 few-shot 引导格式化输出。<br/>
+难以在预训练阶段有效监控的：<br/>
+需要指令遵循的对齐类评测（AlignBench）、需要多轮交互的评测（MTBench）、需要 LLM Judge 的开放式评测、以及需要长上下文 + 复杂输出解析的 Coding 评测（LiveCodeBench）、Agent 能力类的评测。这些能力类指标依赖后训练赋予的指令遵循能力。<br/>
+在预训练阶段仅监控极少数通用指标：<br/>
+以防止训练崩溃，主要通过 Loss 和压缩率来评估模型性能的基础水位，而不对具体能力做过多干预。<br/>
+增加上下游观测 benchmark 的相关性：<br/>
+三种方式：</p>
+<ol>
+<li><strong>构建代理任务 Benchmark for Pretrain</strong>：拆解下游任务的核心逻辑，构造和下游任务相关的原子能力 bmk，解决下游能力类 bmk 无法在上游评测的问题。（例如 HELMET，把任务拆分成 longqa，rerank，cite，icl，summarize 等多个分项）。</li>
+<li><strong>构建高相关性的代理指标集</strong>：寻找或构造一批与最终集合 B 具有高相关性的预训练指标集 A，并以此为优化目标。</li>
+<li><strong>借助小模型增加相关性</strong>：通过在小模型上检验训练策略，对下游指标进行预测。Unveiling Downstream Performance Scaling of LLMs: A Clustering-Based Perspective</li>
+</ol>
+<h2>Midtrain</h2>
+<p>目前的评测范式：固定 Post-train 的 Recipe，反向消融 Midtrain 的变量（如不同配比的数据集），以最终产出模型的效果来锚定 Midtrain 的价值。<br/>
+这套实验范式本质上是一个因果推断问题：我们想知道 mid-train 的某个变量（数据配比、数据质量、训练步数）对最终模型能力的因果效应。固定 post-train 是在做控制变量，让最终效果的差异可以归因到 mid-train。所以我们需要一些能在 mid-train 阶段实时观测的、与最终效果高度相关的先行指标。<br/>
+作为承上启下的训练流程，直截了当的评测方式：直接监控 pretrain 和 post train 阶段的指标。<br/>
+我们可以通过 Midtrain 流程的目的反推也许更合理的评测方式。一般来讲这个步骤可能有以下几个目的：</p>
+<ul>
+<li><strong>注入高密度专业数据+agent 数据</strong>：相比于 pretrain 阶段，注入大量高密度高质量专业数据 + agent 数据。数据量是 post-train 阶段的百倍。</li>
+</ul>
+<p>因此可以监控部分下游指标。相比于在 pretrain 阶段监控 pass@k，在 midtrain 阶段监控 pass@k 更有意义，指向能力边界的拓宽</p>
+<ul>
+<li><strong>补充长上下文数据</strong>：在 pretrain 阶段为了降低计算开销，上下文窗口都比较短。long context 数据主要会在 midtrain 阶段注入</li>
+</ul>
+<p>做长文本专项评测。例如合成检索类任务（RULER），长文理解（LONGBENCH 系列），长距离推理（LONGDEP_QA），信息聚合、引用等（HELMET 系列）。</p>
+<ul>
+<li>**检测预训练知识遗忘：**可以监测探针类 bmk（在 pretrain 和 midtrain 都要监测）（比如 FF7，一个检查最终幻想这个游戏里面非常细的知识点的自建 bmk），检查模型边界知识。这类指标和 pretrain 期间相比。如果能力下降，能指示发生了的遗忘现象</li>
+</ul>
+<h2>后训练</h2>
+<blockquote>
+<p>目前部分高优指标列表：</p>
+<ol>
+<li>Math<br/>
+MATH500 / MATH — 标准数学推理 benchmark，覆盖代数到数论，是数学能力的基线指标<br/>
+AIME 系列 (2024/2025/2026) — 美国数学邀请赛真题，竞赛级难度，区分顶尖推理能力<br/>
+HMMT25Nov / HMMT26Feb — 哈佛-MIT 数学竞赛真题，难度介于 AIME 和 IMO 之间<br/>
+GPQA_DIAMOND — 研究生级别科学 QA，测深度专业推理，标注者之间也有高分歧</li>
+<li>Code<br/>
+HumanEval / HumanEval_PLUS — 函数级代码生成，最经典的代码能力指标<br/>
+LiveCodeBench 系列 — 持续更新的竞赛题，防数据泄漏，当前代码能力的金标准<br/>
+MBPP / MBPP_PLUS — 基础编程题，比 HumanEval 覆盖面更广<br/>
+BigCodeBench — 实际 API 调用场景的代码生成，测工程向代码能力<br/>
+Codeforces DIV2 — 真实 Codeforces 竞赛题，区分算法和工程实现能力</li>
+<li>Long Context<br/>
+RULER 系列 (8k/16k/32k/64k/128k) — 合成检索任务，按长度分桶精确控制，画 performance-vs-length 曲线的最佳工具<br/>
+LongBench V2 (TRUNCATED_120K) — 长文本综合评测升级版，覆盖 QA/摘要/代码等多种长文本任务<br/>
+HELMET 系列 (CITE/LONGQA/RAG/RERANK/ICL/SUMMARIZATION) — 长文本能力的原子拆解框架，六个子能力独立评测</li>
+<li>Instruction Following / Chat<br/>
+IFEval — 可验证的指令约束遵循（格式、长度、关键词等），rule-based 无噪声评判<br/>
+IFBench — 指令遵循 benchmark，测复杂指令场景下的格式和内容约束遵循<br/>
+Arena Hard V2 — 对话质量 pairwise 对比，style-controlled，测 post-training 的「最后一公里</li>
+</ol>
+</blockquote>
+<h3>评测踩坑</h3>
+<ul>
+<li>在训练流程启动之前，可以针对需要观测的指标，评测一些内外部模型（尤其是新模型）重新对点。惨痛例子：之前发现在 coding 任务中，gpt-oss-120b 中会用一个不常用的（读入）函数，以往的模型中几乎没有这个行为，这个函数也没有被正确解析运行，导致正确答案判错，包含 oss 数据的模型以及 oss 本身都会在 LCB 上大掉点。当时是观察到掉点处理一段时间后才想到可能是指标问题，排查了 raw output 才发现的，如果提前在 oss 上对一下点就能尽量避免。</li>
+<li>在指标检验时，需要根据模型性质选择合适的推理参数。比如 mimo 开 256k 测试结果会比它自己的 tech report 的报告中的 128k 的结果高。注意当模型在训练中行为发生改变（例如回复越来越长），如果开较小的 context length 测试，可能会观测到结果越来越差的情况（因截断）。</li>
+<li>测试对齐：重灾区是 Grounding 类指标和 Video 类指标。Grounding 指标对于 prompt 对齐非常严格，注意测试和数据的一致性，video 类指标在报告的时候通常会说明该指标测试时的采样 FPS/最大帧数/是否穿插 subtitle 等等，也需要注意当前测试的参数是否符合预期。</li>
+<li>对于一些同义输出，rule-based 评测方式可能会导致结果出错。比如某些 Math verifier 可能无法认为 「y=2x」 和 「f(x)=2x」 是等同的。这时可以借助一些强 LLM judger 模型来 debug 或者增加兜底（比如使用一个 llm judger 把错题再判一遍，增加 recall）。</li>
+<li>长文指标数据在构造的时候，一般会贴近最大 context length 构造，比如 64k context length 的模型，存在一些 60k 左右的数据。在测试的时候容易导致输出截断，如果简单赋 0 可能会忽略这一行为的影响。这种情况可以看 request fail 以及 drop sample 记录。</li>
+</ul>
+<h3>Agentic 专题</h3>
+<ol>
+<li>评测时要盯行业标杆，相信 Claude opus 没有那么菜。例如在 TerminalBench V2 (TBV2) 这种榜单上，如果像 Claude opus 这样的模型某些题 pass@16=0，那很可能是题目/基建本身有坑，得先修题。</li>
+<li>除了看 solved rate，需要监控 toolcall 的正确率。遇到表现异常（极好或极差）的模型，必须做 Case Study，看 route 分析到底是指令遵循没到位，还是逻辑断了。</li>
+<li>控制推理变量： 很多时候模型没跑通不是能力不行，而是配置问题。max_token 给得够不够、Timeout 的长短，甚至沙盒内存大小，都会直接左右结果。在指标发版时也要保证这些配置是有可比性的。</li>
+<li>保障环境稳定性（重要）： Agent 评测是个系统工程。pip 装包卡住、Git 连不上、或者高并发下 VLLM 调度延迟，远程 docker 负载高，这些基础设施的抖动都会使模型表现抖动。比如推理超时截断，返回莫名其妙的 timeout 等。</li>
+<li>关于测试抖动的反直觉经验： 针对 TBV2 这类重任务，不要盲目追求高采样，容易打爆基建，特别是多个组都在发版评测的时候；据说 claude 团队一周内每天测一次取 avg。</li>
+</ol>
+<h2>全流程通用评测细节：从微观到宏观</h2>
+<ol>
+<li>如何应对 Benchmark 测试结果的剧烈抖动？<br/>
+在排除 Benchmark 本身质量问题后，我们需要分析抖动的两个来源：</li>
+</ol>
+<ul>
+<li><strong>模型侧的抖动</strong>：一方面，训练过程中连续 Checkpoint 的禀赋本身在波动；另一方面，若待测模型温度不为零，单点也会因随机性产生抖动。</li>
+<li><strong>评测侧的抖动</strong>：可能源于测试环境的不稳定（如 Terminal Bench 等动态环境）或 Judger 模型本身的评分标准漂移等非模型因素。llm-as-judge 直接用输出的 raw accuracy 会引入 bias，导致在正确性上是一个有偏的估计。可以利用统计学的方法进行修正 How to Correctly Report LLM-as-a-Judge Evaluations。</li>
+</ul>
+<p><strong>应对策略：</strong></p>
+<ol>
+<li>
+<p><strong>参数控制</strong>：开启多次重复实验（Repeat）以通过统计均值消弭随机性。tips: 如果你测 repeat=4，你要证明 A 模型比 B 好，acc diff 起码要超过 std 的 60%（才有 80% 置信度）</p>
+</li>
+<li>
+<p><strong>滑动平均</strong>：测多个 Checkpoint，对 Benchmark 分数取滑动平均。</p>
+</li>
+<li>
+<p><strong>动态增量评测</strong>：可以在密集测试中去掉已知“必做对”的题目以提升效率。同时建议采用滑动平均式且高频采样的监测，防止模型因抖动过大而出现原本已掌握的能力发生倒退的情况无法被检测到。</p>
+</li>
+<li>
+<p>看 Avg 还是 Pass@n？<br/>
+Benchmark 的均值高的确可以最直接地反映模型的平均性能，但并不绝对代表模型更好。在这种需要观察模型能力边界的场景下（如在 RL 自蒸馏中筛选 Teacher 模型），鼓励同时关注 pass@n 指标，而非单纯地只关注均值。工程上一般使用的是无偏估计的 pass@n。</p>
+</li>
+<li>
+<p>如何挑选优质的 Benchmark 集合进行迭代？<br/>
+核心底层逻辑是：Benchmark 是对真实世界的采样。我们评估的本质是一个概率分布是否优于另一个分布。优质的集合应具备以下特点：</p>
+</li>
+<li>
+<p><strong>样本量适中且显著</strong>：题量无需无限大，但必须足以支撑统计学意义上的显著。量级太小会导致显著性低，此时需通过增加 Repeat 次数（如 AIME 系列通常采用 64-repeat）来弥补。</p>
+</li>
+<li>
+<p><strong>严控泄题风险</strong>：</p>
+</li>
+<li>
+<p>清洗数据集，小心内部 codex/openclaw 回流数据。</p>
+</li>
+<li>
+<p>监控困惑度（Perplexity）：若指标异常极低，则存在背题嫌疑。</p>
+</li>
+<li>
+<p>优先选择 Live Benchmark：即题目库持续更新的动态评测（在 Coding 领域尤为常见）。</p>
+</li>
+<li>
+<p><strong>统计学特性</strong>：具备小方差与高区分度。如果所有模型都能达到 99 分，该指标便失去了评估价值。</p>
+</li>
+<li>
+<p><strong>去冗余与多样性</strong>：受限于人类认知带宽，同时监控的指标不宜过多（除非你是合版同学）。应尽量降低指标间的相关性，减少冗余。多样化的合集也能有效衡量模型的泛化能力禀赋。</p>
+</li>
+<li>
+<p>多指标监控下的综合决策<br/>
+当面临 10 个指标互有胜负的两个 Checkpoint 时，如何决策？</p>
+</li>
+<li>
+<p><strong>面向合版</strong>：指标分优先级：P0～Pn</p>
+</li>
+<li>
+<p><strong>面向专项迭代</strong>：一般不会有这种问题，优先看自己的榜（可能有一些护栏指标要看）</p>
+</li>
+</ol>
+<h2>附多模态评测指标列表</h2>
+<blockquote>
+<ol start="5">
+<li>Multimodal — 通用理解<br/>
+MMMU_BETA — 多模态大学级推理，图文综合理解的天花板指标<br/>
+MMMUPRO_BETA — MMMU 加强版，题目更难且选项更多，减少猜测收益</li>
+<li>Multimodal — 视觉识别<br/>
+MMBENCH_EN_BETA — 多模态综合识别能力的标准基线，覆盖 20+ 细粒度能力维度<br/>
+SIMPLE_VQA — 简单视觉问答，视觉识别的底线检查<br/>
+ReMI — 视觉识别评测，关注细粒度视觉理解<br/>
+MMStar_BETA — 去除了"不需要看图也能答对"的题，确保测的是真正的视觉依赖能力</li>
+<li>Multimodal — 数学 &amp; 逻辑<br/>
+MATHVISION_BETA — 视觉数学推理，需要看图理解几何/图表才能解题<br/>
+MATHVISTA_MINI — 多模态数学理解的标准 benchmark，覆盖图表、几何、统计等<br/>
+WEMATH — 数学视觉推理</li>
+<li>Multimodal — 图表 &amp; OCR &amp; 文档理解<br/>
+CHARXIV — 学术论文中的图表理解，测对科学图表的解读和推理能力<br/>
+OMNIDOCBENCH — 综合文档理解，覆盖多种文档类型和版式<br/>
+OCRBench / OCRBenchV2 — OCR 能力标准测试，V2 更全面覆盖多场景</li>
+<li>Multimodal — 空间理解<br/>
+OMNISPATIAL — 综合空间理解能力<br/>
+EMBSPATIAL — 嵌入式空间关系理解<br/>
+MINDCUBE_MINI — 3D 空间推理，需要心理旋转等空间认知能力<br/>
+VSIBENCH — 视频空间理解<br/>
+CVBENCH — 计算机视觉基础空间能力<br/>
+MMSI_BENCH — 多模态空间智能<br/>
+RealWorldQA_BETA — 真实世界场景的空间和常识理解</li>
+<li>Multimodal — 高分辨率理解<br/>
+VSTAR — 高分辨率图像中的细节识别和推理<br/>
+HRBENCH — 高分辨率 benchmark，测模型处理大图时的细节捕捉能力<br/>
+VISUALPROBE — 视觉探针，检测模型对图像细节的敏感度<br/>
+MMEREALWORLD_LITE — 真实世界高分辨率场景理解</li>
+<li>Multimodal — 视频理解<br/>
+MMbench-Video — 视频级多模态综合评测<br/>
+VIDEO-MMMU — 视频版 MMMU，视频+推理的综合能力<br/>
+Video_MME — 视频理解的标准评测</li>
+<li>Multimodal — 机器人 &amp; 具身<br/>
+ERQA — 具身环境中的问答理解<br/>
+ROBOREFLT_MINI — 机器人场景的反射性理解和物体关系推理<br/>
+ROBOSPATIAL — 机器人视角的空间理解<br/>
+RoboVQA — 机器人操作场景的视觉问答</li>
+<li>Multimodal — 主观评测<br/>
+IN_HOUSE_ARENA_VISION — 内部多模态 Arena，pairwise 对比，防刷榜<br/>
+MIA_BENCH — 多模态指令遵循评测</li>
+</ol>
+</blockquote>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

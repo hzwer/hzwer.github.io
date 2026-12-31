@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 61] PaCoRe：给我的 8B 小模型来 200 万推理 token · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/1982045414728427021.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a href="/pacore.html" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/1982045414728427021" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 61] PaCoRe：给我的 8B 小模型来 200 万推理 token</h1>
+<div id="read-meta">黄哲威  ·  2025.12.10</div>
+<div id="copy-body"><p class="series">专栏上期：<a data-read="" href="/zh/read/1951321670942986841.html">[大模型 60] SGD、Adam 到 Muon，优化器知识扫盲</a>，</p>
+<p>好久没写知乎了，我们组最近在开源一个模型，来宣传一下</p>
+<p>GitHub: <a href="https://github.com/stepfun-ai/PaCoRe" rel="noopener noreferrer" target="_blank">https://github.com/stepfun-ai/PaCoRe</a></p>
+<p>Data: <a href="https://huggingface.co/stepfun-ai/PaCoRe-Train-8k" rel="noopener noreferrer" target="_blank">https://huggingface.co/stepfun-ai/PaCoRe-Train-8k</a></p>
+<p>Model: <a href="https://huggingface.co/stepfun-ai/PaCoRe-8B" rel="noopener noreferrer" target="_blank">https://huggingface.co/stepfun-ai/PaCoRe-8B</a></p>
+<p>最近根据社区反馈还会补充做一些实验，欢迎大家反馈</p>
+<h2>PaCoRe</h2>
+<p>一年前大家谈到强化学习 RL 可以提升模型能力，经常会说模型 pass at 64（推理 64 次，对一次就算对）很高，但是正确率不高，RL 可以让正确率往 pass at n 靠近</p>
+<p>但实际上随着正确率变高，pass at 64 也在升高，两者差距没有明显缩小</p>
+<p>大多数任务中，众数投票会有一些用，但是缺少一个更靠谱的做法能够从很多次推理中，自动选出最正确的那一个</p>
+<p>我们搞的这个模型，主要是一个用 RL 做 并行思考 → 压缩消息 → 协同推理 的框架</p>
+<blockquote>
+<p>摘要：我们引入了<strong>并行协调推理（PaCoRe）</strong>，这是一个训练和推理框架，旨在克服当代语言模型的一个核心限制：它们无法在固定上下文窗口下将测试时计算（TTC）扩展到远超顺序推理的规模。PaCoRe通过在多轮中通过消息传递架构协调的大规模并行探索来驱动TTC，从而摆脱了传统的顺序范式。每一轮都会启动许多并行推理轨迹，将它们的发现压缩为上下文受限的消息，并合成这些消息以指导下一轮并最终产生最终答案。通过大规模、基于结果的强化学习进行端到端训练，该模型掌握了PaCoRe所需的合成能力，并将有效TTC扩展到数百万个令牌，而不超出上下文限制。该方法在各个领域都取得了显著的改进，尤其是在数学领域，推理能力超越了前沿系统：一个8B模型在HMMT 2025上达到了94.5%，通过将有效TTC扩展到约两百万个令牌，超过了GPT-5的93.2%。我们开源了模型检查点、训练数据和完整的推理管道，以加速后续工作。</p>
+</blockquote>
+<p><img alt="文章配图" height="780" loading="lazy" referrerpolicy="no-referrer" src="/images/selected/pacore-5.png" width="1266"/></p>
+<h3>介绍</h3>
+<p>CoT / o1 / R1 之后，模型推理的长度明显在变长，但是最终受限于上下文窗口</p>
+<blockquote>
+<p><strong>长视野推理</strong>，需要持续的探索、交叉验证和迭代自我修正，是最具挑战性的智力追求的基础，从证明定理到设计算法。在人工智能中实现这些能力需要大量的<strong>测试时计算（TTC）</strong>——用于解决单个具有挑战性实例的计算。<br/>
+深度学习的历史反复表明，解决难题的进展往往来自于通过搜索来扩展测试时计算——在深度（顺序）和宽度（并行）上进行扩展——而不是依赖单个前向传递。然而，对于当代语言模型，固定的上下文窗口对这种搜索驱动的TTC的表达能力设置了硬性上限：标准的顺序推理将每个中间状态打包成一个单一的扩展链，严格地将推理量与上下文容量耦合在一起；一旦窗口填满，推理就必须停止。</p>
+</blockquote>
+<p>我们让模型迭代地协调并行推理轨迹，并将它们的输出压缩为紧凑的消息，然后，将前一轮的消息在模型的上下文窗口内合成，这样可以跨上下文窗口进行推理</p>
+<blockquote>
+<p>为了解决这个问题，我们引入了<strong>并行协调推理（PaCoRe）</strong>，一个通过将推理的主要驱动力从单纯的顺序深度转移到提升的协调广度，从而将测试时计算扩展与上下文限制解耦的框架。PaCoRe迭代地协调并行推理轨迹，并将它们的见解压缩为紧凑的消息。然后，将前一轮的消息在模型的上下文窗口内合成，以指导后续的探索，并最终产生最终答案。</p>
+</blockquote>
+<p>但是如果没有 RL 训练过，“推理合成” 就难以实现</p>
+<blockquote>
+<p>PaCoRe的成功关键在于将模型从简单的聚合和孤立的问题解决转变为主动的协调。普通的推理模型往往依赖于简单的启发式方法，如多数投票，在具有简单结构解决方案的任务上，但在更多样化的领域（例如代码生成和数学证明）中，它们经常表现出<strong>孤立推理</strong>：尽管从并行分支接收到丰富的见解，但它们忽略了这个上下文，并试图从头开始解决问题，浪费了在前几轮中积累的测试时计算，如图1所示。为了克服这一点，我们采用大规模、基于结果的强化学习，迫使模型掌握<strong>推理合成</strong>：审查并行分支、调和冲突证据并合成统一解决方案的能力，该解决方案超越了任何单个轨迹。</p>
+</blockquote>
+<p>在 HMMT 上，8B 模型也能刷到 94.5%</p>
+<blockquote>
+<p>我们在具有挑战性的基准上评估了PaCoRe，并观察到通过大规模扩展TTC，远远超出了标准解码的限制，取得了显著的收益。结果在数学领域尤为明显：在HMMT 2025竞赛基准上，我们的PaCoRe-8B模型取得了94.5%的分数，超过了领先的专有推理模型GPT-5的93.2%。这一性能是通过将有效TTC扩展到每个问题近两百万个令牌来实现的，完全在模型的标准上下文窗口内进行协调。<br/>
+我们将主要贡献总结如下：<br/>
+<strong>引入PaCoRe</strong>：一个通过协调并行推理来解耦推理量和模型上下文能力的通用框架，使有效测试时计算达到数百万个令牌。<br/>
+<strong>大规模、基于结果的强化学习的重要性</strong>：对于在各种具有挑战性的推理环境中诱导该框架所需的合成能力至关重要。<br/>
+<strong>开源资源</strong>：包括模型检查点、训练数据和推理管道，以支持社区内的严格评估和进一步研究。<br/>
+通过这些贡献，PaCoRe为克服当代语言模型在扩展测试时计算方面的限制提供了一个强有力的框架，为在各种具有挑战性的推理任务中实现更高水平的性能铺平了道路。</p>
+</blockquote>
+<h3>方法</h3>
+<p><img alt="文章配图" height="878" loading="lazy" referrerpolicy="no-referrer" src="/images/selected/pacore-6.png" width="1322"/></p>
+<p>图 2：每一轮都会启动广泛的并行探索，将产生的轨迹压缩为紧凑的消息，并将这些消息与问题一起传递给模型，以协调下一轮。重复这个过程<em><strong>R</strong></em>次，在尊重固定上下文限制的同时，产生数百万个令牌的有效TTC，最终的紧凑消息作为系统的答案</p>
+<blockquote>
+<p>该框架由<strong>训练</strong>和<strong>推理</strong>管道组成。<strong>推理管道</strong>通过协调并行探索来大规模扩展测试时计算（TTC），远远超出顺序推理的限制，同时独立于上下文约束。<strong>训练过程</strong>采用大规模、基于结果的强化学习，教会模型合成来自不同轨迹的见解并生成高质量的最终答案所需的技能。</p>
+</blockquote>
+<h3><strong>2.1. 推理管道</strong></h3>
+<blockquote>
+<p>给定一个问题实例 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></strong>，PaCoRe推理管道执行 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></strong> 轮协调推理。在每一轮 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo>∈</mo><mo stretchy="false">{</mo><mn>1</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>R</mi><mo stretchy="false">}</mo></mrow></math></strong> 中，系统从前一轮继承一组紧凑消息 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>=</mo><mo stretchy="false">{</mo><msubsup><mi>m</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><msubsup><mo stretchy="false">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><msub><mi>K</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></msubsup></mrow></math></strong>，并生成一组新的推理轨迹 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">Ω</mi><mi>r</mi></msub><mo>=</mo><mo stretchy="false">{</mo><msubsup><mi class="greek" mathvariant="normal">ω</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><msubsup><mo stretchy="false">}</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><msub><mi>K</mi><mi>r</mi></msub></mrow></msubsup></mrow></math></strong>，这些轨迹并行地探索解决方案空间。最终答案是最后一轮中 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>K</mi><mi>r</mi></msub><mo>=</mo><mn>1</mn></mrow></math></strong> 的退化情况。为方便起见，我们将之前的协调推理过程称为由 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mi>R</mi></mrow><mo>^</mo></mover><mo>=</mo><mi>R</mi><mo>−</mo><mn>1</mn></mrow></math></strong> 轮组成，并将 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>𝐊</mi><mo>=</mo><mo stretchy="false">[</mo><msub><mi>K</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>K</mi><mrow><mover accent="true"><mrow><mi>R</mi></mrow><mo>^</mo></mover></mrow></msub><mo stretchy="false">]</mo></mrow></math></strong> 称为推理轨迹配置。<br/>
+对于每个问题 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></strong>，模型在每一轮开始时，将组合上下文 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>M</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></strong> 传递给模型，生成一组并行轨迹 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">Ω</mi><mi>r</mi></msub><mo>=</mo><mo stretchy="false">{</mo><msubsup><mi class="greek" mathvariant="normal">ω</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">}</mo></mrow></math></strong>。消息集 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow></math></strong> 提供了前一轮推理轨迹的紧凑摘要，每个轨迹 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi class="greek" mathvariant="normal">ω</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup></mrow></math></strong> 包含一个完整的推理链，后面跟着一个最终结论。每一轮然后包括两个阶段：<br/>
+<strong>合成和并行探索</strong>：模型接收组合上下文 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>M</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></strong>，并生成轨迹 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">Ω</mi><mi>r</mi></msub></mrow></math></strong>。<br/>
+<strong>消息压缩</strong>：将轨迹 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">Ω</mi><mi>r</mi></msub></mrow></math></strong> 压缩为下一轮的消息集 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mi>r</mi></msub></mrow></math></strong>，使PaCoRe能够在固定上下文窗口下大规模扩展有效TTC。<br/>
+我们接下来详细说明这两个协调推理阶段，概述PaCoRe如何构建输入、生成轨迹并在轮次之间压缩它们。</p>
+</blockquote>
+<p><strong>合成和并行探索</strong>：</p>
+<blockquote>
+<p>在每一轮 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi></mrow></math></strong> 开始时，系统使用提示函数 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>M</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></strong> 将问题和紧凑消息序列化，为模型生成一个结构化的输入序列。<br/>
+一旦构建了输入，核心推理模型 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">π</mi><mi>r</mi></msub></mrow></math></strong> 就会被并行调用，生成 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>K</mi><mi>r</mi></msub></mrow></math></strong> 个独立的轨迹：<br/>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi class="greek" mathvariant="normal">ω</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mi>~</mi><msub><mi class="greek" mathvariant="normal">π</mi><mi>r</mi></msub><mo stretchy="false">(</mo><mo>·</mo><mo stretchy="false">|</mo><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>M</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math><br/>
+在我们的实现中，为了操作方便，我们在所有轮次中使用相同的模型权重。这种并行生成构成了有效TTC的主要驱动力：尽管系统可以通过并行扩展积累数百万个令牌，但每一轮的输入仅消耗 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><msub><mi>M</mi><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow></msub><mo stretchy="false">)</mo></mrow></math></strong>，保持几乎恒定的上下文成本。</p>
+</blockquote>
+<p><strong>消息压缩</strong>：</p>
+<blockquote>
+<p>为了在尊重固定上下文窗口的同时实现多轮协调，必须将 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">Ω</mi><mi>r</mi></msub></mrow></math></strong> 中的完整轨迹压缩为一小部分消息。我们应用一个压缩函数：<br/>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mi>r</mi></msub><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><msub><mi class="greek" mathvariant="normal">Ω</mi><mi>r</mi></msub><mo stretchy="false">)</mo></mrow></math><br/>
+其中 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi></mrow></math></strong> 将轨迹集转换为一组新的紧凑消息。<br/>
+在我们的实现中，我们利用生成轨迹的结构化性质。推理模型通常会产生详细的中间推导（例如，思维链或“推理内容”），然后是一个最终结论。因此，我们将 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo stretchy="false">(</mo><mo>·</mo><mo stretchy="false">)</mo></mrow></math></strong> 实现为一个轨迹级的提取函数 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>C</mi><mo stretchy="false">(</mo><mo>·</mo><mo stretchy="false">)</mo></mrow></math></strong>：它解析每个 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi class="greek" mathvariant="normal">ω</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>∈</mo><msub><mi class="greek" mathvariant="normal">Ω</mi><mi>r</mi></msub></mrow></math></strong>，只保留最终结论部分（形成 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msubsup><mi>m</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo>=</mo><mi>C</mi><mo stretchy="false">(</mo><msubsup><mi class="greek" mathvariant="normal">ω</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">)</mo></mrow></math></strong>），并丢弃中间步骤。这确保了合成所需的输入长度保持有界（即 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">|</mo><mi>x</mi><mo stretchy="false">|</mo><mo>+</mo><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">|</mo><msubsup><mi>m</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">|</mo></mrow></math></strong> 适合上下文窗口），即使有效TTC（所有轨迹的聚合令牌计数，<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mo>∑</mo><mi>r</mi></msub><msub><mo>∑</mo><mi>i</mi></msub><mo stretchy="false">|</mo><msubsup><mi class="greek" mathvariant="normal">ω</mi><mi>r</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msubsup><mo stretchy="false">|</mo></mrow></math></strong>）大规模扩展。</p>
+</blockquote>
+<p><strong>迭代协调</strong>：</p>
+<blockquote>
+<p>该过程对所有 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi></mrow></math></strong> 轮重复，紧凑消息逐渐细化模型对问题的理解。为确保收敛，最后一轮使用单个轨迹（<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>K</mi><mi>R</mi></msub><mo>=</mo><mn>1</mn></mrow></math></strong>），生成一个最终的紧凑消息：<br/>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>y</mi><mo>=</mo><msubsup><mi>m</mi><mi>R</mi><mrow><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></mrow></msubsup></mrow></math><br/>
+这构成了PaCoRe推理管道的输出。</p>
+</blockquote>
+<h3><strong>2.2. 训练过程</strong></h3>
+<p>实现这一框架的主要挑战在于一种我们称之为 <strong>孤立推理</strong>(<strong>Reasoning Solipsism)</strong> 的现象：即未经训练的推理模型尽管在上下文中接收到了来自并行分支的丰富见解，却往往会忽略它们，试图从头开始解决问题。</p>
+<blockquote>
+<p>PaCoRe框架的效力从根本上取决于核心模型的<strong>合成能力</strong>：批判性评估输入消息 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></strong> 中的不同观点、调和冲突信息并生成超越任何单个输入质量的新策略的能力。<br/>
+为了训练这种能力，我们将单个PaCoRe轮的合成阶段实例化为一个<strong>情节性强化学习环境</strong>，核心模型作为要优化的策略。在每个训练情节中，我们从训练分布 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>D</mi></mrow></math></strong> 中采样一个问题 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi></mrow></math></strong> 和一组相应的输入消息 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></strong>：<br/>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>M</mi><mo stretchy="false">)</mo><mi>~</mi><mi>D</mi></mrow></math><br/>
+其中 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></strong> 可以被在线生成或从缓存池中提取。给定采样对 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>M</mi><mo stretchy="false">)</mo></mrow></math></strong>，策略 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi class="greek" mathvariant="normal">π</mi><mi class="greek" mathvariant="normal">θ</mi></msub></mrow></math></strong> 从格式化输入 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>M</mi><mo stretchy="false">)</mo></mrow></math></strong> 生成一个推理轨迹 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">ω</mi></mrow></math></strong>，并在结束时接收一个稀疏的终端奖励 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo stretchy="false">(</mo><mi class="greek" mathvariant="normal">ω</mi><mo stretchy="false">)</mo><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math></strong>。</p>
+</blockquote>
+<p>ORZ：<a href="https://github.com/Open-Reasoner-Zero/Open-Reasoner-Zero" rel="noopener noreferrer" target="_blank">https://github.com/Open-Reasoner-Zero/Open-Reasoner-Zero</a></p>
+<p>我们将综合阶段视为一个情景式强化学习环境。我们采用大规模、基于结果的 RL 来教会模型 <strong>推理综合(Reasoning Synthesis)</strong> 能力：即审查并行分支、调和相互冲突的证据并提炼出统一解决方案的能力。</p>
+<blockquote>
+<p>然后，我们应用大规模、基于结果的强化学习来引出这些高级合成行为，使用PPO算法和GAE（<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">λ</mi><mo>=</mo><mn>1</mn><mo>,</mo><mi class="greek" mathvariant="normal">γ</mi><mo>=</mo><mn>1</mn></mrow></math></strong>），遵循ORZ设置。训练在具有挑战性的领域上进行，其中每个轨迹根据其提取的最终结论（紧凑消息）的正确性进行评估。为了确保简单的策略（如多数投票或随机选择）不足以迫使策略发展合成能力以取得成功，我们丢弃了消息集 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></strong> 的平均准确性超过预定义阈值的训练实例。<br/>
+与具有可验证奖励的静态任务上的标准强化学习相比，PaCoRe代表了一种显著的偏离。因为输入上下文 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>M</mi></mrow></math></strong> 由模型生成的消息组成，策略必须在一个隐式的多智能体环境中运行，而不是一个固定的单智能体设置。尽管基于结果的奖励与用于优化思维链的传统强化学习公式一致，但PaCoRe要求在智能体输出之间进行更高级的合成和协调，为研究新兴的集体行为提供了机会。<br/>
+通过这种方法，PaCoRe框架不仅在推理过程中实现了大规模的测试时计算扩展，而且通过训练，使模型具备了在复杂推理任务中进行有效协调和合成的能力。</p>
+</blockquote>
+<p><img alt="文章配图" height="686" loading="lazy" referrerpolicy="no-referrer" src="/images/selected/pacore-57.png" width="1308"/></p>
+<p>左图： 训练奖励（Reward）和响应长度（Response Length）稳步增加，证明了训练的稳定性和有效性。 右图： 在 HMMT2025 和 LiveCodeBench (2408-2505) 上的评估。性能报告基于 PaCoRe 推理设置中的单轮协同推理，参数为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mrow><mi>K</mi></mrow><mo stretchy="true">→</mo></mover><mo>=</mo><mo stretchy="false">[</mo><mn>16</mn><mo stretchy="false">]</mo></mrow></math>。</p>
+<h3>实验结果</h3>
+<p><img alt="文章配图" height="582" loading="lazy" referrerpolicy="no-referrer" src="/images/selected/pacore-59.png" width="1298"/></p>
+<blockquote>
+<p>我们将 PaCoRe-8B（初始化自基于 Qwen3-8B-Base 的内部后训练模型）与当前最具代表性的前沿推理模型进行了对比评估。 前沿级的性能表现 结果表明，并行协同机制使 8B 模型能够通过大规模扩展 TTC，获得远超标准解码限制的显著收益，在一些最复杂的数学和代码基准测试中超越了最先进的系统。<br/>
+数学 (HMMT2025)： 在我们的高算力投入模式（High, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover><mrow><mi>K</mi></mrow><mo stretchy="true">→</mo></mover><mo>=</mo><mo stretchy="false">[</mo><mn>32</mn><mo>,</mo><mn>4</mn><mo stretchy="false">]</mo></mrow></math>）下，PaCoRe-8B 达到了 94.5% 的得分。这超过了领先的专有模型 GPT-5 的 93.2%。这一结果是通过将有效 TTC 扩展到每个问题约 200 万 Token 实现的。<br/>
+代码 (LiveCodeBench 2408-2505)： 模型达到了 78.2%，与 GLM-4.6 和 Kimi-K2-Thinking 等大得多的前沿模型保持了竞争力。</p>
+</blockquote>
+<p><img alt="文章配图" height="794" loading="lazy" referrerpolicy="no-referrer" src="/images/selected/pacore-61.png" width="1314"/></p>
+<p>我们通过追踪训练过程中“交叉检查”（cross-checking）语言标记的普遍性来探究 PaCoRe 的底层机制。如上图所示，基于结果的强化学习推动了这种行为在两个领域的稳步上升。模型显式地学会了<strong>引用同伴的消息（Referencing peer messages）</strong>，这种行为在未经 PaCoRe 训练的模型中几乎不存在。这证实了 RL 根本性地改变了推理动态，使模型能够有效地利用大规模并行计算。</p>
+<h3>相关工作</h3>
+<blockquote>
+<p><strong>经典的顺序扩展TTC的方法</strong>，如<strong>思维链（CoT）</strong>，将中间步骤打包成一个单一的扩展链。即使通过大规模强化学习进行增强，这些方法最终也会饱和上下文窗口，对可实现的TTC设置严格的上限。<br/>
+<strong>向并行扩展的转变</strong>显示出巨大的潜力。早期方法使用简单的或特定任务的规则将语言模型与广泛的并行搜索相结合，在特定领域取得了强大的性能。然而，这些系统的协调通常依赖于复杂的、特定任务的脚手架或特定领域的属性，阻碍了它们的普遍适用性。<br/>
+这强调了对一个通用框架的需求，该框架能够在模型上下文限制内协调大规模的并行探索。尝试这种协调的方法合成了并行输出，但缺乏消息传递或上下文管理机制，因此面临相同的上下文限制。替代方法专注于上下文管理，使用压缩规则，但仍然植根于顺序范式，限制了TTC扩展的效率。<br/>
+<strong>AggLM</strong> 专注于学习超越多数投票和奖励模型排名的聚合策略，而我们引入了<strong>并行协调推理</strong>，通过上下文压缩来扩展测试时计算，超越上下文限制。因此，扩展轨迹配置和协调推理的轮次带来了显著的收益，在数学领域甚至超越了AggLM和GPT-5。<br/>
+最近，前沿的专有系统展示了卓越的推理性能，据报道，在当前的模型架构下利用了大规模的并行TTC。虽然这些系统展示了这种范式的力量，但它们未公开的技术细节阻碍了更广泛的科学进步。<strong>PaCoRe</strong> 通过提供一个透明、有效且开源的并行协调推理框架，弥合了这一差距，加速了该领域的未来研究。</p>
+</blockquote>
+<h3>结论与未来方向</h3>
+<blockquote>
+<p>PaCoRe 建立了一条通往大规模测试时扩展（Test-Time Scaling）的无限路径。通过围绕“并行协同”构建推理架构并针对“综合能力”进行训练，我们可以将测试时计算扩展到数百万 Token，从而允许较小的开放权重模型在复杂任务上超越专有的前沿系统。<br/>
+我们将发布模型权重、训练数据和推理代码，以加速社区的研究。<br/>
+展望未来，我们将 PaCoRe 视为通向以下更大目标的基础性一步：<br/>
+<strong>扩展极限 (Scaling the Extremes)：</strong> 我们计划将 PaCoRe 应用于更强大的基础模型，扩展任务领域，并进一步扩大广度（并行轨迹）和深度（协同轮次），以攻克目前被认为无法解决的挑战。<br/>
+<strong>提升 Token 智能密度 (Boosting Token Intelligence Density)：</strong> 虽然目前我们通过“量”来扩展，但我们的目标是最大化每一个计算单元的效用。这包括通过更好的组织、合作和轨迹间的劳动分工，实现更高效的并行探索。<br/>
+<strong>涌现多智能体智能 (Emergent Multi-Agent Intelligence)：</strong> 我们有兴趣探索综合策略（Synthesis Policy）与消息传递机制的联合训练，构建一个极简却丰富的协作多智能体学习环境，这将是研究涌现式沟通、自组织和群体智能的宝贵试验场。<br/>
+<strong>衔接预训练与后训练的“衔尾蛇” (Ouroboros)：</strong> 我们打算利用 PaCoRe 流程开发先进的合成数据生成技术，以反哺并改进当前的预训练和后训练过程，形成良性循环。</p>
+</blockquote>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

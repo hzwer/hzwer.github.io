@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深度强化学习介绍 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/36827710.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/36827710" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">深度强化学习介绍</h1>
+<div id="read-meta">黄哲威  ·  2018.05.14</div>
+<div id="copy-body"><p>本文最后更新于 2019.4.3</p>
+<p>专栏首篇，给贵组打个广告，「旷视 AIC 组」，全称是旷视研究院 AI 计算组，Leader 是 <a href="https://www.zhihu.com/people/75fda91f6da58179585c79ce086ddb45" rel="noopener noreferrer" target="_blank">@周舒畅</a> 博士，简历欢迎投至 tidbithr@megvii.com</p>
+<p>研究目标：</p>
+<ul>
+<li>低位宽神经网络，网络加速器设计 <a href="https://arxiv.org/abs/1606.06160" rel="noopener noreferrer" target="_blank">DoReFa-Net</a></li>
+<li>图像质量改进</li>
+<li>属性检测识别模型，硬件协同</li>
+<li>强化学习，对抗学习，无监督学习</li>
+</ul>
+<p>加入福利：</p>
+<ol>
+<li>全组约十位正式员工和二十位实习生，有数百张 GPU 可供使用。</li>
+<li>正式员工中 IOI 金牌 * 2， 各竞赛国赛牌 * n，ACM 奖牌 * n。</li>
+<li>每周论文分享会，内部论坛交流，大量文档帮助上手深度学习，可以选择感兴趣的方向，在大神指导下探索。</li>
+<li>实习生不打卡，每日餐补零食水果点心，每月上报出勤天数计薪，团建活动吃喝玩乐。</li>
+<li>公司有各种约球群，足球羽毛球等有固定时段免费场地。</li>
+</ol>
+<p>以下正文，介绍一下深度强化学习的一些基础知识</p>
+<ul>
+<li>概述</li>
+<li>从 Q-Learning，PG 到 DDPG</li>
+</ul>
+<ul>
+<li>Q-Learning</li>
+<li>DQN</li>
+<li>DQN改进</li>
+<li>PG</li>
+<li>DDPG</li>
+</ul>
+<ul>
+<li>实践</li>
+</ul>
+<ul>
+<li>研究问题</li>
+<li>困难</li>
+<li>一些项目与经验</li>
+</ul>
+<h2>概述</h2>
+<p>强化学习的目标是需要学习一种策略，使得对于每一个状态，决策 AI 的动作。比如围棋的局面是状态，我们想知道每一种局面应该怎么落子比较优。</p>
+<p>如果把动作看做对状态的标签（动作可能是一个分布），强化学习就可以类比为监督学习，这样策略就相当于一个分类或者回归器，主要的区别是，强化学习的数据往往需要通过尝试、和环境进行交互获得。算法根据环境给予的反馈来调整策略。</p>
+<p>强化学习任务通常使用马尔可夫决策过程描述，AI 处在一个环境中，每个状态为 AI 对环境的感知。当 AI 执行一个动作后，会使得环境按概率转移到另一个状态；同时，环境会根据奖励函数给 AI 一个反馈。综合而言，强化学习主要包含四个要素：状态、动作、转移概率以及奖励函数。</p>
+<p><strong>K-摇臂赌博机 模型</strong></p>
+<p>赌徒投入一个硬币后，选择一个摇杆，摇杆有一定的概率吐出硬币，这个概率是怎么来的赌徒并不知道。赌徒的目标就是通过找到一个策略来使自己在固定的成本下，收益最大。</p>
+<p>如果要最大化单步奖赏，我们要知道每个动作的期望奖励，之后选择奖励最大的动作来执行。若每个动作的奖励固定，则只需要将每个动作尝试一遍。但通常情况下，动作的奖励服从概率分布，因此需要进行多次的尝试。那么就需要花费一定的成本进行探索。</p>
+<p>​<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">ϵ</mi></mrow></math> 贪心 ：每次尝试时，以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">ϵ</mi></mrow></math> 的概率进行探索，动作服从均匀分布；以​ <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>1</mn><mo>−</mo><mi class="greek" mathvariant="normal">ϵ</mi></mrow></math> 的概率利用，即选择当前最优的动作。</p>
+<p>这就是在探索中进行学习。</p>
+<h2>从 Q-Learning，PG 到 DDPG</h2>
+<p><strong>Q-Learning</strong></p>
+<p>1989 年 Watkins 提出了 Q-Learning 方法，1992 年和 Dayan 证明了其收敛性。</p>
+<p>对于一个状态，执行了某个动作，由于很多动作的反馈并不是即时的，比如下棋是有输赢的，通常希望未来的期望奖励最高。</p>
+<p>有时还会引入折扣因子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">λ</mi></mrow></math> , 如果在某个时刻获得了奖励 R，对 t 个单位时间前的 动作的期望奖励 贡献是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>R</mi><mo>*</mo><msup><mi class="greek" mathvariant="normal">λ</mi><mi>t</mi></msup></mrow></math> ，这个概念在经济学中也有广泛应用。</p>
+<p>我们试图得到一个 Q 函数，使得对于一个状态和动作，能够计算期望奖励。</p>
+<p>如果状态空间和动作空间都是有限离散的，转移概率是可估计的，那么就很容易用期望动态规划来求解 Q 函数。</p>
+<p>策略就是，每次选择 Q 最大的动作，一般要通过探索来迭代估计转移概率，这种方法称为 Q-Learning，值函数方法。</p>
+<p><strong>Deep Q-learning</strong></p>
+<p>2013年，DeepMind 在 NIPS workshop上提出了 Deep Q-learning，主要工作是能让 AI 从像素输入学会完 Atari游戏，后来进行了一些改进后上了 2015 年的 Nature 封面。</p>
+<p>如果状态空间是连续的，动态规划的状态数就是无限的，所以我们用深度学习网络去拟合这个 Q 函数，这就是 DQN。</p>
+<p>通常 DQN 的实现中，会把收集的（状态、动作、执行动作后的状态和奖励）存在内存中，训练的时候多次使用，称为 memory replay。</p>
+<p>注意到每个（状态，动作）的 Q 值要拟合 （当前得到的奖励加上（执行动作后的新状态，新动作）的 Q 值），一个函数拟合自己可能引入额外的噪声，所以通常使用一个延迟更新的函数 Q' 来求新的 Q 值，称为 target network。</p>
+<p><strong>DQN 的改进</strong></p>
+<p>2015 年，DQN 有三个主要改进，包括 Double DQN，Dueling Network 和 Prioritized Replay。</p>
+<p>Double DQN 是在引入了 target network 后，改进了 Q 值的计算方法。</p>
+<p>考虑到 Q 值和状态，动作都相关，但我们实际上更注重动作带来的奖励，Dueling Network 对网络结构做了改进。</p>
+<p>Prioritized Replay 探讨在 replay memory 采样的优先级问题。</p>
+<p>前两者都比较简单和有效，通常只要改三四行代码，但第三者需要维护数据结构，带来的额外时间消耗有时特别大。</p>
+<p><strong>Policy Gradient （PG）</strong></p>
+<p>2000 年 Richard S. Sutton 在 NIPS 上提出了 Policy Gradient 方法，PG 看起来是一种更直接的做法，直接以状态作为输入，输出一个动作，根据获得的奖励来梯度下降更新一个动作出现的概率，但这种方法并不能证明收敛至最优策略。</p>
+<p><strong>Deep Deterministic Policy Gradient （DDPG）</strong></p>
+<p>第一个 D 是神经网络，而 Deterministic Policy Gradient（DPG）确定性行为策略是 David Silver 等在2014年提出的，当概率策略的方差趋近于0的时候，就是确定性策略，其运用了演员-评论家框架，把 DQN 和 PG 混合了起来，显著提高样本利用率。</p>
+<p>如果动作空间也是连续的，那么就无法直接取到最大的 Q 值，那么我们再用个深度学习网络，称为演员，演员的任务就是选 Q 值大的动作（确定性策略），演员的梯度来自值函数的估计网络（评论家），这个做法的最大优势是，能够离线地更新策略，即像 DQN 一样， 从replay 采样出数据来训练。</p>
+<p>这几个算法的具体数学形式和实现参考论文或者 <a href="https://morvanzhou.github.io/tutorials/machine-learning/reinforcement-learning/" rel="noopener noreferrer" target="_blank">莫烦的系列教程</a>。</p>
+<h2>强化学习的实践</h2>
+<h3>研究问题</h3>
+<p>下面介绍一些大家一般研究的问题</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-d99432df2a6e6b5346c3fc94754325e6_r.jpg"/></p>
+<p>Pendulum：一个倒立摆，目标是控制它立起来。</p>
+<p>Continuous Lunar Lander：通过调整方向和动力，让一个飞行器降落。</p>
+<p>Bipedal Walker：控制一个双足动物行走，跨越障碍，目前这个问题最好的解是通过遗传算法获得的。</p>
+<p>Breakout： Atari 中的一个游戏，Atari 还有另外一系列像素游戏。</p>
+<p>以上几个游戏来自 <a href="https://gym.openai.com/" rel="noopener noreferrer" target="_blank">OpenAI-gym</a>，常常会在各种论文中看到。</p>
+<p>Vizdoom：基于第一人称射击 Doom 游戏的人工智能研究平台。</p>
+<p>TORCS：简单的赛车游戏，我记得我跑的第一个代码就是这个游戏。<a href="https://www.jianshu.com/p/a3432c0e1ef2" rel="noopener noreferrer" target="_blank">DDPG玩赛车游戏</a></p>
+<p>Minecraft：研究在《我的世界》游戏中搭建一些简单环境训练 AI。</p>
+<p>StarCraft：星际争霸，目前 Deepmind 研究的比较多。</p>
+<p>最近 OpenAI 的 Dota2 AI 非常强，以往大家认为 Dota AI 设计的难度级别比围棋还高，没想到短期内连续获得突破。<a href="https://openai.com/blog/openai-five/" rel="noopener noreferrer" target="_blank">https://openai.com/blog/openai-five/</a></p>
+<h3>困难</h3>
+<p><strong>环境探索难，数据昂贵</strong></p>
+<p>许多环境的输出动作组合十分的复杂，客观上需要大量的模拟器生成的数据，但复杂的模拟器运行缓慢，获取数据的代价很高，目前有很多试图加速探索的研究，比如<a href="https://pathak22.github.io/noreward-rl/resources/icml17.pdf" rel="noopener noreferrer" target="_blank">好奇心驱动的超级玛丽 AI</a>，还有<a href="https://arxiv.org/abs/1707.06203" rel="noopener noreferrer" target="_blank">想象力</a>。</p>
+<p>同时，算法的样本利用率非常低，即使经验回放，通常一个样本仅用于训练几次就会被丢弃。</p>
+<p><strong>奖励函数很难设计</strong></p>
+<p>我们需要加入合适的先验，但模型很多时候会找到作弊的手段。(一个例子 <a href="https://www.zhihu.com/question/46563853/answer/360280163" rel="noopener noreferrer" target="_blank">hzwer：人工智能达到了什么程度？</a>)。有的时候奖励函数还会引入新的偏见影响收敛。</p>
+<p>奖励函数的值不能太稀疏，否则大量的动作没有即时反馈非常难训。</p>
+<p>这一点和对状态做特征工程一样令人头痛，DQN 的贡献之一就是告诉我们可以用网络提取特征，再让人去大量做特征工程简直是开倒车。</p>
+<p><strong>系统的复杂性</strong></p>
+<p>深度学习的算法都是由大量的小部件组合起来的，每个小部件都有大量的研究和使用经验。</p>
+<p>对于从像素训练的游戏，卷积神经网络的训练增加了这种系统的复杂性，提取特征给 AI 训练又是一个包含了分类，检测，语义分析等复杂问题的组合。</p>
+<p>有一些文章指出，强化学习的算法复现困难，而且超参数对于算法性能的影响极大，被称为强化学习劝退文。</p>
+<p>强化学习理论的论文，实验做的参差不齐，有的论文里说的很厉害的改进可能比不过加一些小技巧的基准算法。</p>
+<p>由此带来的一大问题是，很多论文研究的结论都不够有普适性，很多强化学习方向的论文都在 Half-Cheetah，Hopper 这样一些控制问题的环境上做实验，但会发现智能体基本上就是学习了一种运动模式，不断重复。</p>
+<p>一些 Atari 游戏的逻辑也非常简单。比方说 Pong，就是根据球的运动方向做简单判断。一般是把图放缩为 84 * 84 当输入，其实把每行、列求和后当输入都能训练得好好的，说明卷积其实也没有学到非常高级的东西。</p>
+<h3>一些项目与经验</h3>
+<p><strong>NIPS 2017</strong> <a href="https://github.com/hzwer/LearningToRun" rel="noopener noreferrer" target="_blank">LearningToRun</a> （NIPS 2017 的 5 个官方挑战赛之一）</p>
+<p>要求开发一个控制器，使符合生理学的人体模型能够尽可能快地完成障碍跑。</p>
+<p>环境提供的输入信息是41维的0到1实数向量，包括下肢关节的位置，角度，速度，障碍信息等，根据这些信息我们需要输出18维的0到1实数向量，决策下肢肌肉的动作；环境具有随机性，障碍的大小和位置是不确定的，而且输入信息中只有模型前方最近的一个障碍。</p>
+<p>比赛难点主要就是之前说到的，数据昂贵。官方提供的模拟器的计算速度很慢，每轮障碍跑在单核 CPU 上的模拟时间超过一个小时。</p>
+<p>这件事情业余做了 2 个月，大概就干了两件事。</p>
+<ol>
+<li>实现了一个不错的 DDPG 算法。因为刚入门炼丹的原因，借鉴开源代码，一个多星期才成功跑出最简单的 CartPole。</li>
+</ol>
+<p>后来主要是借助了 <a href="https://www.zhihu.com/people/10f864c53822c5db4738aa255f3cfe5d" rel="noopener noreferrer" target="_blank">@覃永良</a> 做的特征工程和并行环境的代码，以及调了参数。</p>
+<ol start="2">
+<li>受分类比赛中常见的 ensemble 启发，训练多个 actor 和 critic，每次让 actor 们出一堆动作，让 critic 投票来选，这样显著降低了跑摔的次数。</li>
+</ol>
+<p>动机是发现 actor 相比于 critic 非常之傻。</p>
+<p>代码写的非常丑不忍直视，拿了第二名骗了一块 Titan V。第一名用了超宽网络的 PPO，Youtube 上有他们的视频。这个比赛似乎会长期办下去，大家可以参加，18年的升级版似乎是要求 AI 实现变速跑。</p>
+<p><a href="https://github.com/hzwer/LearningToPaint" rel="noopener noreferrer" target="_blank">LearningToPaint</a></p>
+<p>想把强化学习的方法用在计算机视觉相关问题上，因为我对绘画比较有兴趣，一个想法就是能不能训练一个会画画的 AI，然后 2018 年 4 月发现 Deepmind 做了一个 <a href="https://deepmind.com/research/publications/synthesizing-programs-images-using-reinforced-adversarial-learning/" rel="noopener noreferrer" target="_blank">SPIRAL</a>，虽然堆了大量算力，但是效果还不够令人满意，而且也不容易复现结果。</p>
+<p>我们发现让智能体对于绘画这件事建模过于困难，所以我们直接训了一个基于神经网络的笔画生成器，把这个问题变成基于模型的强化学习，取得了不错的效果。</p>
+<p>之后可能专门写一篇文章讲一下实现，但最近有不少类似的工作，感觉做的还是太慢了走了不少弯路。</p>
+<p>PS：文章写好了，见 <a data-read="" href="/zh/read/61761901.html">https://zhuanlan.zhihu.com/p/61761901</a></p>
+<p><strong>经验</strong></p>
+<ol>
+<li>尽可能加快实验迭代的速度，一方面是先降低目标，尝试小模型，一次尝试超过三五个小时的话，迭代就非常难受；另一方面可以考虑工程上的加速，用工具测一下程序的时间消耗都在哪，我曾经发现一半的时间在用 numpy 做四舍五入。尝试并行，这种加速带来的提升是立竿见影的，迟早都得做。</li>
+<li>实验的可复现性非常重要，一个代码运行以后就不修改了，新实验干脆把原来的文件夹拷贝一份改个名字。</li>
+<li>把有用的数据全都可视化，便于发现问题。</li>
+<li>多调研别人的工作，多思考少炼丹，少造轮子。</li>
+</ol>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

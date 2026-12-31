@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resnet是否只是一个深度学习的trick？ · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/38704918921.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a href="/resnet.html" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://www.zhihu.com/answer/38704918921" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">Resnet是否只是一个深度学习的trick？</h1>
+<div id="read-meta">黄哲威  ·  2024.11.23</div>
+<div id="copy-body"><p>ResNet 的引用最近超过了 25w，我猜测 9 年前 ResNet 团队做最乐观的估计，也想不到这么夸张的数字</p>
+<p>听很多人说，ResNet 就是一个跳边而已，换个人上也行</p>
+<p>我也想水，求先教我水两篇引用过千的 CVPR 涨涨自信</p>
+<p>偏工程的问题、解法都有强时效性，做出影响力和现实意义需要顺势而为</p>
+<p>做对的事情并不容易，要选合适目标，能有效利用资源，还要主动舍弃很多其它能做的事情</p>
+<p>ResNet 和哪些理论研究有联系，我才疏学浅不敢妄言，从其它角度讨论一下：</p>
+<ul>
+<li>残差连接的背景</li>
+</ul>
+<p>2015 年，已经有很多人共识要搞大一些的模型，但是这里有很多问题</p>
+<p>比如 VGG（目前 13w 引用）参数量很大了，但是训练已经遇到困难，需要逐层逐层地训练，边际效益也不是很明显</p>
+<p>Inception 家族 （v1 有 6w 引用）效果不错，但是设计空间越来越复杂，随着大家开发越来越多的算子，要做的杂交实验非常多</p>
+<p>深层网络的欠拟合问题，是模型初始化或者正则化能解决的，还是优化器有问题？能畅想的改良方案可多了</p>
+<p>ResNet 团队费了很大努力才找到一个容易传播，又很有用的技术点 报道 from <a href="https://www.zhihu.com/people/59ee4d25ff7a093ad6590f32bc9e4361" rel="noopener noreferrer" target="_blank">@新智元</a></p>
+<blockquote>
+<p>经过几个月的研究，张祥雨发现，GoogLeNet 最本质的是它那条 1x1 的 shortcut。“说白了，可以把它简化到最简单，可以发现 GoogLeNet 只有两条路，一条是 1×1，另一条路是一 1x1 和一个 3x3”。<br/>
+到底是什么在很低的复杂度上支撑起了 GoogLeNet 这么高的性能？<br/>
+张祥雨猜想，它的性能由它的深度决定，为了让 GoogLeNet 22 层的网络也能够成功地训练起来，它必须得有一条足够短的直路。<br/>
+基于这个思路，张祥雨开始设计一个模型，利用一个构造单元不断的往上分，虽然模型结构的会非常复杂，但是不管怎么复杂，它永远有一条路，但深度可以非常深。“我认为这种结构就可以保持足够的精度，同时也非常好训练，我把这个网络称为分形网。”<br/>
+张祥雨把分形网的成果跟何恺明商量，何恺明的意见是：结构还是过于复杂。<br/>
+“<strong>复杂的东西往往得不到本质</strong>”，何恺明一语中的，并建议进一步对这个模型进行化解，用它的一个简化形式。<br/>
+于是张祥雨又延伸之前的假设：最短的路，决定容易优化的程度；最长的路，决定模型的能力，因此能不能把最短路尽可能的短，短到层数为零？把最深的路，无限的变深？<br/>
+基于这个思路，诞生了ResNet，有一条路没有任何参数，可以认为层数是0。</p>
+</blockquote>
+<ul>
+<li>ImageNet 预训练成为核心</li>
+</ul>
+<p>ResNet 做分类预训练，再做为骨干网络面向下游任务微调，这类方案 2015 年也大幅刷新了目标检测、语义分割的结果，这些工作很多是 ResNet 相关团队做的，它们共同促成了这种范式的大流行</p>
+<p>预训练的 ResNet 帮助下游任务，在 2015-2020 随处可见，打败 ResNet 的就是它的各种变种</p>
+<p>只要下载一个训好的参数就能给原来的模型加一个强力特征提取，如另一个回答说帮助了非常多硕博生毕业，而且让大家逐渐相信端到端的训练非常强</p>
+<p>在 15 年前后几年，研究图像分类的基础模型可以说是计算机视觉最重要的任务，甚至直到 CVPR2021 祥雨还发了 RepVGG: Make VGGs great again（目前 2k 引用）</p>
+<p>结构上 2020 后 ViT 才有广泛取代 ResNet 的趋势，训练形式上 2021 年 CLIP 等工作才把更大规模的标注数据用到一个令人折服的水平，ResNet 在这站了很多年</p>
+<ul>
+<li>深度学习超预期的发展速度</li>
+</ul>
+<p>我 2016 年上的大学，差不多同时期，北大才对本科生开一些深度学习的课程，我邻近几届的同学，做深度学习的比例明显逐年提高</p>
+<p>同时计算机视觉在近十来年，也是深度学习研究者最密集的领域，直到 ChatGPT 出来以后才开始有变化</p>
+<p>这些说实在真的很难预料</p>
+<p>能压宝到一个蓬勃发展的行业，对个人来说也是有运气成分的，事后诸葛亮都能当，现实里买对一只股票都不容易</p>
+<p>回头看，ResNet 这个工作在多个层面上都走对了，才有如此夸张的影响力</p>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

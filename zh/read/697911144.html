@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 09] 大模型代码预训练 Code Llama · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/697911144.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/697911144" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 09] 大模型代码预训练 Code Llama</h1>
+<div id="read-meta">黄哲威  ·  2024.05.15</div>
+<div id="copy-body"><p>本系列上一篇文章：<a data-read="" href="/zh/read/697473051.html">[大模型 08] 水多加面面多加水——参数量和数据的缩放定律</a>，下一篇 <a data-read="" href="/zh/read/698103899.html">[大模型 10] 编程能力微调相关数据 WizardCoder, OctoPack, XCodeEval, CodeFeedback</a></p>
+<p>平时我 chatGPT 最多的应用场景就是写代码，也有一些论文指出代码训练对于模型的推理能力有帮助，因此想专门写一些文章整理一下代码的预训练和微调相关的内容，本文关于 <strong><a href="https://arxiv.org/abs/2308.12950" rel="noopener noreferrer" target="_blank">Code llama: Open foundation models for code</a></strong> -&gt; <a href="https://stepchat.cn/share/101966159785447424" rel="noopener noreferrer" target="_blank">[跃问总结]</a><strong>。</strong></p>
+<p>Code Llama 是 meta 在 2023 年 8 月发的论文，是基于 Llama2 的一系列代码语言模型，其中，Code LLama70B 在 HumanEval 的 pass@1 达到 53.0%，指令微调后达到 67.8%。</p>
+<h2>研究背景</h2>
+<p>在大模型训练中，大规模的领域内数据集可以使模型在需要自然语言和 领域特定语言或专业术语理解 相结合的应用中得到极大的性能提高（比如程序合成、代码补全、调试和生成文档等方向）。</p>
+<p><strong>基础模型</strong> 已有的代码大模型方案，比如 AlphaCode、InCoder、StarCoder 等模型下只在 code 数据上预训练过，Codex 是基于一个通用语言模型微调得到。而 Code Llama 从 Llama2 预训练模型基础上继续预训练得到。Llama2 预训练结合了通用数据和代码数据，实验证明将其作为起点，比只有代码数据预训练的模型性能好。</p>
+<p><strong>填充</strong> 大模型的自回归训练和微调适用于提示词补全，但无法在考虑完整周围上下文的情况下填补缺失的文本部分（比如给一份代码中间补充一个函数定义）。Code Llama 采用了多任务训练损失（自回归和因果填充预测），因此能够应用于代码编辑器中的实时补全或文档字符串生成等场景。</p>
+<p><strong>长输入上下文</strong> Llama2 支持的 4096 个 token 输入的序列长度在代码领域可能不够用，Code Llama 提出了一个额外的微调阶段，通过修改 Llama2 使用的 RoPE 位置编码，将序列长度扩充到 100000。</p>
+<p><strong>指令微调</strong> 大语言模型的指令微调有助于防止不安全、有毒或带有偏见的生成。进一步在混合专用的指令数据上微调 Code Llama，可以提高安全性和实用性；这个工作基于 self-instruct 方式生成了新的数据集，其中 Llama2 用于生成代码问题，Code Llama 用于生成对应的单元测试和解决方案。</p>
+<h2>本文方案</h2>
+<h3>模型</h3>
+<p>Code Llama 的尺寸有 7B, 13B, 34B and 70B，提供多个版本以涵盖各种应用：基础模型(Code Llama), Python 专业化版本(Code Llama - Python), 指令跟随模型(Code Llama - Instruct)。所有模型都是在 16k token 序列上训练的，并在最多包含 100k token 的输入上进行长序列改进。</p>
+<p>7B 和 13B 的 Code Llama 以及 Code Llama - Instruct 变种支持基于上下文的填充。</p>
+<p>Code Llama 在多个代码基准测试中达到了开放模型中的最先进性能，分别在 HumanEval 和 MBPP 上取得了高达 53% 和 55% 的分数（优于 Llama2 70B），MultiPLE 上精度优于所有开源模型。和 Llama2 开源协议一样，Code Llama 开源并允许进行研究和商业用途。</p>
+<p>各系列模型训练流程如下，预训练数据量为 500B：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-7681dd99783c13115e7bfa6ae893a849_r.jpg"/></p>
+<p>python 变种是使用 100B python 数据进行强化，研究面向单一编程语言的模型。</p>
+<h3>数据集</h3>
+<p>模型在几乎没有重复数据的公开可用代码数据集进行训练。另外还从与代码相关的自然语言数据集中抽取了 8% 的样本数据。这个数据集包含许多关于代码的讨论，其中包括自然语言问题或答案中包含的代码片段。为了保持自然语言理解能力，也采样了 7% 自然语言数据。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-82c01f8aa818b41c0aec187a0ede5635_r.jpg"/></p>
+<h3>填充</h3>
+<p>代码填充是指在给定上下文的情况下推理程序中缺失部分的任务。应用包括在 IDE 中在光标位置进行代码补全、类型推断和生成代码内文档。</p>
+<p>为了自回归地学习，是把一些代码的顺序改变一下放进去训练。将训练文档在字符级别分成前缀、中间部分和后缀，分割位置从文档长度上独立采样，采样概率为 0.9，只对没有跨越多个模型上下文的文档应用此转换。随机将一半的分割以前缀-中间-后缀（PSM）格式格式化，将另一半以 <a href="https://arxiv.org/abs/2207.14255" rel="noopener noreferrer" target="_blank">Efficient Training of Language Models to Fill in the Middle</a> 论文中描述的兼容后缀-前缀-中间（SPM）格式格式化。扩展了 Llama 2 的分词器，增加了四个特殊标记，用于标记前缀、中间部分或后缀的开始，以及填充范围的结束。在 SPM 格式中，在编码之前将前缀和中间部分连接起来。</p>
+<h3>长文本微调</h3>
+<p>一个专门的长上下文微调阶段，使用长 16,384 个 token 的序列（训练阶段使用 4,096 个 token），在不显著增加模型训练成本的情况下获得了处理长距离序列的能力。</p>
+<p>具体策略类似于 <a href="https://arxiv.org/abs/2306.15595" rel="noopener noreferrer" target="_blank">Extending context window of large language models via positional interpolation</a> 提出的位置插值微调，并且确认了修改 Llama 2 基础模型中使用的 RoPE 的旋转频率的重要性。与上面提到论文中的线性降低频率不同，改变了 RoPE 的基础周期。实验证实模型具有一定的外推能力。</p>
+<p>调整 RoPE 中的 theta 之后，减少了注意力衰减，有助于更远的token对当前的token作用。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-5283d01bbececa7e883e94b8757a0361_r.jpg"/></p>
+<h3>指令微调</h3>
+<p>主要有三种数据来源：</p>
+<ol>
+<li>Llama2 RLHF V5 版本数据集，该数据集通过多个强化学习阶段从人类反馈和人类反馈注释中收集。该数据集结合了数千个监督微调示例和数百万个拒绝抽样示例。每个示例由用户和助手之间的多轮对话组成。对于拒绝采样，输出是根据奖励模型从多个生成中选择的。最终的数据集包含了实用性和安全性数据。</li>
+<li>self-instruct：14k个问题-测试-解决方案三元组：a) 提示 Llama 2 70B 生成 62,000 个面试编程问题, b) 通过删除完全相同的重复项，对问题集进行去重，结果是大约52,000个问题, c) 对于这些问题中的每一个：生成单元测试和解决方案，找一个对的解决方案。</li>
+<li>看意思好像是保留一些预训练数据。</li>
+</ol>
+<h2>实验</h2>
+<p>先把消融实验拿出来看一下</p>
+<h3>消融实验</h3>
+<p>从头训练对比从 Llama2 基础上训练，Llama2 参数不用白不用：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-4ca11ad9721524fa5275eaa26d3ee0b2_r.jpg"/></p>
+<p>code Llama 提升了编码能力，同时保留了 Llama2 的通用帮助性（用 Llama2 的奖励模型评出来的），虽然不一定完全可靠，至少说明通用水平退化不大。</p>
+<p>self-instruct 微调数据有利于精度提升：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-a7f34314716df173523a2b3749c7b5d4_r.jpg"/></p>
+<h3>评测结果</h3>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-eee17e89420f0a4665d24878334cef96_r.jpg"/></p>
+<p>评测数据集包括 python 相关：HumanEval、MBPP、APPS；多语言的 MultiPLE；数学推理能力 GSM8K。HumanEval 使用 zero-shot 评测，MBPP 使用 3-shot。HumanEval 是 164 个人工手写的 Python 编程题，MBPP 有 974 个编程任务。</p>
+<ul>
+<li>在代码数据集上进一步训练对于代码任务有好处，Code Llama 7b 结果优于 Llama2 70b。</li>
+<li>在 python 数据上单独进一步训练的精度更高，HumanEval pass@1的增益在 4.3% 到 8.3% 之间，MBPP pass@1的增益在 1.2% 到 6.4% 之间。Code Llama - Python 7B 能够在 MBPP 和 HumanEval 上胜过 Code Llama 13B。</li>
+<li>参数量提升对于精度提升很重要：7B-&gt;13B，MBPP pass@1 += 5.6%，扩展到34B参数时再 +8%。</li>
+<li>精度低于 GPT-4 的 zeroshot 版本，有明显差距。</li>
+<li>小规模高质量数据有助于精度提升（在未开源的 14K 数据微调）。</li>
+</ul>
+<h3>温度选取</h3>
+<p>温度值的选取来源于以下实验：</p>
+<p>随着温度提升，pass@1 掉点，pass@10 和 pass@100 涨点；pass@1 使用贪心解码，pass@10/pass@100 使用 temperature 0.8，使用 topp。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-8a6d419ea369e5d05dc027371f7d5eaf_r.jpg"/></p>
+<p>APPS 和 MultiPLE 跳过展示，在 MultiPLE 上基本结论和 python 评测结果类似。Code Llama 模型在任何语言上的代码生成方面都明显优于相同规模的 Llama 2。</p>
+<h3>不同语言相关性</h3>
+<p>为了理解多语言预训练的影响，测量了每种评估语言的性能之间的相关性：</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-d9501c2563139b7ab25d1d37184d4433_r.jpg"/></p>
+<ul>
+<li>模型在 C++、C#、Java 和 PHP 的性能存在很强的相关性。</li>
+<li>Python 和 Bash 上的性能之间存在很强的相关性。</li>
+<li>模型规模越大、表达能力越强，跨所有不同语言的性能之间的相关性越强。</li>
+</ul>
+<h3>扩展功能评估</h3>
+<ul>
+<li>如果使用填充目标对 7B 模型进行训练，它的平均性能在 HumanEval 和 MBPP下降了0.6%，而 13B 模型下降了1.1 %。用性能适度下降换这个功能还是值得的。SPM（后缀-前缀-中间） 在多语言评测中精度更高。</li>
+<li>外推期间的困惑度分析：计算了从代码数据集中的 4M 个 token 的困惑度，使用了验证数据的一个子集，其中包括大型源文件（≥50KB）。对于所有模型尺寸，观察到在16384个 token 之后，困惑度稳步下降。在100K个 token 之后，迷惑度仅略微增加。</li>
+<li>关键检索：研究了合成任务中的关键检索性能。提示包含大量语法有效的 Python 代码，其中包括在指定位置插入一个返回标量的函数。模型被要求使用插入函数的返回值完成一个 assert 语句。除了 7B 在将函数放置在开头时性能不佳，其他模型都没有问题。</li>
+</ul>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-c6413f1fc5f2c5361ef32ff0f6cc0f24_r.jpg"/></p>
+<ul>
+<li>单行补全：测试在单行代码补全任务中处理长上下文尺寸的能力的收益。LCC 测试集偏向于较短的文件，因此从LCC的验证和测试集中采样了一组新的例子，以在文件大小上进行均衡分布。</li>
+</ul>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-7f7756613a2ae0358997f41c8238b858_r.jpg"/></p>
+<ul>
+<li>长文本微调对一般短文本的代码生成基准的性能略有影响，HumanEval pass@1 -=0.52%，MBPP pass@1 -= 1.9%。</li>
+</ul>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>

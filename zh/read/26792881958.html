@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[大模型 30] SWE-RL 强化学习提高模型软件工程能力 · 黄哲威</title><link rel="canonical" href="https://hzwer.github.io/zh/read/26792881958.html">
+<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/5bf3904547.js"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/26792881958" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 30] SWE-RL 强化学习提高模型软件工程能力</h1>
+<div id="read-meta">黄哲威  ·  2025.02.27</div>
+<div id="copy-body"><p class="series">专栏上文：<a data-read="" href="/zh/read/25424722419.html">hzwer 黄哲威：[大模型 29] ORZ：开源的 Qwen32B-R1 长推理 PPO 实现</a>，下一篇 <a data-read="" href="/zh/read/28160498933.html">[大模型 31] 通过 R1 强化学习激发认知行为以解决复杂问题</a></p>
+<p>这篇写的不太好，本来想写个 paper reading 在组里讲，但是看完发现能讲的 insight 非常少</p>
+<h3>介绍</h3>
+<p>这篇论文研究的是软件工程（SE）中的 RL。随着 Deepseek R1 的发布，基于规则奖励的强化学习成为增强 LLM 在下游任务的关键技术。SE 任务中定义和应用奖励是需要进一步研究的。很大一部分先有研究是基于有监督学习（SFT）的，上限并不高。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-80c3f263d53ca606ec6d9b848531b979_r.jpg"/></p>
+<p>SWE-RL 是首个通过直接使用基于规则的奖励和软件进化数据（包括所有代码快照、更改和事件，如PR和问题）来改进LLM在SE任务中的RL方法。如上图所示，从 GitHub Pull Request（PR）数据开始，将其转换为RL的种子数据集。每个数据项包括一个问题、相应的代码上下文和由 PR 合并的Oracle补丁。在RL期间，策略LLM被要求通过推理来解决给定的问题并生成代码更改。然后，将代码更改转换为一致的补丁格式以进行奖励计算。如果响应的格式不正确，奖励将为-1；否则，奖励是预测补丁和Oracle补丁之间的相似性得分（0到1之间），由 Python 的difflib.SequenceMatcher 计算。值得注意的是，我们在输入提示中提供了每个文件的完整内容，这隐式地教导模型在提出修复编辑之前对故障位置进行推理。</p>
+<p>然后就是说在 70B Llama 上实验，效果好。</p>
+<blockquote>
+<p>将SWE-RL应用于Llama-3.3-70B-Instruct，我们的模型Llama3-SWE-RL-70B解决了SWE-bench Verified的41.0%的问题，这是SWE-bench的一个人类验证的子集。我们的流水线式支架Agentless Mini具有简化以匹配我们的RL过程和增强以进行扩展。这个性能与领先的专有LLM相当，并且是中型LLM（&lt;100B）中最先进的。我们的消融研究显示，Llama3-SWE-RL-70B显著优于其Llama基线。此外，我们开发了一个竞争性的监督微调（SFT）模型，从Llama-3.3-70B-Instruct开始，使用合成数据来增强思维链过程，并使用与SWE-RL相同的种子。我们展示了Llama3-SWE-RL-70B，它仅使用SWE-RL进行问题解决，不仅在SWE-bench上优于SFT模型，而且在其他非相关任务（如函数级编码、具有库使用的实用代码生成、代码推理、数学和一般语言理解）上也表现出色。在这些非相关任务中，Llama3-SWE-RL-70B甚至优于Llama-3.3-70B-Instruct，而SFT模型则导致性能下降。</p>
+</blockquote>
+<p>贡献总结：</p>
+<ul>
+<li>提出了SWE-RL，这是首个使用软件进化数据和基于规则的奖励来增强LLM在SE任务中的RL方法。</li>
+<li>开发了Llama3-SWE-RL-70B，它使用SWE-RL在Llama-3.3-70B-Instruct上进行训练，在SWE-bench Verified上实现了41.0%的成绩，这是中型语言模型（&lt;100B）中最好的表现，甚至可以与领先的专有模型相媲美。</li>
+<li>首次展示了，仅通过在真实世界的SE任务（如问题解决）上应用RL，就可以增强LLM的一般推理能力，使其在非相关任务（如数学、代码生成和一般语言理解）上表现出改进。</li>
+</ul>
+<h3>SWE-RL</h3>
+<p>在数据处理过程中，排除了所有被 SWE-bench 使用的 repo 以防止泄露。</p>
+<p>2.1 章节描述了原始拉取请求（PR）数据的整理过程，挺长的，主要包括以下步骤：</p>
+<ol>
+<li><strong>GitHub事件和克隆</strong>：从GHArchive获取GitHub事件，使用git克隆获取存储库源代码。</li>
+<li><strong>PR数据聚合</strong>：只保留合并的PR，收集相关对话事件，按时间顺序排序，保存中间提交和代码更改，提取完整补丁，最终得到24M个聚合的PR实例。</li>
+<li><strong>相关文件预测</strong>：使用Llama-3.1-70B-Instruct生成每个PR的相关但未修改的文件列表。</li>
+<li><strong>数据过滤</strong>：实施各种过滤策略（比如机器人提交的，误提交大量文件等），最终得到大约11M个唯一的PR实例。</li>
+</ol>
+<p>2.2 章节是奖励建模</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-9c3d88a32acc9e12fc50ca2a8d19e97f_r.jpg"/></p>
+<p>为了准备RL的初始数据集，我们从收集的raw数据中提取高质量的PR种子。这些种子基于特定的启发式进行选择。例如，一个PR实例应该至少包含一个链接的 issue，issue 应该描述一个错误修复请求，并且代码更改应该涉及编程文件。对于每个种子，我们提取问题描述和代码上下文，包括所有更改的文件和一些相关但未更改的文件。这些被转换为策略LLM的输入提示。我们还从每个种子中获取 Oracle 补丁，它将用于奖励计算。</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-ddc21d9cd8836b441d12a360167c79a0_r.jpg"/></p>
+<p>用 difflib.SequenceMatcher 计算奖励</p>
+<p>论文这里还介绍了 GRPO 算法，就不展开了</p>
+<p>2.3 节截取了一些有意思的模型行为</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-efa5ec8269a3334aba66ce0af9d00c2c_r.jpg"/></p>
+<p><strong>自我反思</strong>、<strong>探索多种方法</strong> 和 <strong>分治</strong> 的策略在 Llama3-SWE-RL-70B 中得到了体现，而且这些推理泛化能力可以在其它领域观察到</p>
+<h3>评估</h3>
+<p><strong>实验设置</strong></p>
+<blockquote>
+<p>训练配置。Llama3-SWE-RL-70B在Llama-3.3-70B-Instruct的基础上，使用SWE-RL进行了1,600步的训练，使用16k的上下文窗口。我们使用全局批大小为512，从每个批次的32个问题中采样16个rollout。对于每个全局步骤，执行单个优化步骤。<br/>
+支架。我们在Agentless的基础上开发了Agentless Mini作为底层支架。与Agentless的多步定位不同，Agentless Mini专注于文件级定位，将详细推理委托给修复步骤，通过在输入中提供整个文件内容来使Llama3-SWE-RL能够进行更多推理。尽管进行了简化，但Llama3-SWE-RL仍然能够顺利完成其他流水线步骤，受益于通过RL实现的非相关泛化。此外，虽然Agentless仅使用每个问题的单个再现测试进行重新排序，但Agentless Mini可以使用多个再现测试，这在我们的扩展分析（§3.4）中已被证明是有效的。<br/>
+评估设置。我们在SWE-bench Verified上进行评估，这是SWE-bench的一个子集，包含500个人类验证的问题，可以更可靠地评估AI模型在解决真实世界软件问题方面的能力。在主要评估（§3.2）中，我们为每个问题生成500个补丁，使用1.0的温度，并使用前30个再现测试进行执行和重新排序。最终，只有每个问题的排名最高的补丁将被提交给SWE-bench进行评估，以计算pass@1分数。<br/>
+SFT基线。为了理解SWE-RL的优势，我们还在§3.3、§3.4和§3.5中训练了一个SFT基线，名为Llama3-SWE-SFT-70B。它基于Llama-3.3-70B-Instruct 进行训练，使用混合的合成代码编辑数据、Llama 3 编码SFT数据和Llama 3通用SFT数据。合成数据使用一种受Magicoder启发的方法生成，其中高质量的PR数据作为创建思维链和后续编辑的种子，也作为过滤的Oracle。Llama-3.3-70B-Instruct用于此生成过程。种子PR数据集与用于RL的数据集相同。与我们的RL模型不同，它只需要一个种子PR数据集来触发RL循环，SFT基线需要合成数据生成用于思维链，以及额外的数据混合以确保数据集的多样性和模型的泛化能力。</p>
+</blockquote>
+<p><strong>实验结果</strong></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-d508625657118268a0662a6a0949b560_r.jpg"/></p>
+<p>表1展示了在SWE-bench Verified上使用开放源代码支架的模型的pass@1结果，按模型大小分类。从表中可以看出，Llama3-SWE-RL-70B通过解决41.0%的问题，在小型和中型语言模型（&lt;100B）中实现了最先进的结果。Llama3-SWE-RL仅使用我们的强化学习技术SWE-RL和公开可用的数据进行训练，而不依赖任何专有LLM。Llama3-SWE-RL还在SWE-bench上为Llama基线方法设定了新的记录。</p>
+<p><strong>基线比较</strong></p>
+<blockquote>
+<p>为了理解SWE-RL如何改进LLM在解决软件问题方面的能力，我们在表2中比较了Llama3-SWE-RL与相应的Llama-3和SFT基线，使用Agentless Mini作为底层支架。在这个实验中，我们还在SWE-bench Verified上进行评估，但重点关注模型的修复能力。为了实现这一点，我们在上下文中提供Oracle文件，并让模型使用贪婪解码生成单个修复编辑，而不包括其他流水线步骤，如定位和测试生成。表中显示，基础Llama-3.3模型在生成正确格式的代码编辑方面存在困难，即使使用20个样本的多数票方法，其中输出格式不正确的被预先过滤。使用SFT，语言模型生成的大多数代码编辑都是正确格式的，修复性能显示出显著的改进。然而，Llama3-SWE-RL-70B在修复能力方面表现出更大的增强，尽管其格式准确性略低于SFT版本。这表明SWE-RL帮助LLM更好地推理问题解决和代码编辑。</p>
+</blockquote>
+<p><strong>使用更多样本的扩展分析</strong></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-8ff8bba4d8fef9f7bb2e75ccc8e8adc0_r.jpg"/></p>
+<p>简单来说就是在提交 benchmark 的时候，可以生成一些修复补丁和测例，然后排序选出一个最好的提交</p>
+<blockquote>
+<p>Agentless Mini支持扩展修复样本的数量和生成的再现测试的数量。样本数量的差异可能会影响重新排序的准确性。在本节中，我们评估最终在SWE-bench Verified上的pass@1性能如何随着两个因素而扩展。<br/>
+图5显示，增加修复样本和测试样本的数量都会提高在SWE-bench上的性能。值得注意的是，对于修复样本，当样本大小从20扩展到160时，分数从33.6显著增加到40.0。然而，超过160个样本后，改进趋势开始趋于平稳，当样本大小增加到320和500时，分数仅略微从40.0增加到41.0。虽然增加更多再现测试样本的影响不太明显，但当测试样本数量增加到20时，分数仍逐渐从38.8增加到41.0。在20和30个测试样本之间没有差异，这表明已经达到了性能饱和点。</p>
+</blockquote>
+<p><strong>RL 的泛化能力</strong></p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-32ce5745f7625370d5b7e2dad1cd0688_r.jpg"/></p>
+<p>比较神奇的是说 RL 不太损坏分布外能力，甚至有提高，而 SFT 即使经过精心数据配比还是不太好</p>
+<p><strong>奖励消融</strong></p>
+<p>奖励越连续确实越好</p>
+<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-e13d2e76cdc3afd034dd0fc31f9b4fd5_r.jpg"/></p>
+<blockquote>
+<p>SWE-RL的奖励设计允许不同的compare函数实例化。在整篇论文中，我们采用预测补丁和Oracle补丁之间的序列相似性作为连续值（0到1）。我们将这种类型的奖励称为连续。自然地，我们将其与离散奖励进行比较，其中compare函数输出1，如果预测补丁和Oracle补丁完全匹配，否则输出0。我们使用与连续奖励情况相同的训练设置来训练Llama3-SWE-RL的离散奖励函数变体。<br/>
+如图6所示，虽然离散和连续奖励函数导致相似的格式准确性，但连续奖励在增强修复性能方面更有效。从训练动态来看，我们可以看到离散奖励增长速度较慢，并且平均离散奖励在训练完成时仍保持在大约零，这意味着它难以获得与Oracle完全匹配的补丁。这是因为真实世界的补丁非常多样化，通常无法轻松匹配。连续奖励函数更好地捕捉了部分正确性和增量改进，使模型能够学习更细致和有效的修复策略。</p>
+</blockquote>
+<h3>总结</h3>
+<blockquote>
+<p>我们提出了SWE-RL，这是首个利用强化学习（RL）和软件进化数据（如PR）以及基于规则的奖励来改进语言模型（LLM）在软件工程任务上表现的方法。通过这种方法得到的模型Llama3-SWE-RL-70B在SWE-bench Verified上实现了41.0%的解决率，这是一个包含高质量GitHub问题的人类验证集合。这个性能在中型模型中是最先进的，并且可以与许多专有LLM（如GPT-4o）相媲美。虽然SWE-RL是专门应用于问题解决任务的，但Llama3-SWE-RL已经通过RL发展出了泛化的推理技能，在非相关任务（如代码推理、数学和一般语言理解）上表现出了改进的性能。总体而言，SWE-RL为通过RL改进LLM的软件工程能力开辟了新的方向。<br/>
+<strong>局限性</strong>。尽管结果很有前景，但我们的方法有几个局限性。首先，我们的奖励实现比较了预测补丁和Oracle补丁之间的序列相似性，而不是它们的语义等价性。这可能阻止了策略LLM探索替代的、功能等效的解决方案。此外，在Agentless Mini中，定位过程被简化为将存储库结构映射到文件路径，这缺乏全面的上下文。此外，作为流水线式方法，Agentless Mini将所有步骤分为不同的推理阶段。这种“外部结构”阻止了模型通过交互反馈进行学习，并阻碍了它全面考虑整个问题的能力。此外，我们的方法需要大量的采样预算来实现最佳结果，这对于具有高执行成本的项目可能不切实际。<br/>
+<strong>未来工作</strong>。在未来，我们计划通过将基于代理的强化学习集成到我们的框架中来解决这些局限性。这将使模型能够独立学习定位和修复策略，而无需依赖外部结构。此外，我们将包括执行，以允许模型直接与存储库环境进行交互。我们还将专注于在推理过程中提高样本效率，目标是使用更少的样本实现相同或更好的性能。最终，我们旨在提高SWE-RL的实用性，为更强大的、可靠的和完全开放源代码的解决方案铺平道路，以解决活跃的GitHub问题。</p>
+</blockquote>
+</div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div></body></html>
