@@ -17,7 +17,7 @@
 0（补齐头文件后）
 
 修改后
-10</pre><small>仅用反例验证，未进行完整评测。</small></details></aside>
+10</pre></details></aside>
 <div class="prose"><p>对于20%的数据，n=1。只需判断这个星球位置是否能拆分成4和7的和。</p><p>可以简单递推，枚举求得。</p><p>打表的话可以发现，只有1 2 3 5 6 9 10 13 17不能拆。</p><p>对于40%的数据，n很小。可以2^n枚举去哪些星球，然后用上面的方法判定一个星球能否到下一个星球。</p><p>对于60%的数据，m比较小。设x[i]为i号星球的原矿数，f[i]为到i号星球能获得的最大原矿数，则f[i]=max{f[i-4],f[i-7]}+x[i]。</p><p>对于100%的数据，m很大。</p><p>1.将所有矿物排序，f[i]为到第i个矿体能获得的最大原矿数，那么f[i]=max{f[j]}+x[i]，其中，i-j满足能拆分成4和7。</p><p>这样dp需要n^2的复杂度，但是我们发现，相距超过17的一定可达，那么不超过17的范围内暴力，超过17的取个最大值即可，复杂度O(n)</p><p>2.可以把相邻的星球距离超过17的压缩成18，按照60%的做法dp</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
