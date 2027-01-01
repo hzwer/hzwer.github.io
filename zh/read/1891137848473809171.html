@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>[大模型 34] Z1：代码推理蒸馏数据以及高效的测试时缩放 · 黄哲威</title><link href="https://hzwer.com/zh/read/1891137848473809171.html" rel="canonical"/>
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<a aria-label="hzwer 的博客首页" class="reader-home" href="/zh/" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/1891137848473809171" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 34] Z1：代码推理蒸馏数据以及高效的测试时缩放</h1>
+<div id="read-meta">黄哲威  ·  2025.04.03</div>
+<div id="copy-body"><p class="series">专栏上篇：<a data-read="" href="/zh/read/1891081202032703157.html">[大模型 33] 语言大模型高效推理综述</a>，下一篇 <a data-read="" href="/zh/read/1892594887016305285.html">[大模型 35] 数据蒸馏提升大模型编程水平</a></p><p>论文链接：<a href="https://arxiv.org/pdf/2504.00810" rel="noopener noreferrer" target="_blank"><span>https://</span><span>arxiv.org/pdf/2504.0081</span><span>0</span><span></span></a>，单位是清华和耶鲁</p><p>数据集链接：<a href="https://huggingface.co/datasets/efficientscaling/Z1-Code-Reasoning-107K" rel="noopener noreferrer" target="_blank"><span>https://</span><span>huggingface.co/datasets</span><span>/efficientscaling/Z1-Code-Reasoning-107K</span><span></span></a></p><p>Z1-7B 只要 30% 的推理 token 量，达到 R1-Distill-Qwen-7B 相当的性能。构建了一个 107K 的 QwQ32B 蒸馏数据集，推理时引入 Shifted Thinking Window 来解题</p><figure><img alt="文章配图" decoding="async" height="690" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-e7253fba08acab6134677d39e591c0fb_r.jpg" width="1648"/></figure><p>所谓 Shifted Thinking Window 就是迫使模型在思考到上限 token 时截断输出答案，插入 "the final answer is："</p><h3>摘要</h3><blockquote>大型语言模型（LLM）可以通过测试时计算缩放实现增强的复杂问题解决能力，但通常这会涉及更长的上下文和大量的推理标记成本。在本文中，我们提出了一种高效的测试时缩放方法，通过在与代码相关的推理轨迹上训练LLM，促进它们在减少多余思考标记的同时保持性能。首先，我们创建了Z1-Code-Reasoning-107K，一个精心策划的数据集，包含简单和复杂的编码问题，以及它们对应的短和长解决方案轨迹。其次，我们提出了一种新的Shifted Thinking Window，通过移除上下文分隔标签（例如...）和限制推理标记，来减轻过思考的负担。在长和短轨迹数据上进行训练，并配备了Shifted Thinking Window的我们的模型Z1-7B，展示了根据问题复杂性调整推理级别的能力，并在不同的推理任务上表现出高效的测试时缩放，其性能与R1-Distill-Qwen-7B相当，但平均思考标记数量约为其30%。值得注意的是，仅通过代码轨迹进行微调的Z1-7B，在更广泛的推理任务上表现出了泛化能力（在GPQA Diamond上为47.5%）。我们对高效推理诱导的分析也为未来研究提供了宝贵的见解。</blockquote><h3>介绍</h3><figure><img alt="文章配图" decoding="async" height="1152" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-fb00cd9c636df8602994fc01de21f19e_r.jpg" width="2196"/></figure><p>通过停止思考和保存上下文，能够更高效地管理上下文窗口</p><blockquote>大型推理模型（LRM），如OpenAI的o1 [1]和DeepSeek的R1 [2]，已经通过测试时计算缩放 [3]在复杂推理任务上取得了显著的进展，特别是在竞争激烈的数学和编程领域。这些模型通过大规模的强化学习（RL） [4, 5]进行训练，已经发展出逐步推理的能力，能够有效地解决复杂问题。然而，这种精心设计的推理过程也导致了超长的上下文和大量的思考标记，给LRM的高效利用带来了挑战。<br/>现有的开源工作，如s1 [6]和LIMO [7]，通过使用人工策划的问题和蒸馏的长链式思维（CoT） [3]轨迹，将非推理模型训练成推理模型，但并未解决测试时计算缩放带来的关于长上下文和过多思考标记的挑战。例如，s1 [6]引入了预算强制，它要么通过添加结束词来截断推理过程，要么通过添加外推词（如"wait"）来鼓励模型继续思考，从而精确地控制上下文长度。虽然外推词可以控制模型的推理，但直接截断可能会打断模型的思考过程，从而降低性能。因此，我们提出了问题："是否存在一种高效的测试时缩放方式，可以在减少模型思考标记消耗的同时保持其推理性能？"<br/>在本文中，我们通过代码相关轨迹的微调实现了高效的测试时缩放，并提出了LRM的Shifted Thinking模式：对简单问题进行弱推理，对复杂问题进行强推理，这显著减少了LRM在问题解决中的思考标记消耗。具体来说，我们创建了Z1-Code-Reasoning-107K数据集，包含107K个简单和复杂的代码相关问题，以及从QwQ-32B-Preview [8]模型蒸馏而来的推理轨迹。我们使用这个107K代码相关长和短轨迹数据集，将Qwen2.5-Coder-7B-Instruct [9]训练成一个推理模型。我们通过消除上下文分隔符（如...），并引入新的Shifted Thinking Window，来消除上下文分隔：（I）对于简单问题，模型在低推理标记计算下生成解决方案；（II）对于复杂问题，我们限制思考标记；如果模型输出超过此阈值，我们在推理轨迹的末尾添加一个提示短语，迫使它基于现有的思考过程产生答案。Shifted Thinking Window使模型能够根据问题的复杂性调整其推理级别，从而避免LRM的过思考。<br/>在长和短推理轨迹上进行微调，并配备了Shifted Thinking Window的我们的模型Z1-7B，在不同的推理任务上表现出高效的测试时缩放，其性能与R1-Distill-Qwen-7B相当，但平均思考标记数量约为其30%（如图1所示）。此外，我们通过仅使用代码轨迹进行微调，展示了Z1-7B在更广泛的推理任务上的泛化能力（在GPQA Diamond上为47.5%）。我们对高效推理诱导的分析也为未来研究提供了宝贵的见解。<br/>我们的三个主要贡献是：（1）我们通过代码实现了高效的测试时缩放，并成功地将其泛化到超出代码的推理任务；（2）我们提出了Shifted Thinking Window，这是一种通过适应推理任务的复杂性来防止过思考的方法，显著提高了推理模型的思考效率；（3）通过数据消融研究，我们剖析了带有代码的推理数据集，并确定了有效推理诱导的关键因素。</blockquote><h3>Z1：利用代码实现高效的测试时缩放</h3><p>如图2所示，为了实现高效的测试时缩放，我们使用不同长度的代码相关推理轨迹来训练非推理模型，并引入Shifted Thinking Window来取代使用分隔符（如...）进行的上下文分隔。在监督微调（SFT）之后，我们的模型能够根据输入问题的复杂性来调整其推理级别。在本节中，我们将详细介绍我们的方法，包括创建带有代码的推理数据集（第2.1节）和实现Shifted Thinking Window（第2.2节）。</p><p><b>2.1 数据集创建</b></p><p>从 Code Evol-Instruct 数据集里挑题，用 QwQ32B 生成推理轨迹（没有验证正确性？训大模型有点不敢用呀）</p><blockquote>我们创建了一个高效的测试时缩放数据集，该数据集结合了简单问题的短推理轨迹和复杂问题的强推理轨迹，强调了训练集中推理轨迹长度的多样性。然而，现有的推理轨迹数据集主要包含具有长链式思维（CoT）的复杂问题，这对于训练高效的推理模型来说是一个挑战，因为缺乏短而直接的轨迹。为了解决这个问题，我们从问题演变的角度来处理，并从Code Evol-Instruct数据集 [10]中选择问题，该数据集在深度和广度上都有所演变，以涵盖广泛的复杂性，并且已经在非推理模型中表现出色 [11]。我们使用QwQ-32B-preview模型生成推理轨迹，并将轨迹长度截断为8192个标记，删除了大约3%具有重复推理过程的样本，以减少训练数据中的过度循环思考。剩余的推理轨迹与它们的问题配对，构成了Z1-code-reasoning-107K数据集，其中不到1%的数据被截断。<br/>为了进一步分析我们的数据集，我们比较了Z1-Code-Reasoning-107K和OpenThoughts-114K [12]数据集的顶部50个三元词频率。Z1-code-reasoning-107K仅包含与代码相关的推理轨迹，而OpenThoughts-114K是一个从DeepSeek R1蒸馏而来的推理数据集，包含114K个高质量的示例，涵盖了数学、科学、代码和谜题。图3展示了Z1-code-reasoning-107K和OpenThoughts-114K的词频率分布趋势：高频三元词表现出同质性，而中频三元词则表现出差异性。例如，两个数据集中的高频三元词（如"I need to"，"we need to"，"the number of"）表明模型对下一步推理的总结，这强调了代码轨迹和其他复杂问题之间的共同点。相比之下，Z1-code-reasoning-107K中的中频三元词（如"iterate through the"和"for each"）捕捉到了与代码相关的轨迹中基于循环的逻辑，这与OpenThoughts-114K中的数学逻辑（如"a+b"，"equal to the"）所体现的三元词不同。这强调了代码相关轨迹中独特的推理模式。</blockquote><p>和 OpenThoughts-114K 相比，高频词类似，中频词有代码差异性</p><figure><img alt="文章配图" decoding="async" height="1098" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-76a4647168d0d76376a51cc699420e2a_r.jpg" width="1764"/></figure><p><b>2.2 Shifted Thinking Window</b></p><p>Shifted Thinking的本质是：对简单问题进行弱推理（输出简洁的推理和答案），对复杂问题进行强推理（但限制最大思考长度），这显著减少了模型的不必要推理，从而展示了更高效的测试时计算缩放。</p><blockquote>为了执行"思考-然后回答"的模式，现有的LRM（如DeepSeek R1）通常使用分隔符（如...）将上下文窗口分成两部分，其中模型首先在思考窗口中推理，然后在回答窗口中输出最终答案。然而，这种模式在处理不需要深入思考的简单问题时，往往会引入不必要的推理。在我们模型的训练和推理过程中，我们消除了这种上下文分隔，允许模型灵活地在短和长轨迹上进行微调和泛化，避免对简单问题进行过度思考。我们将其称为Shifted Thinking Window，其中模型的上下文窗口不是被分隔符严格分成两部分，而是有一个偏移窗口：（I）对于简单问题，在短和长轨迹上进行微调的模型可以直接在上下文中输出简洁的推理和答案；（II）对于复杂问题，我们限制最大思考长度，模型可以在其中推理或提供答案；如果推理轨迹超过此最大长度，我们将提示短语附加到模型输出的末尾，以强制直接回答。Shifted Thinking的本质是：对简单问题进行弱推理，对复杂问题进行强推理，这显著减少了模型的不必要推理，从而展示了更高效的测试时计算缩放。</blockquote><h3>实验</h3><figure><img alt="文章配图" decoding="async" height="940" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-bb69da4e7cb88837261b5bac31cbfa97_r.jpg" width="1314"/></figure><blockquote>3.1 实现细节<br/><b>模型选择</b>：选择已预训练和指令调优的Qwen2.5-Coder-Instruct系列模型进行进一步微调。<br/><b>避免分隔符</b>：在训练样本中避免使用分隔符（如 &lt;think&gt;...&lt;/think&gt;），以防止强制过度思考。<br/><b>微调过程</b>：在Qwen-2.5-Coder-7B-Instruct模型上使用Z1-Code-Reasoning-107K数据集进行监督微调，生成Z1-7B模型。<br/><b>训练超参数</b>：使用学习率1e-5，在前100个步骤中线性预热，然后在剩余的训练中按照余弦调度进行衰减。<br/><b>训练环境</b>：使用bfloat16精度，Pytorch的完全分片数据并行（FSDP），全局批处理大小为128，进行2个周期的训练，使用8个NVIDIA A100-80G GPU。<br/>3.2 评估设置<br/><b>基准测试选择</b>：选择三个代表性的推理基准测试（LiveCodeBench、GPQA Diamond、MATH500）和一个非推理基准测试（BigCodeBench-Hard-Instruct）。<br/><b>基线模型</b>：包括OpenAI o1系列、Deepseek-R1系列、Sky-T1-32B-Preview、s1.1-7B、OpenThinker-7B、Deepseek-V3、GPT-4o、Qwen2.5-Coder-7B-Instruct等。<br/><b>评估方法</b>：使用Shifted Thinking Window评估Z1模型，最大思考标记为4,096。对于基线模型，使用报告的结果或预算强制进行评估。<br/>3.3 主要结果<br/><b>性能水平</b>：Z1模型在复杂问题的基准测试上实现了与GPT-4o相当的性能水平。<br/><b>优越性</b>：通过轨迹数据进行代码训练的Z1-7B在其他7B规模的语言推理模型中表现更好。<br/><b>泛化能力</b>：仅使用与代码相关的推理数据进行微调的Z1模型在GPQA Diamond和MATH500上表现出优越的泛化力。</blockquote><p>3.4 数据消融</p><p>这个表的意思 1. 把训练集分成两个子集，一半长推理子集，一半短推理子集，后者的点平均会低一些</p><p>2. 16K-&gt;64K-&gt;107K，平均正确率是 48.5-&gt;50.1-&gt;53.1</p><figure><img alt="文章配图" decoding="async" height="844" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-79991f3bbe8d0dee33e4401f82fc8c41_r.jpg" width="1304"/></figure><blockquote>为了进一步调查影响训练数据中有效推理诱导的关键因素，我们设计了一个消融研究，使用随机采样和贪婪采样策略（如算法1所示），并获得了具有两个关键因素（平均轨迹长度和训练样本大小）的代表子集，这些因素影响了Z1的推理诱导：<br/><b>随机采样</b>：样本被随机选择，作为比较的基线。我们进行随机采样，样本大小不同（16K，64K），以评估训练样本对高效测试时缩放的影响。<br/><b>最长贪婪采样</b>：在每个步骤中，我们只选择具有最高标记计数的样本，确保子集包含在推理轨迹方面最长的训练示例。<br/><b>最短贪婪采样</b>：在每个步骤中，我们只选择具有最低标记计数的样本，最大化子集中的样本数量，同时遵守标记预算。<br/>对于所有子集，我们计算平均轨迹长度（MTL）如下：<br/>MTL=1n∑i=1nLengthi(tokens)<br/>其中，n表示训练样本的数量，Lengthi表示第i个训练样本的轨迹长度（标记）。对于所有基准测试，我们计算平均思考时间（ATT）如下：<br/>ATT=1n∑i=1nLengthi(tokens)<br/>其中，n表示基准测试中的问题数量，Lengthi表示第i个问题的轨迹长度。我们在这些代表子集上微调Qwen2.5-Coder-7B-Instruct。<br/>表2展示了在不同的训练数据子集上微调的模型的评估结果，突出了以下观察结果：<br/><b>平均轨迹长度的影响</b><br/>在相同的74M标记训练预算下，我们使用两种策略（最长贪婪和最短贪婪采样）来采样两个具有不同平均轨迹长度的子集。如表2所示，使用最长贪婪策略采样的子集的MTL（2,216）明显高于使用最短贪婪策略采样的子集（807）。这种训练轨迹长度的差异在评估时转化为显著的性能差异。具体来说，在最长贪婪子集上微调的模型展示了更长的ATT（平均得分：1,617 vs. 1,257）和更高的基准测试分数（平均得分：50.8 vs. 49.1），与在最短贪婪子集上训练的模型相比。这些结果强调了训练集中轨迹长度的关键作用，表明更长的轨迹通过鼓励在推理时进行更仔细和扩展的推理，增强了模型的测试时缩放能力。<br/><b>训练样本大小的影响</b><br/>为了调查训练样本大小的影响，我们从原始的107K数据集中随机采样具有不同大小（16K和64K）的子集，并比较由此产生的模型的性能。如表2所示，在完整107K数据集上微调的模型实现了1,507的ATT和53.1的基准测试分数，优于在随机64K子集上训练的模型（1,390和50.1，分别）。相比之下，最小的子集，随机16K，产生了最短的ATT（1,236）和最低的性能（48.5）。这一观察表明，更大的训练样本大小增加了有效的思考时间，从而提高了整体性能，尽管随机采样的子集之间的MTL（16K为1,157，64K为1,156）和完整数据集（1,159）几乎相同。</blockquote><p>3.5 测试时缩放比较</p><p>比起 R1-Distill-Qwen-7B，有更好的缩放性能</p><figure><img alt="文章配图" decoding="async" height="776" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-bd2faa4523e39c063bc11fe72933df3a_r.jpg" width="1678"/></figure><blockquote>为了进一步比较Z1和其他模型的推理效率，我们分析了Z1-7B和R1-Distill-Qwen-7B在三个基准测试上的测试时缩放：MATH500、GPQA和LiveCodeBench。我们为Z1-7B配备了Shifted Thinking Window，通过施加不同的最大思考标记限制。对于R1-Distill-Qwen-7B，我们通过添加"the final answer is："来预算强制 [6]，因为R1-Distill-Qwen-7B在没有长和短轨迹微调的情况下无法适应Shifted Thinking Window。图4展示了Z1-7B与基线模型相比的推理效率，揭示了以下关键观察结果：<br/><b>Z1-7B</b> 在推理任务上展示了比R1-Distill-Qwen-7B更高效的测试时缩放，通过实现相当的结果，但使用显著更少的思考标记。<br/><b>Z1-7B</b> 在推理任务上展示了优越的测试时缩放效率，与R1-Distill-Qwen-7B相比，通过使用显著更少的思考标记来实现更好的性能。例如，Z1-7B在GPQA Diamond基准测试上通过使用大约一半的平均思考时间（约2,000+标记）来超越R1-Distill-Qwen-7B，而R1-Distill-Qwen-7B则依赖于超过4,096个思考标记的预算。这强调了Z1-7B在推理密集型任务中的显著效率。相比之下，R1-Distill-Qwen-7B在较低的ATT下表现出明显较弱的性能，只有在ATT显著增加时才能实现竞争性结果。<br/>3.6 案例研究<br/>图5展示了一个涉及三个模型（Qwen2.5-Coder-7B、Z1-7B和R1-Distill-Qwen-7B）的问题解决示例。在这个例子中，我们提出了一个简单问题，Qwen2.5-Coder-7B-Instruct模型能够准确给出正确答案。相比之下，R1-Distill-Qwen-7B采用上下文分隔来强制思考，需要广泛的思考，消耗了1,784个标记，然后才得出解决方案。这个延长的过程强调了其在优化简单任务的思考时间方面的低效性。Z1-7B使用Shifted Thinking Window有效地绕过了不必要的过度思考，展示了其在问题解决中平衡准确性和效率的优势。</blockquote></div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async="" src="/views.js?v=d13d90bd0f"></script></body></html>

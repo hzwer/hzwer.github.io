@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>[大模型 20] 新评测集 LiveBench &amp; CoverBench · 黄哲威</title><link href="https://hzwer.com/zh/read/713593419.html" rel="canonical"/>
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<a aria-label="hzwer 的博客首页" class="reader-home" href="/zh/" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/713593419" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 20] 新评测集 LiveBench &amp; CoverBench</h1>
+<div id="read-meta">黄哲威  ·  2024.08.09</div>
+<div id="copy-body"><p>接上文 <a data-read="" href="/zh/read/712434959.html">[大模型 19] 语言模型记忆上限的缩放定律</a>，下一篇 <a data-read="" href="/zh/read/5144234086.html">[大模型 21] 大模型的词表还不够大</a></p><p>大模型的一大特点就是能背，记得去年业界还很流行刷 MMLU，CEval 这种知识性榜单，题海战术训出来的模型确实非常能做题</p><p>大模型似乎很快从小学生变成了高中生</p><p>然而大家低估了模型的过拟合水平，已经被模型背下来的题，模型自动对一些格式、措辞的扰动鲁棒，以至于难以通过训练集检查或者简单转写测试集来对抗过拟合，也就难以知道模型的真实水平；即使它高考一本线（应试教育一定程度也是鼓励过拟合），13.11 依然可以大于 13.8 </p><p>如果只看一些容易泄露的测试集（比如 CEval，MATH，HumanEval），很可能越努力越人工智障</p><p>大家亟需一些更好的测试集，这次来读一读 <a href="https://arxiv.org/pdf/2406.19314" rel="noopener noreferrer" target="_blank">LiveBench</a> 和 <a href="https://arxiv.org/pdf/2408.03325" rel="noopener noreferrer" target="_blank">CoverBench</a></p><h2>LiveBench：<a href="https://livebench.ai/#" rel="noopener noreferrer" target="_blank"><span>https://</span><span>livebench.ai/</span><span>#</span></a></h2><figure><img alt="文章配图" decoding="async" height="682" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-8753d15e54e8245a0413309a59c25040_r.jpg" width="1306"/></figure><p>大家可以试试用 GPT4 做 leetcode，简直是乱杀，背的滚瓜烂熟。但是随便打开一场最近的编程比赛，GPT4 的智商马上就暴露了。有很多论文观察到大模型在截止日期后的题目或者原题目变体上的正确率大幅下降，这些测试集泄露可能是难以避免的：比如编程题很多会通过 Github 泄露，而且编程网站往往提供不同语言版本的题，使得直接洗训练数据几乎不可能。</p><p>也有各种大模型竞技场试图让人来提问一些新题，大模型答题以后让人或者其它模型做标注，这种测法最大瓶颈是标注的偏见，人在其中很容易犯错误，特别是对于一些需要专业知识的题。而大模型标注会特别倾向自己生成的回答，还特别喜欢冗长回答。而且如果没有精心构造和检查，很可能提问本身都会有问题。</p><p>本文创建了 LiveBench 评测集：(1) LiveBench包含基于最新信息源的频繁更新的问题；(2) LiveBench根据客观的正确答案自动评分，不使用LLM评判；(3) LiveBench的问题来自六个不同的类别；而且据称这个数据集会不断更新（我看项目主页有六月榜和七月榜了）</p><p>LiveBench目前包含18个任务，涵盖6个类别。每个任务属于以下两种类型之一：(1) 使用信息源生成问题的任务，例如基于最新Kaggle数据集的数据分析问题，或修复最新arXiv摘要中的拼写错误；(2) 比现有基准任务更具挑战性或多样性的任务，例如来自Big-Bench Hard、IFEval或AMPS的任务。</p><p>以下是LiveBench中包含的类别和任务：</p><ul><li>数学：过去12个月内高中数学竞赛的问题，以及AMPS问题的更难版本。</li><li>编码：来自Leetcode和AtCoder的代码生成问题（通过LiveCodeBench），以及一个新的代码完成任务。</li><li>推理：Big-Bench Hard中的Web of Lies的更难版本，以及Zebra Puzzles。</li><li>语言理解：Connections单词拼图、拼写错误修复任务以及IMDb和Wikipedia上最新电影的剧情摘要排序任务。</li><li>指令遵循：基于《卫报》上的最新文章的四个任务，包括改写、简化、总结或生成故事，并根据一个或多个指令进行，例如字数限制或在响应中包含特定元素。</li><li>数据分析：使用来自Kaggle和Socrata的最新数据集的三个任务，具体包括表格重排（JSON、JSONL、Markdown、CSV、TSV和HTML）、预测可用于连接两个表格的列以及预测数据列的正确类型注释。</li></ul><p>具体任务细节略过，看一下目前业界水平：</p><figure><img alt="文章配图" decoding="async" height="1018" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-0282ed355bbe434f6067c2cff03ccb30_r.jpg" width="1776"/></figure><p>claude-3-5-sonnet 全面强，特别是 coding 和 reasoning 很强；最好的开源模型是 deepseek-coder-v2，qwen 也不错</p><p>从项目主页的榜单上看，最近 gemma-2 是小模型中比较强的</p><figure><img alt="文章配图" decoding="async" height="1126" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-6b1487244d3f6ec50a655246fc0a9e69_r.jpg" width="1918"/></figure><p>LiveBench 和 ChatBot Arena、Arena-Hard 有相似趋势，但是作者再次指出了这种评测方式的偏见，比如 GPT-4 自己会给自己回答打高分</p><figure><img alt="文章配图" decoding="async" height="524" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-2f5cc82beecec465f327964a2db78118_r.jpg" width="2036"/></figure><p>对于比较难的数学题来说，让大模型做裁判的错误率会非常高（这里乱猜是 0.5）</p><h2>CoverBench: <a href="https://arxiv.org/pdf/2408.03325" rel="noopener noreferrer" target="_blank"><span>https://</span><span>arxiv.org/pdf/2408.0332</span><span>5</span><span></span></a></h2><figure><img alt="文章配图" decoding="async" height="622" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-b43839a7dcb5a6da25edf4a8af2ebc55_r.jpg" width="1348"/></figure><p>可以通过外部来源或者上下文的关联检查评估大模型生成结果的正确性，比如验证摘要是否正确地引用了其原始文档，一个声明是否正确地源于某些逻辑推理。作者称这种验证为声明验证，其中声明是一个可证伪的陈述，需要根据给定的背景上下文进行验证。</p><p>本文关注复杂的声明。作者认为一般开放式的复杂推理任务和复杂声明验证存在差异：通过关注在明确定义的上下文中对给定陈述进行二元分类，验证者可以而且应该被要求达到比原始任务更高的标准。这项工作中提出了这样的标准。我理解这里的意思是原始任务是生成式的，这篇关注二元判别式的陈述分类，但在这个任务下提出更高标准。</p><figure><img alt="文章配图" decoding="async" height="626" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-ee338e70667112a3eee2cbe650324698_r.jpg" width="1828"/></figure><p>本文利用如上数据集，考虑扩展测评的多样性和难度</p><p>多样性方面，1. 涵盖的领域很多 2. 不同的复杂度来源，包括结构化数据（表格）推理，长上下文的推理，定量推理（计算、计数），需要专业知识的推理，多跳推理</p><p><i><b>CoverBench 构建</b></i></p><p>模式转换：coverbench 的一个样本包括语境、可证伪的陈述、二元标签、领域和复杂度来源；一些数据集中的 QA 对会通过手动或者大模型加人工审核的方式转成陈述；所有表格会被随机转成 json/markdown/html 中的一种</p><p>负例生成：对于没有负例的数据集，用大模型生成错误陈述并且校验</p><p>以上总共产出了 7k 个测例，接着作者选出一个难子集，目标有三个：</p><ol><li>有挑战性，不引入标签噪声偏差</li><li>最不太可能因为数据泄露而记忆</li><li>最能说明模型能力差异</li></ol><p>作者用了两个模型来对所有测例进行过滤，过滤方法大概是 1. 这两个模型没法在没有上下文情况直接给出陈述 2. 两个模型对于测例的正确性判别不一致</p><p>这里还有一点手动审查过程，排除掉了 SciTab 和 RE-VEAL 数据集，前者标签噪声高，后者通过作者转换后过于简单了</p><p><b>评测结果</b></p><figure><img alt="文章配图" decoding="async" height="840" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-e92ff5d6fa8e2f4e11a8fa7e364bdcc4_r.jpg" width="744"/></figure><p>作者说少样本提示在这个场景并不生效，CoT 看起来能提升一些结果</p></div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async="" src="/views.js?v=d13d90bd0f"></script></body></html>

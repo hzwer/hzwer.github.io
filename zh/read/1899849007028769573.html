@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>[大模型 36] SEED-Story 大模型生成多模态故事 · 黄哲威</title><link href="https://hzwer.com/zh/read/1899849007028769573.html" rel="canonical"/>
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<a aria-label="hzwer 的博客首页" class="reader-home" href="/zh/" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/1899849007028769573" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 36] SEED-Story 大模型生成多模态故事</h1>
+<div id="read-meta">黄哲威  ·  2025.04.27</div>
+<div id="copy-body"><p class="series">专栏上一篇：<a data-read="" href="/zh/read/1892594887016305285.html">[大模型 35] 数据蒸馏提升大模型编程水平</a>，下一篇 <a data-read="" href="/zh/read/1908484126413158239.html">[大模型 37] 戏说不是胡说 我们开源了一个 32B 对话体推理模型</a> 这是一篇 SEED 去年七月挂的论文，链接：<a href="https://arxiv.org/pdf/2407.08683" rel="noopener noreferrer" target="_blank"><span>https://</span><span>arxiv.org/pdf/2407.0868</span><span>3</span><span></span></a></p><p>这两年文生图已经做得非常不错了，加一些人工辅助已经可以做连环画了，端到端的故事可视化和多模态故事的生成可预见会在一两年内快速进展</p><p>这篇总体感觉中规中矩，比较大的缺陷是数据集并不多样化，虽然量大但是来源单调，因此模型离真正的需求还有距离</p><p><b>摘要</b></p><p>这篇在数据、方法和评估上都做了工作</p><blockquote>生成扩展的多模态故事，即不仅生成丰富的叙述性文本，还生成与文本一致的图像，是一项具有挑战性的任务。尽管多模态大型语言模型（MLLM）在理解和生成多模态内容方面展现出了强大的能力，但它们在生成长序列时仍面临困难。为了解决这些问题，我们提出了 <b>SEED-Story</b>，一种基于 MLLM 的多模态故事生成方法。具体而言，我们通过调整视觉 de-tokenizer 来生成与角色和风格一致的图像。此外，我们提出了 <b>多模态注意力 sink 机制</b>，支持生成长达 <b>25 个序列</b> 的故事（训练时仅使用 10 个序列），以高效的自回归方式生成长序列。为了促进多模态故事生成任务的研究，我们引入了一个名为 <b>StoryStream</b> 的大规模、高分辨率数据集，该数据集比现有的最大故事数据集大四倍，具有更高的图像分辨率、更长的序列长度和更详细的故事叙述。我们设计了细致的评估指标，考虑图像风格一致性、故事吸引力和图文一致性等方面，验证了 SEED-Story 在这些方面的优越性能。</blockquote><h3>介绍</h3><p>2019 年 StoryGAN 最初做了基于一段话生成图像序列，被称为故事可视化；很自然地，用多模态 LLM 可以既生成文本同时生成图像。不过，想要角色一致性、叙事流畅性，当然要对模型进行一些魔改</p><blockquote>生成扩展的多模态故事，即不仅生成丰富的叙述性文本，还生成与文本一致的图像，是一项具有挑战性的任务。这种能力在各种应用中具有巨大的潜力，例如教育、娱乐和内容创作。尽管多模态大型语言模型（MLLM）在理解和生成多模态内容方面展现出了强大的能力，但它们在生成长序列时仍面临困难。<br/><b>故事可视化</b> 是生成与文本一致的图像序列的任务。先前的工作，如 StoryGAN、DuCoStoryGAN 和 VLCStoryGAN，主要关注图像质量、叙事流畅性和角色一致性。然而，这些方法通常只能生成有限的图像，并且缺乏生成额外文本的能力，这限制了它们在提供丰富、引人入胜的叙事体验方面的潜力。<br/><b>多模态故事生成</b> 不仅生成图像，还生成额外的文本，提供更丰富、更具吸引力的叙事体验。先前的工作，如 StoryGPTV 和 MM-interleaved，也探索了使用 MLLM 进行故事生成。然而，这些方法通常需要额外的输入，如角色和对象掩码，或者通过中间特征进行处理。此外，它们在生成长序列时也面临困难。</blockquote><p>这篇对 de-tokenizer 进行了一些改造，并且提出一种注意力机制来增强长图像序列生成</p><blockquote>为了解决这些问题，我们提出了 <b>SEED-Story</b>，一种基于 MLLM 的多模态故事生成方法。具体而言，我们通过调整视觉 de-tokenizer 来生成与角色和风格一致的图像。此外，我们提出了 <b>多模态注意力 sink 机制</b>，支持生成长达 <b>25 个序列</b> 的故事（训练时仅使用 10 个序列），以高效的自回归方式生成长序列。这种机制基于窗口注意力机制，维护一个固定大小的滑动窗口，包含最近 token 的 Key-Value（KV）状态，以及文本开头、图像开头和图像结尾的 token。这种机制有效缓解了当 token 长度超过缓存大小时模型的失败问题，使模型能够高效地泛化到比训练序列更长的序列。</blockquote><p>还有高分辨率数据集 StoryStream 257k 图，但如果我没理解错，只来源于三个动画系列，见附录 I DATA USAGE AND LICENSE</p><figure><img alt="文章配图" decoding="async" height="598" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-1c19a36f1af6b795cde8ffc5862c7a84_r.jpg" width="1748"/></figure><p>详细看一下，Pororo 是 StoryGAN 用的数据集，原来是做 VQA 任务的，来源是一个系列的 40 段视频，描述是人手工写的</p><p>StorySalon 是 Intelligent Grimm 做的，其实来源更加广泛，包含大量电子书，视频，人类合成数据</p><blockquote>为了促进多模态故事生成任务的研究，我们引入了一个名为 <b>StoryStream</b> 的大规模、高分辨率数据集。该数据集比现有的最大故事数据集大四倍，具有更高的图像分辨率、更长的序列长度和更详细的故事叙述。我们相信这个数据集将为该领域的研究提供丰富的资源。<br/>我们设计了细致的评估指标，考虑图像风格一致性、故事吸引力和图文一致性等方面。评估结果表明，SEED-Story 在图像风格一致性、故事吸引力和图文一致性等方面表现出色，为多模态故事生成任务树立了新的标杆。<br/><b>本文贡献</b><br/><b>SEED-Story 方法</b>：我们提出了一种基于 MLLM 的多模态故事生成方法，通过调整视觉 de-tokenizer 和多模态注意力 sink 机制，实现了高效的长序列多模态故事生成。<br/><b>StoryStream 数据集</b>：我们引入了一个大规模、高分辨率的数据集，用于训练和评估多模态故事生成任务。<br/><b>评估指标</b>：我们设计了细致的评估指标，考虑图像风格一致性、故事吸引力和图文一致性等方面，验证了 SEED-Story 在这些方面的优越性能。<br/><b>论文结构</b><br/>本文的其余部分安排如下：第 2 节回顾了相关工作；第 3 节详细介绍了 SEED-Story 方法；第 4 节介绍了 StoryStream 数据集；第 5 节描述了评估指标和实验结果；第 6 节讨论了局限性和未来工作；第 7 节总结了本文的主要贡献。</blockquote><h3>相关工作</h3><p>多模态故事生成相关的先前工作，主要分为 <b>故事可视化</b> 和 <b>多模态故事生成</b> 两个方面。</p><blockquote><b>2.1 故事可视化</b><br/><b>故事可视化</b> 旨在生成与文本一致的图像序列。这一任务吸引了大量研究，主要关注图像质量、叙事流畅性和角色一致性。<br/><b>基于 GAN 的方法</b>：早期的方法，如 StoryGAN，使用生成对抗网络（GAN）生成图像。这些方法通过将文本编码为潜在向量，然后使用 GAN 生成与文本一致的图像。然而，这些方法通常只能生成有限的图像，并且缺乏生成额外文本的能力。<br/><b>基于 VAE 的方法</b>：其他方法，如 DuCoStoryGAN，使用变分自编码器（VAE）生成图像。这些方法通过将文本和图像编码为联合潜在空间，然后使用 VAE 生成与文本一致的图像。然而，这些方法仍然面临角色一致性和图像质量方面的挑战。<br/><b>基于 Transformer 的方法</b>：最近，基于 Transformer 的方法，如 VLCStoryGAN，被提出用于故事可视化。这些方法使用 Transformer 编码器将文本和图像编码为联合表示，然后使用 GAN 生成与文本一致的图像。然而，这些方法仍然缺乏生成额外文本的能力。<br/><b>2.2 多模态故事生成</b><br/><b>多模态故事生成</b> 不仅生成图像，还生成额外的文本，提供更丰富、更具吸引力的叙事体验。这一任务最近引起了广泛关注。<br/><b>基于 LLM 的方法</b>：一些方法，如 StoryGPTV，使用大型语言模型（LLM）生成文本，然后使用其他模型生成与文本一致的图像。然而，这些方法通常需要额外的输入，如角色和对象掩码，并且缺乏端到端的训练。<br/><b>基于 MLLM 的方法</b>：其他方法，如 MM-interleaved，使用多模态大型语言模型（MLLM）生成交错的文本和图像序列。然而，这些方法通常通过中间特征进行处理，并且缺乏直接从交错的文本和图像数据中进行训练的能力。<br/><b>长序列生成</b>：生成长序列是多模态故事生成任务中的一个主要挑战。先前的工作通常在生成长序列时面临困难，限制了它们在提供丰富叙事体验方面的潜力。<br/><b>2.3 视觉 tokenization 和 de-tokenization</b><br/>视觉 tokenization 和 de-tokenization 是多模态任务中的关键技术。这些技术将图像转换为 token 序列，使模型能够直接处理图像数据。<br/><b>图像 tokenizer</b>：图像 tokenizer 将输入图像编码为一系列视觉 token。这些 token 可以与文本 token 一起输入到模型中，使模型能够理解和生成多模态内容。<br/><b>图像 de-tokenizer</b>：图像 de-tokenizer 将模型输出的视觉特征解码为真实图像。通过调整 de-tokenizer，可以确保生成图像在角色和风格上的一致性。<br/>先前的工作已经探索了视觉 tokenization 和 de-tokenization 在各种任务中的应用，如图像生成和多模态理解。然而，这些技术在多模态故事生成任务中的应用仍然有限。<br/>综上所述，尽管先前的工作在故事可视化和多模态故事生成方面取得了一些进展，但仍然存在许多挑战，如角色一致性、图像质量和长序列生成。SEED-Story 通过创新的多模态注意力机制和视觉 de-tokenizer 调整，旨在解决这些挑战，为多模态故事生成任务带来新的突破。</blockquote><h3>方法</h3><p>总体看起来这里的 mLLM 是一个离散文本token和图像特征交织的处理方式，其中图像特征是ViT提取，训练SDXL来解码，并且在 mLLM 的输出图像特征上，对SDXL再进行了域适应的微调</p><figure><img alt="文章配图" decoding="async" height="1212" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-b5207659d3de760ac08c9b0b08137a98_r.jpg" width="1088"/></figure><p>两个关键组件：<b>视觉 tokenization 和 de-tokenization</b>，以及<b>多模态注意力 sink 机制</b>。</p><blockquote><b>3.1 视觉 tokenization 和 de-tokenization</b><br/>为了生成与文本一致的图像，我们使用预训练的图像 tokenizer 和 de-tokenizer。具体而言：<br/><b>视觉 tokenization</b>：将输入图像编码为一系列视觉 token，这些 token 与文本 token 一起输入到 MLLM 中。<br/><b>视觉 de-tokenization</b>：将 MLLM 输出的视觉特征解码为真实图像。我们通过调整 de-tokenizer，确保生成图像在角色和风格上的一致性。<br/>这种视觉 tokenization 和 de-tokenization 的过程使我们能够直接从交错的文本和图像数据中进行训练，无需额外的掩码或中间特征处理。</blockquote><p>通过 attention map 观察找到重要的 attention 位置，提出一个新的方法：基于窗口注意力，保留文本开头的 token、图像开头的 token 以及图像结尾的 token</p><figure><img alt="文章配图" decoding="async" height="994" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-89b1a92c46f2c309ab7d795bf28625f1_r.jpg" width="1464"/></figure><blockquote><b>3.2 多模态注意力 sink 机制</b><br/>生成长序列是多模态故事生成任务中的一个主要挑战。为了解决这个问题，我们提出了 <b>多模态注意力 sink 机制</b>，该机制基于窗口注意力机制，支持生成长达 <b>25 个序列</b> 的故事（训练时仅使用 10 个序列）。<br/>具体而言，我们维护一个固定大小的滑动窗口，包含最近 token 的 Key-Value（KV）状态。此外，我们还包含文本开头、图像开头和图像结尾的 token 的 KV 状态。这种机制有效缓解了当 token 长度超过缓存大小时模型的失败问题，使模型能够高效地泛化到比训练序列更长的序列。<br/><b>3.3 训练和推理</b><br/><b>训练</b>：我们使用 StoryStream 数据集对 SEED-Story 进行训练。在训练过程中，我们将文本和图像数据转换为交错的 token 序列，并使用自回归方式进行训练。我们使用交叉熵损失函数来优化模型。<br/><b>推理</b>：在推理过程中，我们使用自回归方式生成多模态故事。具体而言，我们从一个初始提示开始，然后逐步生成文本和图像 token，直到达到所需的序列长度。我们使用调整后的视觉 de-tokenizer 将生成的视觉 token 解码为真实图像。</blockquote><p>总结一下，SEED-Story 的能力 1. 原生的多模态故事续写能力 2. 注意力机制实现更长序列的故事生成 3. 特训的视觉编解码模块</p><blockquote><b>3.4 相关工作对比</b><br/>与先前的工作相比，SEED-Story 具有以下优势：<br/><b>无需额外输入</b>：与需要额外输入（如角色和对象掩码）的方法相比，SEED-Story 直接从交错的文本和图像数据中进行训练，无需额外掩码。<br/><b>长序列生成</b>：与在生成长序列时面临困难的方法相比，SEED-Story 通过多模态注意力 sink 机制，支持生成长达 <b>25 个序列</b> 的故事。<br/><b>视觉理解能力</b>：通过视觉 tokenization 和 de-tokenization，SEED-Story 具备更强的视觉理解能力，能够生成与文本一致的图像。<br/>综上所述，SEED-Story 通过创新的多模态注意力机制和视觉 de-tokenizer 调整，实现了高效的长序列多模态故事生成。我们相信这种方法将为多模态故事生成任务带来新的突破。</blockquote><h3><b>StoryStream 数据集</b></h3><figure><img alt="文章配图" decoding="async" height="1052" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-28409bdd3c391cbef3a6fd743ad4f460_r.jpg" width="1626"/></figure><p>引入了一个名为 <b>StoryStream</b> 的大规模、高分辨率数据集。该数据集比现有的最大故事数据集大四倍，具有更高的图像分辨率、更长的序列长度和更详细的故事叙述。</p><p>动画提关键帧，用 GPT4V 来生成叙事文本</p><blockquote>4.1 数据集构建<br/>构建多模态故事生成数据集的理想来源是卡通系列，它们本身包含丰富的情节和一致的角色描绘。我们选择了三个卡通系列来构建我们的数据集，并在本文的主体部分展示了《好奇的乔治》（<i>Curious George</i>）。<br/><b>构建过程</b>如下：<br/><b>收集系列</b>：从各种系列中收集素材。<br/><b>提取关键帧和字幕</b>：从视频中提取关键帧及其相关字幕。<br/><b>生成图像描述</b>：使用 <b>GPT-4V</b> 或 <b>Qwen-VL</b> 为每个关键帧生成详细的图像描述。<br/><b>组合元素</b>：将关键帧、字幕和描述组合成一个组。<br/><b>生成叙事文本</b>：将 30 个这样的组输入到 <b>GPT-4</b> 中，并补充卡通系列的背景信息。根据我们的指令，<b>GPT-4</b> 生成适合训练故事生成模型的高质量叙事文本。<br/>在数据集构建过程中，我们发现采用上述<b>思维链</b>方法不仅能产生更准确的叙事文本，还能加快构建过程。与直接将所有图像输入 <b>GPT-4</b> 相比（由于 API 限制，最多只能处理 10 张图像），我们的方法可以生成更长的故事。通过包含详细描述，我们还显著提高了模型对每张图像的理解，从而丰富了叙事细节，为故事生成提供了更丰富的参考。<br/>4.2 关键特征<br/><b>大规模</b><br/>我们的 <b>StoryStream</b> 数据集包含三个子集，总共发布了 <b>257,850</b> 张图像。这在规模上比现有数据集有了显著改进，具体数字如表 1 的第二列所示。据我们所知，这是最大的具有一致主要角色的视觉故事生成数据集。<br/><b>高分辨率</b><br/>与提供 <b>128x128</b> 分辨率图像的现有故事生成数据集不同，我们的 <b>StoryStream</b> 数据集提供 <b>480x768</b> 的高分辨率图像。<br/><b>叙事文本</b><br/>我们的文本与使用简单描述性语言的现有数据集不同。我们提供<b>抽象、叙事、详细且具有故事性</b>的文本，更类似于现实世界的应用，例如将故事书中的叙事可视化。现有数据集的故事文本通常遵循“名字 + 动作”的形式，例如“Poby 正在拉小提琴”。相比之下，我们的故事文本涉及更多的内在元素，这有效地增强了观众的参与度。每句话的平均文本长度分析如表 1 的第五列所示。<br/><b>长序列</b><br/>此外，我们的每个故事点提供多达 <b>30</b> 张图像，增强了对长故事的理解。在这 30 张图像中，我们相应的文本呈现了一个连贯的叙事，有效地传达了长故事的进展和复杂性。</blockquote><h3><b>实验</b></h3><blockquote>5.1 定量结果<br/>对于多模态故事生成的定量评估，由于相对较少的已建立方法用于生成多模态故事，我们首先在我们的训练数据集上微调最近开发的 <b>MM-interleaved</b> 模型，作为公平比较的基线模型。定量结果如图 6 所示。<br/>使用 <b>FID</b> 来评估生成图像的视觉质量。此外，我们要求 <b>GPT-4V</b>（“gpt-4-turbo-2024-04-09”）比较并选择 <b>MM-interleaved</b> 和 <b>SEED-Story</b> 的生成结果之间的首选项，涉及几个维度：<br/><b>风格一致性</b>：评估不同图像之间的风格统一性。<br/><b>故事参与度</b>：衡量叙事吸引和保持观众兴趣的能力。<br/><b>图文一致性</b>：评估图像与其附带文本之间的对齐和相关性。<br/>评估细节在附录的第 G 节中介绍。<br/>我们还进行了一项用户研究，比较了 <b>SEED-Story</b> 和 <b>MM-Interleaved</b>，详见附录的第 A 节。<br/>定量评估表明，<b>SEED-Story</b> 在故事参与度和图文一致性方面优于基线模型，并在图像风格一致性方面取得了略高的偏好。我们还在附录的第 E 节中提供了故事可视化的定量比较。<br/>5.2 定性结果<br/>对于定性评估，我们首先展示了 <b>SEED-story</b> 可以根据用户提供的不同开头，有效地生成具有不同情节和相应插图的故事，如图 7 所示。我们在附录的第 F 节中提供了更多多模态故事生成的定性结果。如图 F、图 G 和图 H 所示，<b>SEED-story</b> 可以生成具有引人入胜的情节和生动图像的长序列。我们还在附录的第 E 节中提供了故事可视化的定性比较。<br/>5.3 多模态注意力汇<br/>为了验证多模态注意力汇在长故事生成中的有效性，我们进行了一项实验，使用 <b>SEED-Story</b>模型可视化一个长故事，但使用不同的注意力机制。我们将数据分成长度为 10 的故事，考虑到训练效率。我们将窗口大小设置为与训练长度相同。<br/>定性结果如图 8 所示，表明当推理长度超过训练长度时，窗口注意力会迅速崩溃。密集注意力和注意力汇方法表现更好，但随着推理序列长度的增加，仍然无法生成有意义的图像。相比之下，多模态注意力汇始终生成高质量的图像。<br/>在效率方面，多模态注意力汇在密集注意力方面表现出显著的改进，与窗口注意力和普通注意力汇相比，时间和内存成本仅略有增加。这些额外的成本源于在 KV 缓存中保留额外的图像标记。表 2 中的定量结果支持上述结论。</blockquote><p>GPT-4V 来裁判</p><figure><img alt="文章配图" decoding="async" height="746" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-bfdf90da30fa0e19cab421c91c8a3900_r.jpg" width="1734"/></figure><p>附录有用户打分</p><figure><img alt="文章配图" decoding="async" height="838" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-add9b7c422125b75566d74ce8f0cb60c_r.jpg" width="1756"/></figure><p>消融实验这里，一般的注意力机制不容易在推理的时候扩展到比训练更长的生成长度</p><figure><img alt="文章配图" decoding="async" height="416" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-436916231677a0bf9bf5b3c53156c792_r.jpg" width="1666"/></figure><p></p></div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async="" src="/views.js?v=d13d90bd0f"></script></body></html>

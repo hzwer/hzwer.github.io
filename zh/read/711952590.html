@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>[大模型 18] GPT2 重上小学：小学数学和隐式推理过程 · 黄哲威</title><link href="https://hzwer.com/zh/read/711952590.html" rel="canonical"/>
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<a aria-label="hzwer 的博客首页" class="reader-home" href="/zh/" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/711952590" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 18] GPT2 重上小学：小学数学和隐式推理过程</h1>
+<div id="read-meta">黄哲威  ·  2024.07.31</div>
+<div id="copy-body"><p>接上文 <a data-read="" href="/zh/read/708090531.html">[大模型 17] Llama3 / qwen2 自动生成 prompt，拿点 prompt 能算偷吗？MAGPIE</a>，下一篇 <a data-read="" href="/zh/read/712434959.html">黄哲威 [大模型 19] 语言模型记忆上限的缩放定律</a></p><p>论文地址：<a href="https://arxiv.org/pdf/2407.20311" rel="noopener noreferrer" target="_blank"><span>https://</span><span>arxiv.org/pdf/2407.2031</span><span>1</span><span></span></a></p><p>关注到 <a href="https://scholar.google.com/citations?user=MoJFIiQAAAAJ&amp;hl=zh-CN&amp;oi=ao" rel="noopener noreferrer" target="_blank">朱泽园</a> 大佬在写 <a href="https://physics.allen-zhu.com/" rel="noopener noreferrer" target="_blank">语言模型物理学</a> 系列，这是 2.1 节的内容，一篇我很感兴趣且很不错的论文</p><blockquote>Apples fall and boxes move, but universal laws like gravity and inertia are crucial for technological advancement. While GPT-5 or LLaMA-3 may offer revolutionary experiences tomorrow, we must look beyond the horizon. Our goal is to establish universal laws for LLMs that can guide us and provide practical suggestions on how we can ultimately achieve AGI. —— 语言模型物理学主页</blockquote><p>本文主要增加了我几个方面的理解：语言模型是如何实现数学题的推理，以及推理过程的正确性取决于什么，以及补充了很多生成数据、模型分析的技术内容，<a href="https://yuewen.cn/share/129828561114857472?utm_source=share&amp;utm_content=web_linkcopy" rel="noopener noreferrer" target="_blank">跃问总结</a>：</p><figure><img alt="文章配图" decoding="async" height="980" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-cb2d8efd8238c569456012ee7f97c074_r.jpg" width="1332"/></figure><figure><img alt="文章配图" decoding="async" height="714" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-f41839ff8fc6e4391871360bd1043c45_r.jpg" width="1242"/></figure><h2>介绍</h2><p>首先论文指出了几个有意思的开放问题</p><ol><li>我们知道大模型已经能把小学数学解得不错了，它们是如何学会的？是纯背模板吗？</li><li>在小学题上训练的过程中，模型只是学会了这些题，还是习得了更通用的技能？</li><li>对于解这些题，模型的大小重要吗，模型的深度重要吗？</li></ol><p>一般的研究工作可能会着手在 GSM8K 或者相关的增广数据上进行微调模型的实验，然而这些内容 1.已经广泛泄露在各种预训练数据中，2. 提供的本质解法实在不够多，不足以从头训练一个大模型</p><p>为了突破这两个限制，这篇论文提出了一种生成多样的小学题的框架，并从头训练一个 GPT2 。而且在这个框架中，本文关注推理过程，而尝试剥离常识的学习记忆（暗含在一些题目背景中）和纯数字计算（只考虑 mod23 内的整数）。</p><p>本文提出的合成数据号称有 90T 本质不同的解题模板（我理解是不同图上的拓扑排序），数量是通过组合爆炸实现的。</p><p>论文的贡献在上图总结中阐述了，先不赘述，来看正文。</p><h3>数据生成 - 题目</h3><p>先看一个小学题长这样：Betty 正在存钱买一个新钱包，钱包的价格是 100 元。Betty 现在只有她需要的一半钱。她的父母决定给她 15 元，她的祖父母给她的钱是她父母的两倍。Betty 还需要多少钱才能买到钱包？</p><p>这个问题涉及多个参数，这些参数的值通过各种等式相互关联，基于此，本文通过一个合成生成管道构建了一个类似于 GSM8K 的数学数据集，该管道囊括参数之间的依赖关系。本文希望至少考虑三种类型的依赖关系：</p><ol><li>直接依赖 (♡)：例如 A = 5 × (X + Y)，所以在 X 和 Y 之后可以计算 A。</li><li>实例依赖 (♠)：例如“每个教室有 X 把椅子，共有 Y 个教室。”在这种情况下，模型必须通过将 X 乘以 Y 来推断椅子的总数。</li><li>隐式依赖 (♣)：例如“Bob 拥有的水果数量是 Alice 的三倍。Alice 有 3 个苹果、4 个鸡蛋和 2 根香蕉。”在这种情况下，模型必须学习到苹果和香蕉是水果，而鸡蛋不是，并且“Alice 的水果”是一个从问题陈述中推导出来的抽象参数。</li></ol><p><b>图构建和题目生成</b></p><p>分层分类是指使用一种层次结构，将各种项目组织到不同的类别中，每个类别可以包含多个子类别或项目。</p><figure><img alt="文章配图" decoding="async" height="666" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-b562140e034f0de85f669ee1b9b545a1_r.jpg" width="2072"/></figure><p>以学校、教室和背包为例，构建一个三层的分层分类结构：</p><ol><li><b>学校类</b>：这个类别可以包含多个学校，例如高中 A、高中 B</li><li><b>教室类</b>：这个类别可以包含多个不同类型的教室，例如舞蹈室 、电影室等。</li><li><b>背包类</b>：这个类别可以包含多个不同类型的背包，例如学校日用背包、信使背包等。（我也不知道为什么层级这么奇怪，暂且接受）</li></ol><p>作者准备了 4 种预定义的分层分类，每个分类都有 4 个层次，每个层次包含 100 个项目。这代表了一种世界知识的表示方法，通过将各种项目组织到不同的类别和子类别中，可以更好地理解和组织信息。</p><p>在每个数学问题中，存在特定的项目，这导致了一个结构图，如上图左所示。</p><p>连接舞蹈工作室和学校日用背包的边表示一个<b>实例参数</b>，“每个舞蹈工作室中的学校日用背包数量”，囊括了实例依赖性（♠）。</p><p><b>抽象参数</b>，如“中央高中的教室总数”，没有赋值，囊括了隐式依赖性（♣）。</p><figure><img alt="文章配图" decoding="async" height="424" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-1090b6a6e2db9a5690379e2fbe2f99ce_r.jpg" width="2082"/></figure><p>我的理解，前者是叶子结点，后者是树的中间结点</p><p><b>依赖图</b>：依赖图是一个有向无环图，它概述了参数之间的依赖关系。对于每个实例参数，选择一个随机的（最多 4 个）它可以依赖的参数集合，包括可能代表随机数生成器的特殊顶点 <b>RNG</b>。例如，如果“[参数 A] 比 [参数 B] 和 [参数 C] 的差多 X”，其中 X 是随机生成的，那么在图上从 B、C 和 RNG 绘制边到参数 A。抽象参数的依赖性由实例参数的依赖性隐含。这捕捉到了上面提到的直接依赖性（♡）。</p><p><b>具体问题生成：</b>通过用英语描述依赖关系图来表达问题，每个实例参数一个句子。（抽象参数没有描述，因为它们是由结构图继承的。）随机排列句子顺序以进一步增加难度。选择一个待求解参数并在最后（或开始时）提出问题。</p><p>一个复杂的题是这样的（图在附录里）：</p><figure><img alt="文章配图" decoding="async" height="596" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-f5de20b235fc959033331b12f053ba62_r.jpg" width="1536"/></figure><h3>数据生成 - CoT 解答</h3><p>所谓解答的每一步如下：</p><p>Define [param] as X; [intermediate steps]; so X = ...</p><p>以一种随机拓扑顺序，在必要的求解路径上生成像这种格式的解答，其中 X 是一个随机小写字母名，具体例子：</p><figure><img alt="文章配图" decoding="async" height="672" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-26f57df4831fc642b895385171acdf3b_r.jpg" width="2008"/></figure><h3>数据生成 - 难度控制</h3><p>ip 是实例参数的数量，op 是解答的步骤数</p><p>使用两种数据点的表示方式，分别是 <b>iGSM</b>(<b>op</b>≤op,<b>ip</b>≤ip) 和 <b>iGSM</b>(<b>op</b>=op,<b>ip</b>≤ip) </p><p>对于 iGSM-med 数据集，使用 ip ≤ 20</p><p>训练时考虑 op≤15 和 op=15，测试时在分布内外进行测试</p><p>对于 iGSM-hard 数据集，使用 ip ≤ 28</p><p>训练时考虑 op≤21 和 op=21，测试时在分布内外进行测试</p><p>推论： iGSM-med(op=15) 有 7B 解答模板，iGSM-hard(op=21) 有 90T 种解答模板</p><p>通过以上划分方式可以保证没有数据泄露</p><h2>模型的行为过程</h2><p><b> 正确性</b></p><figure><img alt="文章配图" decoding="async" height="440" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-d3e1d150288d88479a61d165175a0cd1_r.jpg" width="2086"/></figure><p>从上图看出，经过充分预训练的 GPT2，在分布内外（解答步骤数不同）都有比较不错的表现，说明大模型具有推理长度的一定泛化性</p><p>这里的 reask 表示对 op=20 的题目重新采样一个询问参数（作者解释因为生成题目和解答的拓扑性质，reask 有助于生成更 OOD 的数据点），我理解当重新采样询问参数时，op=20 可能不再保证，所以是 OOD 的</p><p><b> 解答冗余测试 </b></p><p>作者认为推理有两种级别：</p><p>0. 在生成过程中强制计算所有参数（“0 级”推理技能）或 1. 仅计算必要的参数以给出最短的解决方案（“1 级”推理技能）</p><p>对解答的变量 / 操作 统计分析</p><figure><img alt="文章配图" decoding="async" height="464" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-8630c024473a3d02f49e9064f1725529_r.jpg" width="2082"/></figure><p>模型的推理过程会找到比较短的推理路径</p><p>注意表中的数据是平均的个数，不到 1 代表模型极少使用不必要的参数 / 操作</p><h2>模型的内在过程</h2><p>模型如何不打草稿就找到这种比较短的推理路径？作者研究以下的探测任务：</p><ul><li><b>nece(A)</b>：如果参数 A 对于计算答案是必要的。</li><li><b>dep(A, B)</b>：如果参数 A（递归地）在给定问题陈述的情况下依赖于参数 B。</li><li><b>known(A)</b>：如果参数 A 已经被计算出来。</li><li><b>value(A)</b>：参数 A 的值（0-22 之间的数字，如果 known(A) = false，则为 23）。</li><li><b>can_next(A)</b>：如果 A 可以在下一个解题句子中被计算（即它的前驱已经全部被计算）。请注意，A 可能不是回答问题所必需的。</li><li><b>nece_next(A)</b>：如果参数 A 同时满足 can next(A) 和 nece(A)。</li></ul><p>要生成最短的解题过程，模型必须识别出其思维过程中所有 nece(A)。这是因为 nece(A) 是否为真直接对应于是否有一个解题句子来计算 A。然而，模型多早能认识到这一点，以及它是如何存储的呢？类似地，它是否能识别参数之间的依赖关系（dep）？如果是，这个思维过程多早就完成了？此外，在解题过程的中间，模型是否一直跟踪每个参数 A 的值（value，known）？模型是否在思维上知道所有可能的参数 A，这些参数可以在下一句话中进行计算（can next）？或者它只关注那些既准备好又被需要的 A（nece next）？</p><p>作者使用近线性探测方法，在题目描述的末尾对 dep（依赖）任务进行探测，并在最终问题描述的末尾对 nece（必要性）任务进行探测。对于其他任务，在每个解题句子的末尾（包括第一个解题句子的开头）进行探测。</p><p>标准的线性探测涉及冻结一个预训练的语言模型，并检查在给定的标记位置上，某个属性是否在隐藏层（通常是最后一层）上线性编码。这是通过在隐藏状态上引入一个可训练的线性分类器，并对该属性进行轻量级的微调任务来实现的。</p><p>因为这里还要接收输入 A/B（用英文描述），与标准的线性探测不同，为了考虑输入的变化，在输入嵌入层引入了一个小的可训练的秩为 8（线性）的更新。冻结预训练的语言模型，并对线性分类器和秩为 8 的更新进行微调，以获得所需的属性，将这称为 V（变量）探测。</p><p>简单理解就是作者希望在模型推理的中间步骤上，检查对于某些变量的认知状态：</p><figure><img alt="文章配图" decoding="async" height="370" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-2486572caf133bcbee85760352a7c4f6_r.jpg" width="1904"/></figure><p>具体结果不贴了，说结论：</p><ul><li>在生成解题过程中，模型不仅记得哪些参数已经被计算过，哪些还没有（value， known），还知道哪些参数可以接下来被计算（can next， nece next）。 这些能力确保了模型可以一步一步地解决给定的数学问题，类似于人类的解题技能。</li><li>在问题描述的结尾，模型<b>已经知道了所有必要的参数</b>的完整列表（nece）。 这表明模型已经学会了提前规划，在开始生成解题之前就确定了必要的参数。这与人类的行为一致，除了模型在思维上进行规划，而人类通常将这些写下来。这进一步证实了模型达到了第 3 节中讨论的“级别 1”推理技能。</li><li>模型学习了 dep(A,B) 和 can next(A)，即使对于回答问题不必要的参数 A。这与人类的解题过程不同，人类通常使用从问题开始的反向推理来确定必要的参数，经常忽略不必要的参数。相比之下，语言模型可以在问题被提出之前，在思维上预先计算出所有可能的参数对之间的依赖关系图 dep(A,B)。作者认为这是一种“级别 2”的推理技能，与人类的行为或思维过程非常不同。这个发现表明，语言模型在解决数学问题时，不仅能够执行必要的计算和推理，还能够发现和利用问题中更深层次的结构和关系。这种能力可能源于模型在预训练过程中对大量数据的学习和泛化，使其能够超越具体的任务要求，发展出更通用的推理和问题解决能力。</li></ul><p>推论：<b>逆向思考过程</b>。AGI（通用人工智能）成功的一个关键问题是，是否需要在训练数据中明确包含“逆向思考过程”（例如，“因为我想计算 X，但 X 依赖于 Y，而 Y 又依赖于 Z，所以让我先计算 Z”）。这与 CoT（Chain-of-Thought）不同，CoT 将复杂的计算分解为更简单的步骤，但仍然需要规划来决定先计算哪个步骤。</p><p>本文的发现表明，至少对于小学数学问题来说，通过语言建模和大量的数据，这种逆向思考过程可以通过自主学习来掌握，而不需要直接包含在训练数据中。</p><p>这意味着，通过适当的数据和训练方法，语言模型可以学会在解决问题时进行逆向推理，而不需要明确地教授这个过程。这对于开发更强大的人工智能系统具有重要意义，因为逆向推理是一种重要的认知能力，可以帮助系统在复杂的任务中做出明智的决策。</p><h2>模型错误分析</h2><p>这一章关注两个问题 1. 模型什么时候会用不必要的参数？2. 模型什么时候会产生错误回答？</p><ol><li>作者发现不必要的参数 A 往往在探测任务中被错误地预测为 nece(A) = true，说明模型一开始的规划就产生了错误</li></ol><p>2. 模型的错误主要源于在其内部状态中错误地预测了 nece next(A) 或 can next(A) 为真，而此时这样的 A 实际上还没有准备好进行计算</p><p>结论：<b>语言模型犯的许多推理错误是系统性的，源于其思维过程中的错误，而不仅仅是生成过程中的随机错误。</b> 这意味着模型在解决数学问题时，可能会出现一些常见的错误模式或思维偏差，这些错误可能与其内部的推理机制或知识表示有关。<b>模型的一些错误可以通过探测其内部状态来发现，甚至在模型开始解题之前（即在它说出第一个解题步骤之前）。</b></p><p>作者在附录中补充了对 GPT4/4o 的类似观察</p><h2>深度和推理长度</h2><p>和以往研究发现不同，本文认为模型的深度很重要：</p><figure><img alt="文章配图" decoding="async" height="434" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-85905837dbb0a9bd27dc6365009cecdc_r.jpg" width="1640"/></figure><p>对于比较浅的模型，即使很宽性能也很差</p><figure><img alt="文章配图" decoding="async" height="446" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-481a90feb1f206ae36ea0286ff110d76_r.jpg" width="1990"/></figure><p>上图揭示了模型的层级结构、推理准确性和思维推理深度之间的相关性。较浅的层在预测与查询更接近的参数 A 的 nece(A) 方面表现出色，而较深的层则更准确，并且可以预测与查询更远的参数的 nece(A)。这表明模型在规划阶段采用逐层推理的方式，递归地识别查询所依赖的所有参数</p><p>这里作者还有一些补充：</p><ol><li>如果将“逆向思考过程”作为 CoT（Chain-of-Thought）添加到数据中，那么深度思维就不再需要了，从而减少了语言模型对深度的要求。</li><li>上述说法并不意味着“一个 t 步的思维过程需要一个深度为 t 的 Transformer”。 一个单独的 Transformer 层（包含许多子层）有可能实现 t &gt; 1 个思维步骤，尽管随着 t 的增加，准确性可能会降低。本文中没有提供确切的相关性，因为它在很大程度上取决于数据分布。</li></ol><h2>总结</h2><p>我们使用了一个合成环境来证明语言模型可以通过真正的泛化来学习解决小学数学问题，而不是依赖数据污染或模板记忆。我们开发了探测技术来检查模型的隐藏推理过程。我们的发现揭示了这些模型可以学习与人类认知过程相一致的数学技能，以及训练数据中不存在的“新思维过程”。此外，我们提出了一种方法，可以在模型开始解决问题之前预测其错误，并解释模型在犯错时的原因。基于这一发现，我们写了另一篇论文来提高语言模型的数学推理准确性。我们还提供了一种原则性的方法来连接模型的深度与其能够处理的推理长度。我们相信这项研究为从不同的角度研究语言模型的数学推理技能打开了大门，而不仅仅是推动数学基准。</p><p>有人可能会争论，iGSM 可能与现代 LLM 使用的预训练数据非常不同。虽然这可能是真的，但我们正在展望未来。回想一下，即使是今天的 GPT-4/4o 也无法通过少样本学习来解决 iGSM-med (op=11)。从这个角度来看，有理由相信未来版本的 LLM 将依赖合成数学预训练数据来提高其推理能力。虽然人们可能不会直接使用 iGSM，但使用现有的 LLM（如 Llama-3）将 iGSM 转化为更自然的格式，同时保持逻辑链，这是很有吸引力的。另一方面，我们发现仅使用 iGSM 数据进行训练的模型与 GPT-4/4o 犯了类似的错误。这进一步证实了我们的发现确实与实践相关，涉及模型的隐藏推理过程。</p><p>然后作者还为其它章节做了广告（</p></div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async="" src="/views.js?v=d13d90bd0f"></script></body></html>

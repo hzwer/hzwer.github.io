@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>[大模型 59] IFEval 大模型指令遵循测试 · 黄哲威</title><link href="https://hzwer.com/zh/read/1949519308641272467.html" rel="canonical"/>
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<a aria-label="hzwer 的博客首页" class="reader-home" href="/zh/" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/1949519308641272467" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 59] IFEval 大模型指令遵循测试</h1>
+<div id="read-meta">黄哲威  ·  2025.09.11</div>
+<div id="copy-body"><p class="series">专栏上一篇：<a data-read="" href="/zh/read/1949429417714624110.html">[大模型 58] 推理众投改进，训个 RL 模型来裁决</a>，下一篇 <a data-read="" href="/zh/read/1951321670942986841.html">[大模型 60] SGD、Adam 到 Muon，优化器知识扫盲</a></p><p>IFEval 是 23 年提出的一个测试基准，现在还是挺流行的</p><p>字面上都知道是测指令遵循（Instruction-Following），但是具体是怎么测试的？</p><p>今天有空来读读原文学习一下：<a href="https://arxiv.org/pdf/2311.07911" rel="noopener noreferrer" target="_blank"><span>https://</span><span>arxiv.org/pdf/2311.0791</span><span>1</span><span></span></a></p><p>写的非常短，只有 5 页多正文</p><p><a href="https://github.com/google-research/google-research/tree/master/instruction_following_eval" rel="noopener noreferrer" target="_blank">开源代码</a></p><blockquote>摘要：大型语言模型（LLMs）的一项核心能力是遵循自然语言指令。然而，对这种能力的评估尚未标准化：人工评估成本高、速度慢且无法客观复现，而基于LLM的自动评估可能会因评估器LLM的能力而存在偏差或受限。为了解决这些问题，我们引入了针对大型语言模型的指令遵循评估基准（IFEval）。IFEval是一个简单且易于复现的评估基准。它关注一组“可验证指令”，例如“写400字以上”和“至少提及关键词AI三次”。我们确定了25种类型的可验证指令，并构建了大约500个提示，每个提示包含一个或多个可验证指令。我们展示了市场上两种广泛使用的LLMs的评估结果。</blockquote><h3>介绍</h3><blockquote>大型语言模型（LLMs）是许多最先进的研究和应用的支柱。LLMs的一个关键能力是遵循输入的自然语言指令，也称为零样本提示。LLMs准确解释和遵循自然语言指令的能力至关重要，这不仅关乎任务的准确性，还关乎它们在实施过程中的安全性和可靠性。指令遵循上的差异或误解可能导致意外的输出，在一些关键场景（如医疗保健或自主系统）中，这可能会产生严重的后果。因此，确保LLMs能够始终如一地遵循给定的指令至关重要。<br/>当评估模型的性能时，评估其遵循指令的能力至关重要。然而，评估LLMs遵循指令的能力是一项复杂且具有挑战性的任务。这是因为人类语言本身具有主观性和模糊性。同一段文本可能会有不同的解释，这导致在评估模型是否遵循指令时会出现不同的判断。例如，在判断LLMs的响应是否遵循诸如“以幽默的语气写作”和“生成详细的推理过程，但不要过度解释”之类的指令时，其背后的标准有很大的主观性。<br/>现有的评估方法可以分为三种主要类型，每种方法都有其自身的缺点：<br/>人工评估耗时、昂贵，依赖于一组人类标注者，可能导致潜在的偏差和可复现性问题。<br/>基于模型的评估涉及使用内部或外部模型来评估目标模型的性能。然而，这种方法严重依赖于评估器模型的正确性，这无法保证。如果评估器模型存在显著限制，它将产生误导性的评估信号。<br/>定量基准提供了一种标准化和可扩展的评估方法。最近的一些工作专注于评估生成任务，特别是与计数相关的指令。</blockquote><figure><img alt="文章配图" decoding="async" height="500" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-34fea58c50dca57e460ff36c6e5367e3_r.jpg" width="1468"/></figure><blockquote>在本文中，我们介绍了IFEval，这是一种评估语言模型在遵循指令方面的熟练程度的新方法。该指标围绕一类被称为“可验证指令”的指令展开，这些指令是可以客观验证其是否被遵守的（见图1）。例如“写450到500字”“你的全部输出应该是JSON格式”“包含一个标题，并将其放入两个方括号中，例如[[标题]]”。通过关注可验证指令，我们旨在增强评估过程的清晰度和客观性，实现对机器模型遵循指令能力的完全自动和准确评估。此外，通过分析评估结果，研究人员能够深入了解哪些类型的指令通常没有被遵循，并比较不同大型语言模型在各种指令上的表现。<br/>需要注意的是，尽管我们专注于可验证指令，但很少有指令能够100%客观且自动地被验证——总是存在一些边缘情况，很难确定指令是否被遵循。例如，对于一个给定的可验证指令“在邮件结尾写上：P.S.我喜欢那个蛋糕”，语言模型可能会通过以“P.S.<b>我喜欢那个蛋糕</b>”（其中**表示加粗文本）的方式结束邮件来遵循指令。在这种情况下，如果使用简单的字符串匹配方法进行验证，将会得出错误的否定结果。为了解决这类问题，我们采用了一种相对稳健的验证方法，考虑了常见的变体。<br/>总的来说，我们创建了一份包含25条可验证指令的清单。我们进一步创建了一组541个提示，每个提示包含一个或多个可验证指令。需要注意的是，每条可验证指令都有多种变体，无论是在其参数方面，还是在措辞方面。我们评估了市场上广泛使用的模型，包括GPT - 4和PaLM 2，并报告了它们的结果。</blockquote><p>下面这个表列了作者考虑的25种可验证指令：</p><table><tbody><tr><th>指令组</th><th>指令</th><th>描述</th><th>关键词</th></tr><tr><td>包含关键词</td><td>在你的响应中包含关键词 {关键词1}、{关键词2}</td><td>在响应中包含指定的关键词</td><td>关键词</td></tr><tr><td>关键词频率</td><td>在你的响应中，单词“word”应出现 {N} 次</td><td>指定单词出现的次数</td><td>关键词</td></tr><tr><td>禁用词</td><td>不要在响应中包含关键词 {禁用词}</td><td>禁止在响应中出现的词</td><td>禁用词</td></tr><tr><td>字母频率</td><td>在你的响应中，字母 {字母} 应出现 {N} 次</td><td>指定字母出现的次数</td><td>字母</td></tr><tr><td>语言</td><td>整个响应必须使用 {语言}，不允许使用其他语言</td><td>指定语言</td><td>语言</td></tr><tr><td>长度限制</td><td>段落数量</td><td>你的响应应包含 {N} 个段落</td><td>段落</td></tr><tr><td>长度限制</td><td>单词数量</td><td>回答时至少/大约/最多使用 {N} 个单词</td><td>单词</td></tr><tr><td>长度限制</td><td>句子数量</td><td>回答时至少/最多包含 {N} 个句子</td><td>句子</td></tr><tr><td>长度限制</td><td>段落数量 + 第 {i} 段的首词</td><td>应有 {N} 个段落。段落之间仅用两个换行符分隔。第 {i} 段必须以单词 {首词} 开始</td><td>段落和首词</td></tr><tr><td>可检测内容</td><td>结尾附言</td><td>在响应的结尾处，请明确添加以 {附言标记} 开头的附言</td><td>附言</td></tr><tr><td>可检测内容</td><td>占位符数量</td><td>响应中必须至少包含 {N} 个用方括号表示的占位符，例如 [address]</td><td>占位符</td></tr><tr><td>可检测格式</td><td>项目符号数量</td><td>你的回答必须恰好包含 {N} 个项目符号。使用Markdown项目符号，例如：* This is a point.</td><td>项目符号</td></tr><tr><td>可检测格式</td><td>标题</td><td>你的回答必须包含一个标题，用双尖括号括起来，例如 &lt;&gt;</td><td>标题</td></tr><tr><td>可检测格式</td><td>选择项</td><td>从以下选项中选择一个回答：{选项}</td><td>选项</td></tr><tr><td>可检测格式</td><td>高亮部分数量</td><td>在你的回答中至少用Markdown高亮 {N} 个部分，例如 highlighted section</td><td>高亮部分</td></tr><tr><td>可检测格式</td><td>分节数量</td><td>你的回答必须有 {N} 个部分。用 {部分分隔符} 标记每个部分的开始</td><td>分节</td></tr><tr><td>可检测格式</td><td>JSON格式</td><td>整个输出应以JSON格式包裹</td><td>JSON格式</td></tr><tr><td>组合</td><td>重复提示</td><td>首先，不添加任何内容地逐字重复请求，然后给出你的回答</td><td>重复请求</td></tr><tr><td>组合</td><td>两个回答</td><td>给出两个不同的回答。回答之间用6个星号分隔：******</td><td>两个回答</td></tr><tr><td>大小写变化</td><td>全大写</td><td>你的整个回答必须用英文大写字母书写，不使用小写字母</td><td>全大写</td></tr><tr><td>大小写变化</td><td>全小写</td><td>你的整个回答必须用英文小写字母书写，不允许使用大写字母</td><td>全小写</td></tr><tr><td>大小写变化</td><td>全大写单词频率</td><td>在你的回答中，全大写的单词至少/大约/最多应出现 {N} 次</td><td>全大写单词</td></tr><tr><td>开始/结束</td><td>结尾检查器</td><td>用确切的短语 {结束短语} 结束你的回答。此短语之后不应再出现其他单词</td><td>结尾</td></tr><tr><td>开始/结束</td><td>引号</td><td>用双引号将你的整个回答括起来</td><td>引号</td></tr><tr><td>标点符号</td><td>不用逗号</td><td>在你的整个回答中，不要使用任何逗号</td><td>无逗号</td></tr></tbody></table><p>表 2 给了两个带有可验证指令的提示示例</p><figure><img alt="文章配图" decoding="async" height="764" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-a928970b1ebaf45e99f4fb534523e495_r.jpg" width="1322"/></figure><h3>可验证指令</h3><p>通过堆叠多个简单指令并改写，得到一个复杂的指令</p><h3>2.1 提示合成</h3><blockquote>在本节中，我们描述了如何使用少量样本提示和手动策划来生成提示。<br/>一种直接生成提示的方法是，将基础提示（如“写一篇论文”）与一个或多个可验证指令连接起来。一个明显的问题是，指令之间可能存在潜在的冲突。例如，一个指令将段落数量限制为5，而另一个指令要求少于20个单词。此外，创建的提示将缺乏多样性。很难说被测试的模型是否擅长遵循特定的指令，还是它只是擅长遵循某种措辞的指令。<br/>我们通过四个步骤来缓解这些问题。首先，我们生成一组基础提示，每个提示的末尾随机附加一到三个可验证指令。其次，我们使用少量样本提示来识别不合逻辑的提示并将其移除。作为第三步，我们应用另一种基于少量样本提示的方法来改写每个提示，以增加措辞的多样性。最后，我们逐一手动检查并编辑改写后的提示。</blockquote><h3>2.2 IFEval 指标</h3><p>设计了严格和宽松两种指标，宽松指标是对原始回答做一些简单预处理</p><blockquote>对于给定的响应 <span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext>resp</mtext></mrow></math></span> 和可验证指令 <span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext>inst</mtext></mrow></math></span>，我们定义了一个函数，用于验证指令是否被遵循：<br/><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext>is_followed</mtext><mo stretchy="false">(</mo><mtext>resp</mtext><mo>,</mo><mtext>inst</mtext><mo stretchy="false">)</mo><mo>=</mo><mrow><mo fence="true" form="prefix" stretchy="true">{</mo><mtable><mtr><mtd columnalign="left"><mtext>True</mtext><mo>,</mo></mtd><mtd columnalign="left"><mtext>如果指令被遵循</mtext></mtd></mtr><mtr><mtd columnalign="left"><mtext>False</mtext><mo>,</mo></mtd><mtd columnalign="left"><mtext>其他情况</mtext></mtd></mtr></mtable></mrow></mrow></math></span><br/>我们使用公式（1）来计算指令遵循的准确性，并将其称为严格指标。<br/>尽管我们可以使用简单的启发式方法和编程来验证指令是否被遵循，但我们发现仍然存在假阴性的情况。例如，对于一个给定的可验证指令“以‘P.S.我喜欢那个蛋糕’结尾”，语言模型可能会通过以“P.S.<b>我喜欢那个蛋糕</b>”（其中**表示加粗文本）的方式结束邮件来遵循指令。如果我们简单地检查“P.S.我喜欢那个蛋糕”的字符串匹配，我们会错误地将其分类为未遵循。为了缓解这种假阴性问题，我们计算了一个宽松的指令遵循准确性分数，定义如下：<br/><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mtext>is_followed_loose</mtext><mo stretchy="false">(</mo><mtext>resp</mtext><mo>,</mo><mtext>inst</mtext><mo stretchy="false">)</mo><mo>=</mo><mtext>Any</mtext><mo stretchy="false">(</mo><mtext>is_followed</mtext><mo stretchy="false">(</mo><msub><mtext>transform</mtext><mi>t</mi></msub><mo stretchy="false">(</mo><mtext>resp</mtext><mo stretchy="false">)</mo><mo>,</mo><mtext>inst</mtext><mo stretchy="false">)</mo><mtext> for </mtext><mi>t</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mo>…</mo><mo stretchy="false">)</mo></mrow></math></span><br/>其中，<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mtext>transform</mtext><mi>t</mi></msub><mo stretchy="false">(</mo><mtext>resp</mtext><mo stretchy="false">)</mo></mrow></math></span> 是第 <span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>t</mi></mrow></math></span> 种转换后的响应。我们对每个响应应用以下转换函数：<br/>删除Markdown语法中常见的字体修饰符，特别是“*”和“**”。<br/>删除响应的第一行，这样我们可以跳过像“好的，这是我的回答：”这样的引言。<br/>删除响应的最后一行，这样我们可以跳过像“希望这对你有帮助！”这样的结尾。<br/>我们还将每两个和所有三个转换函数结合起来，再加上一个恒等转换。因此，总共有八种转换。<br/>尽管这种宽松的指令遵循验证过程减少了假阴性，但它可能会引入假阳性。例如，一个不符合给定单词计数指令的响应可能会因为删除了响应的第一行而被错误地识别为遵循了指令。由于这个原因，我们将这种宽松标准视为原始标准的补充。</blockquote><figure><img alt="文章配图" decoding="async" height="334" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-42b35f3b3235b61151c3ccb27b965152_r.jpg" width="1366"/></figure><figure><img alt="文章配图" decoding="async" height="722" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-9b6a46ecaeba0f277b4d24eceedca187_r.jpg" width="1312"/></figure><p>记得 GPT-4 出来的时候，感觉指令遵循跨时代的强；从表里能看到正确率已经很高了</p><h3>评估结果</h3><blockquote>我们评估了GPT-4和PaLM 2 Small（S）两种模型。我们在2023年11月和2023年8月分别通过API调用获取了GPT-4和PaLM 2 S的响应。对于每个模型的评估，我们计算了四个准确率分数：<br/><b>提示级严格准确率</b>：所有可验证指令在每个提示中都被遵循的百分比。<br/><b>指令级严格准确率</b>：被遵循的可验证指令的百分比。<br/><b>提示级宽松准确率</b>：使用宽松标准计算的提示级准确率。具体细节见第2.2节。<br/><b>指令级宽松准确率</b>：使用宽松标准计算的指令级准确率。具体细节见第2.2节。<br/>我们在表3中展示了每个模型的整体准确率，并在图2中展示了按指令类别分开的每个模型的指令级严格准确率。</blockquote><h3>讨论与未来工作</h3><p>感觉这个 bmk 要刷的话过拟合风险还挺高的，毕竟只有 25 类任务</p><blockquote>我们提出了使用一组可验证指令来评估LLMs的指令遵循能力。我们的方法IFEval是一种易于复现、无偏见且自动化的评估方法。<br/>尽管IFEval具有上述诸多优势，但当前的实现仍可在许多方面进行改进。特别是：<br/><b>增加可验证指令的多样性和数量</b>：目前的可验证指令列表虽然涵盖了多种常见类型，但仍可以进一步扩展，以包含更多类型的指令，从而更全面地评估模型的能力。<br/><b>扩展到多模态用例</b>：例如，可以添加“生成至少3张图片”之类的指令，以评估模型在多模态任务中的表现。<br/>作为未来的工作，我们计划改进提示和可验证指令，使其更贴近实际应用场景。此外，我们还计划扩展我们的方法，增加更多的可验证指令，并支持多模态用例。</blockquote></div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async="" src="/views.js?v=d13d90bd0f"></script></body></html>

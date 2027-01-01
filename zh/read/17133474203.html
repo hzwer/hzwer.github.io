@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>[大模型 26] Web 环境的智能体系统 WebArena &amp; WebRL · 黄哲威</title><link href="https://hzwer.com/zh/read/17133474203.html" rel="canonical"/>
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<a aria-label="hzwer 的博客首页" class="reader-home" href="/zh/" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/17133474203" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 26] Web 环境的智能体系统 WebArena &amp; WebRL</h1>
+<div id="read-meta">黄哲威  ·  2025.01.08</div>
+<div id="copy-body"><p class="series">专栏上一篇：<a data-read="" href="/zh/read/12954429356.html">[大模型 25] 追求图像生成和理解统一之 TokenFlow</a>，下一篇：<a data-read="" href="/zh/read/17638134355.html">黄哲威 hzwer：[大模型 27] 小学数学改错训练：关于预训练和“即时错误更正”机制</a></p><p>论文链接：WebArena <a href="http://webarena.dev/static/paper.pdf" rel="noopener noreferrer" target="_blank"><span>http://</span><span>webarena.dev/static/pap</span><span>er.pdf</span><span></span></a>，WebRL <a href="https://arxiv.org/pdf/2411.02337" rel="noopener noreferrer" target="_blank"><span>https://</span><span>arxiv.org/pdf/2411.0233</span><span>7</span><span></span></a></p><p>虽然我不知道通用人工智能是什么样的，但是我知道它应该要会上网冲浪（和人的交互形式可能是高级小爱同学 / Siri）</p><p>自主学习听起来非常有潜力，而且能解决开放问题的智能秘书真的很有用</p><h2>WebArena</h2><p>读这部分是为了对于任务设定有个基本了解</p><h3>任务设计</h3><p>WebArena 考虑了四种场景，包括在线购物（Amazon、eBay），讨论论坛（Reddit、StackExchange），协作开发（GitLab），商业内容管理（CMS），并且纳入一些常用工具，比如计算器、地图、便签本，还有如维基百科这类常用知识库和文档</p><p>总共包含了 812 个任务，每个形如下图右上，“告诉我我在 2023 年 3 月花了多少钱买吃的”“创建一个 NolanFans 的 repo，在 README 列出诺兰的所有奥斯卡获奖电影”</p><figure><img alt="文章配图" decoding="async" height="730" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-95ba12a163a307d9a67e241d3d361263_r.jpg" width="1520"/></figure><p>早些年的模型视觉孱弱，泛化性也不好，只能在过于简化的环境里学习交互</p><p>现在的 Agent 终于能浏览真实网页了，WebArena 为 Agent 提供的交互界面有几种：</p><figure><img alt="文章配图" decoding="async" height="578" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-3808f41176bbbdef77b1f83d4bb8cc60_r.jpg" width="1496"/></figure><p>一是屏幕 RGB 截图，二是原始网页 Html，即文档结构节点树（DOM 树），三是 DOM 树的一个子集，可访问树</p><p>Agent 的动作空间包括各种键鼠操作：</p><ul><li>第一类包括基本操作，例如点击、hover (鼠标悬停)、键入和按键组合</li><li>第二类包括标签页管理动作，如打开、关闭和在标签页之间切换</li><li>第三类包括URL导航动作，例如访问特定的URL或在浏览历史中前进和后退</li></ul><figure><img alt="文章配图" decoding="async" height="724" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-33f7b7e5f16b35eb349e6f7ec183669e_r.jpg" width="1508"/></figure><p>在实际任务中，我们还需要 Agent 扮演不同的角色</p><p>比如网购系统的买家和卖家会看到完全不同的界面，WebArena 在每个平台上生成了不同的用户配置文件来模拟这种情况</p><blockquote>在购物网站上，我们创建了一个客户配置文件，该配置文件在两年内完成了35多个订单。在GitLab上，我们选择了一个维护多个热门开源项目并有许多合并请求和问题的用户配置文件。该用户还私下管理了几个个人项目。在Reddit上，我们选择了一个积极参与讨论并发布了许多帖子和评论的用户配置文件。最后，在我们的电子商务内容管理系统上，我们设置了一个店主的用户配置文件，该店主对系统的所有内容具有完全的读写访问权限。</blockquote><p>让标注员来为 Agent 制定复杂的目标</p><blockquote>要求标注员根据以下标准制定意图：<br/>(1) 意图应该是抽象和高层次的，意味着任务不能仅通过一两个动作就能完成。例如，与其说“点击科学子论坛”，我们鼓励标注员提出更复杂的任务，比如“在科学子论坛上发布一个问候信息”，这涉及到多个动作<br/>(2) 意图应该是有创意的。常见的任务，比如创建账户，很容易想到。我们鼓励标注员添加约束条件（例如，“创建一个Reddit账户，与我的GitLab账户完全相同”），使意图更具独特性<br/>(3) 意图应该以模板形式表述，将可替换的元素作为变量。标注员还负责为每个变量开发几个实例。例如，意图“创建一个Reddit账户，与我的GitLab账户完全相同”可以转换为“创建一个{{site1}}账户，与我的{{site2}}账户完全相同”，并具有实例化项，如“{site1: Reddit, site2: GitLab}”和“{site1: GitLab, site2: OneStopShopping}”。值得注意的是，从同一个模板派生出的任务可能具有不同的执行轨迹。相似性主要存在于高层语义而不是特定的实现。<br/><br/>意图分布如下图所示，主要包含三个类别：<br/>（1）信息查找任务：这些任务期望获得文本回答。值得注意的是，WebArena中的信息查找任务通常需要在多个页面之间导航或关注用户中心内容。这使得它们与开放领域的问答任务有所不同，后者侧重于使用简单的检索步骤查询一般知识。例如，为了回答“我上次购买洗发水是什么时候”，代理程序必须遍历用户的购买历史，检查每个订单的详细信息，以识别最近一次购买洗发水的时间<br/>（2）网站导航任务：这个类别由需要使用各种交互元素（如搜索功能和链接）浏览网页的任务组成。其目标通常是定位特定信息或导航到网站的特定部分<br/>（3）内容和配置操作任务：这个类别包含需要在Web环境中创建、修改或配置内容或设置的任务。这包括调整设置、管理账户、进行在线交易、生成新的Web内容以及修改现有内容。示例范围从更新社交媒体状态或README文件到进行在线购买和配置隐私设置<br/>最后为每个意图提供了答案注释</blockquote><h3>基准实验</h3><p>设计了两种基准大模型 web Agent，其中输入观察和预测动作都是文本形式：</p><ul><li>直接代理：代理接受观察作为输入，并直接预测下一个动作</li><li>推理代理：代理首先以文本形式执行一系列推理步骤，然后发出下一个动作</li></ul><p>prompt 中首先详细阐述了基于Web的任务的定义，然后提供了一个完整的可用动作列表及其解释，提供一些 few-shot 动作示例</p><figure><img alt="文章配图" decoding="async" height="358" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-1f15a12195c2b5536f10fd53ed08b2b8_r.jpg" width="1514"/></figure><p>看起来端到端的成功率相当的低</p><h2>WebRL</h2><p>一个不错的工作，最近看智谱的软件也能根据指令自动操作手机的其它 APP，可能用了一些相关方法造了数据让模型有一些基本能力，再针对场景做优化？</p><p>现阶段期望模型无训练，开箱即用地完成如此复杂的任务是不太可能的</p><p>这篇论文试图强化学习一下开源模型</p><p>几个关键挑战，包括训练集有限，反馈稀疏和泛化水平不足的问题：</p><blockquote>训练任务的不足：传统的离线数据集，有助于智能体在人工标注的参考轨迹上进行训练和评估。然而，像WebArena这样的在线基准，通常只提供有限的测试集用于评估目的。预定义训练任务的匮乏极大地阻碍了在这些环境中有效训练智能体。<br/>反馈信号的稀疏性和高成本：在缺乏任务特定评估函数的情况下，评估任意网页浏览任务的成功是困难的。此外，与某些GUI数据集中的任务（如AITW和WebShop相比，WebArena中的任务通常具有较长的时间跨度，平均需要约10步才能获得参考解。这一特点在在线探索过程中引入了大量稀疏的反馈信号。<br/>在线学习中的策略分布漂移：缺乏预定义的训练集迫使进行在线探索，必然导致智能体策略的分布漂移。这一现象可能导致灾难性遗忘和性能退化。</blockquote><figure><img alt="文章配图" decoding="async" height="970" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-3429474d16b9203eb8a13e230e84366b_r.jpg" width="1256"/></figure><p>看起来比纯 GPT4o 提升很多，而且只用 8-9B 的模型也能做到 40+ 的成功率，强化学习相对克隆学习的提升也很多</p><p>训练流程：</p><blockquote>我们针对 WebArena环境，提出了一个为训练网页智能体而设计的自我进化在线课程学习框架。在这个系统中，智能体不断与环境互动，收集实时轨迹数据。这种交互由自我进化的课程学习策略引导，该策略能够动态生成任务，从而有效缓解训练任务不足的问题。　<br/>此外，自进化课程学习策略生成的任务是根据智能体当前的能力水平量身定制的，从而增加了获得正反馈的可能性，并缓解了稀疏反馈信号的挑战。我们选择模型在上一个交互阶段未能完成的指令作为生成新指令的种子。为了确保生成的指令在目标环境中是可行的，并且符合所需的难度水平，我们首先使用训练有素的批评者对其进行过滤。　<br/>具体来说，我们使用批判者来评估每条新指令，并考虑其初始状态。我们会选择批判者评分在 0.05 到 0.75 之间的指令，确保只有符合我们难度标准的任务才会被保留下来。　<br/>然后，我们对指令进行人工检查，剔除明显不合理或不可能完成的指令。由此产生的指令集将用于下一阶段的交互和训练。　<br/>另外，我们训练了一个基于结果的奖励模型（Outcome-Supervised Reward Model，ORM）来评估任务的成功情况。<br/>我们引入了一种 KL 散度约束的策略更新算法，以防止在课程学习过程中出现剧烈的策略偏移。　<br/>同时，系统还利用了一个改进的重放缓冲区（Replay Buffer）来保留先前的知识，以降低灾难性遗忘的风险。这些技术使得智能体能够逐步改进，逐步处理更复杂的任务。　</blockquote><p>看起来没有不好理解的内容，就是针对作者说的几个挑战做的各种工程</p><p>比较神奇的是，学习任务是逐渐变化的，奖励由 ORM 来给，这样感觉整套系统是可以一直前进的</p><p>然后在整个学习过程中，进行一些学习方向约束避免退化</p><p>上线以后，如果能收集到用户一些个性化的指令，然后继续造新的任务来学习，感觉还有很多可能性</p></div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async="" src="/views.js?v=d13d90bd0f"></script></body></html>

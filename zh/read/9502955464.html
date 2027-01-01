@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>[Wayve 01] ECCV24 MapTracker: 时序一致的高精地图 · 黄哲威</title><link href="https://hzwer.com/zh/read/9502955464.html" rel="canonical"/>
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<a aria-label="hzwer 的博客首页" class="reader-home" href="/zh/" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/9502955464" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[Wayve 01] ECCV24 MapTracker: 时序一致的高精地图</h1>
+<div id="read-meta">黄哲威  ·  2024.11.28</div>
+<div id="copy-body"><p>最近打算了解一下 Wayve 相关的若干篇论文，顺序随缘，下一篇 <a data-read="" href="/zh/read/9605948239.html">[Wayve 02] GAIA-1 自驾场景的视频生成自回归大模型</a></p><blockquote>这篇论文介绍了一种名为 MapTracker 的高精地图（HD Map）算法，将地图构建任务视为一个跟踪任务，并利用历史记忆特征来确保随时间重建的一致性。通过将传感器流积累到两个隐表示的内存缓冲区中来工作：1）鸟瞰空间中的光栅隐变量；2）道路元素（如人行横道、车道分隔线和道路边界）上的隐向量。该方法借鉴了跟踪文献中的查询传播范式，显式地将前一帧的跟踪道路元素与当前帧相关联，同时通过融合具有距离步幅选择的隐表示子集来进一步增强时间一致性。一个隐向量隐被解码以重建道路元素的几何形状。</blockquote><p>项目主页：<a href="https://map-tracker.github.io/" rel="noopener noreferrer" target="_blank">MapTracker: Tracking with Strided Memory Fusion for Consistent Vector HD Mapping</a></p><p>论文链接：<a href="https://arxiv.org/pdf/2403.15951" rel="noopener noreferrer" target="_blank"><span>https://</span><span>arxiv.org/pdf/2403.1595</span><span>1</span><span></span></a></p><p>项目主页的视频可以直观看到，这个任务是通过多视角的图片输入，逐帧重建局部地图，同时再合并出全局的地图，MapTracker 主要优势是全局随时间重建的一致性</p><figure><img alt="文章配图" decoding="async" height="582" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-dee5821e1aae4bbb7b8686e689ab1fe5_r.jpg" width="920"/></figure><p>之前这个任务的方案，通常首先逐帧会用检测样式的 transformer（比如 detr） 在每一帧检测出道路元素，然后在聚合多帧信息的时候，用一个 RNN 把历史信息压进一个隐向量里</p><p>我理解大部分 video 任务都有这个特点，因为算力基建都是跑单图方便，所以大家都是重单帧/邻帧研究，多帧简单做一下，等着偏工程的团队来填这个坑</p><h2>MapTracker</h2><p>MapTracker 的核心是把两路信息的记忆做好，一路是 以车辆为中心的鸟瞰区域特征，另一路是 道路元素（如人行横道、车道分隔线和道路边界）</p><p>主要想法是把历史信息放到一个缓冲区里，而不是寄希望于一个持续更新的隐向量来处理记忆和遗忘，这样做了以后，就可以套用跟踪任务的 查询-传播 范式</p><h3>记忆缓冲区</h3><p><b>鸟瞰记忆</b>：以本车为坐标中心，用一个 50*100 空间维度，特征维度 256 的鸟瞰特征表示横向 60m，前后 30 m 的一个区域，记忆缓冲区里放着 20 个这样的特征图</p><p><b>向量记忆：</b>就是一组向量，每个一维长度 512 的向量表示一个道路元素，也存 20 组</p><h3>鸟瞰模组</h3><p>要建立新的一帧的鸟瞰特征，就是把前一帧特征通过仿射变换和插值对齐到本帧坐标，变换没有覆盖的新区域用一个可学习的鸟瞰特征，二个特征做掩码融合</p><p>做一下 self-attention，以及和输入图像的特征（ResNet 提取的）做 cross-attention</p><p>最后还要和缓冲区里的特征做融合。因为缓冲区的帧太多了，用新提出的 “步幅选择” 的方法，选择车辆位置最接近当前位置的（1m/5m/10m/15m）的四个不相同的记忆和本帧特征过仿射变换 + CNN 融合</p><p>得到了本帧特征，一方面可以帮助另一路的向量特征处理，另一方面可以挂上一个语义头来计算损失函数</p><h3>隐向量模组</h3><p>类似的，要建立新的一帧的隐向量组，要把前一帧的每个隐向量加上自车的位置坐标，过两层 MLP (PropMLP) 对齐到本帧坐标上，合并一些新的可学向量处理新元素</p><p>做一下 self-attention，以及和本帧的鸟瞰特征做 cross-attention</p><p>同样和缓冲区里被步幅选择出的特征进行融合</p><p>最终得到的一组向量元素，保留通过单个全连接层进行分类测试为“正”道路元素</p><p>同时为每个道路元素过三层 MLP 回归具体几何形状（具有20个点的多边形曲线，位于BEV坐标系中）</p><h3>训练损失</h3><p>省略各种加权系数，训练损失有三类：</p><ul><li>1. BEV损失用于监督鸟瞰视图空间中的光栅化道路元素几何形状的预测。它由两个部分组成：</li></ul><p>- Focal损失：用于像素级的分类，鼓励模型在困难样本上进行更好分类。</p><p>- Dice损失：用于衡量预测的光栅化掩码和真实掩码之间的相似性，特别是在小目标和不平衡数据的情况下表现良好。</p><p>BEV损失的公式为：</p><p><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>ℒ</mi><mtext>BEV</mtext></msub><mo>=</mo><msub><mi>ℒ</mi><mtext>focal</mtext></msub><mo stretchy="false">(</mo><mi>𝐒</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mover accent="true"><mrow><mi>𝐒</mi></mrow><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo><mo>+</mo><msub><mi>ℒ</mi><mtext>dice</mtext></msub><mo stretchy="false">(</mo><mi>𝐒</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>,</mo><mover accent="true"><mrow><mi>𝐒</mi></mrow><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math></span> </p><p>其中， <span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>𝐒</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span> 是预测的光栅化掩码， <span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mover accent="true"><mrow><mi>𝐒</mi></mrow><mo>^</mo></mover><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span> 是真实的光栅化掩码。</p><ul><li>2. VEC  损失用于监督向量空间中的道路元素几何形状和类别的预测。它基于匹配成本，包括两个部分：</li></ul><p>- Focal损失：用于类别预测。</p><p>- 线坐标损失：用于几何形状的预测，衡量预测的多边形曲线和真实曲线之间的距离。</p><p>VEC损失的公式为：</p><p><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>ℒ</mi><mtext>track</mtext></msub><mo>=</mo><msub><mi>ℒ</mi><mtext>focal</mtext></msub><mo stretchy="false">(</mo><mo stretchy="false">{</mo><msub><mover accent="true"><mrow><mi>c</mi></mrow><mo>^</mo></mover><mi>i</mi></msub><mo stretchy="false">}</mo><msub><mo stretchy="false">|</mo><mrow><mrow><mi mathvariant="bold-italic">ω</mi></mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub><mo>,</mo><mo stretchy="false">{</mo><msub><mi>p</mi><mi>i</mi></msub><mo stretchy="false">}</mo><mo stretchy="false">)</mo><mo>+</mo><msub><mi>ℒ</mi><mtext>line</mtext></msub><mo stretchy="false">(</mo><mo stretchy="false">{</mo><msub><mover accent="true"><mrow><mi>V</mi></mrow><mo>^</mo></mover><mi>i</mi></msub><mo stretchy="false">}</mo><msub><mo stretchy="false">|</mo><mrow><mrow><mi mathvariant="bold-italic">ω</mi></mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></msub><mo>,</mo><mo stretchy="false">{</mo><msub><mi>V</mi><mi>i</mi></msub><mo stretchy="false">}</mo><mo stretchy="false">)</mo></mrow></math></span> </p><p>其中， <span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mrow><mi mathvariant="bold-italic">ω</mi></mrow><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo></mrow></math></span> 是预测和真实道路元素之间的最优匹配。</p><ul><li>3. 变换损失 from StreamMapNet 用来训练 PropMLP</li></ul><h2><b>一致性矢量高精地图基准</b></h2><p>这部分是在说之前的评测没有充分考虑一致性，因为我也不了解之前的工作，只能翻译一下：</p><h3>4.1 一致性 GT</h3><p>MapTR 从nuScenes和Agroverse2数据集中创建了矢量HD地图基准，并被许多后续工作采用。然而，人行横道在帧之间被简单地合并，导致不一致。分隔线（对于Agroverse2）也不一致，由于图形跟踪过程的失败。</p><p>StreamMapNet 从VectorMapNet 继承了代码，并创建了一个具有更好 GT 的基准，该基准已在 Workshop 挑战赛中使用。然而，仍然存在一些问题。对于Agroverse2，分隔线有时会被拆分为较短的段。对于nuScenes，大型人行横道有时会拆出小环，这些不一致在每帧中随机出现，导致暂时的不一致表示。（附录图 6 有这部分可视化）</p><p>我们改进了现有基准的处理代码，以：<b>增强每帧 GT 的几何形状</b>，然后<b>计算它们在帧之间的对应关系</b>，形成地GT “跟踪”。</p><p><b>（1）增强每帧几何形状</b></p><p>继承了MapTR代码库，并进行了两项更改：用StreamMapNet中的处理替换行人区域处理，并通过更多的几何约束进一步提高质量；通过增强图形跟踪算法以处理原始注释的噪声，在分隔线处理中强制执行时间一致性（仅适用于Agroverse2）。</p><p><b>（2）形成跟踪</b></p><p>给定每帧道路元素几何形状，我们通过解决每对相邻帧之间的最优二分匹配问题来建立道路元素的对应关系。成对的对应关系被链接以形成道路元素的跟踪。匹配分数的定义如下。道路元素几何形状要么是多边形曲线，要么是环。我们根据车辆运动将元素几何形状从较旧的帧转换到较新的帧，然后以一定的粗细将 两个曲线/环 光栅化为实例掩码。它们的交并比是匹配分数。</p><h3>4.2 一致性感知的mAP指标</h3><p>标准的mAP指标不惩罚暂时不一致的重建。我们在每个帧中独立地使用Chamfer距离匹配重建的道路元素和 GT，如标准mAP过程，然后使用以下检查删除暂时不一致的匹配：</p><p>首先，对于不预测跟踪信息的基线方法，我们使用与获取 GT 时间对应关系相同的算法形成重建道路元素的跟踪（附录中还扩展了算法以通过权衡速度来重新识别丢失的元素）。接下来，定义“祖先”为属于先前帧中同一跟踪的道路元素。从序列开始，如果它们的任何祖先不是匹配项，我们将删除每帧匹配（重建和 GT 元素）。然后使用剩余的暂时一致匹配计算标准mAP。</p><p>我理解是在计算 mAP 的时候，更严格地要求匹配是跨帧连续的。</p><figure><img alt="文章配图" decoding="async" height="802" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-3347011416b01caf57ab4e8c6d2ed2f1_r.jpg" width="1312"/><figcaption>nuscenes，Argoverse2 的图省略</figcaption></figure><p>总之就是为了更突出帧间一直的效果，以证明记忆模块的有效性，我批注了一下方便阅读图</p><h3>更多分析</h3><p><b>地理不重叠的测试</b></p><p>nuScenes 和 Agroverse2 数据集的官方训练/测试拆分在地理上有重叠（即，相同的道路在训练和测试中都出现</p><p>在 StreamMapNet 重新划分的数据集上，MapTracker 也表现很好</p><p>但是各方法在 nuScenes 的性能都会下降，检查发现虽然道路元素的检测成功，但是坐标回归误差较大</p><p><b>消融研究</b></p><figure><img alt="文章配图" decoding="async" height="506" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-cea065b4761d6d5db0c5d0d2f318e992_r.jpg" width="1320"/></figure><p>以上 Embed 的意思是说还是用以往的 RNN 方法，用一个隐空间存记忆</p><figure><img alt="文章配图" decoding="async" height="496" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-494a0d1e5629ec7f2a6bd87db75d84ce_r.jpg" width="1450"/></figure><p>对于步幅选取，全选的很远比没记忆还差</p></div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async="" src="/views.js?v=d13d90bd0f"></script></body></html>

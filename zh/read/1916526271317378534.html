@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>[大模型 43] 从合成的强化学习任务中学点推理 SynLogic · 黄哲威</title><link href="https://hzwer.com/zh/read/1916526271317378534.html" rel="canonical"/>
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<div class="readbar">
+<a aria-label="hzwer 的博客首页" class="reader-home" href="/zh/" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
+<button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
+<a hidden="" id="read-en" rel="noopener" target="_blank">English</a>
+<a href="https://zhuanlan.zhihu.com/p/1916526271317378534" id="read-source" rel="noopener" target="_blank">知乎原文 ↗</a>
+<a aria-label="返回博客" href="/zh/" id="dismiss">←</a>
+<div id="reading-progress"></div>
+</div>
+<div class="read-grid">
+<div id="paper" tabindex="0">
+<h1 id="read-title">[大模型 43] 从合成的强化学习任务中学点推理 SynLogic</h1>
+<div id="read-meta">黄哲威  ·  2025.06.12</div>
+<div id="copy-body"><p class="series">专栏上一篇：<a data-read="" href="/zh/read/1915795087490803461.html">[大模型42] 后训练 SFT 的艰难探索 OpenThoughts3</a>，下一篇：<a data-read="" href="/zh/read/1916877317160038643.html">[大模型 44] Seed 开源 11K 编程题的测试数据，真做慈善</a></p><p>一篇研究在合成题上训RL的论文：<a href="https://arxiv.org/pdf/2505.19641" rel="noopener noreferrer" target="_blank"><span>https://</span><span>arxiv.org/pdf/2505.1964</span><span>1</span><span></span></a></p><p>《SynLogic：大规模合成可验证推理数据以学习逻辑推理及其他》</p><blockquote>太长不看：SynLogic是一个数据合成框架和合成逻辑数据集，通过生成35个多样化的逻辑推理任务，为大型语言模型（LLM）提供高质量的训练数据，以增强其逻辑推理和通用问题解决能力。在实验中，使用SynLogic训练的模型在多个逻辑和数学基准上取得了显著的性能提升（from zero），展示了其在增强LLM推理能力方面的潜力。</blockquote><p>我感觉这篇挖的坑很大，还缺很多没填。直觉上任务多样性非常重要，自动产生大量的题又要有多样性是非常需要智慧和工艺的。</p><p>最近大家用数学题和编程题去检验大模型的推理能力，但是编程题其实很难 scale up，好收集的算法题就几万题，工程题更是要一点一点搭环境，而合成数据可以无限生成（虽然多样性不好说）而且一般可以手动控制难度。这篇就在做真实数据和合成数据结合的探索。</p><blockquote>摘要：这篇论文介绍了SynLogic，一个用于生成大规模可验证逻辑推理数据的数据合成框架和数据集。SynLogic涵盖了35种不同的逻辑推理任务，能够控制生成数据的难度和数量，并且所有示例都可以通过简单规则进行验证，使其非常适合用于具有可验证奖励的强化学习（RL）。<br/>在实验中，作者验证了基于7B和32B模型在SynLogic数据集上进行RL训练的有效性。SynLogic在开放源代码数据集中实现了最先进的逻辑推理性能，在BBEH上比DeepSeek-R1-Distill-Qwen-32B高出6分。此外，将SynLogic数据与数学和编码任务混合使用，提高了这些领域的训练效率，并显著增强了推理泛化能力。值得注意的是，他们的混合训练模型在多个基准测试中的表现都优于DeepSeek-R1-Zero-Qwen-32B。<br/>这些发现表明，SynLogic是一个有价值的资源，可以促进大型语言模型（LLMs）更广泛的推理能力的发展。</blockquote><h3>介绍</h3><figure><img alt="文章配图" decoding="async" height="990" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-1bf227ba5ada7a41792e67aacf002360_r.jpg" width="1760"/></figure><p>长链思维本身是不同领域泛用的思维模式。这篇在35个逻辑类RL任务上训练模型，观察到模型在数学、代码问题上的泛化能力，而且当混合上数学、代码任务时，最终性能超过了DeepSeek-R1-Zero-Qwen-32B。</p><blockquote>合成逻辑数据呈现出独特的优势和挑战。其合成性质允许无限的数据生成并控制难度级别，能够创建越来越具有挑战性的样本。此外，某些逻辑任务的内在特性，如数独，通常在推理过程中需要尝试和回溯，这与解决问题中的“啊哈时刻”（DeepSeek-AI et al.，2025）密切相关。因此，合成逻辑数据对RLVR的主要优势在于其可扩展性和与复杂推理过程良好对齐的内在特性。然而，主要挑战是生成和设计不同逻辑任务的特定规则的复杂性，因为像24点游戏和数独这样的任务每个都需要不同的验证器。最近的工作主要关注逻辑评估（Suzgun et al.，2022；Ma et al.，2024；Kazemi et al.，2025），但缺乏高质量可访问的逻辑推理训练数据。在这项工作中，为了解决全面逻辑任务的差距，我们提出了SynLogic：一个逻辑推理数据合成框架和一个全面的合成逻辑数据集，包含35种任务，包括典型的逻辑任务，如数独、24点游戏和密码。对于每个任务，我们开发了任务特定的生成代码，并配有相应的基于规则的验证器，允许通过可调整的生成超参数进行细粒度的难度控制。<br/>为了验证在SynLogic数据上进行强化学习的有效性，我们使用GRPO算法（Shao et al.，2024）在其上运行RL训练，并实施由每个任务的验证规则确定的二元结果奖励。通过采用DAPO中引入的最近GRPO训练技术（Yu et al.，2025），我们成功地在零RL训练设置下在SynLogic数据上训练了Qwen2.5基础模型（Yang et al.，2024），实现了逐渐更长的COT响应，并观察到反思行为的出现。从Qwen2.5-7B-Base和Qwen2.5-32B-Base基础开始，我们的模型在逻辑基准测试KOR-Bench（Ma et al.，2024）上相比于它们的指令模型实现了超过8个绝对百分点的改进。值得注意的是，我们的32B模型在BBEH（Kazemi et al.，2025）任务上比DeepSeek-R1-Distill-Qwen-32B高出5个绝对点，将SynLogic确立为迄今为止逻辑推理的最先进的开放源代码数据集。此外，两个模型都展示了对未见数学领域的强大泛化能力。<br/>此外，我们探索了将SynLogic数据与数学或编码数据混合使用进行RL训练。令人惊讶的是，在Qwen2.5-7B-Base模型（Yang et al.，2024）上进行混合训练，结合SynLogic数据提高了发展数学和编码技能的训练效率。对于数学，混合训练在相同数量的训练步骤下保持了类似的数学性能，这消耗了更少的数学训练样本。同时，混合训练在逻辑任务上取得了更高的性能。当将SynLogic与编码数据混合时观察到类似的趋势，进一步展示了逻辑推理训练的互补益处。最后，我们在Qwen2.5-32B-Base模型上进行了大规模的混合训练，以增强Zero-RL训练的能力。我们的混合训练在多个基准测试上取得了优于DeepSeek-R1-Zero-Qwen-32B模型的性能，在BBEH（Kazemi et al.，2025）、KOR-Bench（Ma et al.，2024）、LiveCodeBench（Jain et al.，2025）和GPQA-Diamond（Rein et al.，2024）上一致地优于或匹配它，验证了包含逻辑推理数据所提供的泛化益处。</blockquote><p>这个工作搞的题目类型比以往更多</p><figure><img alt="文章配图" decoding="async" height="652" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-e4726949678e5dddac6e0d5a0a2d398d_r.jpg" width="1754"/></figure><h3><b>SynLogic：大规模合成逻辑推理数据</b></h3><p>两个任务是开源来的，开发了 33 个任务</p><h3>数据合成框架</h3><blockquote>为了合成大规模的多样化合成数据，我们开发了一个全面的数据合成框架，涵盖了35个任务。尽管表1中的基准包括各种任务，但我们面临的一个重大挑战是，几乎所有的评估基准都没有公开其数据生成方法。这阻碍了我们直接为这些逻辑任务构建训练数据。因此，我们独立开发了这些任务，构建了SynLogic框架，如图1所示。该框架由以下关键组件组成：<br/><b>任务选择</b><br/>我们从两个精心策划的数据源类别中选择了一系列要求非平凡推理的逻辑任务：（1）来自逻辑社区的广泛认可的谜题问题，如24点游戏、数独和密码算术。这些谜题中的许多已经被先前的工作所强调，如（Kurtic等人，2024；Li等人，2024；Ma等人，2024）。（2）在已建立的评估基准中出现的逻辑任务，包括BBH（Suzgun等人，2022）和BBEH（Kazemi等人，2025）。所有35个任务的详细描述和来源可以在附录A.1中找到。<br/><b>参数识别</b><br/>对于每个任务，我们识别出控制难度的关键参数（例如，数独的网格大小，或数学路径中缺失的数字）。这些参数构成了可扩展和可调整难度的数据合成的基础。<br/><b>逻辑实例生成</b><br/>我们通过手动实现每个任务的基于规则的逻辑生成器，将任务特定的规则形式化为代码。这些生成器被设计为编码逻辑问题的特定约束和规则，确保生成的实例符合预期的任务结构（例如，在数独中执行唯一数字规则）。这种基于规则的方法使我们能够高效地生产大量数据，并覆盖广泛的难度级别，通过调整与难度相关的参数。所有生成的实例都经过自动检查，以确保其正确性和可解性。</blockquote><p>比如数独可以通过大小来控制难度，但是后文只是用难度控制来构造 easy/hard 两种任务集合，没有更广泛的探索</p><blockquote><b>适当的难度控制</b><br/>为了确保生成的数据既具有挑战性又具有可学习性，我们在数据生成过程中仔细调整与难度相关的参数。我们使用强大的推理模型，如DeepSeek R1（DeepSeek-AI等人，2025）和OpenAI-o3-mini，来设置难度的上限：R1或o3-mini能够以pass@10大于零的概率解决的最高难度参数，代表了这些模型的可解性极限。这种方法防止了包括过于困难的实例。类似地，我们使用聊天模型来确定难度的下限：模型实现pass率在0到0.5之间的最低难度参数。这种双重边界方法确保了数据集包括平衡范围的样本，保持了适当的复杂性和可学习性。<br/><b>提示形式化</b><br/>为了促进LLM的训练和评估，我们使用任务特定的提示模板将抽象的逻辑实例转换为自然语言提示。这一步确保了每个实例对人类和语言模型都是可访问的。<br/><b>验证套件</b><br/>对于每个任务，我们实现了一个专用的验证器，可以自动检查模型输出的正确性，支持训练监督和自动评估。我们方法的一个关键创新是开发了针对每个任务类型的自定义难度控制机制。与现有的通常提供固定难度评估数据的基准不同，我们的系统允许通过任务特定的参数对问题复杂性进行精确校准，如数独中的网格大小。这种难度调整能力使我们能够创建不同难度级别的数据，展示了逐步增加挑战性的训练课程的潜力。我们克服了实现这些控制的显著挑战，因为许多评估基准没有公开其数据生成方法。最后，SynLogic中的大多数任务都是根据以下原则设计的：（1）能够生产各种实例的数据生成代码，（2）用于评估解决方案正确性的相应验证规则，以及（3）可配置的难度参数，以实现生成数据的受控难度。我们独立开发并生成了数据集中的33个任务的数据，而只有2个任务（斑马谜题（Lin等人，2024）和ARC-AGI（Chollet，2019））的数据直接从现有的开源资源中采用。<br/><b>数据污染风险</b><br/>尽管我们选择的任务与当前的基准（如KOR-Bench和BBEH）有一些重叠，但我们数据的合成性质以及大的合成空间使得生成与基准测试样本完全相同的数据的概率非常低——我们已经验证了我们生成的数据集与基准测试集之间没有相同的样本。</blockquote><p>用别人已经训好的模型对任务的难度进行评估，然后创建了两个任务子集：Easy 版本系统降低了所有任务的难度参数，并且删除了8个较难的任务</p><figure><img alt="文章配图" decoding="async" height="798" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-6ea904a14925b3d5c060398fc1be4180_r.jpg" width="1654"/></figure><blockquote>2.3 SynLogic数据集<br/>我们使用受控的难度参数合成了我们的数据集，仔细平衡了挑战性和可学习性，以确保我们后续实验的成功。为了适应不同的模型容量，我们开发了我们数据集的两个不同版本：用于Qwen2.5-32B训练的SynLogic-Hard和用于Qwen2.5-7B训练的SynLogic-Easy。SynLogic-Hard通过为每个任务提供更广泛的难度级别，提出了更复杂的挑战，难度上限如2.2节所述。对于SynLogic-Easy，我们系统地降低了所有任务的难度参数，以创建更简单的版本。尽管进行了这些调整，但在RL零训练后，仍有8个任务超出了7B模型的学习能力，因此我们从这个简单版本中删除了它们，删除任务的详细信息在附录A.2中提供。最后，我们合成了33k SynLogic-Hard样本和16k SynLogic-Easy样本，用于后续实验的训练，以及每个任务的10个验证样本，分别用于Easy和Hard验证拆分。</blockquote><h3>强化学习</h3><p>奖励都是 0/1 的，用了字节的 clip-higher trick，32B 模型的 rollout token 长度是 28K</p><figure><img alt="文章配图" decoding="async" height="846" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-707ae044db4246187ba48b8445ee0ef4_r.jpg" width="1698"/></figure><p>MATH 和 AMC 相对 Instruct 不错的性能说明激发了一定的长链思考能力；有点遗憾的是 AIME 很低，生成长度感觉还要涨很多才行</p><figure><img alt="文章配图" decoding="async" height="556" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-db8efd8d2c1cfc1f0d19b3bef1d2b1fa_r.jpg" width="1524"/></figure><p>用混合RL任务进行实验，看起来合成题主要还是涨Logic类任务的点</p><p>不过作者说从(c)图上，可能能使得数学题的需求量变小</p><figure><img alt="文章配图" decoding="async" height="694" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-7ddba15c605f82ac69cc7470ff502f1d_r.jpg" width="1690"/></figure><p>在 32B 上的 RL 训练结果，其中 Mix2 相当于 Mix3 删除了 SynLogic</p><figure><img alt="文章配图" decoding="async" height="378" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-e7b41c4ea43a8e8825b345159891c839_r.jpg" width="1804"/></figure><h3>结论</h3><blockquote>我们提出了SynLogic：一个数据合成框架和一个全面的合成逻辑数据集，包含35个多样化的任务，解决了缺乏高质量逻辑训练数据的问题。使用SynLogic，我们使用GRPO算法训练了Qwen2.5模型，在逻辑基准（如KOR-Bench）上取得了显著的收益，并对未见过的数学任务表现出了强大的泛化能力。值得注意的是，我们的32B模型在BBEH上超过了DeepSeek-R1-Distill-Qwen-32B。与SynLogic的混合训练进一步提高了训练效率和性能，展示了逻辑推理在不同领域之间的互补好处。我们希望SynLogic能够激发对合成数据集和逻辑推理的更广泛的探索，以开发具有更强推理能力的模型。<br/><b>局限性</b><br/>首先，由于计算资源有限，我们没有为每个任务进行精确的难度调整，这意味着策划的数据可能没有完全优化用于训练7B和32B模型。其次，我们没有实施具有动态可调整难度的训练，其中样本复杂性在训练过程中逐渐增加。我们假设这种方法可以进一步增强LLM的逻辑推理能力。这两个方向都作为未来探索的机会。</blockquote></div>
+</div>
+<aside aria-label="文章目录" id="outline"></aside>
+</div>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async="" src="/views.js?v=d13d90bd0f"></script></body></html>
