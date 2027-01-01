@@ -33,6 +33,22 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
   .collections h2{font-size:17px;padding-right:6px}
   .collections{font-size:13px}
 }
+</style><style id="sphere-style">.with-sphere{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:4%;align-items:center}
+.with-sphere .intro{padding:20px 0}
+.with-sphere .intro h1{margin:16px 0 12px}
+.with-sphere .intro .eyebrow{justify-content:flex-start;gap:22px}
+body#top .with-sphere + div#writing{margin-top:10px}
+.tag-sphere{position:relative;isolation:isolate;justify-self:center;width:min(100%,300px);aspect-ratio:1;touch-action:none;user-select:none;cursor:grab}
+.tag-sphere:active{cursor:grabbing}
+.tag-sphere a{position:absolute;top:50%;left:50%;white-space:nowrap;line-height:1.2;color:#333;transition:color .14s;transform-origin:center}
+.tag-sphere a:hover{color:#000;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:740px){
+  .with-sphere{grid-template-columns:1fr;gap:0}
+  .with-sphere .intro{padding-bottom:0}
+  .with-sphere .intro .eyebrow{justify-content:space-between;gap:6px}
+  .tag-sphere{width:min(85%,280px)}
+}
+@media(prefers-reduced-motion:reduce){.tag-sphere a{transition:none}}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -50,11 +66,6 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
 <p class="eyebrow">hzwer · Since 2013<span><a href="/2048/">NOIP 版 2048</a>　<a href="/oi/popular.html">热门文章</a></span></p>
 <h1>算法竞赛作品集</h1>
 <p>从 <a href="post-7386.html">Hello world</a> 到 <a href="/7492.html">再见，OI</a>，以及后来在大学里的比赛和<a href="?type=北大课程#browse">北大课程作业</a>。这里保留了当年的解题思路和代码。</p>
-</section>
-<section aria-label="推荐阅读" class="featured">
-<a href="post-8053.html"><small>教程 · 数据结构</small><strong>数列分块入门 1–9</strong></a>
-<a href="cf-471.html#d"><small>Codeforces · 字符串</small><strong>CF471D · MUH and Cube Walls</strong></a>
-<a href="post-7865.html"><small>实践 · 博弈搜索</small><strong>黑白棋 AI 设计</strong></a>
 </section>
 <div id="writing"><div aria-label="文章分区" class="collections" role="group">
 <h2 title="按中文博客和 OI 作品集的页面数合计，不重复计入英文译文">文章 <span id="total">1,786</span></h2>
@@ -4823,4 +4834,132 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
 <div class="info"><span>AI 补解</span> <a href="/oi/tags/simulation.html">模拟</a><small class="legacy-pv" title="旧站浏览量"> · 3,933 次浏览</small></div></div><div class="jump"></div></li></ul>
 <div class="pager" hidden=""><button id="prev">上一页</button><select aria-label="页码" id="page"></select><button id="next">下一页</button></div>
 </section>
-</main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
+</main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer><script id="sphere-script">;(() => {
+  const intro = document.querySelector('main > .intro')
+  const links = [...document.querySelectorAll('#tag-list .topics a[data-tag]')]
+  if (!intro || !links.length) return
+  const layout = document.createElement('div')
+  layout.className = 'with-sphere'
+  intro.before(layout)
+  const globe = document.createElement('div')
+  globe.className = 'tag-sphere'
+  globe.setAttribute('aria-hidden', 'true')
+  layout.append(intro, globe)
+
+  const order = links.map((source,index) => ({source,rank:(index*.61803398875)%1}))
+  order.sort((first,second) => first.rank-second.rank)
+  const tags = order.map(({source}, slot) => {
+    const anchor = document.createElement('a')
+    const count = Number(source.querySelector('small').textContent)
+    anchor.href = source.href
+    anchor.textContent = source.firstChild.textContent.trim()
+    anchor.title = `${anchor.textContent} · ${count} 篇`
+    anchor.tabIndex = -1
+    anchor.draggable = false
+    const size = 12 + Math.log2(1 + count) * 1.45
+    anchor.style.fontSize = `${size}px`
+    anchor.style.fontWeight = count >= 25 ? 650 : 450
+    globe.append(anchor)
+    const latitude = 1 - (slot + .5) * 2 / links.length
+    const radius = Math.sqrt(1 - latitude * latitude)
+    const longitude = slot * Math.PI * (3 - Math.sqrt(5))
+    return {anchor, size, x:radius*Math.cos(longitude), y:radius*Math.sin(longitude), z:latitude}
+  })
+  let width
+  function draw() {
+    for (const tag of tags) {
+      const depth = (tag.z + 1) / 2
+      const scale = (.4 + .55 * depth) * width / 300
+      const halfWidth = tag.width * scale / 2
+      const left = tag.x * Math.min(width * .46, width * .55 - halfWidth)
+      const top = tag.y * width * .47
+      const style = tag.anchor.style
+      style.zIndex = String(Math.round(depth * 1000))
+      style.pointerEvents = tag.z > 0 ? 'auto' : 'none'
+      style.opacity = String(.065 + .935 * depth ** 3.5)
+      style.transform = `translate(-50%,-50%) translate(${left}px,${top}px) scale(${scale})`
+    }
+  }
+  function rotate(yaw, pitch) {
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw)
+    const cosX = Math.cos(pitch), sinX = Math.sin(pitch)
+    for (const tag of tags) {
+      const depth = tag.z*cosY - tag.x*sinY
+      tag.x = tag.x*cosY + tag.z*sinY
+      tag.z = depth*cosX - tag.y*sinX
+      tag.y = tag.y*cosX + depth*sinX
+    }
+    draw()
+  }
+  function resize() {
+    width = globe.clientWidth
+    for (const tag of tags) tag.width = tag.anchor.offsetWidth
+    draw()
+  }
+  resize()
+  new ResizeObserver(resize).observe(globe)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let horizontal = .12, vertical = 0, frame = null, lastTime = 0
+  let drag = null, moved = false
+  function stop() {
+    if (frame !== null) cancelAnimationFrame(frame)
+    frame = null
+  }
+  function animate(now) {
+    const elapsed = Math.max(0, Math.min(50, now - lastTime)) / 1000
+    lastTime = now
+    rotate(horizontal * elapsed, vertical * elapsed)
+    frame = requestAnimationFrame(animate)
+  }
+  function hover(event) {
+    if (event.pointerType !== 'mouse' || drag || reduced.matches || !width) return
+    const rect = globe.getBoundingClientRect()
+    const dx = (event.clientX - rect.left) * 2 / width - 1
+    const dy = (event.clientY - rect.top) * 2 / width - 1
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) return stop()
+    const distance = Math.hypot(dx, dy)
+    const speed = Math.max(.12, Math.min(1, distance))
+    const length = distance > .04 ? distance : Math.hypot(horizontal, vertical)
+    horizontal = (distance > .04 ? dx : horizontal) * speed / length
+    vertical = (distance > .04 ? dy : vertical) * speed / length
+    if (frame === null) {
+      lastTime = performance.now()
+      frame = requestAnimationFrame(animate)
+    }
+  }
+  globe.addEventListener('pointerenter', hover)
+  globe.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return
+    stop()
+    moved = false
+    drag = {left:event.clientX, top:event.clientY}
+  })
+  globe.addEventListener('pointermove', event => {
+    if (!event.isPrimary) return
+    if (drag) {
+      const dx = event.clientX - drag.left, dy = event.clientY - drag.top
+      if (!moved && Math.hypot(dx,dy) < 5) return
+      if (!moved) globe.setPointerCapture(event.pointerId)
+      moved = true
+      rotate(dx * 2 / width, dy * 2 / width)
+      drag = {left:event.clientX, top:event.clientY}
+    } else hover(event)
+  })
+  globe.addEventListener('click', event => {
+    if (moved) event.preventDefault()
+  })
+  globe.addEventListener('pointerup', event => {
+    if (!event.isPrimary) return
+    drag = null
+    hover(event)
+  })
+  function reset() {
+    drag = null
+    stop()
+  }
+  globe.addEventListener('pointercancel', reset)
+  globe.addEventListener('pointerleave', reset)
+  window.addEventListener('blur', reset)
+  reduced.addEventListener?.('change', reset)
+})()
+</script></body></html>
