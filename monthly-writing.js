@@ -28,7 +28,7 @@
         :host{font-size:12px;margin-bottom:24px}
       }
     </style>
-    <header><h2>${chinese ? '历年写作热力图' : 'Writing by month'}</h2>
+    <header><h2>${chinese ? '历年写作热力图' : 'All posts by month'}</h2>
     <div class="scale">${chinese ? '少' : 'Less'}${colors.map((color,index) =>
       `<i style="--fill:${color}" title="${levels[index]}${index ? '+' : ''}"></i>`).join('')}${chinese ? '多' : 'More'}</div></header>
     <div class="years"></div><div class="summary" aria-live="polite"></div>`
