@@ -1,0 +1,354 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manthan, Codefest 16 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7902.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>Manthan, Codefest 16</h1><div class="muted">2016-03-06 · 题解 · <a href="/oi/tags/tree-dp.html">树形 DP</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="5477" title="旧站浏览量，截至 2026-12-31"> · 5,477 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面</summary><div class="problem-body">A. Ebony and Ivory
+
+给定a，b，c
+
+求一组整数解x，y使得x * a + y * b = c</div></details><p>数据范围很小暴力枚举x</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define mod 10000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int a,b,c;
+int main()
+{
+    a=read();b=read();c=read();
+    for(int i=0;i&lt;=10000;i++)
+    {
+        int t=c-a*i;
+        if(t&lt;0)break;
+        if(t%b==0)
+        {
+            puts(&quot;Yes&quot;);
+            return 0;
+        }
+    }
+    puts(&quot;No&quot;);
+    return 0;
+}</code></pre></details><p>B. A Trivial Problem</p><p>求n！有多少个0</p><p>暴力求n！被多少个2和5整除</p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define mod 10000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int m,K;
+int t2,t5;
+int ans[500005];
+int main()
+{
+    m=read();
+    for(int i=1;i&lt;=500000;i++)
+    {
+        int t=i;
+        while(t%2==0)t/=2,t2++;
+        while(t%5==0)t/=5,t5++;
+        if(min(t2,t5)==m)ans[++K]=i;     
+    }
+    printf(&quot;%d\n&quot;,K);
+    for(int i=1;i&lt;=K;i++)
+        printf(&quot;%d &quot;,ans[i]);
+    return 0;
+}</code></pre></details><p>C. Spy Syndrome 2</p><p>给定长为（n &lt;= 10000）的主串，给（m &lt;= 100000）个长不超过1000的子串，总长不超过1000000</p><p>求一个主串由 子串的反串 拼出的解法</p><p>求每个子串的哈希值，主串每位枚举串长 &lt;= 1000，求出哈希值和子串进行匹配转移</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define mod 10000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+char a[10005],ch[1005];
+string b;
+ll f[10005];
+map&lt;ll,string&gt; mp;
+int main()
+{
+    n=read();
+    scanf(&quot;%s&quot;,a);
+    m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        scanf(&quot;%s&quot;,ch);b=&quot;&quot;;
+		int l=strlen(ch);
+        for(int j=0;j&lt;l;j++)b+=ch[j];
+        ll h=0;
+        for(int j=l-1;j&gt;=0;j--)
+        	h=h*31+tolower(b[j]);
+        mp[h]=b;
+    }
+    f[n]=1;
+    for(int i=n-1;i&gt;=0;i--)
+    {
+    	ll h=0;
+    	for(int j=1;j&lt;=1000&amp;&amp;i+j&lt;=n;j++)
+    	{
+    		h=h*31+a[i+j-1];
+    		if(mp.count(h)&amp;&amp;f[i+j])
+    		{
+    			f[i]=h;
+    			break;
+    		}
+    	}
+    }
+    for(int i=0;i&lt;n;i+=mp[f[i]].length())
+    	cout&lt;&lt;mp[f[i]]&lt;&lt;&#x27; &#x27;;
+    return 0;
+}</code></pre></details><p>D. Fibonacci-ish</p><p>给一个长为( n &lt;= 1000 )的数列，数字 &lt;= 10^9 问最多能选出多少个数组成广义斐波那契数列</p><p>枚举选出两个作为斐波那契数列的开头，暴力递推，由于斐波那契数列的增长速度很快，几十项就会超过10 ^ 9</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define mod 10000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,mx;
+int a[1005];
+map&lt;int,int&gt; mp;
+vector&lt;int&gt; q;
+void solve(int x,int y)
+{
+    int ans=2;
+    if(x==0&amp;&amp;y==0)return;
+    mp[x]--;mp[y]--;
+    q.push_back(x);
+    q.push_back(y);
+    while(1)
+    {
+        int z=x+y;
+        if(mp[z])
+        {
+            ans++;
+            mp[z]--;
+            q.push_back(z);
+        }
+        else break;
+        x=y;y=z;
+    }
+    mx=max(mx,ans);
+    for(int i=0;i&lt;q.size();i++)
+        mp[q[i]]++;
+    q.clear();
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        a[i]=read();
+    for(int i=1;i&lt;=n;i++)
+        mp[a[i]]++;
+    mx=mp[0];
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=n;j++)
+            if(i!=j)
+                solve(a[i],a[j]);
+    printf(&quot;%d\n&quot;,mx);
+    return 0;
+}</code></pre></details><p>F. The Chocolate Spree</p><p>在树上选两条不相交的链，使链上的点权和最大</p><p>预处理</p><p>best[x]表示x子树内的最长链</p><p>down[x]表示子树内从x出发的最长链</p><p>up[x]表示从x出发，终点在x子树外的最长链</p><p>最终一定存在点，使得最优解的一条链 a 经过它，另一条链 b 在它的一个儿子的子树内且链 a 不经过这个儿子</p><p>枚举这个儿子y，答案就是best[y]加上链 a</p><p>链 a 有若干种情况，记录down的前后缀最大/次大值讨论一下即可</p><details class="code"><summary>展开代码 · 114 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define mod 10000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+ll ans;
+ll a[100005];
+ll down[100005],best[100005],up[100005];
+ll ld[100005],rd[100005],ld2[100005],rd2[100005],rb[100005];
+vector&lt;int&gt; e[100005];
+void pre(int x,int fa)
+{
+    int n=e[x].size();
+    down[x]=a[x];
+    for(int i=0;i&lt;n-1;i++)
+    {
+        if(e[x][i]==fa)swap(e[x][i],e[x][n-1]);
+        int y=e[x][i];
+        pre(y,x);
+        best[x]=max(best[x],best[y]);
+        best[x]=max(best[x],down[x]+down[y]);
+        down[x]=max(down[x],down[y]+a[x]);
+    }
+    best[x]=max(best[x],down[x]);
+}
+void pre2(int x)
+{
+    int n=e[x].size();n--;
+    rd[n+1]=0;ld[0]=0;
+    for(int i=1;i&lt;=n;i++)
+        ld[i]=max(ld[i-1],down[e[x][i-1]]);
+    for(int i=n;i&gt;=1;i--)
+        rd[i]=max(rd[i+1],down[e[x][i-1]]);
+    for(int i=1;i&lt;=n;i++)
+    {
+        int y=e[x][i-1];
+        up[y]=up[x]+a[y];
+        up[y]=max(up[y],ld[i-1]+a[x]+a[y]);
+        up[y]=max(up[y],rd[i+1]+a[x]+a[y]);
+    }
+    for(int i=0;i&lt;n;i++)
+    	pre2(e[x][i]);
+}
+void dp(int x)
+{
+    int n=e[x].size();n--;
+    for(int i=0;i&lt;n;i++)
+		dp(e[x][i]);
+    rd[n+1]=rd2[n+1]=rb[n+1]=0;
+    ld[0]=ld2[0]=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+        int y=e[x][i-1];
+        ld[i]=ld[i-1];ld2[i]=ld2[i-1];
+        if(down[y]&gt;ld[i])
+            ld2[i]=ld[i],ld[i]=down[y];
+        else ld2[i]=max(ld2[i],down[y]);
+    }
+    for(int i=n;i&gt;=1;i--)
+    {
+        int y=e[x][i-1];
+        rb[i]=max(rb[i+1],best[y]);
+        rd[i]=rd[i+1];rd2[i]=rd2[i+1];
+        if(down[y]&gt;rd[i])
+            rd2[i]=rd[i],rd[i]=down[y];
+        else rd2[i]=max(rd2[i],down[y]);
+    }
+    for(int i=1;i&lt;=n;i++)
+    {
+        int y=e[x][i-1];
+        ll now=max(rb[i+1],up[x]+max(ld[i-1],rd[i+1]));
+        now=max(now,ld[i-1]+ld2[i-1]+a[x]);
+        now=max(now,rd[i+1]+rd2[i+1]+a[x]);
+        now=max(now,ld[i-1]+rd[i+1]+a[x]);
+        ans=max(ans,now+best[y]);
+    }
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        a[i]=read();
+    for(int i=1;i&lt;n;i++)
+    {
+        int u=read(),v=read();
+        e[u].push_back(v);
+        e[v].push_back(u);
+    }
+    e[1].push_back(0);
+    pre(1,0);
+    up[1]=a[1];pre2(1);
+    dp(1);
+    cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-7902" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">14</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-8361"><strong>sjy</strong><small><a href="#comment-8361">2019-07-16 09:44</a></small><p>Orz</p></div><div class="old" id="comment-3906"><strong>黑</strong><small><a href="#comment-3906">2016-03-26 15:37</a></small><p>黄学长，你发Saber的图干甚，脑子没坑啊！</p><div class="old" id="comment-3907"><strong>...</strong><small><a href="#comment-3907">2016-03-26 16:10</a></small><p>请说话得体</p></div><div class="old" id="comment-3908"><strong>岁月是朵两生花</strong><small><a href="#comment-3908">2016-03-26 16:31</a></small><p>图在哪里啊=-=
+请注意您的用词啊=-=</p></div><div class="old" id="comment-3912"><strong>大水车</strong><small><a href="#comment-3912">2016-03-27 12:46</a></small><p>起码人家有脑子，可惜你没有</p></div><div class="old" id="comment-4013"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4013">2016-04-11 20:55</a></small><p>0w0 这位同学我只看到你头像有Saber。。。</p><div class="old" id="comment-4018"><strong>万千勇</strong><small><a href="#comment-4018">2016-04-11 21:47</a></small><p>活捉。。。高三了竟然还能看到。
+话说图片到底放在哪呢，看见喵帕斯就戳进来了然而并没有，如何做到的？</p><div class="old" id="comment-4019"><strong>万千勇</strong><small><a href="#comment-4019">2016-04-11 23:00</a></small><p>来晚了，又匿了TAT</p><div class="old" id="comment-4021"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4021">2016-04-11 23:23</a></small><p>QwQ</p><div class="old" id="comment-4022"><strong>万千勇</strong><small><a href="#comment-4022">2016-04-11 23:35</a></small><p>每次看到都不一样诶，好神奇</p></div></div></div><div class="old" id="comment-4020"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4020">2016-04-11 23:23</a></small><p>你是说搜索引擎收录的时候会抓取页面的图片么。？
+我没看到过哪有喵帕斯啊</p><div class="old" id="comment-4023"><strong>万千勇</strong><small><a href="#comment-4023">2016-04-11 23:36</a></small><p>指的就是首页每篇博文的配图啊</p></div><div class="old" id="comment-4026"><strong>万千勇</strong><small><a href="#comment-4026">2016-04-11 23:56</a></small><p>找到了
+图包[号码已隐藏]_10-13-41&amp;[号码已隐藏]_10-14-06
+随机显示？</p></div><div class="old" id="comment-4027"><strong>万千勇</strong><small><a href="#comment-4027">2016-04-11 23:58</a></small><p>另外图就THx了（＾∀＾）</p></div></div></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

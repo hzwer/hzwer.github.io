@@ -1,0 +1,155 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3991」[SDOI2015] 寻宝游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6749.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3991」[SDOI2015] 寻宝游戏</h1><div class="muted">2015-04-17 · 题解 · <a href="/oi/tags/lca.html">最近公共祖先</a> · <a href="/oi/tags/stl.html">STL</a> · <a href="/oi/tags/dfs-order.html">DFS 序</a> · <a href="/oi/tags/virtual-tree.html">虚树</a><span data-visit data-legacy-pv="10862" title="旧站浏览量，截至 2026-12-31"> · 10,862 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+ 小<span>B</span>最近正在玩一个寻宝游戏，这个游戏的地图中有<span>N</span>个村庄和<span>N-1</span>条道路，并且任何两个村庄之间有且仅有一条路径可达。游戏开始时，玩家可以任意选择一个村庄，瞬间转移到这个村庄，然后可以任意在地图的道路上行走，若走到某个村庄中有宝物，则视为找到该村庄内的宝物，直到找到所有宝物并返回到最初转移到的村庄为止。小<span>B</span>希望评测一下这个游戏的难度，因此他需要知道玩家找到所有宝物需要行走的最短路程。但是这个游戏中宝物经常变化，有时某个村庄中会突然出现宝物，有时某个村庄内的宝物会突然消失，因此小<span>B</span>需要不断地更新数据，但是小<span>B</span>太懒了，不愿意自己计算，因此他向你求助。为了简化问题，我们认为最开始时所有村庄内均没有宝物
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+ 第一行，两个整数N、M，其中M为宝物的变动次数。
+<div>接下来的N-1行，每行三个整数x、y、z，表示村庄x、y之间有一条长度为z的道路。</div>
+<div>接下来的M行，每行一个整数t，表示一个宝物变动的操作。若该操作前村庄t内没有宝物，则操作后村庄内有宝物；若该操作前村庄t内有宝物，则操作后村庄内没有宝物。</div>
+<div></div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+ M行，每行一个整数，其中第i行的整数表示第i次操作之后玩家找到所有宝物需要行走的最短路程。若只有一个村庄内有宝物，或者所有村庄内都没有宝物，则输出0。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4 5
+1 2 30
+2 3 50
+2 4 60
+2
+3
+4
+2
+1</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>0
+100
+220
+220
+280</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 1&lt;=N&lt;=100000
+<div>1&lt;=M&lt;=100000</div>
+<div>对于全部的数据，1&lt;=z&lt;=10^9</div>
+</div>
+<div class="problem-label">Source</div>
+<div></div></div></details><p>题意：给定一棵树，每次将某个点设为关键点或取消关键点，求虚树中边长总和的二倍</p><p>插入or删除一个结点时就把其dfs序在set中插入or删除</p><p>每次答案就是当前set中相邻结点的距离和，再加上根到最后一个结点的距离</p><p>QAQ</p><p>为什么我会把ans写成int看不出来</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define mod 10000007
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int bin[20],fac[20],a[5005];
+ll ans;
+bool check(int x,int k)
+{
+    for(int i=1;i&lt;bin[k];i++)if(a[x+i]!=a[x+i-1]+1)return 0;
+    return 1;
+}
+void swap(int x,int y,int k)
+{
+    for(int i=0;i&lt;bin[k];i++)
+        swap(a[x+i],a[y+i]);
+}
+void dfs(int k,int now)
+{
+    if(k==n+1)
+    {
+        for(int i=1;i&lt;=bin[n];i++)
+            if(a[i]&lt;a[i-1])return;
+        ans+=fac[now];
+        return;
+    }
+    int t1=0,t2=0;
+    for(int i=1;i&lt;=bin[n];i+=bin[k])
+        if(!check(i,k))
+        {
+            if(!t1)t1=i;
+            else if(!t2)t2=i;
+            else return;
+        }
+    if(!t1&amp;&amp;!t2)dfs(k+1,now);
+    else if(t1&amp;&amp;!t2)
+    {
+        swap(t1,t1+bin[k-1],k-1);
+        dfs(k+1,now+1);
+        swap(t1,t1+bin[k-1],k-1);
+    }
+    else
+    {
+        for(int x=0;x&lt;=1;x++)
+            for(int y=0;y&lt;=1;y++)
+            {
+                swap(t1+x*bin[k-1],t2+y*bin[k-1],k-1);
+                if(check(t1,k)&amp;&amp;check(t2,k))
+                {
+                    dfs(k+1,now+1);
+                    swap(t1+x*bin[k-1],t2+y*bin[k-1],k-1);
+                    break;
+                }
+                swap(t1+x*bin[k-1],t2+y*bin[k-1],k-1);
+            }
+    }
+}
+int main()
+{
+    bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    fac[0]=1;for(int i=1;i&lt;=12;i++)fac[i]=fac[i-1]*i;
+    n=read();
+    for(int i=1;i&lt;=bin[n];i++)a[i]=read();
+    dfs(1,0);
+    printf(&quot;%lld&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6749" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">8</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4049"><strong>wjyi</strong><small><a href="#comment-4049">2016-04-14 09:52</a></small><p>这个代码还是错的。。。</p></div><div class="old" id="comment-3866"><strong>AB</strong><small><a href="#comment-3866">2016-03-22 19:02</a></small><p>那个人乱顶别人名字在这里瞎搞。</p><div class="old" id="comment-4016"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4016">2016-04-11 21:07</a></small><p>已删</p></div></div><div class="old" id="comment-2070"><strong>Dragoenix</strong><small><a href="#comment-2070">2015-04-21 07:49</a></small><p>学长您这个wa30啊QAQ</p><div class="old" id="comment-2071"><strong>Dragoenix</strong><small><a href="#comment-2071">2015-04-21 07:50</a></small><p>= =打错，wa15</p><div class="old" id="comment-2072"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2072">2015-04-21 08:04</a></small><p>不明觉厉</p><div class="old" id="comment-2073"><strong>Dragoenix</strong><small><a href="#comment-2073">2015-04-21 08:05</a></small><p>跪求学长指点迷津</p><div class="old" id="comment-2077"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2077">2015-04-21 09:19</a></small><p>贴错代码了。。。</p></div></div></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ3480」John · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1950.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ3480」John</h1><div class="muted">2014-03-11 · 题解 · <a href="/oi/tags/game-theory.html">博弈论</a><span data-visit data-legacy-pv="5302" title="旧站浏览量，截至 2026-12-31"> · 5,302 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+<div>
+
+Little John is playing very funny game with his younger brother. There is one big box filled with M&amp;Ms of different colors. At first John has to eat several M&amp;Ms of the same color. Then his opponent has to make a turn. And so on. Please note that each player has to eat at least one M&amp;M during his turn. If John (or his brother) will eat the last M&amp;M from the box he will be considered as a looser and he will have to buy a new candy box.
+
+Both of players are using optimal game strategy. John starts first always. You will be given information about M&amp;Ms and your task is to determine a winner of such a beautiful game.
+
+</div>
+Input
+<div>
+
+The first line of input will contain a single integer <b>T</b> – the number of test cases. Next <b>T</b> pairs of lines will describe tests in a following format. The first line of each test will contain an integer <b>N</b>– the amount of different M&amp;M colors in a box. Next line will contain <b>N</b> integers <b>A<sub>i</sub></b>, separated by spaces – amount of M&amp;Ms of <b>i</b>-th color.
+
+<b>Constraints:
+1 &lt;= T &lt;= 474,
+1 &lt;= N &lt;= 47,
+1 &lt;= A<sub>i</sub> &lt;= 4747</b>
+</div>
+Output
+<div>
+
+Output <b>T</b> lines each of them containing information about game winner. Print “<b>John</b>” if John will win the game or “<b>Brother</b>” in other case.
+
+</div>
+Sample Input
+<pre>2
+3
+3 5 1
+1
+1</pre>
+Sample Output
+<pre>John
+Brother</pre></div></details><p>anti-nim</p><p>先手胜当且仅当</p><p>（1）所有堆石子数都为1且游戏的SG值为0 ，（2）存在某堆石子数大于1且游戏的SG值不为0</p><p>证明：</p><p>（1）若所有堆石子数都为1且SG值为0，则共有偶数堆石子，故先手胜。</p><p>（2）</p><p>i)只有一堆石子数大于1时，我们总可以对该堆石子操作，使操作后石子堆数为奇数且所有堆得石子数均为1</p><p>ii)有超过一堆石子数大于1时，先手将SG值变为0即可，且总还存在某堆石子数大于1</p><details class="code"><summary>展开代码 · 24 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,m,x;
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+    {
+            scanf(&quot;%d&quot;,&amp;m);
+            bool flag=0;int sg=0;
+            for(int i=1;i&lt;=m;i++)
+            {
+                    scanf(&quot;%d&quot;,&amp;x);
+                    sg^=x;
+                    if(x&gt;1)flag=1;
+                    }
+            if(!flag&amp;&amp;!sg)puts(&quot;John&quot;);
+            else if(flag&amp;&amp;sg)puts(&quot;John&quot;);
+            else puts(&quot;Brother&quot;);
+            }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1950" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

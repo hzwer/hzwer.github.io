@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2102」[Usaco2010 Dec] The Trough Game · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4436.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ2102」[Usaco2010 Dec] The Trough Game</h1><div class="muted">2014-09-19 · 短解 · <a href="/oi/tags/enumeration.html">枚举</a><span data-visit data-legacy-pv="3427" title="旧站浏览量，截至 2026-12-31"> · 3,427 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>Farmer John and Bessie are playing games again. This one has to do with troughs of water. Farmer John has hidden N (1 &lt;= N &lt;= 20) troughs behind the barn, and has filled some of them with food. Bessie has asked M (1 &lt;= M &lt;= 100) questions of the form, "How many troughs from this list (which she recites) are filled?". Bessie needs your help to deduce which troughs are actually filled. Consider an example with four troughs where Bessie has asked these questions (and received the indicated answers): 1) "How many of these troughs are filled: trough 1" --&gt; 1 trough is filled 2) "How many of these troughs are filled: troughs 2 and 3" --&gt; 1 trough is filled 3) "How many of these troughs are filled: troughs 1 and 4" --&gt; 1 trough is filled 4) "How many of these troughs are filled: troughs 3 and 4" --&gt; 1 trough is filled From question 1, we know trough 1 is filled. From question 3, we then know trough 4 is empty. From question 4, we then know that trough 3 is filled. From question 2, we then know that trough 2 is empty. 求N位二进制数X，使得给定的M个数，满足X and Bi=Ci ,Bi ci分别是读入的两个数</div>
+<div class="problem-label">Input</div>
+<div>* Line 1: Two space-separated integers: N and M * Lines 2..M+1: A subset of troughs, specified as a sequence of contiguous N 0's and 1's, followed by a single integer that is the number of troughs in the specified subset that are filled.</div>
+<div class="problem-label">Output</div>
+<div>* Line 1: A single line with: * The string "IMPOSSIBLE" if there is no possible set of filled troughs compatible with Farmer John's answers. * The string "NOT UNIQUE" if Bessie cannot determine from the given data exactly what troughs are filled. * Otherwise, a sequence of contiguous N 0's and 1's specifying which troughs are filled.</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4 4
+1000 1
+0110 1
+1001 1
+0011 1
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>1010
+</span></div></div></details><p>直接暴力枚举</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,cnt;
+int a[105][25],b[105],now[25];
+int ans[25];
+char ch[20];
+bool jud()
+{
+	for(int i=1;i&lt;=m;i++)
+	{
+		int tot=0;
+		for(int j=1;j&lt;=n;j++)
+			if(a[i][j]&amp;now[j])
+				tot++;
+	    if(tot!=b[i])return 0;
+	}
+	return 1;
+}
+void solve()
+{
+	int t=pow(2,n),tmp;
+	while(t--)
+	{
+		if(jud())
+		{
+			for(int i=1;i&lt;=n;i++)ans[i]=now[i];
+		    cnt++;
+			if(cnt&gt;=2)return;
+		}
+		now[n]++;tmp=n;
+		while(now[tmp]==2){now[tmp]=0;tmp--;now[tmp]++;}
+	}
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		scanf(&quot;%s&quot;,ch);
+		for(int j=1;j&lt;=n;j++)
+			a[i][j]=ch[j-1]-&#x27;0&#x27;;
+		b[i]=read();
+	}
+	solve();
+	if(!cnt)puts(&quot;IMPOSSIBLE&quot;);
+	else if(cnt==1)
+		for(int i=1;i&lt;=n;i++)printf(&quot;%d&quot;,ans[i]);
+	else puts(&quot;NOT UNIQUE&quot;);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4436" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

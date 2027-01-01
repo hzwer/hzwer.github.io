@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2002Robot · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3323.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>NOI2002Robot</h1><div class="muted">2014-06-01 · 题解 · <a href="/oi/tags/fast-power.html">快速幂</a> · <a href="/oi/tags/totient.html">欧拉函数</a><span data-visit data-legacy-pv="4190" title="旧站浏览量，截至 2026-12-31"> · 4,190 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1408_1.jpg〕</span></div>
+<div class="problem-label">Input</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1408_2.jpg〕</span></div>
+<div class="problem-label">Output</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1408_3.jpg〕</span></div>
+<div class="problem-label">Sample Input</div>
+<div><span><span>3
+2 1
+3 2
+5 1</span></span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>8
+6
+75
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+90号机器人有10个老师，加上它自己共11个。其中政客只有15号；军人有3号和5号；学者有8个，它们的编号分别是：2,6,9,10,18,30,45,90。
+
+</div></div></details><p>为何我觉得这题十分恶心</p><p>f[i][0]表示前i个因数（不含2）的乘积m和它的老师中政客的独立数之和（包括自己）</p><p>f[i][1]表示前i个因数（不含2）的乘积m和它的老师中军人的独立数之和（包括自己）</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define mod 10000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x*=10;x+=ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m=1;
+int f[1005][2];//偶数，奇数
+int p[1005],e[1005]; 
+int a[1005];
+int mul(int x,int y)
+{
+    int ans=1;
+    while(y)
+    {
+        if(y&amp;1)ans=(ans*x)%mod;
+        x=x*x%mod;
+        y&gt;&gt;=1;
+    }
+    return ans;
+}
+int main()
+{
+    n=read();
+    f[1][0]=1; 
+    for(int i=1;i&lt;=n;i++)
+    {
+        p[i]=read();e[i]=read();
+        m=m*mul(p[i],e[i])%mod;
+        if(p[i]!=2)a[++a[0]]=p[i];
+    }
+    m--;
+    f[1][0]=1;f[1][1]=a[1]-1;
+    for(int i=2;i&lt;=a[0];i++)
+    {
+         f[i][0]=(f[i-1][1]*(a[i]-1)+f[i-1][0])%mod;
+         f[i][1]=(f[i-1][0]*(a[i]-1)+f[i-1][1])%mod;
+    }
+    f[a[0]][0]--;
+    printf(&quot;%d\n&quot;,(mod+f[a[0]][0])%mod);
+    printf(&quot;%d\n&quot;,(mod+f[a[0]][1])%mod);
+    printf(&quot;%d\n&quot;,(2*mod+m-f[a[0]][1]-f[a[0]][0])%mod);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3323" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3664"><strong>Orz黄学长</strong><small><a href="#comment-3664">2016-02-15 10:45</a></small><p>f[a[0]][0]--是什么意思？</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

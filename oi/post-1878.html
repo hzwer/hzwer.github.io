@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「网络流24题」魔术球问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1878.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「网络流24题」魔术球问题</h1><div class="muted">2014-03-07 · 题解 · <a href="/oi/tags/max-flow.html">最大流</a><span data-visit data-legacy-pv="10212" title="旧站浏览量，截至 2026-12-31"> · 10,212 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+假设有n根柱子，现要按下述规则在这n根柱子中依次放入编号为1，2，3，4的球。
+（1）每次只能在某根柱子的最上面放球。
+（2）在同一根柱子中，任何2个相邻球的编号之和为完全平方数。
+试设计一个算法，计算出在n根柱子上最多能放多少个球。例如，在4 根柱子上最多可放11 个球。
+
+编程任务：
+对于给定的n，计算在n根柱子上最多能放多少个球。
+<div class="problem-label">Input Format</div>
+文件第1 行有1个正整数n，表示柱子数。
+<div class="problem-label">Output Format</div>
+程序运行结束时，将n 根柱子上最多能放的球数以及相应的放置方案输出。文件的第一行是球数。接下来的n行，每行是一根柱子上的球的编号。
+<div class="problem-label">Sample Input</div>
+<pre>4</pre>
+<div class="problem-label">Sample Output</div>
+<pre>11
+1 8
+2 7 9
+3 6 10
+4 5 11</pre></div></details><p>枚举答案A，在图中建立节点1..A。如果对于i&lt;j有i+j为一个完全平方数，连接一条有向边(i,j)。该图是有向无环图，求最小路径覆盖。如果刚好满足最小路径覆盖数等于N，那么A是一个可行解，在所有可行解中找到最大的A，即为最优解。</p><p>具体方法可以顺序枚举A的值，当最小路径覆盖数刚好大于N时终止，A-1就是最优解。</p><p>换了一种得出方案的方法</p><details class="code"><summary>展开代码 · 91 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;iostream&gt;
+#define T 10000 
+#define inf 0x7fffffff
+using namespace std;
+int n,cnt=1,ans,s,head[10001],q[10001],to[10001],h[10001];
+bool mark[10001];
+struct data{int to,next,v;}e[200001];
+void ins(int u,int v,int w)
+{cnt++;e[cnt].to=v;e[cnt].v=w;e[cnt].next=head[u];head[u]=cnt;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,0);}
+bool bfs()
+{
+     int t=0,w=1,i,now;
+     memset(h,-1,sizeof(h));
+     h[0]=q[0]=0;
+     while(t&lt;w)
+     {
+               now=q[t];t++;
+               i=head[now];
+               while(i)
+               {
+                       if(h[e[i].to]==-1&amp;&amp;e[i].v)
+                       {h[e[i].to]=h[now]+1;q[w++]=e[i].to;}
+                       i=e[i].next;
+                       }
+               }
+     if(h[T]==-1)return 0;
+     return 1;
+ }
+int dfs(int x,int f)
+{
+    if(x==T)return f;
+    int i=head[x];
+    int w,used=0;
+    while(i)
+    {
+            if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+            {
+                w=f-used;
+                w=dfs(e[i].to,min(w,e[i].v));
+                e[i].v-=w;
+                e[i^1].v+=w;
+                used+=w;
+                if(used==f)return f;                      
+                }
+                i=e[i].next;
+            }
+    if(!used)h[x]=-1;
+    return used;
+    }
+void dinic(){while(bfs())ans-=dfs(0,inf);}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	while(1)
+	{
+            ans++;s++;
+            for(int i=1;i&lt;s;i++)
+               if(sqrt(i+s)==(int)(sqrt(i+s)))
+                  insert(i,s+5000,1);
+            insert(0,s,1);insert(s+5000,T,1);
+            dinic();
+            if(ans&gt;n)break;
+            }
+    printf(&quot;%d\n&quot;,s-1);
+    for(int i=1;i&lt;s;i++)
+    {
+            int k=head[i];
+            while(k)
+            {
+            if(!e[k].v){to[i]=e[k].to-5000;break;} 
+            k=e[k].next;
+            }
+    }
+    for(int i=1;i&lt;s;i++)
+    {
+            if(mark[i])continue;int t=i;
+            while(t!=-5000)
+            {
+                        mark[t]=1;
+                        printf(&quot;%d &quot;,t);
+                        t=to[t];
+                        }
+            printf(&quot;\n&quot;);
+            }
+    return 0;   	
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1878" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-7053"><strong>Kiki爱吃肉</strong><small><a href="#comment-7053">2017-03-03 11:21</a></small><p>问下黄学长有网络流24题里面要输出方案的这些题的spj吗，或者说在哪儿能测到有spj的？</p></div><div class="old" id="comment-4253"><strong>Clare</strong><small><a href="#comment-4253">2016-06-15 11:38</a></small><p>....这程序不是wa的吗</p><div class="old" id="comment-4254"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4254">2016-06-15 22:09</a></small><p>很多地方测试没有spj吧</p><div class="old" id="comment-4255"><strong>Clare</strong><small><a href="#comment-4255">2016-06-16 08:28</a></small><p>噢，原来第一个数可以随便放，傻逼了。。hh</p></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

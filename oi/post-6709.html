@@ -1,0 +1,201 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCO 2015 Round 1A DIV1 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6709.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>TCO 2015 Round 1A DIV1</h1><div class="muted">2015-04-15 · 训练 · <a href="/oi/tags/bipartite-matching.html">二分图匹配</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="36437" title="旧站浏览量，截至 2026-12-31"> · 36,437 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">250：</a><a href="#section-2">500：</a><a href="#section-3">1000</a></div></details>
+<div class="prose"><h2 id="section-1">250：</h2><p>枚举l-r的数，爆搜，统计数位，用map存一下T T</p><p>实际上对于每个数小范围暴力即可T T</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+int mx=0;
+map&lt;string,bool&gt; mp;
+class Similars{
+public:
+	void dfs(string a,int x,int tot,bool flag){
+		if(x==0){
+			if(flag==1)
+			{
+				if(mp[a])mx=max(mx,tot);
+			}
+			else mp[a]=1;
+			return;
+		}
+		int t=x%10;x/=10;
+		dfs(a,x,tot,flag);
+		a[t]++;if(a[t]==&#x27;1&#x27;)tot++;
+		dfs(a,x,tot,flag);
+	}
+	int maxsim(int L, int R){
+		string a=&quot;0000000000&quot;;
+		for(int i=L;i&lt;=R;i++)
+		{
+			dfs(a,i,0,1);
+			dfs(a,i,0,0);
+		}
+		return mx;
+	}
+};</code></pre></details><h2 id="section-2">500：</h2><p>暴力走min(n^2,K)次，预处理出哪些不能同时取。。。</p><p>再暴搜+快速幂算方案TAT</p><p>结果有个点T了。。。</p><p>正解</p><p>假如k步之前在一起了，那么k步的时候一定在一起了</p><p>所以如果我们能求出k步的状态，就可以用每个数出现的次数+1的乘积作为答案（可以选择任意数量的放，也可以不放）</p><p>所以暴力求状态后乘起来就行了。。。我是SB</p><p>暴力</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+int mx=0;
+map&lt;string,bool&gt; mp;
+class Similars{
+public:
+	void dfs(string a,int x,int tot,bool flag){
+		if(x==0){
+			if(flag==1)
+			{
+				if(mp[a])mx=max(mx,tot);
+			}
+			else mp[a]=1;
+			return;
+		}
+		int t=x%10;x/=10;
+		dfs(a,x,tot,flag);
+		a[t]++;if(a[t]==&#x27;1&#x27;)tot++;
+		dfs(a,x,tot,flag);
+	}
+	int maxsim(int L, int R){
+		string a=&quot;0000000000&quot;;
+		for(int i=L;i&lt;=R;i++)
+		{
+			dfs(a,i,0,1);
+			dfs(a,i,0,0);
+		}
+		return mx;
+	}
+};</code></pre></details><p>正解。。。其实就是暴力。。。</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long 
+using namespace std;
+int n;ll ans=1;
+int to[105],cnt[105];
+class Autogame{
+public:
+	int wayscnt(vector &lt;int&gt; a, int K){
+		n=a.size();K=min(K,n*n);
+		for(int i=0;i&lt;n;i++)
+			to[i+1]=a[i];
+		for(int i=1;i&lt;=n;i++)
+		{
+			int x=i;
+			for(int j=1;j&lt;=K;j++)
+				x=to[x];
+			cnt[x]++;
+		}
+		for(int i=1;i&lt;=n;i++)
+			ans=(ans*(cnt[i]+1))%mod;
+		printf(&quot;%lld&quot;,ans);
+		return ans;
+	}
+};</code></pre></details><h2 id="section-3">1000</h2><p>由于不存在完备匹配</p><p>根据hall定理</p><p>一定存在一个X的子集S，使得S的邻集大小小于S的大小</p><p>求出删去邻集每个元素的代价，删最小的几个</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+int n,ans=inf;
+int mp[25][25],v[25];
+bool sel[25];
+void cal()
+{
+	memset(v,0,sizeof(v));
+	int tot=n+1,sum=0;
+	for(int i=1;i&lt;=n;i++)
+		if(sel[i])
+		{
+			tot--;
+			for(int j=1;j&lt;=n;j++)
+				v[j]+=mp[i][j];
+		}
+	if(tot&gt;n)return;
+	sort(v+1,v+n+1);
+	for(int i=1;i&lt;=tot;i++)
+		sum+=v[i];
+	ans=min(ans,sum);
+}
+void dfs(int x)
+{
+	if(x==n+1)
+	{
+		cal();
+		return;
+	}
+	sel[x]=0;
+	dfs(x+1);
+	sel[x]=1;
+	dfs(x+1);
+}
+class Revmatching{
+public:
+	int smallest(vector &lt;string&gt; A){
+		n=A.size();
+		for(int i=0;i&lt;n;i++)
+			for(int j=0;j&lt;n;j++)
+				mp[i+1][j+1]=A[i][j]-&#x27;0&#x27;;
+		dfs(1);
+		return ans;
+	}
+};</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6709" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

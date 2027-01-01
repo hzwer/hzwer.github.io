@@ -1,0 +1,197 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1862 / 1056」GameZ游戏排名系统 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1725.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1862 / 1056」GameZ游戏排名系统</h1><div class="muted">2014-02-25 · 题解 · <a href="/oi/tags/hash-table.html">哈希表</a> · <a href="/oi/tags/treap.html">Treap</a><span data-visit data-legacy-pv="7167" title="旧站浏览量，截至 2026-12-31"> · 7,167 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+GameZ为他们最新推出的游戏开通了一个网站。世界各地的玩家都可以将自己的游戏得分上传到网站上。这样就可以看到自己在世界上的排名。得分越高，排名就越靠前。当两个玩家的名次相同时，先上传记录者优先。由于新游戏的火爆，网站服务器已经难堪重负。为此GameZ雇用了你来帮他们重新开发一套新的核心。排名系统通常要应付三种请求：上传一条新的得分记录、查询某个玩家的当前排名以及返回某个区段内的排名记录。当某个玩家上传自己最新的得分记录时，他原有的得分记录会被删除。为了减轻服务器负担，在返回某个区段内的排名记录时，最多返回10条记录。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行是一个整数n（n&gt;=10）表示请求总数目。接下来n行每行包含了一个请求。请求的具体格式如下： +Name Score 上传最新得分记录。Name表示玩家名字，由大写英文字母组成，不超过10个字符。Score为最多8位的正整数。 ?Name 查询玩家排名。该玩家的得分记录必定已经在前面上传。 ?Index 返回自第Index名开始的最多10名玩家名字。Index必定合法，即不小于1，也不大于当前有记录的玩家总数。输入文件总大小不超过2M。 NOTE：用C++的fstream读大规模数据的效率较低
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于每条查询请求，输出相应结果。对于?Name格式的请求，应输出一个整数表示该玩家当前的排名。对于?Index格式的请求，应在一行中依次输出从第Index名开始的最多10名玩家姓名，用一个空格分隔。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>20
++ADAM 1000000 加入ADAM的得分记录
++BOB 1000000 加入BOB的得分记录
++TOM 2000000 加入TOM的得分记录
++CATHY 10000000 加入CATHY的得分记录
+?TOM 输出TOM目前排名
+?1 目前有记录的玩家总数为4，因此应输出第1名到第4名。
++DAM 100000 加入DAM的得分记录
++BOB 1200000 更新BOB的得分记录
++ADAM 900000 更新ADAM的得分记录（即使比原来的差）
++FRANK 12340000 加入FRANK的得分记录
++LEO 9000000 加入LEO的得分记录
++KAINE 9000000 加入KAINE的得分记录
++GRACE 8000000 加入GRACE的得分记录
++WALT 9000000 加入WALT的得分记录
++SANDY 8000000 加入SANDY的得分记录
++MICK 9000000 加入MICK的得分记录
++JACK 7320000 加入JACK的得分记录
+?2 目前有记录的玩家总数为12，因此应输出第2名到第11名。
+?5 输出第5名到第13名。
+?KAINE 输出KAINE的排名</div>
+<div class="problem-label">Sample Output</div>
+<div>2
+CATHY TOM ADAM BOB
+CATHY LEO KAINE WALT MICK GRACE SANDY JACK TOM BOB
+WALT MICK GRACE SANDY JACK TOM BOB ADAM DAM</div></div></details><p>平衡树+哈希。。</p><p>真是不能多说，蒟蒻平衡树太弱了</p><p>巨神：“这不是裸题么”</p><p>首先直接的想法是每个结点存一个值，还有姓名，不断插。。如果值相同都插在左子树，然后因为每个人只能有一个记录，所有搞个哈希，如果一个人之前有记录就删了它</p><p>但是有个问题，如果你要删的值和结点值相同但是姓名不同，你怎么知道要删左子树还是右子树？？</p><p>于是结点还要记录下每个记录时间，删除时只要时间和值相同就行了。</p><p>至于其它的都是平衡树基础操作。。磨时间。。</p><details class="code"><summary>展开代码 · 126 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#define mod 985003
+using namespace std;
+int n,root,sz,tot,head[mod+1];
+struct data1{int v,time,next;char ch[10];}hash[250001];
+struct data2{int l,r,v,s,rnd,time;char ch[10];}tr[250001];
+void update(int k){tr[k].s=tr[tr[k].l].s+tr[tr[k].r].s+1;}
+void rturn(int &amp;k){int t=tr[k].l;tr[k].l=tr[t].r;tr[t].r=k;tr[t].s=tr[k].s;update(k);k=t;}
+void lturn(int &amp;k){int t=tr[k].r;tr[k].r=tr[t].l;tr[t].l=k;tr[t].s=tr[k].s;update(k);k=t;}
+bool cmp(char a[],char b[])
+{for(int i=1;i&lt;max(strlen(a),strlen(b));i++)if(a[i]!=b[i])return 0;return 1;}
+int Hash(char ch[])
+{
+	int s=0; 
+	for(int i=1;i&lt;strlen(ch);i++)
+    {s*=27;s+=(ch[i]-&#x27;A&#x27;+1);s%=mod;}
+    return s;
+}
+void del(int &amp;k,int x,int time)
+{
+     if(tr[k].v==x)
+     {
+          if(tr[k].time==time)
+          {
+               if(tr[k].l*tr[k].r==0)k=tr[k].l+tr[k].r;
+               else if(tr[tr[k].l].rnd&lt;tr[tr[k].r].rnd){rturn(k);del(k,x,time);}
+               else {lturn(k);del(k,x,time);}
+          }
+          else if(time&gt;tr[k].time){tr[k].s--;del(tr[k].l,x,time);}
+          else {tr[k].s--;del(tr[k].r,x,time);}
+     }
+     else if(x&lt;tr[k].v){tr[k].s--;del(tr[k].l,x,time);}
+     else {tr[k].s--;del(tr[k].r,x,time);}
+ }
+void insert(int &amp;k,char ch[],int x,int time)
+{
+     if(k==0)
+	 {
+	      sz++;k=sz;tr[k].v=x;tr[k].s=1;tr[k].rnd=rand();
+		  memcpy(tr[k].ch,ch,strlen(ch));tr[k].time=time;
+	      return;
+	 }
+	 tr[k].s++;
+     if(x&lt;=tr[k].v){insert(tr[k].l,ch,x,time);if(tr[tr[k].l].rnd&lt;tr[k].rnd)rturn(k);}
+     else{insert(tr[k].r,ch,x,time);if(tr[tr[k].r].rnd&lt;tr[k].rnd)lturn(k);}
+ }
+void INS(char ch[],int x,int time)
+{
+    int k=Hash(ch);int i=head[k];
+    while(i)
+    {
+    	if(cmp(hash[i].ch,ch))
+		{
+		   del(root,hash[i].v,hash[i].time);
+		   hash[i].time=time;hash[i].v=x;
+		   insert(root,ch,x,time);
+		   return;
+	    }
+	    i=hash[i].next;
+    }
+    tot++;
+    hash[tot].time=time;hash[tot].v=x;
+    memcpy(hash[tot].ch,ch,strlen(ch));
+    hash[tot].next=head[k];head[k]=tot;
+    insert(root,ch,x,time);
+}
+int get(char ch[])
+{
+	int k=Hash(ch);int i=head[k];
+	while(i)
+	{
+        if(cmp(hash[i].ch,ch))return i;
+		i=hash[i].next;
+	}
+}
+int getrank(int k,int x,int time)
+{
+    if(k==0)return 0;
+    if(tr[k].v==x)
+    {
+        if(tr[k].time&gt;time)return getrank(tr[k].r,x,time);
+        else if(tr[k].time&lt;time)return 1+tr[tr[k].r].s+getrank(tr[k].l,x,time);
+        else return tr[tr[k].r].s+1;
+    }
+    else if(tr[k].v&lt;x)return getrank(tr[k].r,x,time);
+    else return 1+tr[tr[k].r].s+getrank(tr[k].l,x,time);
+}
+void ask1(char ch[])
+{
+    int t=get(ch);
+    printf(&quot;%d\n&quot;,getrank(root,hash[t].v,hash[t].time));
+}
+int index(int k,int x)
+{
+     if(tr[tr[k].r].s+1==x)return k;
+     else if(x&lt;=tr[tr[k].r].s)return index(tr[k].r,x);
+     else return index(tr[k].l,x-tr[tr[k].r].s-1);
+ }
+void ask2(char ch[])
+{
+    int s=0;
+    for(int i=1;i&lt;strlen(ch);i++){s*=10;s+=ch[i]-&#x27;0&#x27;;}
+    for(int i=s;i&lt;=tot&amp;&amp;i&lt;=s+9;i++)
+    {
+       printf(&quot;%s&quot;,tr[index(root,i)].ch+1);
+       if(i&lt;tot&amp;&amp;i&lt;s+9)printf(&quot; &quot;);
+       }
+    printf(&quot;\n&quot;);
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);char ch[11];int x;
+	for(int i=1;i&lt;=n;i++)
+	{
+            scanf(&quot;%s&quot;,ch);
+            {
+                if(ch[0]==&#x27;+&#x27;){scanf(&quot;%d&quot;,&amp;x);INS(ch,x,i);}
+                else if(ch[1]&gt;=&#x27;A&#x27;&amp;&amp;ch[1]&lt;=&#x27;Z&#x27;)ask1(ch);
+                else ask2(ch);
+            }
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1725" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

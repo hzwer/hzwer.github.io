@@ -1,0 +1,99 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「czy系列赛」czy的后宫4 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3673.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「czy系列赛」czy的后宫4</h1><div class="muted">2014-07-19 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="3659" title="旧站浏览量，截至 2026-12-31"> · 3,659 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">「问题描述」
+
+czy有很多妹子，妹子虽然数量很多，但是质量不容乐观，她们的美丽值全部为负数（喜闻乐见）。
+
+czy每天都要带N个妹子到机房，她们都有一个独一无二的美丽值，美丽值为-1到-N之间的整数。他想要把这些妹子排成一个波动序列，这样相对“漂亮”（美丽值的绝对值较小）的妹子可以与她旁边的两个美丽值的绝对值较大的妹子形成鲜明的对比，整个序列相对将更加“美观”（不再那么无法直视）。
+
+一个序列是波动序列仅当序列中的每个数比周围的两个数都大或都小（如果有的话）。
+
+现在czy希望知道，长度为N的波动序列有多少种。两种序列A和B不同当且仅当存在一个i，使得Ai≠Bi。由于这个数目可能很大，你只对它除以P的余数感兴趣。
+
+「输入格式」
+
+输入文件czy.in仅含一行，两个正整数N, P。
+
+「输出格式」
+
+输出文件czy.out仅含一行，一个非负整数，表示你所求的答案对P取余之后的结果。
+
+「样例输入输出」
+
+czy.in
+
+4 7
+
+czy.out
+
+3
+
+说明：共有10种可能的序列，它们是：  1324 1423 2143 2314 2413  3142 3241 3412 4132 4231
+
+(忽略负号)
+
+「数据规模和约定」
+
+对于20%的数据，满足N≤10；
+
+对于40%的数据，满足N≤18；
+
+对于70%的数据，满足N≤550；
+
+对于100%的数据，满足3≤N≤4200，P≤10^9。</div></details><p>本题改编自地精部落</p><p>wulala：</p><p>f[i][j]第一位为[1,j]且第一位下降的1~i的合法排列数,先给出结论:f[i][j] = f[i][j - 1] + f[i - 1][i - j]</p><p>首先是要加上[1,j - 1]的合法排列数,然后考虑j开头的第一位下降合法排列数</p><p>这个就是求以[1,j]开头的1~n-1的第一位上升合法排列数(这个应该可以YY一下吧..)</p><p>但是第一位上升的合法排列数我们是没有算的,但注意到第一位上升和第一位下降具有对称性</p><p>所以求以[1,j]开头的1~n-1的第一位上升合法排列数就是f[i - 1][i - j]</p><p>然后如果开[4200][4200]的int的话正好会被卡掉,所以必须滚动数组..</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,p;
+int f[2][4505];
+int main()
+{
+	n=read();p=read();
+	f[1][1]=1;
+	for(int i=2;i&lt;=n;i++)
+	    for(int j=1;j&lt;=n;j++)
+	    {
+	    	int x=i&amp;1;
+	    	f[x][j]=f[x][j-1]+f[x^1][i-j];
+	    	f[x][j]%=p;
+	    }
+	printf(&quot;%d&quot;,n==1?1%p:f[n&amp;1][n]*2%p);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3673" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

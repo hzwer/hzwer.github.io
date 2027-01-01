@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1222」[HNOI2001] 产品加工 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2237.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1222」[HNOI2001] 产品加工</h1><div class="muted">2014-03-24 · 短解 · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="4298" title="旧站浏览量，截至 2026-12-31"> · 4,298 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+某加工厂有A、B两台机器，来加工的产品可以由其中任何一台机器完成，或者两台机器共同完成。由于受到机器性能和产品特性的限制，不同的机器加工同一产品所需的时间会不同，若同时由两台机器共同进行加工，所完成任务又会不同。某一天，加工厂接到n个产品加工的任务，每个任务的工作量不尽一样。你的任务就是：已知每个任务在A机器上加工所需的时间t1, B机器上加工所需的时间t2及由两台机器共同加工所需的时间t3，请你合理安排任务的调度顺序，使完成所有n个任务的总时间最少。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+输入共n+1行第1行为 n。 n是任务总数（1≤n≤6000）第i+1行为3个[0，5]之间的非负整数t1,t2,t3，分别表示第i个任务在A机器上加工、B机器上加工、两台机器共同加工所需要的时间。如果所给的时间t1或t2为0表示任务不能在该台机器上加工，如果t3为0表示任务不能同时由两台机器加工。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+最少完成时间
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>5
+2 1 0
+0 5 0
+2 4 1
+0 0 3
+2 1 1</div>
+<div class="problem-label">Sample Output</div>
+<div>9</div></div></details><p>奇怪的dp</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;cmath&gt;
+#define mx 30001
+using namespace std;
+int n,m,f[30001],a[6001],b[6001],c[6001];
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for (int i=1;i&lt;=n;i++)
+    {
+    	scanf(&quot;%d%d%d&quot;,&amp;a[i],&amp;b[i],&amp;c[i]);
+    	if(!a[i])a[i]=mx;if(!b[i])b[i]=mx;if(!c[i])c[i]=mx;
+        int t=mx;
+        t=min(t,a[i]);
+        t=min(t,b[i]);
+        t=min(t,c[i]);
+        m+=t;
+	}
+	for(int i=1;i&lt;=n;i++)
+		for(int j=m;j&gt;=0;j--)
+		{
+			int t=mx;
+			if(j-a[i]&gt;=0)
+			    t=min(t,f[j-a[i]]);
+			t=min(t,f[j]+b[i]);
+            if(j-c[i]&gt;=0)
+		        t=min(t,f[j-c[i]]+c[i]);
+			f[j]=t;
+		}
+	int ans=mx;
+	for(int i=0;i&lt;=m;i++)ans=min(ans,max(i,f[i]));
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2237" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

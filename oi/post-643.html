@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「RQNOJ106」最大加权矩形(最大子矩阵和问题) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-643.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「RQNOJ106」最大加权矩形(最大子矩阵和问题)</h1><div class="muted">2013-12-02 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="6350" title="旧站浏览量，截至 2026-12-31"> · 6,350 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面</summary><div class="problem-body">给定一个长度为n的一维的数组matrix[n]，让求其最大matrix[i] + matrix[i+1] + ... + matrix[j] = sum问题？
+
+ 
+
+<strong></strong></div></details><p>简单算法：</p><p>穷举法</p><p>先预处理map[n]表示从matrix[0]-&gt;matrix[n]的和</p><p>for(int i = 0 to n)</p><p>for(int j = i+1 to n)</p><p>{</p><p>int tmp = map[j] - map[i-1];</p><p>}</p><p>算法时间复杂度为O(n^2).</p><p>空间额外占据O(n)。</p><p>DP算法：</p><p>设max[j]为matrix[0....j]中的最大子段之和，max[j]当前只有两种情况：</p><p>1)最大子段一直连续到matrix[j]; (2)以matrix[j]为起点的子段。</p><p>注意！</p><p>如果当前最大子段没有包含matrix[j]，如果没有包含的话，在算max[j]之前我们就已经算出来了。</p><p>得到max[j]的状态转移方程为：max[j] = max { max[j-1] + matrix[j], matrix[j]}</p><p>所求的最大子段和为max{ max[j], 0&lt;=j&lt;n}</p><p>进一步，我们可以将max[]数组用一个变量代替。因为每次计算max[i]之需要用到上一个max[i-1]，故一个变量可以替代。</p><p>空间优化至O(1)</p><p>max = - (1&lt;&lt;31);</p><p>tmp = 0;</p><p>for(int i=1 to n)</p><p>{</p><p>if(tmp&gt;0)</p><p>tmp += matrix[i];</p><p>else</p><p>tmp = matrix[i];</p><p>if(tmp&gt;max)</p><p>max = tmp;</p><p>}</p><p>--------------------------------------------------------------</p><p>给定一个二维的数组matrix[n][n]，让求其最大子矩阵和问题？</p><p>原始算法：</p><p>遍历每一个子矩阵，左上角为[x,y]，右下角为[c, r]，可知子矩阵共有O(n^4);</p><p>而每个子矩阵算总和的算法复杂度为O(n^2);</p><p>----&gt;原始算法复杂度为o(n^6)，时间复杂度太高，但是却无额外空间。</p><p>改进算法二：</p><p>遍历每一个子矩阵，左上角为[x, y]，右下角为[c, r]，子矩阵共有O(n^4);</p><p>但是每个子矩阵算和，时间复杂度可以优化为O(1)。</p><p>利用到额外空间map[n][n]，其中map[x][y]表示左上角为[0, 0]，右下角为[x, y]的子矩阵和。</p><p>左上角为[x, y]，右下角为[c, r]，子矩阵的和 = map[c][r] - map[x-1][r] - map[x][r-1] + 2*map[c-1][r-1]。</p><p>时间复杂度总共为O(n^4)；</p><p>额外空间O(n^2)。</p><p>改进算法三：</p><p>利用额外空间O(n^3)，记录子矩阵map[i][j][y]，第y列的第i行到第j行的和。</p><p>1）以i行开始，j行结束的子矩阵，总共有n个。计算每个子矩阵的算法复杂度为O(1)。</p><p>2）i行开始，j行结束。2变量，两个变量，复杂度为O(n^2)。</p><p>可知该算法可以用O(n^3)的时间复杂度算出，但其代价是空间复杂度也是O(n^3)。</p><p>改进算法四：</p><p>相比算法三，仅是优化了空间复杂度，将其降低为O(n^2)。</p><p>子矩阵和map[x][y]表示第y列从第1行到第i行的和。</p><p>算法三的map[i][j][k] =  map[j][k] - map[i-1][k]即可。不用都记录下来</p><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+using namespace std;
+int n,mp[101][101],t,ans=-0x7fffffff;
+int main()
+{
+    cin&gt;&gt;n;
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=n;j++)
+	      {
+	      	  cin&gt;&gt;t;mp[i][j]=mp[i][j-1]+t;
+	      }
+    for(int i=1;i&lt;=n;i++)
+       for(int j=i;j&lt;=n;j++)
+          {
+          	  int sum=0;
+          	  for(int k=1;k&lt;=n;k++)
+              {
+           	     if(sum&gt;0)sum+=mp[k][j]-mp[k][i-1];
+           	     else sum=mp[k][j]-mp[k][i-1];
+           	     ans=max(ans,sum);
+              }
+          }
+    cout&lt;&lt;ans;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-643" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

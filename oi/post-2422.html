@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2127」happiness · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2422.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ2127」happiness</h1><div class="muted">2014-03-31 · 题解 · <a href="/oi/tags/min-cut.html">最小割</a><span data-visit data-legacy-pv="10046" title="旧站浏览量，截至 2026-12-31"> · 10,046 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+高一一班的座位表是个n*m的矩阵，经过一个学期的相处，每个同学和前后左右相邻的同学互相成为了好朋友。这学期要分文理科了，每个同学对于选择文科与理科有着自己的喜悦值，而一对好朋友如果能同时选文科或者理科，那么他们又将收获一些喜悦值。作为计算机竞赛教练的scp大老板，想知道如何分配可以使得全班的喜悦值总和最大。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行两个正整数n，m。接下来是六个矩阵第一个矩阵为n行m列 此矩阵的第i行第j列的数字表示座位在第i行第j列的同学选择文科获得的喜悦值。第二个矩阵为n行m列 此矩阵的第i行第j列的数字表示座位在第i行第j列的同学选择理科获得的喜悦值。第三个矩阵为n-1行m列 此矩阵的第i行第j列的数字表示座位在第i行第j列的同学与第i+1行第j列的同学同时选择文科获得的额外喜悦值。第四个矩阵为n-1行m列 此矩阵的第i行第j列的数字表示座位在第i行第j列的同学与第i+1行第j列的同学同时选择理科获得的额外喜悦值。第五个矩阵为n行m-1列 此矩阵的第i行第j列的数字表示座位在第i行第j列的同学与第i行第j+1列的同学同时选择文科获得的额外喜悦值。第六个矩阵为n行m-1列 此矩阵的第i行第j列的数字表示座位在第i行第j列的同学与第i行第j+1列的同学同时选择理科获得的额外喜悦值。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出一个整数，表示喜悦值总和的最大值
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>1 2
+1 1
+100 110
+1
+1000</div>
+<div class="problem-label">Sample Output</div>
+<div>1210
+「样例说明」
+两人都选理，则获得100+110+1000的喜悦值。
+「数据规模」
+对于100%以内的数据，n,m&lt;=100 所有喜悦值均为小于等于5000的非负整数</div></div></details><p>利用最小割考虑。</p><p>对于原图中所有相邻的两个人A，B，我们建边：</p><p>s-&gt;A:cost[A文]+c[文][A][B]/2,s-&gt;B:cost[B文]+c[文][A][B]/2;</p><p>A-&gt;t:cost[A理]+c[理][A][B]/2,B-&gt;t:costB[理]+c[理][A][B]/2;</p><p>A&lt;--&gt;B:c[文][A][B]/2+c[理][A][B]/2</p><p>这样会出现两种割，分别对应两种相同，一种选文一种选理。</p><p>做完我整个人都最小割了</p><details class="code"><summary>展开代码 · 95 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#define T 10001
+#define inf 0x7fffffff
+#define FOR for(int i=1;i&lt;=n;i++)for(int j=1;j&lt;=m;j++)
+#define rep(x,y) for(int i=1;i&lt;=x;i++)for(int j=1;j&lt;=y;j++)
+#define ll long long
+using namespace std;
+int n,m,ans,tot,cnt=1,head[10002],h[10002];
+int a[101][101],b[101][101],color[101][101],mark[101][101];
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+struct data{int to,next,v;}e[300001];
+void ins(int u,int v,int w)
+{cnt++;e[cnt].to=v;e[cnt].v=w;e[cnt].next=head[u];head[u]=cnt;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,0);}
+void ins2(int u,int v,int w)
+{ins(u,v,w);ins(v,u,w);}
+bool bfs()
+{
+     int q[10005],t=0,w=1,i,now;
+     memset(h,-1,sizeof(h));
+     q[0]=h[0]=0;
+     while(t!=w)
+     {
+            now=q[t];t++;if(t==10001)t=0;
+            for(i=head[now];i;i=e[i].next)
+            {
+                  if(e[i].v&amp;&amp;h[e[i].to]&lt;0)
+                        {h[e[i].to]=h[now]+1;q[w++]=e[i].to;if(w==10001)w=0;}
+             }
+     }
+     if(h[T]==-1)return 0;return 1;
+     }
+int dfs(int x,int f)
+{
+    if(x==T)return f;
+    int w,used=0;
+    for(int i=head[x];i;i=e[i].next)
+    {
+            if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+            {
+                w=f-used;
+                w=dfs(e[i].to,min(w,e[i].v));   
+                e[i].v-=w;e[i^1].v+=w;
+                used+=w;if(used==f)return f;                      
+                }
+            }
+    if(!used)h[x]=-1;
+    return used;
+    }
+void dinic(){while(bfs())ans+=dfs(0,inf);}
+void build()
+{
+	int x;
+	rep(n-1,m)
+	{
+	   scanf(&quot;%d&quot;,&amp;x);tot+=x;
+	   a[i][j]+=x;a[i+1][j]+=x;
+	   ins2(mark[i][j],mark[i+1][j],x);
+	   }
+	rep(n-1,m)
+	{
+	   scanf(&quot;%d&quot;,&amp;x);tot+=x;
+	   b[i][j]+=x;b[i+1][j]+=x;
+	   ins2(mark[i][j],mark[i+1][j],x);
+	   }
+	rep(n,m-1)
+	{
+	   scanf(&quot;%d&quot;,&amp;x);tot+=x;
+	   a[i][j]+=x;a[i][j+1]+=x;
+	   ins2(mark[i][j],mark[i][j+1],x);
+	   }
+	rep(n,m-1)
+	{
+	   scanf(&quot;%d&quot;,&amp;x);tot+=x;
+	   b[i][j]+=x;b[i][j+1]+=x;
+	   ins2(mark[i][j],mark[i][j+1],x);
+	   }
+	FOR{
+		   insert(0,mark[i][j],a[i][j]);
+		   insert(mark[i][j],T,b[i][j]);
+	   }
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	FOR scanf(&quot;%d&quot;,&amp;a[i][j]),tot+=a[i][j],a[i][j]&lt;&lt;=1;
+	FOR scanf(&quot;%d&quot;,&amp;b[i][j]),tot+=b[i][j],b[i][j]&lt;&lt;=1;
+	FOR mark[i][j]=(i-1)*m+j;
+	build();dinic();
+	printf(&quot;%d&quot;,tot-(ans&gt;&gt;1));
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2422" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

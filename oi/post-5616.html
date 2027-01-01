@@ -1,0 +1,188 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ4016」[FJOI2014] 最短路径树问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5616.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ4016」[FJOI2014] 最短路径树问题</h1><div class="muted">2014-12-15 · 题解 · <a href="/oi/tags/dijkstra.html">Dijkstra</a> · <a href="/oi/tags/centroid-decomposition.html">点分治</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="9779" title="旧站浏览量，截至 2026-12-31"> · 9,779 次浏览</span></div>
+<div class="prose"><p>cxjyxx_me:</p><p>先求一个最短路图 然后再这个图上dfs 对于一个点的所有出点 按编号从小到大dfs</p><p>这样可以保证dfs树就是题目要求的树</p><p>然后在这棵树上跑树分治 f[i][j][2]表示前i棵子树 从根出发链长为j [0：最长长度][1:这个长度条件下的方案数]</p><p>对于第i+1棵子树 单独跑一个f’[i][j][2]意义一样 枚举这颗子树上链长 和f一起更新答案 然后用f‘更新f</p><details class="code"><summary>展开代码 · 161 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 2000000000
+#define ll long long 
+#define mod 1000000007
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int ans1,ans2;
+int n,m,K,cnt;
+int rt,sum;
+int dis[30005],last[30005],last2[30005],from[30005];
+int mx[30005],size[30005],deep[30005],q[30005],fa[30005];
+bool vis[30005];
+priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt;heap;
+struct edge{
+	int to,next,v;
+}ed[120005],e[60005];
+int f[30005][2],g[30005][2];
+vector&lt;pa&gt; to[30005];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void insert2(int u,int v,int w)
+{
+	ed[++cnt].to=v;ed[cnt].next=last2[u];last2[u]=cnt;ed[cnt].v=w;
+}
+void dfs(int x)
+{
+	vis[x]=1;
+	for(int i=last2[x];i;i=ed[i].next)
+		if(!vis[ed[i].to]&amp;&amp;dis[x]+ed[i].v==dis[ed[i].to])
+		{
+			insert(x,ed[i].to,ed[i].v);
+			dfs(ed[i].to);
+		}
+}
+void dijkstra()
+{
+	for(int i=1;i&lt;=n;i++)dis[i]=inf;
+	dis[1]=1;
+	heap.push(make_pair(0,1));
+	while(!heap.empty())
+	{
+		int now=heap.top().second;heap.pop();
+		if(vis[now])continue;
+		vis[now]=1;
+		for(int i=last2[now];i;i=ed[i].next)
+			if(dis[now]+ed[i].v&lt;dis[ed[i].to])
+			{
+				dis[ed[i].to]=dis[now]+ed[i].v;
+				from[ed[i].to]=i;
+				heap.push(make_pair(dis[ed[i].to],ed[i].to));
+			}
+	}
+}
+void getroot(int x)
+{
+	size[x]=1;mx[x]=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to]&amp;&amp;e[i].to!=fa[x])
+		{
+			fa[e[i].to]=x;
+			getroot(e[i].to);
+			mx[x]=max(mx[x],size[e[i].to]);
+			size[x]+=size[e[i].to];
+		}
+	mx[x]=max(mx[x],sum-size[x]);
+	if(mx[x]&lt;mx[rt])rt=x;
+}
+void solve(int x,int S)
+{
+	vis[x]=1;f[0][1]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			int head=0,tail=1;
+			q[0]=e[i].to;
+			deep[e[i].to]=1;fa[e[i].to]=x;
+			dis[e[i].to]=e[i].v;
+			while(head!=tail)
+			{
+				int now=q[head];head++;
+				int k=deep[now];
+				if(k&gt;K)break;
+				if(dis[now]&gt;g[k][0])
+					g[k][0]=dis[now],g[k][1]=0;
+				if(dis[now]==g[k][0])g[k][1]++;
+				for(int j=last[now];j;j=e[j].next)
+					if(!vis[e[j].to]&amp;&amp;e[j].to!=fa[now])
+					{
+						fa[e[j].to]=now;
+						deep[e[j].to]=deep[now]+1;
+						dis[e[j].to]=dis[now]+e[j].v;
+						q[tail++]=e[j].to;
+					}
+			}
+			for(int j=1;j&lt;=K;j++)
+			{
+				if(g[j][0]+f[K-j][0]&gt;ans1)
+					ans1=g[j][0]+f[K-j][0],ans2=0;
+				if(g[j][0]+f[K-j][0]==ans1)
+					ans2+=g[j][1]*f[K-j][1];
+			}
+			for(int j=1;j&lt;=K;j++)
+			{
+				if(g[j][0]&gt;f[j][0])f[j][0]=g[j][0],f[j][1]=0;
+				if(g[j][0]==f[j][0])f[j][1]+=g[j][1];
+				g[j][0]=g[j][1]=0;
+			}
+		}
+	for(int j=0;j&lt;=K;j++)f[j][0]=f[j][1]=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			sum=size[e[i].to];
+			if(size[e[i].to]&gt;size[x])size[e[i].to]=S-size[e[i].to];
+			rt=0;
+			if(sum&gt;=K)getroot(e[i].to);
+			solve(rt,size[e[i].to]);
+		}
+}
+int main()
+{
+	n=read();m=read();K=read();K--;
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read(),w=read();
+		to[u].push_back(make_pair(v,w));
+		to[v].push_back(make_pair(u,w));
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		sort(to[i].begin(),to[i].end());
+		for(int t=to[i].size()-1;t&gt;=0;t--)
+			insert2(i,to[i][t].first,to[i][t].second);
+	}
+	dijkstra();
+	cnt=0;
+	memset(vis,0,sizeof(vis));
+	dfs(1);
+	memset(vis,0,sizeof(vis));
+	rt=0;mx[0]=inf;sum=n;
+	getroot(1);solve(rt,sum);
+	printf(&quot;%d %d\n&quot;,ans1,ans2);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5616" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">5</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3931"><strong>一个人看日落</strong><small><a href="#comment-3931">2016-03-29 16:41</a></small><p>黄学长~貌似第131行那个应该是S - size[x]意义才对的样子Orz，虽然不知道为什么改不改交BZOJ都是可以过的。</p></div><div class="old" id="comment-1875"><strong>WuHongxun</strong><small><a href="#comment-1875">2015-04-01 06:57</a></small><p>TAT求题面</p><div class="old" id="comment-1876"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1876">2015-04-01 13:20</a></small><p>没有的说T T</p></div></div><div class="old" id="comment-1844"><strong>ShinriiTin</strong><small><a href="#comment-1844">2015-03-29 22:00</a></small><p>黄学长，求这题题号</p><div class="old" id="comment-1849"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1849">2015-03-29 23:31</a></small><p>没有。。。我以前有数据现在不见了</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

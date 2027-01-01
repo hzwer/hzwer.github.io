@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「SWUST0433」高精度整数去位去最小问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1390.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「SWUST0433」高精度整数去位去最小问题</h1><div class="muted">2014-01-21 · 短解 · <a href="/oi/tags/linked-list.html">链表</a><span data-visit data-legacy-pv="4244" title="旧站浏览量，截至 2026-12-31"> · 4,244 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">Description键盘输入一个高精度的正整数N，去掉其中任意M个数字后剩下的数字按原左右次序将组成一个新的正整数。编程对给定的N和M寻找一种方案使得剩下的数字组成的新数最小。输出组成的新的正整数。(不超过240位) 输入数据均不需判错。 如果去掉了某几个位后得到的新整数开头为0，保留0。
+Input本题有多组测试数据，每组测试数据占一行。 一个高精度正整数N（N不超过240位）一个正整数M。(M为不大于N的长度的正整数) N,M由一个空格分开。
+Output新的正整数，每组数据的输出占一行。不要多余的空白
+<div class="problem-label">Sample Input</div>
+<div>
+<pre>456547 1
+456547 2
+103 1</pre>
+</div>
+<div class="problem-label">Sample Output</div>
+<div>
+<pre>45547
+4547
+03</pre>
+</div></div></details><p>妈蛋9018过不了什么心态！超时你妹啊。。。算了我也不知道哪里错了</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+struct data{
+   int left,right,v;
+   }a[250];
+char str[250];int k;
+bool del(data &amp;x)
+{
+	if(a[x.right].v&lt;x.v)
+	{
+	a[x.left].right=x.right;
+	a[x.right].left=x.left;
+	k--;
+	return 1;
+    }
+    return 0;
+}
+int main()
+{
+	while(scanf(&quot;%s%d&quot;,str,&amp;k)!=EOF)
+	{
+    memset(a,0,sizeof(a));
+	for(int i=1;i&lt;=strlen(str);i++)
+	{
+	   a[i].left=i-1;
+	   a[i].right=i+1;
+	   a[i].v=str[i-1]-&#x27;0&#x27;;
+    }
+    a[0].right=1;a[strlen(str)+1].left=strlen(str);
+    for(int i=a[0].right;a[i].right&gt;0&amp;&amp;k;i=a[i].right)
+    {
+    	int t=a[i].left;
+        while(del(a[i]))
+		{
+		    i=t;t=a[i].left;
+		    if(k==0)break;
+		}
+    }
+    while(k--)del(a[a[strlen(str)+1].left]);
+    int i=a[0].right;
+    while(a[i].right)
+    {
+    	printf(&quot;%d&quot;,a[i].v);
+    	i=a[i].right;
+    }
+        printf(&quot;\n&quot;);
+}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1390" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

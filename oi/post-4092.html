@@ -1,0 +1,210 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「ch52」还教室 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4092.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「ch52」还教室</h1><div class="muted">2014-08-18 · 短解 · <a href="/oi/tags/segment-tree.html">线段树</a><span data-visit data-legacy-pv="4853" title="旧站浏览量，截至 2026-12-31"> · 4,853 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+
+还教室
+
+</div>
+</div>
+<div>
+<div>
+
+还记得 NOIP 2012 提高组 Day2 中的借教室吗?时光飞逝,光阴荏苒,两年 过去了,曾经借教室的同学们纷纷归还自己当初租借的教室。请你来解决类似于 借教室的另一个问题。
+
+「问题描述」
+
+在接受借教室请求的 n 天中,第 i 天剩余的教室为 ai 个。作为大学借教室服 务的负责人,你需要完成如下三种操作共 m 次:
+
+1 第l天到第r天,每天被归还d个教室。 2 询问第 l 天到第 r 天教室个数的平均数。 3 询问第 l 天到第 r 天教室个数的方差。
+
+「输入格式」
+
+第一行包括两个正整数 n 和 m,其中 n 为借教室的天数,m 为操作次数。 接下来一行,共包含 n 个整数,第 i 个整数表示第 i 天剩余教室数目为 ai 个。 接下来 m 行,每行的第一个整数为操作编号(只能为 1 或 2 或 3),接下来
+
+包含两个正整数 l 和 r,若操作编号为 1,则接下来再包含一个正整数 d。 「输出格式」
+
+对于每个操作 2 和操作 3,输出一个既约分数(分子与分母互质)表示询问 的答案(详见样例)。若答案为 0,请输出“0/1”(不含引号)。
+
+「样例输入」
+
+54
+1 2345 1 123 2 24
+3 24
+3 15
+
+「样例输出」
+
+4/1 2/3 14/25
+
+「样例说明」
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+
+初始情况下,剩余教室数量为(1, 2, 3, 4, 5)。 第1次操作为第1天到第2天归还3个教室,变为(4, 5, 3, 4, 5)。
+
+第2次操作询问第2天到第4天的平均数为5+3+4 = 4。 31
+
+第3次操作询问第2天到第4天的方差为1+1+0 = 2。 33
+
+第4次操作询问第1天到第5天的方差为 0.04 + 0.64 +1.44 + 0.04 + 0.64 = 14 。 5 25
+
+「数学小贴士」
+
+</div>
+</div>
+<div>
+<div>
+
+1n 1n n个数的平均数为x= ∑x,n个数的方差为 ∑(x−x)2。
+
+</div>
+</div>
+<div>
+<div>
+
+「数据规模与约定」
+
+n,m&lt;=100000
+
+</div></div></div></div></details><p>只要用线段树维护区间和以及区间平方和T T</p><p>然后推推公式神马的</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+struct seg{int l,r;ll size,s1,s2,tag;}t[400005];
+ll gcd(ll x,ll y)
+{
+	return y==0?x:gcd(y,x%y);
+}
+void pushdown(int k)
+{
+	if(t[k].l==t[k].r||!t[k].tag)return;
+	ll tag=t[k].tag;t[k].tag=0;
+	t[k&lt;&lt;1].tag+=tag;t[k&lt;&lt;1|1].tag+=tag;
+	t[k&lt;&lt;1].s2+=2*tag*t[k&lt;&lt;1].s1+tag*tag*t[k&lt;&lt;1].size;
+	t[k&lt;&lt;1|1].s2+=2*tag*t[k&lt;&lt;1|1].s1+tag*tag*t[k&lt;&lt;1|1].size;
+	t[k&lt;&lt;1].s1+=t[k&lt;&lt;1].size*tag;
+	t[k&lt;&lt;1|1].s1+=t[k&lt;&lt;1|1].size*tag;
+}
+seg merge(seg a,seg b)
+{
+	seg tmp;
+	tmp.tag=0;
+	tmp.l=a.l;tmp.r=b.r;tmp.size=a.size+b.size;
+	tmp.s1=a.s1+b.s1;tmp.s2=a.s2+b.s2;
+	return tmp;
+}
+void build(int k,int l,int r)
+{
+	t[k].l=l;t[k].r=r;
+	if(l==r)
+	{
+		t[k].s1=read();t[k].s2=t[k].s1*t[k].s1;t[k].size=1;return;
+	}
+	int mid=(l+r)&gt;&gt;1;
+	build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+	t[k]=merge(t[k&lt;&lt;1],t[k&lt;&lt;1|1]);
+}
+seg query(int k,int x,int y)
+{
+	pushdown(k);
+	int l=t[k].l,r=t[k].r;
+	if(l==x&amp;&amp;y==r)return t[k];
+	int mid=(l+r)&gt;&gt;1;
+	if(y&lt;=mid)return query(k&lt;&lt;1,x,y);
+	else if(x&gt;mid)return query(k&lt;&lt;1|1,x,y);
+	else 
+	{
+		return merge(query(k&lt;&lt;1,x,mid),query(k&lt;&lt;1|1,mid+1,y)); 
+	}
+}
+void add(int k,int x,int y,ll val)
+{
+	pushdown(k);
+	int l=t[k].l,r=t[k].r;
+	if(l==x&amp;&amp;y==r)
+	{
+		t[k].s2+=2*val*t[k].s1+val*val*t[k].size;
+		t[k].s1+=t[k].size*val;
+		t[k].tag+=val;
+		return;
+	}
+	int mid=(l+r)&gt;&gt;1;
+	if(y&lt;=mid)add(k&lt;&lt;1,x,y,val);
+	else if(x&gt;mid)add(k&lt;&lt;1|1,x,y,val);
+	else 
+	{
+		add(k&lt;&lt;1,x,mid,val);
+		add(k&lt;&lt;1|1,mid+1,y,val);
+	}
+	t[k]=merge(t[k&lt;&lt;1],t[k&lt;&lt;1|1]);
+}
+void print(ll x,ll y)
+{
+	ll t=gcd(x,y);
+	printf(&quot;%lld/%lld\n&quot;,x/t,y/t);
+}
+int main()
+{
+	n=read();m=read();
+	build(1,1,n);
+	for(int i=1;i&lt;=m;i++)
+	{
+		int f=read(),x=read(),y=read(),d;
+		if(f==1)d=read(),add(1,x,y,d);
+		else if(f==2)
+		{
+			seg t=query(1,x,y);
+			print(t.s1,t.size);
+		}
+		else 
+		{
+			seg t=query(1,x,y);
+			print(t.s2*t.size-t.s1*t.s1,t.size*t.size);
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4092" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-638"><strong>caozy623</strong><small><a href="#comment-638">2014-08-19 01:34</a></small><p>关键就是方差那个公式化简的另一种形式不知道TAT……</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

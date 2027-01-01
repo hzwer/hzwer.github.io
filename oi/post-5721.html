@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「图论练习」medium · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5721.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「图论练习」medium</h1><div class="muted">2014-12-20 · 短解 · <a href="/oi/tags/connectivity.html">图的连通性</a><span data-visit data-legacy-pv="4455" title="旧站浏览量，截至 2026-12-31"> · 4,455 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">hzwer蒟蒻刚刚学了点图论，现在他面对一张无向连通图
+
+他想问你
+
+最少添加多少条边，使得任意两点之间有两条无公共边的路（可以有公共点）
+
+ 
+
+输入格式
+
+第一行n，m，n个点m条边
+
+接下来m行，每行u，v
+
+表示u到v之间有一条无向边（可能重复描述一条边）
+
+输出格式
+
+一行，答案
+
+ 
+
+样例输入
+
+5 5
+
+1 2
+
+2 3
+
+3 4
+
+4 5
+
+4 5
+
+样例输出
+
+1
+
+ 
+
+数据范围
+
+20%的数据N&lt;=20, M&lt;=50
+
+40%的数据N&lt;=2000,M&lt;=2000
+
+70%的数据N&lt;=20000,M&lt;=20000
+
+100%的数据N&lt;=50000,M&lt;=50000</div></details><p>缩点后，ans=（度为1的连通块个数+1）/2</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,cnt=1,top,scc,ind;
+int last[50005],low[50005],dfn[50005],q[50005],bl[50005];
+int d[50005];
+bool inq[50005];
+struct edge{
+	int to,next;
+}e[100005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void tarjan(int x,int fa)
+{
+	low[x]=dfn[x]=++ind;
+	q[++top]=x;inq[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(i!=(fa^1))
+		{
+			if(!dfn[e[i].to])
+			{
+				tarjan(e[i].to,i);
+				low[x]=min(low[x],low[e[i].to]);
+			}
+			else if(inq[e[i].to])
+				low[x]=min(low[x],dfn[e[i].to]);
+		}
+	if(low[x]==dfn[x])
+	{
+		scc++;
+		int now=0;
+		while(x!=now)
+		{
+			now=q[top--];inq[now]=0;
+			bl[now]=scc;
+		}
+	}
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	for(int i=1;i&lt;=n;i++)
+		if(!dfn[i])tarjan(i,0);
+	for(int x=1;x&lt;=n;x++)
+		for(int i=last[x];i;i=e[i].next)
+			if(bl[x]!=bl[e[i].to])
+				d[bl[e[i].to]]++;
+	int sum=0;
+	for(int i=1;i&lt;=scc;i++)
+		if(d[i]==1)sum++;
+	printf(&quot;%d\n&quot;,(sum+1)/2);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5721" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-5397"><strong>Costwen</strong><small><a href="#comment-5397">2016-11-01 21:42</a></small><p>为什么无向图可以用这种Tarjan。。。不应该用low[to [图片] ]&gt;=dfn [图片] 的那个吗。。还是说两种是一样的？</p><div class="old" id="comment-5413"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-5413">2016-11-03 21:21</a></small><p>无向图去掉回路不是和有向图一样么</p></div></div><div class="old" id="comment-1206"><strong>仰慕者</strong><small><a href="#comment-1206">2014-12-20 22:45</a></small><p>巨大题目旁边的这些图片都是哪里来的啊，好好看 [图片]</p><div class="old" id="comment-1207"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1207">2014-12-20 22:57</a></small><p>某同学提供</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

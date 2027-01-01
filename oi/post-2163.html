@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1710」生日蛋糕 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2163.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「CODEVS1710」生日蛋糕</h1><div class="muted">2014-03-23 · 短解 · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="3270" title="旧站浏览量，截至 2026-12-31"> · 3,270 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>7月17日是Mr.W的生日，ACM-THU为此要制作一个体积为Nπ的M层生日蛋糕，每层都是一个圆柱体。
+
+设从下往上数第i(1&lt;=i&lt;=M)层蛋糕是半径为Ri,高度为Hi的圆柱。当i&lt;M时，要求Ri&gt;Ri+1且Hi&gt;Hi+1。
+
+由于要在蛋糕上抹奶油，为尽可能节约经费，我们希望蛋糕外表面（最下一层的下底面除外）的面积Q最小。
+
+令Q= Sπ
+
+请编程对给出的N和M，找出蛋糕的制作方案（适当的Ri和Hi的值），使S最小。
+
+<strong>（除Q外，以上所有数据皆为正整数）</strong></blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>有两行，第一行为N（N&lt;=10000），表示待制作的蛋糕的体积为Nπ；第二行为M(M&lt;=20)，表示蛋糕的层数为M。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>仅一行，是一个正整数S（若无解则S=0）。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>100
+2</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>68</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>体积V=πR2H
+
+侧面积A’=2πRH
+
+底面积A=πR2</blockquote>
+</div><div>
+</div></div></details><p>搜索+剪枝</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,m,ans=inf;
+void dfs(int k,int r,int h,int s,int v)
+{
+	if(v+m-k&gt;n)return;
+	if(v+(h-1)*(r-1)*(r-1)*(m-k)&lt;n)return;
+	if(2*(n-v)/r+s&gt;=ans)return;
+	if(k==m)
+	{
+		if(v==n)ans=s;
+		return;
+	}
+	for(int i=m-k;i&lt;=r-1;i++)
+	   for(int j=m-k;j&lt;=h-1;j++)
+	   {
+	   	if(s+2*i*j&gt;=ans)break;
+	      dfs(k+1,i,j,s+2*i*j,v+i*i*j);
+	   }
+  }
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=m;i*i&lt;=n;i++)
+	   for(int j=m;i*i*j&lt;=n;j++)
+	      dfs(1,i,j,2*i*j+i*i,i*i*j);
+   if(ans==inf)printf(&quot;0&quot;);
+	else printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2163" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

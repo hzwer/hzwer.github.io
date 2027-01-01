@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「UR#34」多项式乘法 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6896.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「UR#34」多项式乘法</h1><div class="muted">2015-04-29 · 短解 · <a href="/oi/tags/fft.html">FFT</a><span data-visit data-legacy-pv="5914" title="旧站浏览量，截至 2026-12-31"> · 5,914 次浏览</span></div>
+<div class="prose"><p>贴俩模板</p><p>递归 750B 4000ms</p><details class="code"><summary>展开代码 · 30 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;bits/stdc++.h&gt;
+#define pi acos(-1)
+using namespace std;
+typedef complex&lt;double&gt; E;
+int n,m;
+E a[262145],b[262145];
+void fft(E *x,int n,int type)
+{
+    if(n==1)return;
+	E l[n&gt;&gt;1],r[n&gt;&gt;1];
+	for(int i=0;i&lt;n;i+=2)
+		l[i&gt;&gt;1]=x[i],r[i&gt;&gt;1]=x[i+1];
+	fft(l,n&gt;&gt;1,type);fft(r,n&gt;&gt;1,type);
+	E wn(cos(2*pi/n),sin(type*2*pi/n)),w(1,0),t;
+	for(int i=0;i&lt;n&gt;&gt;1;i++,w*=wn)
+		t=w*r[i],x[i]=l[i]+t,x[i+(n&gt;&gt;1)]=l[i]-t;
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=0,x;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;x),a[i]=x;
+	for(int i=0,x;i&lt;=m;i++)scanf(&quot;%d&quot;,&amp;x),b[i]=x;
+	m=n+m;for(n=1;n&lt;=m;n&lt;&lt;=1);
+	fft(a,n,1);fft(b,n,1);
+	for(int i=0;i&lt;=n;i++)a[i]=a[i]*b[i];
+	fft(a,n,-1);
+	for(int i=0;i&lt;=m;i++)
+		printf(&quot;%d &quot;,(int)(a[i].real()/n+0.5));
+	return 0;
+}</code></pre></details><p>非递归 830B 1200ms</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;bits/stdc++.h&gt;
+#define N 262145
+#define pi acos(-1)
+using namespace std;
+typedef complex&lt;double&gt; E;
+int n,m,L;
+int R[N];
+E a[N],b[N];
+void fft(E *a,int f)
+{
+	for(int i=0;i&lt;n;i++)if(i&lt;R[i])swap(a[i],a[R[i]]);
+	for(int i=1;i&lt;n;i&lt;&lt;=1)
+	{
+		E wn(cos(pi/i),f*sin(pi/i));
+		for(int p=i&lt;&lt;1,j=0;j&lt;n;j+=p)
+		{
+			E w(1,0);
+			for(int k=0;k&lt;i;k++,w*=wn)
+			{
+				E x=a[j+k],y=w*a[j+k+i];
+				a[j+k]=x+y;a[j+k+i]=x-y;
+			}
+		}
+	}
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=0,x;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;x),a[i]=x;
+	for(int i=0,x;i&lt;=m;i++)scanf(&quot;%d&quot;,&amp;x),b[i]=x;
+	m=n+m;for(n=1;n&lt;=m;n&lt;&lt;=1)L++;
+	for(int i=0;i&lt;n;i++)R[i]=(R[i&gt;&gt;1]&gt;&gt;1)|((i&amp;1)&lt;&lt;(L-1));
+	fft(a,1);fft(b,1);
+	for(int i=0;i&lt;=n;i++)a[i]=a[i]*b[i];
+	fft(a,-1);
+	for(int i=0;i&lt;=m;i++)
+		printf(&quot;%d &quot;,(int)(a[i].real()/n+0.5));
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6896" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2937"><strong>hjz</strong><small><a href="#comment-2937">2015-08-31 19:00</a></small><p>求解非递归版里的R数组的含义及作用</p><div class="old" id="comment-2939"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2939">2015-08-31 21:17</a></small><p>看算导。。</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

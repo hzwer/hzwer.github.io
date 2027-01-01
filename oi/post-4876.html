@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」花园的守护之神 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4876.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」花园的守护之神</h1><div class="muted">2014-10-28 · 短解 · <a href="/oi/tags/min-cut.html">最小割</a> · <a href="/oi/tags/dijkstra.html">Dijkstra</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="5903" title="旧站浏览量，截至 2026-12-31"> · 5,903 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>题目描述</p>
+<p>看着正在被上古神兽们摧残的花园，花园的守护之神――小Bug同学泪流满面。然而，FZOI不相信眼泪，小bug与神兽们的战争将进行到底！</p>
+<p>通过google，小Bug得知，神兽们来自遥远的戈壁。为了扭转战局，小Bug决定拖延神兽增援的速度。从戈壁到达花园的路径错综复杂，由若干段双向的小路组成。神兽们通过每段小路都需要一段时间。小Bug可以通过向其中的一些小路投掷小xie来拖延神兽。她可以向任意小路投掷小Xie，而且可以在同一段小路上投掷多只小xie。每只小Xie可以拖延神兽一个单位的时间。即神兽通过整段路程的总时间，等于没有小xie时他们通过同样路径的时间加上路上经过的所有小路上的小xie数目总和。</p>
+<p>神兽们是很聪明的。他们会在出发前侦查到每一段小路上的小Xie数目，然后选择总时间最短的路径。小Bug现在很想知道最少需要多少只小Xie，才能使得神兽从戈壁来到花园的时间变长。作为花园中可爱的花朵，你能帮助她吗?</p>
+<p>输入格式</p>
+<p>第1行包括一个整数N，表示地图中路点的个数；一个整数M，表示小路个数；以及整数S和T，分别表示戈壁和花园的路点编号。N个路点分别被编号为自然数1~N。</p>
+<p>以下M行,每行三个整数A、B和C，表示路点A和B之间有一条小路相连，且通过它需要的时间为C。</p>
+<p>输入数据保证两路点间最多只有一条小路相连，且戈壁和花园的路点是连通的。</p>
+<p>输出格式</p>
+<p>一个整数，表示使S到T之间最短路增长所需要的最少的小xie的数目。</p>
+<p>输入样例</p>
+<p>5 5 1 5</p>
+<p>1 2 1</p>
+<p>2 3 3</p>
+<p>1 4 2</p>
+<p>4 3 2</p>
+<p>5 1</p>
+<p>输出样例</p>
+<p>1</p>
+<p>数据范围</p>
+<p>对于30%的数据，满足N≤10，M≤50。</p>
+<p>对于50%的数据，满足N≤200，M≤10000。</p>
+<p>对于全部的数据，满足N≤1000，M≤499500，0&lt;C≤1000000。</p>
+<p></p></div></details><p>在最短路图中跑最大流（最小割）。。没了</p><details class="code"><summary>展开代码 · 104 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;queue&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int ans;
+int n,m,S,T,cnt;
+int h[1005],q[1005],last[1005],last2[1005],d[1005];
+bool mark[1005];
+struct data{int from,to,next,v;}e[2000005],ed[2000005];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].from=u;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].from=v;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void ins(int u,int v,int w)
+{
+	ed[++cnt].to=v;ed[cnt].next=last2[u];last2[u]=cnt;ed[cnt].v=w;
+	ed[++cnt].to=u;ed[cnt].next=last2[v];last2[v]=cnt;ed[cnt].v=0;
+}
+void dijkstra()
+{
+	priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt;q;
+	for(int i=1;i&lt;=n;i++)d[i]=1e60;
+	memset(mark,0,sizeof(mark));
+	d[S]=0;q.push(make_pair(0,S));
+	while(!q.empty())
+	{
+		int now=q.top().second;q.pop();
+		if(mark[now])continue;mark[now]=1;
+		for(int i=last[now];i;i=e[i].next)
+			if(d[now]+e[i].v&lt;d[e[i].to])
+			{
+				d[e[i].to]=d[now]+e[i].v;
+				q.push(make_pair(d[e[i].to],e[i].to));
+			}
+	}
+}
+void build()
+{
+	int t=cnt;cnt=1;
+	for(int i=1;i&lt;=t;i++)
+		if(d[e[i].from]+e[i].v==d[e[i].to])
+			ins(e[i].from,e[i].to,1);
+}
+bool bfs()
+{
+	int head=0,tail=1;
+	memset(h,-1,sizeof(h));
+	h[S]=0;q[0]=S;
+	while(head!=tail)
+	{
+		int now=q[head];head++;
+		for(int i=last2[now];i;i=ed[i].next)
+			if(ed[i].v&amp;&amp;h[ed[i].to]==-1)
+			{
+				h[ed[i].to]=h[now]+1;
+				q[tail++]=ed[i].to;
+			}
+	}
+	return h[T]!=-1;
+}
+int dfs(int x,int f)
+{
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=last2[x];i;i=ed[i].next)
+		if(h[x]+1==h[ed[i].to])
+		{
+			w=f-used;
+			w=dfs(ed[i].to,min(ed[i].v,w));
+			ed[i].v-=w;ed[i^1].v+=w;
+			used+=w;if(used==f)return f;
+		}
+	if(!used)h[x]=-1;
+	return used;
+}
+int main()
+{
+	n=read();m=read();S=read();T=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read(),w=read();
+		insert(u,v,w);
+	}
+	dijkstra();
+	build();
+	while(bfs())ans+=dfs(S,inf);
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4876" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3240"><strong>小蒟蒻</strong><small><a href="#comment-3240">2015-11-05 17:03</a></small><p>黄学长，请问输入样例最后一行为啥只有两个数啊？</p><div class="old" id="comment-3245"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3245">2015-11-06 13:02</a></small><p>那改成1 5 1咯</p><div class="old" id="comment-3253"><strong>小蒟蒻</strong><small><a href="#comment-3253">2015-11-07 14:54</a></small><p>喔，谢谢。</p></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「fjWC2014」排列方案 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1577.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「fjWC2014」排列方案</h1><div class="muted">2014-02-13 · 短解 · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="3598" title="旧站浏览量，截至 2026-12-31"> · 3,598 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>时限：3s 内存：32M<b></b></p>
+<p><b>★问题描述</b><b>: </b><b></b></p>
+<p>给定两个正整数n和k，问编号为1~n的n个数的全排列中，有多少排列满足如下条件：对于1~n中的每个数i，满足，它所在的位置的编号（编号从1~n）和它自身的数字i相差不超过k。</p>
+<p>例如，当n=4，k=2时，共有24种不同的排列，其中排列(1,3,4,2)，(3,1,2,4)，(3,4,1,2)等满足条件，排列(2,3,4,1)，(2,3,4,1)，(3,2,4,1)，(4,1,3,2)等不满足条件（前三个排列中1的位置和编号相差为3，第四个排列中4的位置和编号相差为3，不满足条件）</p>
+<p><b>★数据输入：</b> <b></b></p>
+<p>首先输入一个整数Q(0 &lt; Q ≤ 10)，表示有Q组数据。</p>
+<p>每组数据输入两个整数n和k (0 &lt; n ≤ 1000000000, 0 ≤ k ≤ 3)，表示排列中数的个数和所需k的大小。</p>
+<p><b>★结果输出</b><b>: </b></p>
+<p>对于每组数据，首先输出编号，之后输出满足条件的不同排列个数，答案对10007取模，具体格式见输出示例。</p>
+ 
+
+ 
+<div>
+<table>
+<tbody>
+<tr>
+<td>
+<p><b>输入示例</b><b></b></p>
+</td>
+<td><b>输出示例</b><b></b></td>
+</tr>
+<tr>
+<td>
+<p>3</p>
+<p>4 2</p>
+<p>100 0</p>
+<p>10 1</p>
+<p></p>
+</td>
+<td>
+<p>Case 1: 14</p>
+<p>Case 2: 1</p>
+<p>Case 3: 89</p>
+</td>
+</tr>
+</tbody>
+</table>
+</div></div></details><p>蒟蒻啥都不会</p><p>暴力20分</p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define mod 10007
+using namespace std;
+bool used[1000001];
+int T,n,k,ans;
+bool pd(int a,int b)
+{
+   if(a-b&gt;k||b-a&gt;k)return 0;
+   return 1;
+}
+void search(int s)
+{
+	if(s==n+1){ans++;ans%=mod;}
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(pd(s,i)&amp;&amp;!used[i])
+		{
+			used[i]=1;
+			search(s+1);
+			used[i]=0;
+		}
+	}
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;T);
+	for(int i=1;i&lt;=T;i++)
+	{
+		ans=0;	
+		printf(&quot;Case %d: &quot;,i);
+		scanf(&quot;%d%d&quot;,&amp;n,&amp;k);
+		if(k)
+		{
+		search(1);
+		printf(&quot;%d\n&quot;,ans);
+		}
+		else printf(&quot;1\n&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1577" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

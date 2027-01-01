@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「想法题系列」逗比三角形 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4898.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「想法题系列」逗比三角形</h1><div class="muted">2014-10-29 · 题解 · <a href="/oi/tags/geometry.html">几何</a> · <a href="/oi/tags/binary-search.html">二分法</a><span data-visit data-legacy-pv="5526" title="旧站浏览量，截至 2026-12-31"> · 5,526 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面</summary><div class="problem-body"><p>「题目描述」</p>
+<p>小<span>J</span>是一名<span>OI</span>退役滚粗文化课选手，他十分喜欢做题，尤其是裸题。他现在有一个二维盒子和一些二维三角形，这个盒子拥有无限的高度和<span>L</span>的宽度。而且他的三角形也都是一些锐角三角形或者是直角三角形。现在小<span>J</span>想把这些三角形放入盒子里，由于小<span>J</span>从<span>txt</span>大神犇那里学会了魔♂法，所以小<span>J</span>的三角形既可以无视盒子边界又可以重叠放置，但是必须有一条边紧贴盒子底面所在的直线。</p>
+<p>现在小<span>J</span>想要最大化在盒子中的被三角形覆盖的区域的面积（即三角形间的重叠部分只算一遍），请问这个最大值应该是多少？</p>
+<p>「输入格式」</p>
+<p>一行一个整数<span>T</span>，代表数据组数。下面<span>T</span>部分，每部分第一行两个整数<span>N,L</span>分别代表三角形数量与盒子的宽度。下面<span>N</span>行每行三个整数<span>ai,bi,ci</span>表示三角形<span>i</span>的三条边长。</p>
+<p>「输出格式」</p>
+<p><span>T</span>行，每行一个实数代表盒子内部被三角形覆盖的区域的面积的最大值。</p>
+<p></p></div></details><p>结论：最短边放在x轴上；放置在x轴上的边确定时，最优解满足所有三角形之间的交点在一条平行于x轴的直线上</p><p>证明：</p><p>将三角形剖分成宽为d的矩形，从高到低排序，那么我们肯定选择前L/d个矩形放在盒子里最优，那么无限剖分矩形后，假设我们选择的最后一个矩形高度是H，那么对于高度大于H的三角形来说，肯定有一个属于该三角形的高度为H的矩形被选择了。那么对于所有高度大于H的三角形来说，高度为H的部分肯定都放在盒子里了，即交点的高度都是H。</p><p>有了上面的结论后，显然，三角形越高越容易被选择，所以三角形应该越高越好。</p><p>二分交点高度</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;queue&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define eps 1e-5
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n;
+double L,ans;
+double a[100005],b[100005],c[100005];
+double h[100005],area[100005];
+double cal(double x)
+{
+    double tmp=0;
+    for(int i=1;i&lt;=n;i++)
+		if(h[i]&gt;x)tmp+=a[i]*(1-x/h[i]);
+    return tmp;
+}
+int main()
+{
+    T=read();
+    while(T--)
+    {
+		ans=0;
+		n=read();L=read();
+		for(int i=1;i&lt;=n;i++)
+			a[i]=read(),b[i]=read(),c[i]=read();
+		for(int i=1;i&lt;=n;i++)
+		{
+			double p=(a[i]+b[i]+c[i])/2.0;
+			area[i]=sqrt(p*(p-a[i])*(p-b[i])*(p-c[i]));
+			h[i]=area[i]*2/a[i];
+		}
+		double l=0,r=1000000,mid;
+		while(l+eps&lt;r)
+		{
+			mid=(l+r)/2.0;
+			if(cal(mid)&lt;=L)r=mid;
+			else l=mid;
+		}
+		for(int i=1;i&lt;=n;i++)
+			if(h[i]&gt;mid)ans+=a[i]*(1-mid/h[i])*(h[i]-mid)/2;
+		printf(&quot;%.6lf\n&quot;,ans+L*mid);
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4898" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

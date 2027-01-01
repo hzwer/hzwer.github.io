@@ -1,0 +1,136 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3687」「FJ2014集训」简单题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3697.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3687」「FJ2014集训」简单题</h1><div class="muted">2014-09-14 · 题解 · <a href="/oi/tags/knapsack.html">背包 DP</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="8061" title="旧站浏览量，截至 2026-12-31"> · 8,061 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">「题目描述」
+小呆开始研究集合论了，他提出了关于一个数集四个问题：
+1. 子集的异或和的算术和。
+2. 子集的异或和的异或和。
+3. 子集的算术和的算术和。
+4. 子集的算术和的异或和。
+目前为止，小呆已经解决了前三个问题，还剩下最后一个问题还没有解决，他决定把
+这个问题交给你，未来的集训队队员来实现。
+「输入格式」
+从 xor.in 中输入数据
+第一行，一个整数 n。
+第二行，n 个正整数，表示 a1, a2, ..., an
+「输出格式」
+输出到 xor.out 中
+一行，包含一个整数，表示所有子集和的异或和。
+「样例输入」
+2
+1 3
+「样例输出」
+6
+「样例解释」
+6 = 1 ⊗ 3 ⊗ (1 + 3)
+「数据规模与约定」
+数据分为 A,B,C 三类。
+A 类数据 (20%) 保证：ai &gt; 0，1 ≤ n ≤ 10。
+B 类数据 (40%) 保证：ai &gt; 0，1 ≤ n ≤ 1000，
+∑ ai ≤ 10000。
+C 类数据 (40%) 保证：ai &gt; 0，1 ≤ n ≤ 1000，
+∑ ai ≤ 2000000。
+另外，不保证集合中的数满足互异性，即有可能出现 ai = aj 且 i ̸= j。</div></details><p>蒟蒻比赛的时候只会60直接背包。。。</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+inline ll read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int ans,n,a[1005],b[1005],f[10005],bin[25];
+void getans(int x)
+{
+	int tot=0;
+	for(int i=1;i&lt;=x;i++)
+	    tot+=b[i];
+	ans^=tot;
+}
+void dfs(int k,int last)
+{
+	if(k==n)return;
+	for(int i=last+1;i&lt;=n;i++)
+	{
+		b[k+1]=a[i];
+		getans(k+1);
+		dfs(k+1,i);
+	}
+}
+void solve1()
+{ans=0;dfs(0,0);printf(&quot;%d\n&quot;,ans);}
+void solve2()
+{
+    ans=0;f[0]=1;
+    for(int i=1;i&lt;=n;i++)
+        for(int j=10000;j&gt;=a[i];j--)
+            f[j]+=f[j-a[i]];
+    for(int i=1;i&lt;=10000;i++)
+        if(f[i]%2)ans^=i; 
+	printf(&quot;%d\n&quot;,ans);
+}
+int main()
+{
+	bin[1]=1;for(int i=2;i&lt;=24;i++)bin[i]=bin[i-1]*2;
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        a[i]=read();
+    if(n&lt;=10)solve1();
+    else solve2();
+	return 0;
+}</code></pre></details><p>学了下bitset好像很优越</p><p>不过这题数据似乎有问题。。不满n位，用快速读入会跪</p><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;bitset&gt;
+using namespace std;
+int n,x,sum,ans;
+bitset&lt;2000000&gt; a;
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	a[0]=1;
+	while(n--)
+	{
+		scanf(&quot;%d&quot;,&amp;x);
+		sum+=x;
+		a^=(a&lt;&lt;x);
+	}
+	for(int i=1;i&lt;=sum;i++)
+		if(a[i])ans^=i;
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3697" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-666"><strong>SkyDec</strong><small><a href="#comment-666">2014-09-15 21:14</a></small><p>我为了卡过去加了读入优化，然后因为数据不全WA了半天</p></div><div class="old" id="comment-544"><strong>读者</strong><small><a href="#comment-544">2014-07-21 15:42</a></small><p>bitset声明之后你就可以当作一个可以进行位运算的bool数组就好了= =</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公路修建 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3976.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>公路修建</h1><div class="muted">2014-08-02 · 题解 · <a href="/oi/tags/prim.html">Prim</a><span data-visit data-legacy-pv="4203" title="旧站浏览量，截至 2026-12-31"> · 4,203 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+      某国有n个城市，它们互相之间没有公路相通，因此交通十分不便。为解决这一“行路难”的问题，政府决定修建公路。修建公路的任务由各城市共同完成。
+修建工程分若干轮完成。在每一轮中，每个城市选择一个与它最近的城市，申请修建通往该城市的公路。政府负责审批这些申请以决定是否同意修建。
+政府审批的规则如下：
+（1）如果两个或以上城市申请修建同一条公路，则让它们共同修建；
+（2）如果三个或以上的城市申请修建的公路成环。如下图，A申请修建公路AB，B申请修建公路BC，C申请修建公路CA。则政府将否决其中最短的一条公路的修建申请；
+
+<span class="picture-note">〔旧稿仅存图片引用〕</span>
+（3）其他情况的申请一律同意。
+一轮修建结束后，可能会有若干城市可以通过公路直接或间接相连。这些可以互相：连通的城市即组成“城市联盟”。在下一轮修建中，每个“城市联盟”将被看作一个城市，发挥一个城市的作用。
+当所有城市被组合成一个“城市联盟”时，修建工程也就完成了。
+你的任务是根据城市的分布和前面讲到的规则，计算出将要修建的公路总长度。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+ 第一行一个整数n，表示城市的数量。(n≤5000)
+以下n行，每行两个整数x和y，表示一个城市的坐标。(-1000000≤x，y≤1000000)
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+   一个实数，四舍五入保留两位小数，表示公路总长。
+
+</div>
+<div class="problem-label">样例输入</div>
+<pre><span>4
+0 0
+1 2
+-1 2
+0 4
+</span></pre>
+<div class="problem-label">样例输出</div>
+<pre><span>6.47</span></pre></div></details><p>竟然这么多边T T，然后我发现我从来没写过prim</p><p>就yy了一下</p><p>其实应该用灵界（雾）矩阵存的，但是我比较逗T T</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#define ll long long 
+#define inf 1000000000
+#define pa pair&lt;double,int&gt;
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,cnt;
+ll x[5005],y[5005];
+int last[5005];
+double ans,mn[5005];
+bool vis[5005];
+struct edge{int to,next;}e[25000005];
+void ins(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void insert(int u,int v)
+{
+	ins(u,v);ins(v,u);
+}
+inline double dis(int a,int b)
+{
+	return sqrt((x[a]-x[b])*(x[a]-x[b])+(y[a]-y[b])*(y[a]-y[b]));
+}
+void prim()
+{
+	priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt; q;
+	for(int i=1;i&lt;=n;i++)mn[i]=inf;
+	mn[1]=0;q.push(make_pair(0,1));
+	while(!q.empty())
+	{
+		int now=q.top().second;q.pop();
+		if(vis[now])continue;vis[now]=1;
+		ans+=mn[now];
+		for(int i=last[now];i;i=e[i].next)
+		{
+			int to=e[i].to;double v=dis(now,to);
+			if(v&lt;mn[to])
+			{
+				mn[to]=v;
+				q.push(make_pair(mn[to],to));
+			}
+		}
+	}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		x[i]=read();y[i]=read();
+	}
+	for(int i=1;i&lt;=n;i++)
+		for(int j=i+1;j&lt;=n;j++)
+			insert(i,j);
+	prim();
+	printf(&quot;%.2lf&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3976" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

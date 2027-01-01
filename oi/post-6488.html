@@ -1,0 +1,193 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3894」文理分科 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6488.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3894」文理分科</h1><div class="muted">2015-03-25 · 题解 · <a href="/oi/tags/min-cut.html">最小割</a><span data-visit data-legacy-pv="9611" title="旧站浏览量，截至 2026-12-31"> · 9,611 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div> 文理分科是一件很纠结的事情！（虽然看到这个题目的人肯定都没有纠</div>
+<div>结过）</div>
+<div> 小P所在的班级要进行文理分科。他的班级可以用一个n*m的矩阵进行</div>
+<div>描述，每个格子代表一个同学的座位。每位同学必须从文科和理科中选择</div>
+<div>一科。同学们在选择科目的时候会获得一个满意值。满意值按如下的方式</div>
+<div>得到：</div>
+<div>1．如果第i行第秒J的同学选择了文科，则他将获得art[i][j]的满意值，如</div>
+<div>  果选择理科，将得到science[i][j]的满意值。</div>
+<div>2．如果第i行第J列的同学选择了文科，并且他相邻（两个格子相邻当且</div>
+<div>  仅当它们拥有一条相同的边）的同学全部选择了文科，则他会更开</div>
+<div>  心，所以会增加same_art[i][j]的满意值。</div>
+<div>3．如果第i行第j列的同学选择了理科，并且他相邻的同学全部选择了理</div>
+<div>  科，则增加same_science[i]j[]的满意值。</div>
+<div>  小P想知道，大家应该如何选择，才能使所有人的满意值之和最大。请</div>
+<div>告诉他这个最大值。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行为两个正整数：n，m</div>
+<div>接下来n术m个整数，表示art[i][j]；</div>
+<div>接下来n术m个整数．表示science[i][j]；</div>
+<div>接下来n术m个整数，表示same_art[i][j]；</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>输出为一个整数，表示最大的满意值之和</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span><span>3 4
+13 2 4 13
+7 13 8 12
+18 17 0 5</span></span>8 13 15 4
+11 3 8 11
+11 18 6 51 2 3 4
+4 2 3 2
+3 1 0 4
+
+3 2 3 2
+0 2 2 1
+0 2 4 4
+
+</div>
+<div class="problem-label">Sample Output</div>
+<div><span>152</span></div>
+<div class="problem-label">HINT</div>
+<div>
+<div>样例说明</div>
+<div>1表示选择文科，0表示选择理科，方案如下：</div>
+<div>1  0  0  1</div>
+<div>0  1  0  0</div>
+<div>1  0  0  0</div>
+<div>N,M&lt;=100,读入数据均&lt;=500</div>
+</div></div></details><p>大爷题解传送门</p><p>http://blog.csdn.net/PoPoQQQ/article/details/43968017</p><p>我以前写的一个渣做法</p><p>http://hzwer.com/2422.html</p><details class="code"><summary>展开代码 · 112 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+#define mod 1000000007
+using namespace std;
+#define p(i,j) (i-1)*m+j
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int ans,tot;
+int n,m,T,cnt=1;
+int q[30005],last[30005],h[30005];
+int xx[5]={0,0,1,-1,0},yy[5]={1,-1,0,0,0};
+struct edge{
+	int to,next,v;
+}e[1000005];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=0;
+}
+bool bfs()
+{
+	int head=0,tail=1;
+	memset(h,-1,sizeof(h));
+	q[0]=0;h[0]=0;
+	while(head!=tail)
+	{
+		int now=q[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;h[e[i].to]==-1)
+			{
+				h[e[i].to]=h[now]+1;
+				q[tail++]=e[i].to;
+			}
+	}
+	return h[T]!=-1;
+}
+int dfs(int x,int f)
+{
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+		{
+			w=dfs(e[i].to,min(e[i].v,f-used));
+			e[i].v-=w;e[i^1].v+=w;
+			used+=w;if(used==f)return f;
+		}
+	if(!used)h[x]=-1;
+	return used;
+}
+int main()
+{
+	n=read();m=read();T=3*n*m+1;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+		{
+			int x=read();
+			insert(0,p(i,j),x);
+			tot+=x;
+		}
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)	
+		{
+			int x=read();
+			insert(p(i,j),T,x);
+			tot+=x;
+		}
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+		{
+			int val=read();tot+=val;
+		    for(int k=0;k&lt;5;k++)
+			{
+				int x=xx[k]+i,y=yy[k]+j;
+				if(x&gt;n||y&gt;m||x&lt;1||y&lt;1)continue;
+				insert(p(i,j)+n*m,p(x,y),inf);
+			}
+			insert(0,p(i,j)+n*m,val);
+		}
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+		{
+			int val=read();tot+=val;
+		    for(int k=0;k&lt;5;k++)
+			{
+				int x=xx[k]+i,y=yy[k]+j;
+				if(x&gt;n||y&gt;m||x&lt;1||y&lt;1)continue;
+				insert(p(x,y),p(i,j)+2*n*m,inf);
+			}
+			insert(p(i,j)+2*n*m,T,val);
+		}
+	while(bfs())ans+=dfs(0,inf);
+	printf(&quot;%d\n&quot;,tot-ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6488" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1863"><strong>huanghongxun</strong><small><a href="#comment-1863">2015-03-30 20:22</a></small><p>&gt;_&gt; bzoj搜不到这道题的说</p><div class="old" id="comment-1865"><strong>魔法炮</strong><small><a href="#comment-1865">2015-03-30 20:43</a></small><p>“论权限狗的优越性与刘金兰的坑爹性”</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

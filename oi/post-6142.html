@@ -1,0 +1,130 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2820」YY的GCD · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6142.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ2820」YY的GCD</h1><div class="muted">2015-01-12 · 题解 · <a href="/oi/tags/mobius-inversion.html">莫比乌斯反演</a><span data-visit data-legacy-pv="10410" title="旧站浏览量，截至 2026-12-31"> · 10,410 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>神犇YY虐完数论后给傻×kAc出了一题</div>
+<div>给定N, M,求1&lt;=x&lt;=N, 1&lt;=y&lt;=M且gcd(x, y)为质数的(x, y)有多少对</div>
+<div>kAc这种傻×必然不会了，于是向你来请教……</div>
+<div>多组输入</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行一个整数T 表述数据组数</div>
+<div>接下来T行，每行两个正整数，表示N, M</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>T行，每行一个整数表示第i组数据的结果</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>2
+10 10
+100 100
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>30
+2791
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+T = 10000
+
+N, M &lt;= 10000000
+
+</div>
+<div class="problem-label">Source</div>
+<div> </div></div></details><p>假定n&lt;m</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mrow><mi>i</mi><mi>s</mi><mi>p</mi><mi>r</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><msubsup><mo>&#x02211;</mo><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>n</mi></msubsup><msubsup><mo>&#x02211;</mo><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mi>m</mi></msubsup><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x0003D;</mo><mi>p</mi></mrow></math></p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mrow><mi>i</mi><mi>s</mi><mi>p</mi><mi>r</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><msubsup><mo>&#x02211;</mo><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>n</mi></mrow><mrow><mi>p</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow></msubsup><msubsup><mo>&#x02211;</mo><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>m</mi></mrow><mrow><mi>p</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow></msubsup><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x0003D;</mo><mn>1</mn></mrow></math></p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mrow><mi>i</mi><mi>s</mi><mi>p</mi><mi>r</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><msubsup><mo>&#x02211;</mo><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>n</mi></mrow><mrow><mi>p</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow></msubsup><msubsup><mo>&#x02211;</mo><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>m</mi></mrow><mrow><mi>p</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow></msubsup><msub><mo>&#x02211;</mo><mrow><mi>d</mi><mo stretchy="false">&#x0007C;</mo><mi>g</mi><mi>c</mi><mi>d</mi><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><mi>&#x003BC;</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mrow><mi>i</mi><mi>s</mi><mi>p</mi><mi>r</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><msubsup><mo>&#x02211;</mo><mrow><mi>a</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>n</mi></mrow><mrow><mi>p</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow></msubsup><msubsup><mo>&#x02211;</mo><mrow><mi>b</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>m</mi></mrow><mrow><mi>p</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow></msubsup><msub><mo>&#x02211;</mo><mrow><mi>d</mi><mo stretchy="false">&#x0007C;</mo><mi>a</mi><mo>&#x02227;</mo><mi>d</mi><mo stretchy="false">&#x0007C;</mo><mi>b</mi></mrow></msub><mi>&#x003BC;</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mrow><mi>i</mi><mi>s</mi><mi>p</mi><mi>r</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><msubsup><mo>&#x02211;</mo><mrow><mi>d</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>n</mi></mrow><mrow><mi>p</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow></msubsup><mi>&#x003BC;</mi><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>n</mi></mrow><mrow><mi>p</mi><mi>d</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>m</mi></mrow><mrow><mi>p</mi><mi>d</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow></mrow></math></p><p>将pd设为k</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></msubsup><msub><mo>&#x02211;</mo><mrow><mi>i</mi><mi>s</mi><mi>p</mi><mi>r</mi><mi>i</mi><mi>m</mi><mi>e</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02227;</mo><mi>p</mi><mo stretchy="false">&#x0007C;</mo><mi>k</mi></mrow></msub><mi>&#x003BC;</mi><mo stretchy="false">&#x00028;</mo><mfrac><mrow><mi>k</mi></mrow><mrow><mi>p</mi></mrow></mfrac><mo stretchy="false">&#x00029;</mo><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>m</mi></mrow><mrow><mi>k</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow></mrow></math></p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msubsup><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>n</mi></mrow></msubsup><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>k</mi><mo stretchy="false">&#x00029;</mo><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>n</mi></mrow><mrow><mi>k</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x0230A;</mo><mfrac><mrow><mi>m</mi></mrow><mrow><mi>k</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x0230B;</mo></mrow></mrow></mrow></math></p><p>可以线筛预处理F,或者暴力枚举质数（这个复杂度我不能确定）,按照素数粗略个数n/logn以及调和级数求和nlogn来看暴力的复杂度接近On</p><p>处理完F以后就是喜闻乐见的下底函数分块</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define N 10000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,cnt;
+bool mark[10000005];
+int pri[1000005],mu[10000005];
+ll f[10000005];
+void getphi()
+{
+	mu[1]=1;
+	for(int i=2;i&lt;=N;i++)
+	{
+		if(!mark[i])pri[++cnt]=i,mu[i]=-1;
+		for(int j=1;j&lt;=cnt&amp;&amp;pri[j]*i&lt;=N;j++)
+		{
+			mark[i*pri[j]]=1;
+			if(i%pri[j]==0){mu[i*pri[j]]=0;break;}
+			else mu[i*pri[j]]=-mu[i];
+		}
+	}
+	for(int i=1;i&lt;=cnt;i++)
+	{
+		int p=pri[i];
+		for(int j=1;j*p&lt;=N;j++)f[j*p]+=mu[j];
+	}
+	for(int i=1;i&lt;=N;i++)f[i]+=f[i-1];
+}
+int main()
+{
+	getphi();
+	T=read();
+	while(T--)
+	{
+		ll ans=0;
+		n=read();m=read();
+		if(n&gt;m)swap(n,m);
+		for(int i=1,j;i&lt;=n;i=j+1)
+		{
+			j=min(n/(n/i),m/(m/i));
+			ans+=(f[j]-f[i-1])*(n/i)*(m/i);
+		}
+		printf(&quot;%lld\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6142" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">6</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-7615"><strong>DZYO</strong><small><a href="#comment-7615">2017-07-23 17:47</a></small><p>学长怎么分析出O(n)的，难道不是总共更新（n/1+n/2+n/3+n/4+...+n/n）=nlogn次？</p></div><div class="old" id="comment-7474"><strong>PSI</strong><small><a href="#comment-7474">2017-06-05 20:22</a></small><p>楼上的、、
+线筛不能处理所有质因数的mu和，只能拉出来  
+如  42=2*3*7   2可以和21计算出 统计2的贡献    3可以和14计算出   统计3的贡献       但是7和6中的7也应该有贡献，但7不会和6算，6也不会和7算
+所以线筛并不能统计出每个包含质因数的两因子相乘的情况、、
+如有错请轻喷  (⊙ω⊙)</p></div><div class="old" id="comment-4312"><strong>Duyixian</strong><small><a href="#comment-4312">2016-06-28 10:05</a></small><p>黄学长，哪个预处理其实不用O(nlogn)，可以直接在线性筛上加两句话，达到O(n)...OwO</p><div class="old" id="comment-6080"><strong>Morning air</strong><small><a href="#comment-6080">2017-02-19 08:42</a></small><p>那个看不太懂啊</p></div></div><div class="old" id="comment-2803"><strong>DYDXH</strong><small><a href="#comment-2803">2015-08-05 20:22</a></small><p>话说..请问...第四个公式是怎么变到第五个公式的....</p><div class="old" id="comment-4311"><strong>Duyixian</strong><small><a href="#comment-4311">2016-06-28 09:40</a></small><p>就是把莫比乌斯函数提前啊OwO</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

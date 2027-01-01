@@ -1,0 +1,156 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1012」[JSOI2008] 最大数maxnumber · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1130.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1012」[JSOI2008] 最大数maxnumber</h1><div class="muted">2014-06-15 · 题解 · <a href="/oi/tags/segment-tree.html">线段树</a> · <a href="/oi/tags/monotone-stack.html">单调栈</a> · <a href="/oi/tags/monotone-queue.html">单调队列</a><span data-visit data-legacy-pv="14444" title="旧站浏览量，截至 2026-12-31"> · 14,444 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+现在请求你维护一个数列，要求提供以下两种操作： 1、 查询操作。语法：Q L 功能：查询当前数列中末尾L个数中的最大的数，并输出这个数的值。限制：L不超过当前数列的长度。 2、 插入操作。语法：A n 功能：将n加上t，其中t是最近一次查询操作的答案（如果还未执行过查询操作，则t=0)，并将所得结果对一个固定的常数D取模，将所得答案插入到数列的末尾。限制：n是非负整数并且在长整范围内。注意：初始时数列是空的，没有一个数。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行两个整数，M和D，其中M表示操作的个数(M &lt;= 200,000)，D如上文中所述，满足(0
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于每一个查询操作，你应该按照顺序依次输出结果，每个结果占一行。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>5 100
+A 96
+Q 1
+A 97
+Q 1
+Q 2</div>
+<div class="problem-label">Sample Output</div>
+<div>96
+93
+96</div></div></details><p>单调栈</p><details class="code"><summary>展开代码 · 28 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstdio&gt;
+int n,d,t;
+int top,len,a[200001],num[200001];
+int main()
+{
+    int x;char ch[1];
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;d);
+    while(n--)
+    {
+              scanf(&quot;%s%d&quot;,ch,&amp;x);
+              if(ch[0]==&#x27;A&#x27;)
+              {
+                      x=(x+t)%d;
+                      num[++len]=x;
+                      while(top&amp;&amp;num[a[top]]&lt;=x)top--;
+                      a[++top]=len;      
+                      }
+              else{
+                  int y=lower_bound(a+1,a+top+1,len-x+1)-a;
+                  t=num[a[y]];
+                  printf(&quot;%d\n&quot;,t=num[a[y]]);
+              }
+          }
+    return 0;
+}</code></pre></details><p>单调队列</p><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+int m,d,a[200001],t,max[200001],l=0,p;
+char q[1];
+int main()
+{
+	scanf(&quot;%d%d&quot;, &amp;m, &amp;d);
+	while (m--)
+	{
+		scanf(&quot;%s%d&quot;,q,&amp;p);
+		if(q[0]==&#x27;A&#x27;)
+		{
+			a[++t]=(l+p)%d;
+			for(int i=t;i;i--)
+				if(max[i]&lt;a[t])max[i]=a[t];
+				else break;
+		}
+		else printf(&quot;%d\n&quot;,l=max[t-p+1]);
+	}
+	return 0;
+}</code></pre></details><p>这题其实用线段树比较直观吧。。</p><p>先建一棵树，结点都为空，然后记录下插入的数的个数为cnt，逐个插入</p><p>每次询问cnt-l+1到cnt的最大值</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define inf 0x7fffffff
+using namespace std;
+int m,mod,last,cnt;
+struct data{int l,r,mx;}t[800005];
+void build(int k,int l,int r)
+{
+	t[k].l=l;t[k].r=r;t[k].mx=-inf;
+	if(l==r)return;
+	int mid=(l+r)&gt;&gt;1;
+	build(k&lt;&lt;1,l,mid);
+	build(k&lt;&lt;1|1,mid+1,r);
+}
+int ask(int k,int x,int y)
+{
+	int l=t[k].l,r=t[k].r;
+	if(l==x&amp;&amp;r==y)return t[k].mx;
+	int mid=(l+r)&gt;&gt;1;
+	if(y&lt;=mid)return ask(k&lt;&lt;1,x,y);
+	else if(x&gt;mid)return ask(k&lt;&lt;1|1,x,y);
+	else return max(ask(k&lt;&lt;1,x,mid),ask(k&lt;&lt;1|1,mid+1,y));
+}
+void insert(int k,int x,int y)
+{
+	int l=t[k].l,r=t[k].r;
+	if(l==r){t[k].mx=y;return;}
+	int mid=(l+r)&gt;&gt;1;
+	if(x&lt;=mid)insert(k&lt;&lt;1,x,y);
+	else insert(k&lt;&lt;1|1,x,y);
+	t[k].mx=max(t[k&lt;&lt;1].mx,t[k&lt;&lt;1|1].mx);
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;m,&amp;mod);
+	build(1,1,m);
+	for(int i=1;i&lt;=m;i++)
+	{
+		char ch[5];scanf(&quot;%s&quot;,ch);
+		int x;
+		if(ch[0]==&#x27;A&#x27;)
+	    {
+	        cnt++;
+	        scanf(&quot;%d&quot;,&amp;x);x=(x+last)%mod;
+	        insert(1,cnt,x);
+    	}
+    	else 
+    	{
+		    scanf(&quot;%d&quot;,&amp;x);
+    	    last=ask(1,cnt-x+1,cnt);
+    	    printf(&quot;%d\n&quot;,last);
+    	}
+	}
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1130" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2444"><strong>Hzwer&#x27;s Fan</strong><small><a href="#comment-2444">2015-06-07 22:19</a></small><p>黄学长 那俩单调结构的做法是什么意思？维护单调递减，然后呢...</p><div class="old" id="comment-2451"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2451">2015-06-08 10:43</a></small><p>然后选择一个是最后L个的。。。</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

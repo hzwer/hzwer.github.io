@@ -1,0 +1,132 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2178」圆的面积并 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2065.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ2178」圆的面积并</h1><div class="muted">2014-03-17 · 短解 · <a href="/oi/tags/geometry.html">几何</a><span data-visit data-legacy-pv="10579" title="旧站浏览量，截至 2026-12-31"> · 10,579 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>给出N个圆，求其面积并</div>
+<div class="problem-label">Input</div>
+<div>先给一个数字N ,N&lt; = 1000 接下来是N行是圆的圆心，半径，其绝对值均为小于1000的整数</div>
+<div class="problem-label">Output</div>
+<div>面积并，保留三位小数</div>
+<div class="problem-label">Sample Input</div>
+<div>721</div>
+<div>...</div>
+<div>
+<div class="problem-label">Sample Output</div>
+<div>12707279.690</div>
+</div></div></details><p>辛普森积分法</p><details class="code"><summary>展开代码 · 89 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define ld double
+#define eps 1e-13
+using namespace std;
+int n,top,st,ed;
+ld xl[1001],xr[1001];
+ld ans;
+bool del[1001];
+struct data{ld x,y,r;}t[1001],sk[1001];
+struct line{ld l,r;}p[1001];
+ld dis(data a,data b)
+{return sqrt((a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y));}
+bool cmp1(data a,data b){return a.r&lt;b.r;}
+bool cmp2(data a,data b){return a.x-a.r&lt;b.x-b.r;}
+bool cmp3(line a,line b){return a.l&lt;b.l;}
+void ini()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	   {scanf(&quot;%lf%lf%lf&quot;,&amp;t[i].x,&amp;t[i].y,&amp;t[i].r);}
+   sort(t+1,t+n+1,cmp1);
+   for(int i=1;i&lt;=n;i++)
+      for(int j=i+1;j&lt;=n;j++)
+         if(dis(t[i],t[j])&lt;=t[j].r-t[i].r)
+			   {del[i]=1;break;}
+   for(int i=1;i&lt;=n;i++)if(!del[i])sk[++top]=t[i];n=top;
+   sort(sk+1,sk+n+1,cmp2);
+}
+ld getf(ld x)
+{
+	int sz=0,i,j;ld r,len=0,dis;
+	for(i=st;i&lt;=ed;i++)
+   {
+       if(x&lt;=xl[i]||x&gt;=xr[i])continue;
+       dis=sqrt(sk[i].r-(x-sk[i].x)*(x-sk[i].x));
+       p[++sz].l=sk[i].y-dis;p[sz].r=sk[i].y+dis;
+   }
+	sort(p+1,p+sz+1,cmp3);
+	for(i=1;i&lt;=sz;i++)
+	{
+		r=p[i].r;
+		for(j=i+1;j&lt;=sz;j++)
+		{
+			if(p[j].l&gt;r)break;
+			if(r&lt;p[j].r)r=p[j].r;
+		}
+		len+=r-p[i].l;i=j-1;
+	}
+	return len;
+}
+ld cal(ld l,ld fl,ld fmid,ld fr)
+{return (fl+fmid*4+fr)*l/6;}
+ld simpson(ld l,ld mid,ld r,ld fl,ld fmid,ld fr,ld s)
+{
+	ld m1=(l+mid)/2,m2=(r+mid)/2;
+	ld f1=getf(m1),f2=getf(m2);
+	ld g1=cal(mid-l,fl,f1,fmid),g2=cal(r-mid,fmid,f2,fr);
+	if(fabs(g1+g2-s)&lt;eps)return g1+g2;
+   return simpson(l,m1,mid,fl,f1,fmid,g1)+simpson(mid,m2,r,fmid,f2,fr,g2);
+}
+void work()
+{
+	int i,j;ld l,r,mid,fl,fr,fmid;
+	for(i=1;i&lt;=n;i++){xl[i]=sk[i].x-sk[i].r;xr[i]=sk[i].x+sk[i].r;sk[i].r*=sk[i].r;}
+	for(i=1;i&lt;=n;i++)
+	{
+		l=xl[i];r=xr[i];
+		for(j=i+1;j&lt;=n;j++)
+		{
+			if(xl[j]&gt;r)break;
+         if(xr[j]&gt;r)r=xr[j];
+		}
+		st=i;ed=j-1;i=j-1;
+      mid=(l+r)/2;
+      fl=getf(l);fr=getf(r);fmid=getf(mid);
+      ans+=simpson(l,mid,r,fl,fmid,fr,cal(r-l,fl,fmid,fr));
+	}
+}
+int main()
+{
+	ini();
+	work();
+	printf(&quot;%.3lf&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2065" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">6</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-9015"><strong>oldherd</strong><small><a href="#comment-9015">2020-03-11 12:56</a></small><p>好像，bzoj现在的第13组数据能在精度上卡掉这个做法（3293545.548和3293545.547</p></div><div class="old" id="comment-3633"><strong>吴桐</strong><small><a href="#comment-3633">2016-02-04 19:38</a></small><p>不随机旋转坐标轴会不会被卡啊</p></div><div class="old" id="comment-1259"><strong>翁家翌</strong><small><a href="#comment-1259">2014-12-29 21:06</a></small><p>2
+-2 -2 2
+1 2 2
+ans=8π=25.133
+your_ans=24.694</p><div class="old" id="comment-1260"><strong>Newnode</strong><small><a href="#comment-1260">2014-12-29 22:28</a></small><p>这是Simpson必跪的点啊</p><div class="old" id="comment-1272"><strong>翁家翌</strong><small><a href="#comment-1272">2014-12-31 08:21</a></small><p>不会啊我写的辛普森没有这个问题= =</p></div></div><div class="old" id="comment-1263"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1263">2014-12-30 08:06</a></small><p>T T 我都忘记怎么写了</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

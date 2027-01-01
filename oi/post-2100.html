@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ2001」Shortest Prefixes · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2100.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ2001」Shortest Prefixes</h1><div class="muted">2014-03-19 · 短解 · <a href="/oi/tags/trie.html">字典树</a><span data-visit data-legacy-pv="6454" title="旧站浏览量，截至 2026-12-31"> · 6,454 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+<div>A prefix of a string is a substring starting at the beginning of the given string. The prefixes of "carbon" are: "c", "ca", "car", "carb", "carbo", and "carbon". Note that the empty string is not considered a prefix in this problem, but every non-empty string is considered to be a prefix of itself. In everyday language, we tend to abbreviate words by prefixes. For example, "carbohydrate" is commonly abbreviated by "carb". In this problem, given a set of words, you will find for each word the shortest prefix that uniquely identifies the word it represents.
+
+In the sample input below, "carbohydrate" can be abbreviated to "carboh", but it cannot be abbreviated to "carbo" (or anything shorter) because there are other words in the list that begin with "carbo".
+
+An exact match will override a prefix match. For example, the prefix "car" matches the given word "car" exactly. Therefore, it is understood without ambiguity that "car" is an abbreviation for "car" , not for "carriage" or any of the other words in the list that begins with "car".</div>
+Input
+<div>The input contains at least two, but no more than 1000 lines. Each line contains one word consisting of 1 to 20 lower case letters.</div>
+Output
+<div>The output contains the same number of lines as the input. Each line of the output contains the word from the corresponding line of the input, followed by one blank space, and the shortest prefix that uniquely (without ambiguity) identifies this word.</div>
+Sample Input
+<pre>carbohydrate
+cart
+carburetor
+caramel
+caribou
+carbonic
+cartilage
+carbon
+carriage
+carton
+car
+carbonate</pre>
+Sample Output
+<pre>carbohydrate carboh
+cart cart
+carburetor carbu
+caramel cara
+caribou cari
+carbonic carboni
+cartilage carti
+carbon carbon
+carriage carr
+carton carto
+car car
+carbonate carbona</pre></div></details><p>字典树</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+using namespace std;
+char a[10001][31];
+int tot,size;
+int sz,t[300001][26],s[300001];
+void insert(char ch[])
+{
+    int k,len=strlen(ch+1),now=0;
+    for(int p=1;p&lt;=len;p++)
+    {
+    	  k=ch[p]-&#x27;a&#x27;;
+    	  if(t[now][k]==0)t[now][k]=++sz;
+        now=t[now][k];
+        s[now]++;
+    }
+}
+void ask(char ch[])
+{
+	int now=0,k,len=strlen(ch+1);
+	for(int p=1;p&lt;=len;p++)
+	{
+		if(s[now]==1)break;
+		k=ch[p]-&#x27;a&#x27;;
+		printf(&quot;%c&quot;,ch[p]);
+		now=t[now][k];
+   }
+}
+int main()
+{
+    while(scanf(&quot;%s&quot;,a[++tot]+1)!=EOF)insert(a[tot]);
+    for(int i=1;i&lt;=tot;i++)
+    {
+        printf(&quot;%s &quot;,a[i]+1);
+        ask(a[i]);
+        printf(&quot;\n&quot;);
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2100" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

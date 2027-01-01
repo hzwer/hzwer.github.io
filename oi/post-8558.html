@@ -1,0 +1,405 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2015 ACM / ICPC EC - Final · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8558.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>2015 ACM / ICPC EC - Final</h1><div class="muted">2016-12-08 · 训练 · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/binary-search.html">二分法</a> · <a href="/oi/tags/construction.html">构造</a><span data-visit data-legacy-pv="8783" title="旧站浏览量，截至 2026-12-31"> · 8,783 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">A. Boxes and Balls</a><a href="#section-2">B.Business Cycle</a><a href="#section-3">D.Change</a><a href="#section-4">F.Hungry Game of Ants</a><a href="#section-5">J.Dome and Steles</a><a href="#section-6">L.Multiplication Table</a><a href="#section-7">M.November 11th</a></div></details>
+<div class="prose"><h2 id="section-1">A. Boxes and Balls</h2><p>题意：有不超过n个球放在若干袋子里，每次操作拿一个新的袋子，从现有的所有袋子中各拿一个求放进新的袋子里，去掉空袋子</p><p>问最多可以放多少个球，使得每次操作之后，所有袋子球数构成情况不变</p><p>容易发现，恒定不变的状态为1,12,123...</p><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+typedef long long LL;
+int T;
+LL n;
+int main()
+{
+	cin&gt;&gt;T;
+	for(int cas=1;cas&lt;=T;cas++)
+	{
+		cin&gt;&gt;n;
+		LL L=1,R=3000000000LL;
+		while(L&lt;R)
+		{
+			LL mid=(L+R+1)&gt;&gt;1;
+			if(mid*(mid+1)/2&lt;=n) L=mid;
+			else R=mid-1;
+		}
+		cout&lt;&lt;&quot;Case #&quot;&lt;&lt;cas&lt;&lt;&quot;: &quot;&lt;&lt;L*(L+1)/2&lt;&lt;endl;
+	}
+	return 0;
+}</code></pre></details><h2 id="section-2">B.Business Cycle</h2><p>题意：给定一个n个结点的环，编号0~n-1，每个点有一定的权值，从点0出发沿编号走，到达某一个节点则把目前总权值加上这个节点的权值，如果结果小于0则变成0。现在给你最多可以走的步数P和最大需要到达的权值大小G，问你需要的最小的初始权值为多少，能在P步内能够产生的最大权值大于等于G</p><p>初始权值越大，经过同样步数之后得到的权值越大，考虑二分，但是步数太大无法模拟</p><p>如果走第一圈的时候在某一点上x变成0，等价于初始权值为0，接着从x开始，每走一圈的变化值是相同的</p><p>否则每走一圈的变化值都相同</p><details class="code"><summary>展开代码 · 85 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+const int MAXN=200010;
+typedef long long LL;
+int T,n;
+LL L,R,G,P,w[MAXN];
+bool check(LL x,LL k,LL tar)
+{
+	if(k&lt;=n)
+	{
+		LL ans=x;
+		for(int i=1;i&lt;=k;i++)
+			x=max(0LL,x+w[i]),ans=max(ans,x);
+		if(ans&gt;=tar) return true;
+		return false;
+	}
+	if(k&lt;=2*n)
+	{
+		LL ans=x;
+		for(int i=1;i&lt;=n;i++)
+			x=max(0LL,x+w[i]),ans=max(ans,x);
+		for(int i=1;i&lt;=k-n;i++)
+			x=max(0LL,x+w[i]),ans=max(ans,x);
+		if(ans&gt;=tar) return true;
+		return false;
+	}
+	if(k&lt;=3*n)
+	{
+		LL ans=x;
+		for(int i=1;i&lt;=n;i++)
+			x=max(0LL,x+w[i]),ans=max(ans,x);
+		for(int i=1;i&lt;=n;i++)
+			x=max(0LL,x+w[i]),ans=max(ans,x);
+		for(int i=1;i&lt;=k-n-n;i++)
+			x=max(0LL,x+w[i]),ans=max(ans,x);
+		if(ans&gt;=tar) return true;
+		return false;
+	}
+	LL ans=x,x0;
+	for(int i=1;i&lt;=n;i++)
+		x=max(0LL,x+w[i]),ans=max(ans,x);
+	x0=x;
+	LL res=ans;
+	for(int i=1;i&lt;=n;i++)
+		x=max(0LL,x+w[i]),res=max(res,x);
+	LL c=k/n,r=k%n,ret=max(res,x),x1=x;
+	c--;
+	for(int i=1;i&lt;=n;i++)
+		x=max(0LL,x+w[i]),ret=max(ret,x);
+	for(int i=1;i&lt;=r;i++)
+		x=max(0LL,x+w[i]),ret=max(ret,x);
+	if(x1&gt;x0)
+	{
+		if(c-2&gt;=(tar-ret+x1-x0-1)/(x1-x0)) return true;
+		else return false;
+	}
+	else
+	{
+		if(ret&gt;=tar) return true;
+		else return false;
+	}
+	return false;
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;T);
+	for(int cas=1;cas&lt;=T;cas++)
+	{
+		scanf(&quot;%d%lld%lld&quot;,&amp;n,&amp;G,&amp;P);
+		for(int i=1;i&lt;=n;i++) scanf(&quot;%lld&quot;,&amp;w[i]);
+		L=0,R=G;
+		while(L&lt;R)
+		{
+			LL mid=(L+R)&gt;&gt;1;
+			bool res=check(mid,P,G);
+			if(!res) L=mid+1;
+			else R=mid;
+		}
+		printf(&quot;Case #%d: %lld\n&quot;,cas,L);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-3">D.Change</h2><p>题意：现有一台售货机，要破开一张人民币，目标是一张更小面值的人民币</p><p>每次可以买任意价值的东西，返还币值类型随机，问至少花多少钱一定能获得想要的面值</p><p>结论：若B为0.01,0.1,1,10且A不等于2B，答案0.02，否则答案0.01</p><p>考虑B=0.01，那么花0.01，则一定会找回一张0.02，再把0.02破成0.01即可</p><p>其余类似</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+using namespace std;
+double A,B;
+int main()
+{
+    int T;
+    scanf(&quot;%d&quot;,&amp;T);
+    for(int cas=1;cas&lt;=T;cas++)
+    {
+        printf(&quot;Case #%d: &quot;,cas);
+        scanf(&quot;%lf%lf&quot;,&amp;A,&amp;B);
+        double ans;
+        if(B==0.01)
+        {
+            if(A==0.02)ans=0.01;
+            else ans=0.02;
+        }
+        else if(B==0.1)
+        {
+            if(A==0.2)ans=0.01;
+            else ans=0.02;
+        }
+        else if(B==1)
+        {
+            if(A==2)ans=0.01;
+            else ans=0.02;
+        }
+        else if(B==10)
+        {
+            if(A==20)ans=0.01;
+            else ans=0.02;
+        }
+        else ans=0.01;
+        printf(&quot;%.2lf\n&quot;,ans);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">F.Hungry Game of Ants</h2><p>题意：有n只蚂蚁排列在数轴的1到n，第i只蚂蚁重量为i</p><p>每只蚂蚁运动速度为1，两种蚂蚁相遇时，体重大的蚂蚁吃掉小的（体重相同时左侧蚂蚁获胜），体重增量为所食蚂蚁的体重，运动到边界的蚂蚁折返</p><p>蚂蚁的初始朝向有2^n种可能，问其中有多少种使得第K只蚂蚁最终存活</p><p>第K只蚂蚁一定初始方向朝左，否则一定会被吃</p><p>考虑K的左侧，设离K最近的向左的蚂蚁为x，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>x</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>K</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">]</mo></mrow></math>的所有蚂蚁依次被K吃掉，1到x最终会合成一只体重为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002A;</mo><mi>x</mi><mo>&#x0002F;</mo><mn>2</mn></mrow></math>的向右的蚂蚁</p><p>那么要满足条件<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mn>2</mn><mo>&#x0002B;</mo><mo>&#x0002E;</mo><mo>&#x0002E;</mo><mo>&#x0002E;</mo><mo>&#x0002B;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02264;</mo><mo stretchy="false">[</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002B;</mo><mn>2</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mo>&#x0002E;</mo><mo>&#x0002E;</mo><mo>&#x0002E;</mo><mo>&#x0002B;</mo><mi>K</mi><mo stretchy="false">]</mo></mrow></math></p><p>考虑K的右侧，设右侧的所有向左的蚂蚁为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>&#x0002C;</mo><msub><mi>x</mi><mn>2</mn></msub><mo>&#x0002E;</mo><mo>&#x0002E;</mo><mo>&#x0002E;</mo><msub><mi>x</mi><mi>m</mi></msub></mrow></math>，要符合在K吃完其左侧的所有蚂蚁后</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>K</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><msub><mi>x</mi><mn>1</mn></msub><mo stretchy="false">]</mo></mrow></math>的所有蚂蚁会合成一只后被K吃掉，接着<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><msub><mi>x</mi><mn>1</mn></msub><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><msub><mi>x</mi><mn>2</mn></msub><mo stretchy="false">]</mo></mrow></math>的所有蚂蚁被K吃掉，以此类推</p><p>故右侧用一个简单的dp，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></math>表示前i只蚂蚁都被K吃掉的方案数，用前缀和优化转移</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+typedef long long LL;
+const int MOD=1000000007;
+int T,n,k;
+LL pow2[1000010];
+LL f[1000010],s[1000010];
+LL sum(LL l,LL r)
+{
+	return (l+r)*(r-l+1)/2;
+}
+int main()
+{
+	pow2[0]=1;
+	for(int i=1;i&lt;=1000000;i++)
+		pow2[i]=(pow2[i-1]+pow2[i-1])%MOD;
+	scanf(&quot;%d&quot;,&amp;T);
+	for(int cas=1;cas&lt;=T;cas++)
+	{
+		scanf(&quot;%d%d&quot;,&amp;n,&amp;k);
+		for(int i=1;i&lt;=n;i++) f[i]=0,s[i]=0;
+		printf(&quot;Case #%d: &quot;,cas);
+		if(n==1) {puts(&quot;2&quot;);continue;}
+		if(k==1) {puts(&quot;0&quot;);continue;}
+		if(k==n)
+		{
+			LL ans=0;
+			for(int i=1;i&lt;k;i++)
+			{
+				LL winner=sum(i+1,k);
+				LL left=sum(1,i);
+				if(left&gt;=winner) continue;
+				if(i==1) ans=(ans+pow2[i-1])%MOD;
+				ans=(ans+pow2[i-1])%MOD;
+			}
+			ans=(ans+ans)%MOD;
+			printf(&quot;%lld\n&quot;,ans);
+			continue;
+		}
+		LL ans=0;
+		f[k]=1,s[k]=1;
+		int gp=k;
+		for(int i=k+1;i&lt;=n;i++)
+		{
+			while(sum(1,gp)&lt;sum(gp+1,i)) gp++;
+			f[i]=(s[i-1]-s[gp-1]+MOD)%MOD;
+			s[i]=(s[i-1]+f[i])%MOD;
+		}
+		LL tmp=0;
+		for(int i=k;i&lt;=n;i++)
+			if(sum(1,i)&gt;=sum(i+1,n)) tmp=(tmp+f[i])%MOD;
+		for(int i=1;i&lt;k;i++)
+		{
+			LL winner=sum(i+1,k);
+			LL left=sum(1,i);
+			if(left&gt;=winner) continue;
+			winner+=left;
+			if(i==1) ans=(ans+(pow2[i-1]*tmp)%MOD)%MOD;
+			ans=(ans+(pow2[i-1]*tmp)%MOD)%MOD;
+		}
+		printf(&quot;%lld\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-5">J.Dome and Steles</h2><p>题意：有n个同宽的长方体，可以调换长方体的顺序，使得能用一个尽量小的半球包含所有的长方体</p><p>问最小半径</p><p>二分答案，计算每个长方体可以放置的横坐标范围，排序贪心</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+using namespace std;
+const int SIZEN=100010;
+const double INF = 1e6;
+class Stele{
+public:
+	double a,b;
+	double L2;
+	void read(void){
+		scanf(&quot;%lf%lf&quot;,&amp;a,&amp;b);
+		if(a&gt;b) swap(a,b);
+		L2=a*a+b*b/4.0;
+	}
+};
+bool operator &lt; (const Stele &amp;S,const Stele &amp;T){
+	return S.L2&lt;T.L2;
+}
+int N;
+Stele S[SIZEN];
+bool check(double R){
+	double low=-R,high=R;
+	for(int i=1;i&lt;=N;i++){
+		double d = R*R-S[i].L2;
+		if(d&lt;=0) return false;
+		d=sqrt(d);
+		double l1 = max(low,-d);
+		double r1 = min(high,d);
+		if(-l1&gt;=r1){
+			low = l1+1;
+			if(fabs(low)&gt;d||low&gt;high) return false;
+		}
+		else{
+			high = r1-1;
+			if(fabs(high)&gt;d||high&lt;low) return false;
+		}
+	}
+	return true;
+}
+void work(void){
+	static int kase=0;
+	int tot=0;
+	double l=0,r=INF;
+	while(tot++&lt;110){
+		double mid = (l+r)/2;
+		if(check(mid)) r=mid;
+		else l=mid;
+	}
+	printf(&quot;Case #%d: %.10lf\n&quot;,++kase,l);
+}
+void read(void){
+	scanf(&quot;%d&quot;,&amp;N);
+	for(int i=1;i&lt;=N;i++) S[i].read();
+	sort(S+1,S+1+N);
+}
+int main(void){
+	int T;scanf(&quot;%d&quot;,&amp;T);
+	while(T--){
+		read();
+		work();
+	}
+	return 0;
+}</code></pre></details><h2 id="section-6">L.Multiplication Table</h2><p>题意：给一张无限大的表格</p><p>1 2 3 4 ...</p><p>2 4 6 8 ...</p><p>给定一个R*C的表格（可能有些非确定元素），问其是否可能是原表的一部分</p><p>拿一个确定的元素x，考虑它的所有约数d，x元素可能在原表的第d行第x/d列</p><p>根据其它元素与它的相对位置，check一下选定的d是否合适</p><p>由于每个元素只符合于一个d，所以复杂度是O(TRC)</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define ll long long 
+using namespace std;
+int T,n,m,cnt;
+char ch[15];
+struct data{
+  int x,y,v;
+}a[1000005];
+bool check(int x,int y)
+{
+  if(x&lt;a[1].x||y&lt;a[1].y)return 0;
+  for(int i=1;i&lt;=cnt;i++)
+    {
+      int tx=x+a[i].x-a[1].x,ty=y+a[i].y-a[1].y;
+      if((ll)tx*ty!=a[i].v)return 0;
+    }
+  return 1;
+}
+int main()
+{
+  scanf(&quot;%d&quot;,&amp;T);
+  for(int cas=1;cas&lt;=T;cas++)
+    {
+      cnt=0;
+      printf(&quot;Case #%d: &quot;,cas);
+      scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+      for(int i=1;i&lt;=n;i++)
+	for(int j=1;j&lt;=m;j++)
+	  {
+	    scanf(&quot;%s&quot;,ch+1);
+	    int l=strlen(ch+1),tmp=0;
+	    if(ch[1]!=&#x27;?&#x27;)
+	      {
+		for(int k=1;k&lt;=l;k++)
+		  tmp=tmp*10+ch[k]-&#x27;0&#x27;;
+		a[++cnt].x=i;a[cnt].y=j;a[cnt].v=tmp;
+	      }
+	  }
+      if(!cnt){
+	puts(&quot;Yes&quot;);
+	continue;
+      }
+      bool flag=0;
+      for(int i=1;i&lt;=sqrt(a[1].v);i++)
+	if(a[1].v%i==0)
+	  {
+	    if(check(i,a[1].v/i)){flag=1;break;}
+	    else if(check(a[1].v/i,i)){flag=1;break;}
+	  }
+      if(flag)puts(&quot;Yes&quot;);
+      else puts(&quot;No&quot;);
+    }
+  return 0;
+}</code></pre></details><h2 id="section-7">M.November 11th</h2><p>题意：有一个R*S的电影院，B个损坏的座椅</p><p>两个人不会并排坐在一起，问至多能坐下多少人？至少坐多少人以后不能再坐下更多的人？</p><p>连续n张座椅，至多可以坐(n+1)/2人，至少(n+2)/3人</p><p>每一行是独立的，依次处理即可</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int least_occupy(int n){
+	return (n+2)/3;
+}
+int most_seat(int n){
+	return (n+1)/2;
+}
+const int SIZEN=1010;
+int H,W;
+bool broken[SIZEN][SIZEN];
+void work(void){
+	static int kase=0;
+	int ans_seat=0,ans_occupy=0;
+	for(int x=0;x&lt;H;x++){
+		int j=0;
+		while(j&lt;W){
+			while(j&lt;W&amp;&amp;broken[x][j]) j++;
+			int j1=j;
+			while(j1&lt;W&amp;&amp;!broken[x][j1]) j1++;
+			ans_seat += most_seat(j1-j);
+			ans_occupy += least_occupy(j1-j);
+			j=j1;
+		}
+	}
+	printf(&quot;Case #%d: %d %d\n&quot;,++kase,ans_seat,ans_occupy);
+}
+void read(void){
+	scanf(&quot;%d%d&quot;,&amp;H,&amp;W);//rows,columns
+	memset(broken,0,sizeof(broken));
+	int B,r,s;scanf(&quot;%d&quot;,&amp;B);
+	for(int i=0;i&lt;B;i++){
+		scanf(&quot;%d%d&quot;,&amp;r,&amp;s);
+		broken[r][s]=true;
+	}
+}
+int main(void){
+	int T;scanf(&quot;%d&quot;,&amp;T);
+	while(T--){
+		read();
+		work();
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8558" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-5934"><strong>凯哥自媒体</strong><small><a href="#comment-5934">2017-01-13 11:44</a></small><p>分享是美德，谢谢博主的分享。</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

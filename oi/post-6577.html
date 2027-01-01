@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3931」[CQOI2015] 网络吞吐量 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6577.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3931」[CQOI2015] 网络吞吐量</h1><div class="muted">2015-04-07 · 短解 · <a href="/oi/tags/dijkstra.html">Dijkstra</a> · <a href="/oi/tags/max-flow.html">最大流</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="7187" title="旧站浏览量，截至 2026-12-31"> · 7,187 次浏览</span></div>
+<div class="prose"><p>题意即题解</p><p>最短路+网络流</p><p>1A了赞233</p><details class="code"><summary>展开代码 · 126 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 100000000000000LL
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,cnt,T;
+ll dis[505];
+int last[1005],cur[1005],q[1005],h[1005];
+int a[100005],b[100005],d[100005];
+struct data{
+	int to,next;ll v;
+}e[200005];
+void insert(int u,int v,ll w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+}
+void dijkstra()
+{
+	priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt;q;
+	for(int i=1;i&lt;=n;i++)dis[i]=inf;
+	dis[1]=0;q.push(make_pair(0,1));
+	while(!q.empty())
+	{
+		int now=q.top().second;q.pop();
+		for(int i=last[now];i;i=e[i].next)
+			if(dis[now]+e[i].v&lt;dis[e[i].to])
+			{
+				dis[e[i].to]=dis[now]+e[i].v;
+				q.push(make_pair(dis[e[i].to],e[i].to));
+			}
+	}
+}
+bool bfs()
+{
+	int head=0,tail=1;
+	for(int i=1;i&lt;=2*n;i++)h[i]=-1;
+	q[0]=1;h[1]=0;
+	while(head!=tail)
+	{
+		int x=q[head];head++;
+		for(int i=last[x];i;i=e[i].next)
+			if(e[i].v&amp;&amp;h[e[i].to]==-1)
+			{
+				h[e[i].to]=h[x]+1;
+				q[tail++]=e[i].to;
+			}
+	}
+	return h[2*n]!=-1;
+}
+ll dfs(int x,ll f)
+{
+	if(x==2*n)return f;
+	ll w,used=0;
+	for(int i=cur[x];i;i=e[i].next)
+		if(h[e[i].to]==h[x]+1)
+		{
+			w=dfs(e[i].to,min(e[i].v,f-used));
+			e[i].v-=w;e[i^1].v+=w;
+			if(e[i].v)cur[x]=i;
+			used+=w;if(used==f)return f;
+	}
+	if(!used)h[x]=-1;
+	return used;
+}
+ll dinic()
+{
+	ll ans=0;
+	while(bfs())
+	{
+		for(int i=1;i&lt;=2*n;i++)cur[i]=last[i];
+		ans+=dfs(1,inf);
+	}
+	return ans;
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		a[i]=read(),b[i]=read(),d[i]=read();
+		insert(a[i],b[i],d[i]);
+		insert(b[i],a[i],d[i]);
+	}
+	dijkstra();
+	for(int i=1;i&lt;=n;i++)last[i]=0;
+	cnt=1;
+	for(int i=1;i&lt;=m;i++)
+	{
+		if(dis[a[i]]+d[i]==dis[b[i]])
+		{
+			insert(a[i]+n,b[i],inf);
+			insert(b[i],a[i]+n,0);
+		}
+		if(dis[b[i]]+d[i]==dis[a[i]])
+		{
+			insert(b[i]+n,a[i],inf);
+			insert(a[i],b[i]+n,0);
+		}
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		int c=read();
+		if(i!=1&amp;&amp;i!=n)insert(i,i+n,c);
+		else insert(i,i+n,inf);
+		insert(i+n,i,0);
+	}
+	printf(&quot;%lld\n&quot;,dinic());
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6577" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">7</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3605"><strong>DCrusher</strong><small><a href="#comment-3605">2016-01-31 15:52</a></small><p>黄学长，带带我，我想学建图啊</p></div><div class="old" id="comment-3496"><strong>Sigma_Poet</strong><small><a href="#comment-3496">2016-01-14 13:52</a></small><p>只错一个点是怎么回事？？</p></div><div class="old" id="comment-2260"><strong>HJNXAS</strong><small><a href="#comment-2260">2015-05-17 15:56</a></small><p>为什么那个cnt再次赋值时为0就错了，为1就过了呢？？</p><div class="old" id="comment-2261"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2261">2015-05-17 16:03</a></small><p>网络流反向弧。。。</p></div></div><div class="old" id="comment-1952"><strong>De℃,.: )</strong><small><a href="#comment-1952">2015-04-08 22:23</a></small><p>3931无题面是被权限了吗？……</p><div class="old" id="comment-1953"><strong>魔法炮</strong><small><a href="#comment-1953">2015-04-09 08:05</a></small><p>被河蟹了</p><div class="old" id="comment-1968"><strong>De℃,.: )</strong><small><a href="#comment-1968">2015-04-09 21:46</a></small><p>谢</p></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

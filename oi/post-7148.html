@@ -1,0 +1,252 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CERC 2012 填坑计划(4 / 11) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7148.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>CERC 2012 填坑计划(4 / 11)</h1><div class="muted">2015-05-22 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/topological-sort.html">拓扑排序</a> · <a href="/oi/tags/bitmask-dp.html">状压 DP</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="4992" title="旧站浏览量，截至 2026-12-31"> · 4,992 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">A - Kingdoms</a><a href="#section-2">C - Chemist&#x27;s vows</a><a href="#section-3">H - Darts</a><a href="#section-4">J - Conservation</a></div></details>
+<div class="prose"><h2 id="section-1">A - Kingdoms</h2><p>把所有破产状态状压dp</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n;
+int a[25][25],f[1048576],val[25];
+void dp()
+{
+    for(int i=0;i&lt;=(1&lt;&lt;n)-1;i++)f[i]=0;
+    f[0]=1;
+    for(int i=0;i&lt;=(1&lt;&lt;n)-1;i++)
+        if(f[i])
+        {
+            memset(val,0,sizeof(val));
+            for(int j=1;j&lt;=n;j++)
+                if(!((1&lt;&lt;(j-1))&amp;i))
+                    for(int k=1;k&lt;=n;k++)val[k]+=a[j][k];
+            for(int j=1;j&lt;=n;j++)
+                if(val[j]&lt;0)
+                    f[i|(1&lt;&lt;(j-1))]=1;
+        }
+}
+int main()
+{
+    T=read();
+    while(T--)
+    {
+        n=read();
+        for(int i=1;i&lt;=n;i++)
+            for(int j=1;j&lt;=n;j++)
+                a[i][j]=read();
+        dp();
+        bool flag=0;
+        for(int i=1;i&lt;=n;i++)
+        {
+            if(f[(1&lt;&lt;n)-1-(1&lt;&lt;(i-1))])
+            {
+                printf(&quot;%d &quot;,i);
+                flag=1;
+            }
+        }
+        if(!flag)puts(&quot;0&quot;);
+        else puts(&quot;&quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">C - Chemist&#x27;s vows</h2><p>无聊的抄表题。。。</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+string a[]={&quot;h&quot;,&quot;he&quot;,&quot;li&quot;,&quot;be&quot;,&quot;b&quot;,&quot;c&quot;,&quot;n&quot;,&quot;o&quot;,&quot;f&quot;,&quot;ne&quot;,&quot;na&quot;,&quot;mg&quot;,&quot;al&quot;,&quot;si&quot;,&quot;p&quot;,&quot;s&quot;,&quot;cl&quot;,&quot;ar&quot;,&quot;k&quot;,&quot;ca&quot;,
+			 &quot;sc&quot;,&quot;ti&quot;,&quot;v&quot;,&quot;cr&quot;,&quot;mn&quot;,&quot;fe&quot;,&quot;co&quot;,&quot;ni&quot;,&quot;cu&quot;,&quot;zn&quot;,&quot;ga&quot;,&quot;ge&quot;,&quot;as&quot;,&quot;se&quot;,&quot;br&quot;,&quot;kr&quot;,&quot;rb&quot;,&quot;sr&quot;,&quot;y&quot;,
+			 &quot;zr&quot;,&quot;nb&quot;,&quot;mo&quot;,&quot;tc&quot;,&quot;ru&quot;,&quot;rh&quot;,&quot;pd&quot;,&quot;ag&quot;,&quot;cd&quot;,&quot;in&quot;,&quot;sn&quot;,&quot;sb&quot;,&quot;te&quot;,&quot;i&quot;,&quot;xe&quot;,&quot;cs&quot;,&quot;ba&quot;,&quot;la&quot;,&quot;ce&quot;,
+			 &quot;pr&quot;,&quot;nd&quot;,&quot;pm&quot;,&quot;sm&quot;,&quot;eu&quot;,&quot;gd&quot;,&quot;tb&quot;,&quot;dy&quot;,&quot;ho&quot;,&quot;er&quot;,&quot;tm&quot;,&quot;yb&quot;,&quot;lu&quot;,&quot;hf&quot;,&quot;ta&quot;,&quot;w&quot;,&quot;re&quot;,&quot;os&quot;,&quot;ir&quot;,
+			 &quot;pt&quot;,&quot;au&quot;,&quot;hg&quot;,&quot;tl&quot;,&quot;pb&quot;,&quot;bi&quot;,&quot;po&quot;,&quot;at&quot;,&quot;rn&quot;,&quot;fr&quot;,&quot;ra&quot;,&quot;ac&quot;,&quot;th&quot;,&quot;pa&quot;,&quot;u&quot;,&quot;np&quot;,&quot;pu&quot;,&quot;am&quot;,&quot;cm&quot;,&quot;bk&quot;,
+			 &quot;cf&quot;,&quot;es&quot;,&quot;fm&quot;,&quot;md&quot;,&quot;no&quot;,&quot;lr&quot;,&quot;rf&quot;,&quot;db&quot;,&quot;sg&quot;,&quot;bh&quot;,&quot;hs&quot;,&quot;mt&quot;,&quot;ds&quot;,&quot;rg&quot;,&quot;cn&quot;,&quot;fl&quot;,&quot;lv&quot;};
+int n;
+string b,t;
+map&lt;string,int&gt;mp;
+bool f[50005];
+int main()
+{
+    for(int i=0;i&lt;114;i++)mp[a[i]]=1;
+    n=read();
+    while(n--)
+    {
+        cin&gt;&gt;b;
+        int len=b.length();b=&quot; &quot;+b;
+        for(int i=0;i&lt;=len;i++)f[i]=0;
+        f[0]=1;
+        for(int i=0;i&lt;len;i++)
+            if(f[i])
+            {
+                t=b[i+1];
+                if(mp[t]==1)f[i+1]=1;
+                t=t+b[i+2];
+                if(mp[t]==1)f[i+2]=1;
+            }
+        if(f[len])puts(&quot;YES&quot;);
+        else puts(&quot;NO&quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-3">H - Darts</h2><p>模拟题</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,score;
+int main()
+{
+    T=read();
+    while(T--)
+    {
+        score=0;
+        n=read();
+        for(int i=1;i&lt;=n;i++)
+        {
+            int x=read(),y=read();
+            for(int j=10;j;j--)
+            {
+                int d=20*(11-j);
+                if(d*d&gt;=x*x+y*y){score+=j;break;}
+            }             
+        }
+        printf(&quot;%d\n&quot;,score);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">J - Conservation</h2><p>怀疑数据是不是有问题。。。贪心+拓扑排序</p><details class="code"><summary>展开代码 · 75 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,ans,mn;
+int tmp[100005],d[100005],a[100005];
+bool mark[100005];
+vector&lt;int&gt;e[100005],t[2];
+void solve(int x)
+{
+    if(!t[x].size()&amp;&amp;!t[x^1].size())return;
+    ans++;
+    while(!t[x].empty())
+    {
+        int u=t[x].back();t[x].pop_back();
+        mark[u]=1;
+        for(int j=0;j&lt;e[u].size();j++)
+        {
+            int v=e[u][j];
+            d[v]--;
+            if(!d[v])
+                t[a[v]].push_back(v);
+        }     
+    }
+    solve(x^1);
+}
+bool check()
+{
+    for(int i=1;i&lt;=n;i++)if(!mark[i])return 0;
+    return 1;
+}
+int main()
+{
+    T=read();
+    while(T--)
+    {
+        mn=inf;
+        n=read();m=read();
+        for(int i=1;i&lt;=n;i++)e[i].clear(),d[i]=tmp[i]=mark[i]=0;
+        for(int i=1;i&lt;=n;i++)a[i]=read()-1;
+        for(int i=1;i&lt;=m;i++)
+        {
+            int u=read(),v=read();
+            e[u].push_back(v);
+            d[v]++;tmp[v]++;
+        }
+        for(int i=1;i&lt;=n;i++)
+            if(!d[i])t[a[i]].push_back(i);
+        ans=0;solve(0);
+        if(check())mn=min(mn,ans);
+        for(int i=1;i&lt;=n;i++)d[i]=tmp[i],mark[i]=0;
+        for(int i=1;i&lt;=n;i++)
+            if(!d[i])t[a[i]].push_back(i);
+        ans=0;solve(1);
+        if(check())mn=min(mn,ans);
+        printf(&quot;%d\n&quot;,mn-1);
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-7148" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

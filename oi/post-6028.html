@@ -1,0 +1,708 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「codechef」January Challenge 2015 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6028.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「codechef」January Challenge 2015</h1><div class="muted">2015-01-12 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/math.html">数学</a> · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/fast-power.html">快速幂</a> · <a href="/oi/tags/inclusion-exclusion.html">容斥原理</a> · <a href="/oi/tags/randomized.html">随机化</a> · <a href="/oi/tags/gcd-lcm.html">GCD 与 LCM</a> · <a href="/oi/tags/construction.html">构造</a><span data-visit data-legacy-pv="8967" title="旧站浏览量，截至 2026-12-31"> · 8,967 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">1111   0000   2222   0000</a><a href="#section-2">1111   0000   2222   0000</a><a href="#section-3">1110   0002   2202   0010</a><a href="#section-4">0000   2222   2222   0000   0000   2222</a><a href="#section-5">0000   0000   0000   1111   1111   0000</a><a href="#section-6">0000   0000   0002   1112   1111   0000</a></div></details>
+<div class="prose"><p>CHEFSTON</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int T,n,m;
+ll ans;
+int a[100005],b[100005];
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();m=read();
+		for(int i=1;i&lt;=n;i++)
+			a[i]=read();
+		for(int i=1;i&lt;=n;i++)
+			b[i]=read();
+		ans=0;
+		for(int i=1;i&lt;=n;i++)
+			ans=max(ans,(ll)m/a[i]*b[i]);
+		printf(&quot;%lld\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><p>GCDQ</p><p>gcd满足区间加法TAT，所以维护前缀和后缀和就好了</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int T,n,q;
+int a[100005],t1[100005],t2[100005];
+int gcd(int a,int b)
+{
+	return b==0?a:gcd(b,a%b);
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();q=read();
+		for(int i=1;i&lt;=n;i++)a[i]=read();
+		t1[1]=a[1];for(int i=2;i&lt;=n;i++)t1[i]=gcd(t1[i-1],a[i]);
+		t2[n]=a[n];for(int i=n-1;i;i--)t2[i]=gcd(t2[i+1],a[i]);
+		while(q--)
+		{
+			int l=read(),r=read(),ans;
+			if(l==1)ans=t2[r+1];
+			else if(r==n)ans=t1[l-1];
+			else ans=gcd(t2[r+1],t1[l-1]);
+			printf(&quot;%d\n&quot;,ans);
+		}
+	}
+	return 0;
+}</code></pre></details><p>SEAVOTE</p><p>去掉所有0后</p><p>若∑bi &lt; tot 或∑bi &gt;= 100+n 则无解</p><p>否则有解</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int T,n;
+int a[10005],tot;
+bool check()
+{
+	int sum=0;
+	for(int i=1;i&lt;=n;i++)
+		sum+=a[i];
+	if(sum&lt;100||sum&gt;=100+n)
+		return 0;
+	return 1;
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();
+		for(int i=1;i&lt;=n;i++)a[i]=read();
+		tot=0;for(int i=1;i&lt;=n;i++)if(a[i])a[++tot]=a[i];
+		n=tot;
+		if(check())puts(&quot;YES&quot;);
+		else puts(&quot;NO&quot;);
+	}
+	return 0;
+}</code></pre></details><p>ONEKING</p><p>按照右端点排序，选择第一个的右端点，删去覆盖其的线段。。。</p><p>剩下的线段同理</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int T,n;
+struct data{
+	int l,r;
+}a[100005];
+bool operator&lt;(data a,data b)
+{
+	return a.r&lt;b.r;
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();
+		for(int i=1;i&lt;=n;i++)
+			a[i].l=read(),a[i].r=read();
+		int last=-1,ans=0;
+		sort(a+1,a+n+1);
+		for(int i=1;i&lt;=n;i++)
+			if(a[i].l&gt;last)ans++,last=a[i].r;
+		printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;	
+}</code></pre></details><p>CLPERM</p><p>答案根据第一个不能合成的数奇偶性得出</p><p>若用一些数字合成1-sum，加入一个数x（x&lt;=sum+1），则能合成sum+x</p><p>由于sumK&lt;=5^10^5，若能合成1-500000，依据上面的结论，可以获得所有1-剩余的n-K个数字之和</p><p>所以暴力判断1-500000是否能合成（根号级别的运算次数），若能的话根据剩余的n-K个数字之和得到答案</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int T,n,K,t,mx;
+int a[100005];
+void solve(int a,int b)
+{
+	for(int i=a+1;mx&lt;=500000&amp;&amp;i&lt;b;i++)
+		if(i&lt;=mx+1)
+			mx+=i;
+		else break;
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();K=read();
+		mx=0;t=((ll)n*(n+1)/2)&amp;1;
+		for(int i=1;i&lt;=K;i++)
+			a[i]=read();
+		for(int i=1;i&lt;=K;i++)
+			if(a[i]&amp;1)t^=1;
+		sort(a+1,a+K+1);a[K+1]=n+1;
+		for(int i=0;mx&lt;=500000&amp;&amp;i&lt;=K;i++)
+			solve(a[i],a[i+1]);
+		if(mx&gt;500000)
+		{
+			if(t&amp;1)puts(&quot;Mom&quot;);
+			else puts(&quot;Chef&quot;);
+		}
+		else if(mx&amp;1)puts(&quot;Mom&quot;);
+		else puts(&quot;Chef&quot;);
+	}
+	return 0;
+}</code></pre></details><p>QSET</p><p>如果a,b满足前缀和取模相等，则a+1~b的和取模等于0</p><p>显然可以用线段树维护区间 前缀和取模为0，1，2的数量</p><p>单点修改区间查询</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+char a[100005];
+struct data{
+	int l,r,sum,v[3];
+}t[400005];
+int n,K;
+data merge(data a,data b)
+{
+	data t;t.l=a.l;t.r=b.r;
+	t.sum=a.sum+b.sum;
+	for(int i=0;i&lt;3;i++)
+	{
+		int tmp=(a.sum+i)%3;
+		t.v[tmp]=a.v[tmp]+b.v[i];
+	}
+	return t;
+}
+void build(int k,int l,int r)
+{
+	t[k].l=l;t[k].r=r;int mid=(l+r)&gt;&gt;1;
+	if(l==r){t[k].sum=(a[l]-&#x27;0&#x27;)%3;t[k].v[t[k].sum]=1;return;}
+	build(k&lt;&lt;1,l,mid);build(k&lt;&lt;1|1,mid+1,r);
+	t[k]=merge(t[k&lt;&lt;1],t[k&lt;&lt;1|1]);
+}
+data query(int k,int x,int y)
+{
+	int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+	if(l==x&amp;&amp;y==r)return t[k];
+	if(y&lt;=mid)return query(k&lt;&lt;1,x,y);
+	else if(x&gt;mid)return query(k&lt;&lt;1|1,x,y);
+	else return merge(query(k&lt;&lt;1,x,mid),query(k&lt;&lt;1|1,mid+1,y));
+}
+void change(int k,int x,int val)
+{
+	int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+	if(l==r)
+	{
+		t[k].v[0]=t[k].v[1]=t[k].v[2]=0;
+		t[k].v[val%3]=1;
+		t[k].sum=val%3;
+		return;
+	}
+	if(x&lt;=mid)change(k&lt;&lt;1,x,val);
+	else change(k&lt;&lt;1|1,x,val);
+	t[k]=merge(t[k&lt;&lt;1],t[k&lt;&lt;1|1]);
+}
+int main()
+{
+	n=read();K=read();
+	scanf(&quot;%s&quot;,a+1);
+	build(1,1,n);
+	while(K--)
+	{
+		int opt=read(),x=read(),y=read();
+		if(opt==1)change(1,x,y);
+		else 
+		{
+			ll ans=0;data t=query(1,x,y);
+			for(int i=0;i&lt;3;i++)ans+=(ll)t.v[i]*(t.v[i]-1)/2;
+			ans+=t.v[0];
+			printf(&quot;%lld\n&quot;,ans);
+		}
+	}
+	return 0;
+}</code></pre></details><p>XRQRS</p><p>kuribohG说，裸题+傻逼题，作为一个中国人都应该可以A掉</p><p>唔可持久化字典树裸题。。。</p><p>纯模板没啥难度</p><details class="code"><summary>展开代码 · 106 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int bin[25];
+int m,n;
+int root[500005];
+struct trie{
+	int cnt;
+	int to[10000005][2],sum[10000005];
+	int insert(int x,int val){
+		int tmp=++cnt,y=tmp;
+		for(int i=20;i&gt;=0;i--)
+		{
+			int t=val&amp;bin[i];t&gt;&gt;=i;
+			to[y][0]=to[x][0];to[y][1]=to[x][1];
+			to[y][t]=++cnt;
+			x=to[x][t];y=to[y][t];
+			sum[y]=sum[x]+1;
+		}
+		return tmp;
+	}
+	int querymx(int l,int r,int x){
+		int tmp=0;
+		for(int i=20;i&gt;=0;i--)
+		{
+			int t=x&amp;bin[i];t&gt;&gt;=i;
+			if(sum[to[r][t^1]]-sum[to[l][t^1]])
+				tmp+=bin[i],l=to[l][t^1],r=to[r][t^1];
+			else l=to[l][t],r=to[r][t];
+		}
+		return tmp;
+	}
+	int querynum(int l,int r,int x){
+		int tmp=0;
+		for(int i=20;i&gt;=0;i--)
+		{
+			int t=x&amp;bin[i];t&gt;&gt;=i;
+			if(t==1)tmp+=sum[to[r][0]]-sum[to[l][0]];
+			if(sum[to[r][t]]-sum[to[l][t]])
+			{
+			    l=to[l][t],r=to[r][t];
+			}
+			else break;
+		}
+		return tmp;
+	}
+	int queryval(int l,int r,int x){
+		int tmp=0;
+		for(int i=20;i&gt;=0;i--)
+		{
+			if(sum[to[r][0]]-sum[to[l][0]]&lt;x)
+			{
+				x-=sum[to[r][0]]-sum[to[l][0]];
+				tmp+=bin[i];l=to[l][1],r=to[r][1];
+			}
+			else l=to[l][0],r=to[r][0];
+		}
+		return tmp;
+	}
+}trie;
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;=20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	m=read();
+	int opt,l,r,x;
+	while(m--)
+	{
+		opt=read();
+		switch(opt)
+		{
+		case 0:x=read();
+			root[n+1]=trie.insert(root[n],x);
+			n++;break;
+		case 1:
+			l=read(),r=read(),x=read();
+			printf(&quot;%d\n&quot;,x^trie.querymx(root[l-1],root[r],x));break;
+		case 2:
+			x=read();n-=x;break;
+		case 3:
+			l=read();r=read();x=read();
+			printf(&quot;%d\n&quot;,trie.querynum(root[l-1],root[r],x+1));break;
+		case 4:
+			l=read();r=read();x=read();
+			printf(&quot;%d\n&quot;,trie.queryval(root[l-1],root[r],x));break;
+		}
+	}
+	//cout&lt;&lt;trie.cnt&lt;&lt;endl;
+	return 0;
+}</code></pre></details><p>SEALCM</p><p>举个例子</p><p>lcm能被12整除的=m^n-lcm不能被12整除的</p><p>lcm不能被12整除的=(M-M/4)^N+(M-M/3)^N-(M-(M/4+M/3-M/12)^N</p><p>比较麻烦的容斥</p><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,L,R,D,cnt;
+ll ans;
+int a[105],b[2005];
+int pow(ll a,int b,int p)
+{
+	ll ans=1;
+	for(int i=b;i;i&gt;&gt;=1,a=a*a%p)
+		if(i&amp;1)ans=ans*a%p;
+	return ans;
+}
+void dfs(int now,int k,int top,int sum)
+{
+	if(now==cnt+1)
+	{
+		if(k!=0)
+		{
+			if(k&amp;1)
+				ans=(ans-pow(sum,n,mod)+mod)%mod;
+			else ans=(ans+pow(sum,n,mod))%mod;
+		}
+		return;
+	}
+    dfs(now+1,k,top,sum);
+	int t=top;
+	for(int i=1;i&lt;=t;i++)
+		b[++top]=-b[i]/a[now];
+	b[++top]=-m/a[now];
+	for(int i=t+1;i&lt;=top;i++)sum+=b[i];
+	dfs(now+1,k+1,top,sum);
+}
+void solve()
+{
+	ans=(ans+pow(m,n,mod))%mod;
+	cnt=0;
+	int tmp=D;
+	for(int i=2;i&lt;=sqrt(D);i++)
+		if(tmp%i==0)
+		{
+			a[++cnt]=1;
+			while(tmp%i==0)a[cnt]*=i,tmp/=i;
+		}
+	if(tmp!=1)a[++cnt]=tmp;
+	dfs(1,0,0,m);
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();m=read();L=read();R=read();
+		ans=0;
+		for(D=L;D&lt;=R;D++)
+			solve();
+		printf(&quot;%lld\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><p>RANKA</p><p>写这个我血都要喷了</p><p>usedtobe提供了一种简单的做法</p><p>--------------------------------------------------------</p><p>1111-&gt;0000-&gt;2222-&gt;0000</p><h2 id="section-1">1111   0000   2222   0000</h2><h2 id="section-2">1111   0000   2222   0000</h2><h2 id="section-3">1110   0002   2202   0010</h2><p>--------------------------------------------------------</p><p>以下是我用的做法。。。</p><p>我没考虑到如果棋盘上只有一个空格，其它均为1，在空格放2会把全部的1都吃掉</p><p>我认为吃对方的棋子首先自身棋子要有气T T（主要是自己弱）</p><p>设两种棋子分别为1，2</p><p>开始的想法是，先填上半2，然后填下半1的时候把上半1吃掉</p><p>然后想个办法让每次填的顺序不同</p><p>发现每次每半边留一个异色棋子即可,然后每次改变异色棋子的位置</p><p>即如下（为了简便缩小了棋盘），还要注意不能出现重复的情况</p><p>1000-&gt;0222-&gt;0222-&gt;0000-&gt;0100-&gt;2022</p><h2 id="section-4">0000   2222   2222   0000   0000   2222</h2><h2 id="section-5">0000   0000   0000   1111   1111   0000</h2><h2 id="section-6">0000   0000   0002   1112   1111   0000</h2><p>结果发现这样只有5000步TAT FK！</p><p>又拿出两行来，一开始是这样</p><p>0000</p><p>1111</p><p>做完一次在第一行放个1变成</p><p>1000</p><p>1111</p><p>然后重新搞。。。。这样就能把方案乘以9了</p><p>但是这样容易有重复的情况。。。在每次的开始和结束局面</p><p>只要把异色棋子的枚举范围每次缩小一点即可</p><p>以下代码有一行if(bx==T+2&amp;&amp;by&lt;k)continue;</p><p>唔我的逗比代码，把注释去掉运行可以看到每一步的运行</p><p>单独的提子我没有搞出来</p><details class="code"><summary>展开代码 · 95 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,cnt,T;
+int lastx=-1,lasty;
+int x[50005],y[50005];
+int mp[10][10];
+/*void print()
+{
+	for(int i=1;i&lt;=9;i++)
+	{
+		for(int j=1;j&lt;=9;j++)
+			cout&lt;&lt;mp[i][j];
+		cout&lt;&lt;endl;	
+	}
+	system(&quot;pause&quot;);
+}*/
+void move(int a,int b)
+{
+	x[++cnt]=a;y[cnt]=b;
+	/*if(cnt&amp;1)mp[a][b]=1;
+	else mp[a][b]=2;
+	if(a==T&amp;&amp;b==9)
+	{
+		for(int i=T+1;i&lt;=9;i++)
+			for(int j=1;j&lt;=9;j++)
+				mp[i][j]=0;
+	}
+	else if(a==T+1&amp;&amp;b==1)
+	{
+		for(int i=3;i&lt;=T;i++)
+			for(int j=1;j&lt;=9;j++)
+				mp[i][j]=0;
+				}
+	print();*/
+}
+void solve()
+{
+	for(int k=1;k&lt;=9;k++)
+	{
+		for(int ax=4,bx=9;ax&lt;T&amp;&amp;bx&gt;T+1;ax++,bx--)
+			for(int ay=1,by=9;ay&lt;=9;ay++,by--)
+			{
+				if(bx==T+2&amp;&amp;by&lt;k)continue;
+				move(ax,ay);
+				if(lastx!=-1)
+					move(0,0),move(lastx,lasty);
+				for(int i=3;i&lt;=T;i++)
+					for(int j=1;j&lt;=9;j++)
+						if(i!=ax||j!=ay)
+						move(i,j),move(0,0);
+				move(bx,by);move(0,0);
+				move(ax,ay);
+				for(int i=9;i&gt;=T+1;i--)
+					for(int j=9;j;j--)
+						if(i!=bx||j!=by)
+							move(i,j),move(0,0);
+				lastx=bx;lasty=by;
+			}
+		move(1,k);move(0,0);
+	}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=9;i++)
+	{
+		move(2,i);
+		move(0,0);
+	}
+	T=6;
+	solve();
+	for(int i=1;i&lt;=n;i++)
+		printf(&quot;%d %d\n&quot;,x[i],y[i]);
+	return 0;
+}</code></pre></details><p>SEAND2</p><p>写了个无脑随机化得分0.755</p><p>预处理f[i][j]表示第10^i mod b[j]的值，在随机交换过程中可以加速</p><details class="code"><summary>展开代码 · 98 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,mn,L,S;
+char ch[1005];
+int a[1005],mod[105];
+int tmp[1005][105],N[105];
+int t[105],now[105],c[1005];
+int ans[1005];
+void pre()
+{
+	for(int i=1;i&lt;=L;i++)
+	    for(int j=1;j&lt;=n;j++)
+		    N[j]=(N[j]+tmp[L-i+1][j]*a[i])%mod[j];
+	for(int i=1;i&lt;=n;i++)
+		S+=N[i];
+}
+void solve()
+{
+	int sum=S;
+	for(int i=1;i&lt;=n;i++)now[i]=N[i];
+	for(int i=1;i&lt;=L;i++)c[i]=a[i];
+	for(int i=1;i&lt;=300;i++)
+	{
+		int a=rand()%L+1,b=rand()%L+1,tot=0;
+		if(c[a]==c[b])continue;
+		for(int j=1;j&lt;=n;j++)
+		{
+			int u,v;
+			v=(tmp[L-a+1][j]*c[b]+tmp[L-b+1][j]*c[a])%mod[j];
+			u=(tmp[L-a+1][j]*c[a]+tmp[L-b+1][j]*c[b])%mod[j];
+			t[j]=(now[j]+v-u+mod[j])%mod[j];
+			tot+=now[j]-t[j];
+		}
+		if(tot&gt;0)
+		{
+			swap(c[a],c[b]),sum-=tot;
+			for(int j=1;j&lt;=n;j++)
+				now[j]=t[j];
+		}
+	}
+	if(sum&lt;mn)
+	{
+		mn=sum;
+		for(int i=1;i&lt;=L;i++)ans[i]=c[i];
+	}
+}
+int main()
+{
+	srand(1);
+	T=read();
+	while(T--)
+	{
+		mn=inf;S=0;
+		memset(N,0,sizeof(N));
+		scanf(&quot;%s&quot;,ch+1);
+		L=strlen(ch+1);
+		for(int i=1;i&lt;=L;i++)
+			a[i]=ch[i]-&#x27;0&#x27;;
+		n=read();
+		for(int i=1;i&lt;=n;i++)
+			mod[i]=read();
+		for(int i=1;i&lt;=L;i++)
+		{
+			for(int j=1;j&lt;=n;j++)
+			{
+				if(i==1)tmp[i][j]=1%mod[j];
+				else tmp[i][j]=(tmp[i-1][j]*10)%mod[j];
+			}
+		}
+		pre();
+		for(int i=1;i&lt;=130;i++)
+			solve();
+		for(int i=1;i&lt;=L;i++)
+			putchar(ans[i]+&#x27;0&#x27;);
+		puts(&quot;&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6028" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

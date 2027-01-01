@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1049」棋盘染色 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1501.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「CODEVS1049」棋盘染色</h1><div class="muted">2014-01-31 · 短解 · <a href="/oi/tags/iterative-deepening.html">迭代加深</a><span data-visit data-legacy-pv="4731" title="旧站浏览量，截至 2026-12-31"> · 4,731 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>有一个5×5的棋盘，上面有一些格子被染成了黑色，其他的格子都是白色，你的任务的对棋盘一些格子进行染色，使得所有的黑色格子能连成一块，并且你染色的格子数目要最少。读入一个初始棋盘的状态，输出最少需要对多少个格子进行染色，才能使得所有的黑色格子都连成一块。（注：连接是指上下左右四个方向，如果两个黑色格子只共有一个点，那么不算连接）</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>   输入包括一个5×5的01矩阵，中间无空格，1表示格子已经被染成黑色。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>输出最少需要对多少个格子进行染色</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>11100
+
+11000
+
+10000
+
+01111
+
+11111</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>1</blockquote>
+</div><div>
+<div></div></div></div></details><p>迭代深搜妥妥的</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define searchnext(x,y,k) y==5? search(x+1,1,k):search(x,y+1,k)
+using namespace std;
+bool mp[6][6],t[6][6],ans;
+int s,xx[4]={0,0,-1,1},yy[4]={-1,1,0,0};
+void del(int x,int y)
+{
+     t[x][y]=0;
+     for(int i=0;i&lt;4;i++)
+     {
+             int nowx=x+xx[i],nowy=y+yy[i];
+             if(nowx&gt;5||nowy&gt;5||nowx&lt;1||nowy&lt;1||!t[nowx][nowy])continue;
+             del(nowx,nowy);
+             }
+ }
+bool judans()
+{
+     bool flag=0;
+     for(int i=1;i&lt;=5;i++)
+        for(int j=1;j&lt;=5;j++)
+           t[i][j]=mp[i][j];
+     for(int i=1;i&lt;=5;i++)
+        for(int j=1;j&lt;=5;j++)
+        {
+                if(t[i][j])
+                {
+                            if(!flag){del(i,j);flag=1;}
+                            else return 0;
+                }
+        }
+     return 1;
+ }
+void search(int x,int y,int k)
+{
+     if(k==s){if(judans())ans=1;return;}
+     if(ans||x==6)return;
+     for(int i=y;i&lt;=5;i++){
+             if(mp[x][i])continue;
+             mp[x][i]=1;
+             searchnext(x,i,k+1);
+             mp[x][i]=0;
+             }
+     for(int i=x+1;i&lt;=5;i++)
+        for(int j=1;j&lt;=5;j++){
+             if(mp[i][j])continue;
+             mp[i][j]=1;
+             searchnext(i,j,k+1);
+             mp[i][j]=0;
+             }
+ }
+int main()
+{
+    char ch[10];
+    for(int i=1;i&lt;=5;i++)
+    {
+       scanf(&quot;%s&quot;,ch);
+       for(int j=1;j&lt;=5;j++)
+       mp[i][j]=ch[j-1]-&#x27;0&#x27;;
+       }
+    for(s=0;s&lt;=25;s++)
+        {search(1,1,0);if(ans){printf(&quot;%d\n&quot;,s);return 0;}}
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1501" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

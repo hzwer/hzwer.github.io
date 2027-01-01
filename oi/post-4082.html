@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛by wulala」公主的朋友 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4082.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛by wulala」公主的朋友</h1><div class="muted">2014-08-16 · 题解 · <a href="/oi/tags/segment-tree.html">线段树</a><span data-visit data-legacy-pv="3213" title="旧站浏览量，截至 2026-12-31"> · 3,213 次浏览</span></div>
+<div class="prose"><p>出题人说：正解分块。。。</p><p>但是这不是和某次cf的dzy loves color一样么T T</p><p>修改的时候顺便查询，如果要修改的这一段宗教相同，打个标记并且统计答案后return</p><p>否则递归</p><p>复杂度我们可以这样想</p><p>因为如果修改1-n,但是宗教都不同，这样是每个都要递归到最下面，这样一次修改就要nlogn</p><p>但是这种情况并不会一直出现，询问完后1-n会被修改成同一种宗教，再把1-n变成不同的，又要额外修改n次</p><p>也就是说，每次修改，最多让后面的查询多一个logn</p><p>所以这样均摊复杂度是logn的</p><details class="code"><summary>展开代码 · 89 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,T,ans;
+struct seg{int l,r,v,tag;bool f;}t[400005];
+void update(int k)
+{
+	if(t[k&lt;&lt;1].v==t[k&lt;&lt;1|1].v&amp;&amp;t[k&lt;&lt;1].f&amp;&amp;t[k&lt;&lt;1|1].f)
+	{		
+		t[k].v=t[k&lt;&lt;1].v;
+		t[k].f=1;
+	}
+	else t[k].f=0;
+}
+void build(int k,int l,int r)
+{
+	t[k].l=l;t[k].r=r;
+	if(l==r){t[k].v=read();t[k].f=1;return;}
+	int mid=(l+r)&gt;&gt;1;
+	build(k&lt;&lt;1,l,mid);
+	build(k&lt;&lt;1|1,mid+1,r);
+	update(k);
+}
+void pushdown(int k)
+{
+	if(!t[k].tag||t[k].l==t[k].r)return;
+	t[k&lt;&lt;1].tag=t[k&lt;&lt;1|1].tag=t[k].tag;
+	t[k&lt;&lt;1].v=t[k&lt;&lt;1|1].v=t[k].tag;
+	t[k&lt;&lt;1].f=t[k&lt;&lt;1|1].f=1;
+	t[k].tag=0;
+}
+void solve(int k,int x,int y,int v)
+{
+	pushdown(k);
+	int l=t[k].l,r=t[k].r;
+	if(l==x&amp;&amp;y==r&amp;&amp;t[k].f)
+	{
+		if(v==t[k].v)ans+=r-l+1;
+		else 
+		{
+			t[k].f=1;
+			t[k].v=v;
+			t[k].tag=v;
+		}
+		return;
+	}
+	int mid=(l+r)&gt;&gt;1;
+	if(y&lt;=mid)solve(k&lt;&lt;1,x,y,v);
+	else if(x&gt;mid)solve(k&lt;&lt;1|1,x,y,v);
+	else 
+	{
+		solve(k&lt;&lt;1,x,mid,v);
+		solve(k&lt;&lt;1|1,mid+1,y,v);
+	}
+	update(k);
+}
+int que(int k,int x)
+{
+	pushdown(k);
+	int l=t[k].l,r=t[k].r;
+	if(l==r)return t[k].v;
+	int mid=(l+r)&gt;&gt;1;
+	if(x&lt;=mid)return que(k&lt;&lt;1,x);
+	else return que(k&lt;&lt;1|1,x);
+}
+int main()
+{
+	//freopen(&quot;friend.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;friend.out&quot;,&quot;w&quot;,stdout);
+	n=read();m=read();
+	build(1,1,n);
+	T=read();
+	for(int i=1;i&lt;=T;i++)
+	{
+		int x=read(),y=read();
+		int tmp=que(1,x);
+		ans=0;solve(1,x,y,tmp);
+		printf(&quot;%d\n&quot;,ans-1);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4082" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

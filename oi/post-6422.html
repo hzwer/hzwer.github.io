@@ -1,0 +1,159 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「topcoder」Single Round Match 652 - Round 1 Div2 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6422.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「topcoder」Single Round Match 652 - Round 1 Div2</h1><div class="muted">2015-03-10 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/convex-hull.html">凸包</a> · <a href="/oi/tags/gcd-lcm.html">GCD 与 LCM</a><span data-visit data-legacy-pv="5449" title="旧站浏览量，截至 2026-12-31"> · 5,449 次浏览</span></div>
+<div class="prose"><p>topcoder怎么会把客户端做成这样差评</p><p>第一场只能打div 2 TAT</p><p>250</p><p>You are given a string s consisting of lower case letters. We assign the letters &#x27;a&#x27; to &#x27;z&#x27; values of 1 to 26, respectively. We will denote the value assigned to the letter X by val[X]. For example, val[&#x27;a&#x27;] = 1 and val[&#x27;e&#x27;] = 5. We define the value of the string s as follows. For each letter s[i], let k[i] be the number of letters in s that are less than or equal to s[i], including s[i] itself. Then, the value of s is defined to be the sum of k[i] * val[s[i]] for all valid i. Given the string, compute and return the value of the string.</p><p>裸模拟T T</p><details class="code"><summary>展开代码 · 29 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+class ValueOfString
+{
+public:
+	int findValue(string a){
+		int ans=0;
+		int num[30]={0};
+		for(int i=0;i&lt;a.size();i++)
+			num[a[i]-&#x27;a&#x27;+1]++;
+		for(int i=1;i&lt;=26;i++)
+			num[i]+=num[i-1];
+		for(int i=0;i&lt;a.size();i++)
+		{
+			int t=a[i]-&#x27;a&#x27;+1;
+			ans+=num[t]*t;
+		}
+		return ans;
+	}
+};</code></pre></details><p>500</p><p>Alice and Bob are playing a game called &quot;The Permutation Game&quot;. The game is parameterized with the int N. At the start of the game, Alice chooses a positive integer x, and Bob chooses a permutation of the first N positive integers. Let p be Bob&#x27;s permutation. Alice will start at 1, and apply the permutation to this value x times. More formally, let f(1) = p[1], and f(m) = p[f(m-1)] for all m &gt;= 2. Alice&#x27;s final value will be f(x). Alice wants to choose the smallest x such that f(x) = 1 for any permutation Bob can provide. Compute and return the value of such x.</p><p>感受了一下发现是求1-n的lcm。。。显然吧</p><details class="code"><summary>展开代码 · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll gcd(ll a,ll b)
+{
+	return b==0?a:gcd(b,a%b);
+}
+class ThePermutationGameDiv2
+{
+public:
+	ll findMin(int N){
+		ll ans=1;
+		for(int i=2;i&lt;=N;i++)
+			ans=ans*i/gcd(ans,i);
+		return ans;
+	}
+};</code></pre></details><p>1000</p><p>Roger the Robot has been sent to explore a planet. The surface of the planet can be thought of as a two-dimensional plane. You are given two vector &lt;int&gt;s x and y. The planet has N interesting points described by these vector &lt;int&gt;s. The i-th interesting point has coordinates (x[i], y[i]). No three interesting points will be collinear. Roger will choose a permutation of {0,1,...,N-1}, and will visit the points in that order. Roger will travel in a straight line in between points. There are two conditions he must follow: He must never cross his own path (that is, if we look at the line segments formed by the path, no two segments strictly intersect). Due to rather unfortunate oversight, Roger is incapable of making any right turns. This means that for any three consecutive points that he visits, these three points constitute a counter-clockwise orientation. Your job is to find a path that Roger can take. If there is no valid path, return an empty vector &lt;int&gt;. Otherwise, return an vector &lt;int&gt; containing a permutation of 0,...,N-1, representing a valid path that Roger can take.</p><p>求凸包。把凸包上的点去掉递归求凸包，注意基点选取为上一次凸包的最后一个点</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define eps 1e-8
+#define ll long long
+using namespace std;
+double sqr(double x)
+{
+	return x*x;
+}
+struct P{
+	int id;
+    double x,y;
+    P(double _x=0,double _y=0){x=_x;y=_y;}
+    friend P operator-(P a,P b){
+        return P(a.x-b.x,a.y-b.y);
+    }
+    friend double operator*(P a,P b){
+        return a.x*b.y-a.y*b.x;       
+    }
+    friend bool operator&lt;(P a,P b){
+        if(fabs(a.y-b.y)&lt;eps)return a.x&lt;b.x;
+        return a.y&lt;b.y;
+    }
+	friend double dis2(P a){
+        return sqr(a.x)+sqr(a.y);       
+    }
+	friend bool operator!=(P a,P b){
+		return fabs(a.x-b.x)&gt;eps||fabs(a.y-b.y)&gt;eps;
+	}
+}p[55],q[55],c;
+int now;
+vector&lt;int&gt; ans;
+bool cmp(P a,P b)
+{
+    if(fabs((a-c)*(b-c))&lt;eps)return dis2(c-a)&lt;dis2(c-b);
+    return (a-c)*(b-c)&gt;0;
+}
+void graham(P p[],int n)
+{
+	if(n==1){ans.push_back(p[1].id);return;}
+	int top=0;
+    sort(p+1,p+n+1,cmp);
+    for(int i=1;i&lt;=n;i++)
+    {
+        while(top&gt;1&amp;&amp;(q[top]-q[top-1])*(p[i]-q[top-1])&lt;0)
+           top--;
+        q[++top]=p[i];
+	}
+	for(int i=1;i&lt;=top;i++)ans.push_back(q[i].id);
+	int tmp=0;
+	P t[55];
+	for(int i=1,j=1;i&lt;=top;i++,j++)
+		while(p[j]!=q[i])
+		{
+			t[++tmp]=p[j];j++;
+		}
+	c=q[top];
+	if(tmp)graham(t,tmp);
+}
+class NoRightTurnDiv2
+{
+public:
+	vector&lt;int&gt; findPath(vector&lt;int&gt; x,vector&lt;int&gt; y){
+		int n=x.size();
+		for(int i=1;i&lt;=n;i++)
+			p[i].x=x[i-1],p[i].y=y[i-1],p[i].id=i-1;
+		for(int i=1;i&lt;=n;i++)
+			if(p[i]&lt;p[1])swap(p[i],p[1]);
+		c=p[1];
+		graham(p,n);
+		return ans;
+	}
+};</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6422" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1766"><strong>wulala</strong><small><a href="#comment-1766">2015-03-11 21:48</a></small><p>太神了orz</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

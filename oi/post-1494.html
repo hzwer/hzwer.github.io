@@ -1,0 +1,170 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI1338」QQ农场 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1494.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「JoyOI1338」QQ农场</h1><div class="muted">2014-01-28 · 短解 · <a href="/oi/tags/min-cut.html">最小割</a><span data-visit data-legacy-pv="3746" title="旧站浏览量，截至 2026-12-31"> · 3,746 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+<div>背景 Background</div>
+<div>Sandytea前段时间沉迷于QQ农场中……一天夜里，他梦见来到好友X的农场上……</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>描述 Description</div>
+<div>这个农场和游戏中略有不同。土地实际上是一个边长为N的正方形，由N*N块土地组成。
+在每块土地上，都种有一种农作物。如果他选择摘取一块土地上的农作物，就能获得一个固定的利润(当然，这个利润是正数)。不同土地上的利润多半是不同的。
+贪心的Sandytea本想摘取所有土地上的农作物。但是正当他准备行动时，却被告知不允许摘取了两块有公共边的土地上的作物，否则就会被主人的狗发现。
+Sandytea想知道，在不被狗抓住的前提下，他能获得的最大利益是多少。</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>输入格式 InputFormat</div>
+<div>第一行：一个整数N，表示土地是一个边长为N的正方形。
+下面N行：每行N个正整数，描述了各块土地上的农作物的单位价值。</div>
+</div>
+</div>
+</div>
+<div>
+<div>输出格式 OutputFormat</div>
+<div>输出一行，包含一个整数，为最大的收益。</div>
+<div>样例输入 SampleInput</div>
+<div>
+
+2
+7 7
+54 54
+
+样例输出 SampleOutput
+
+61
+<div>
+<div>
+<div>数据范围和注释 Hint</div>
+<div>数据范围：
+有10分的数据满足：N≤6
+另有20分的数据满足：N≤13
+另有30分的数据满足：N≤50
+另有40分的数据满足：N≤200
+所有数据满足：每块土地上作物的价值不超过100。</div>
+</div>
+</div>
+<div></div></div></div></div></details><p>代码。。</p><p>蒟蒻只会dinic</p><details class="code"><summary>展开代码 · 91 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#define INF 0x7fffffff
+using namespace std;
+int n,cnt=1,head[40002],h[40002],ans;
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+int mp[201][201],mark[201][201];
+struct data{int to,next,v;}e[1000001];
+bool jud(int x,int y){if(x&lt;1||y&lt;1||x&gt;n||y&gt;n)return 0;return 1;}
+void insert(int u,int v,int w){
+    cnt++;e[cnt].to=v;
+    e[cnt].v=w;
+    e[cnt].next=head[u];
+    head[u]=cnt;
+    cnt++;e[cnt].to=u;
+    e[cnt].next=head[v];
+    head[v]=cnt;
+    }
+void INS(){
+     for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=n;j++)
+           if((i+j)%2==0)
+           {
+              insert(0,mark[i][j],mp[i][j]);
+              for(int k=0;k&lt;4;k++)
+              {
+                  if(jud(i+xx[k],j+yy[k])){insert(mark[i][j],mark[i+xx[k]][j+yy[k]],INF);}
+                   }
+            }
+           else insert(mark[i][j],n*n+1,mp[i][j]);
+     }
+bool bfs()
+{
+     int q[40002],t=0,w=1,i,now;
+     memset(h,-1,sizeof(h));
+     q[0]=h[0]=0;
+     while(t&lt;w)
+     {
+            now=q[t];t++;
+            i=head[now];
+            while(i)
+            {
+                  if(e[i].v&amp;&amp;h[e[i].to]&lt;0){h[e[i].to]=h[now]+1;q[w++]=e[i].to;}
+                  i=e[i].next;
+             }
+     }
+     if(h[n*n+1]==-1)return 0;
+     return 1;
+     }
+int dfs(int x,int f)
+{
+    if(x==n*n+1)return f;
+    int i=head[x];
+    int w,used=0;
+    while(i)
+    {
+            if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+            {
+                w=f-used;
+                w=dfs(e[i].to,min(w,e[i].v));   
+                e[i].v-=w;
+                e[i^1].v+=w;
+                used+=w;
+                if(used==f)return f;                      
+                }
+                i=e[i].next;
+            }
+    if(!used)h[x]=-1;
+    return used;
+    }
+void dinic(){while(bfs())ans-=dfs(0,INF);}
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=n;j++)
+       {
+          scanf(&quot;%d&quot;,&amp;mp[i][j]);
+          ans+=mp[i][j];
+          }
+    int b=0,w=(n*n+1)/2; 
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=n;j++)
+           if((i+j)%2==0){b++;mark[i][j]=b;}
+               else{w++;mark[i][j]=w;}
+    INS();
+    dinic();
+    printf(&quot;%d&quot;,ans);
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1494" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

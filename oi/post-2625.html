@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ1039」Pipe · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2625.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ1039」Pipe</h1><div class="muted">2014-04-14 · 短解 · <a href="/oi/tags/geometry.html">几何</a><span data-visit data-legacy-pv="3375" title="旧站浏览量，截至 2026-12-31"> · 3,375 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body">Description
+<div>The GX Light Pipeline Company started to prepare bent pipes for the new transgalactic light pipeline. During the design phase of the new pipe shape the company ran into the problem of determining how far the light can reach inside each component of the pipe. Note that the material which the pipe is made from is not transparent and not light reflecting.
+<span class="picture-note">〔旧稿仅存图片引用：pipe.gif〕</span>
+Each pipe component consists of many straight pipes connected tightly together. For the programming purposes, the company developed the description of each component as a sequence of points [x1; y1], [x2; y2], . . ., [xn; yn], where x1 &lt; x2 &lt; . . . xn . These are the upper points of the pipe contour. The bottom points of the pipe contour consist of points with y-coordinate decreased by 1. To each upper point [xi; yi] there is a corresponding bottom point [xi; (yi)-1] (see picture above). The company wants to find, for each pipe component, the point with maximal x-coordinate that the light will reach. The light is emitted by a segment source with endpoints [x1; (y1)-1] and [x1; y1] (endpoints are emitting light too). Assume that the light is not bent at the pipe bent points and the bent points do not stop the light beam.</div>
+Input
+<div>The input file contains several blocks each describing one pipe component. Each block starts with the number of bent points 2 &lt;= n &lt;= 20 on separate line. Each of the next n lines contains a pair of real values xi, yi separated by space. The last block is denoted with n = 0.</div>
+Output
+<div>The output file contains lines corresponding to blocks in input file. To each block in the input file there is one line in the output file. Each such line contains either a real value, written with precision of two decimal places, or the message Through all the pipe.. The real value is the desired maximal x-coordinate of the point where the light can reach from the source for corresponding pipe component. If this value equals to xn, then the message Through all the pipe. will appear in the output file.</div>
+Sample Input
+<pre>4
+0 1
+2 2
+4 1
+6 4
+6
+0 1
+2 -0.6
+5 -4.45
+7 -5.57
+12 -10.8
+17 -16.55
+0</pre>
+Sample Output
+<pre>4.67
+Through all the pipe.</pre></div></details><p>计算几何</p><details class="code"><summary>展开代码 · 77 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define inf 1e20
+#define eps 1e-5
+using namespace std;
+int n;double ans;
+struct point{double x,y;};
+struct line{point a,b;}l[21];
+point sub(point a,point b)
+{point t;t.x=a.x-b.x;t.y=a.y-b.y;return t;}
+double cmul(point a,point b)
+{return a.x*b.y-a.y*b.x;}
+double turn(point a,point b,point c)
+{return cmul(sub(b,a),sub(c,a));}
+bool cross(line a,line b)
+{
+	if(turn(a.a,a.b,b.a)*turn(a.a,a.b,b.b)&gt;0)return 0;
+	return 1;
+}
+point cpoint(line a,line b)
+{
+    double k1,k2,t;
+    k1=cmul(sub(a.b,b.a),sub(b.b,b.a));
+    k2=cmul(sub(b.b,b.a),sub(a.a,b.a));
+    t=k1/(k1+k2);point cp;
+    cp.x=a.b.x+(a.a.x-a.b.x)*t;
+    cp.y=a.b.y+(a.a.y-a.b.y)*t;
+    return cp;
+}
+bool equ(point a,point b)
+{
+	if(fabs(a.x-b.x)&gt;eps)return 0;
+	if(fabs(a.y-b.y)&gt;eps)return 0;
+	return 1;
+}
+double cal(line a)
+{
+	for(int i=1;i&lt;=n;i++)
+	    if(!cross(a,l[i]))
+	    {
+	    	line l1,l2;
+	    	if(i==1)return -inf;
+	    	l1.a=l[i].a;l1.b=l[i-1].a;
+	    	l2.a=l[i].b;l2.b=l[i-1].b;
+	    	if(cross(a,l1)&amp;&amp;!equ(cpoint(a,l1),l1.b))return cpoint(a,l1).x;
+            else return cpoint(a,l2).x;
+	    }
+	return inf;
+}
+void solve()
+{
+	line t;ans=-inf;
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=n;j++)
+	   {
+	   	   t.a=l[i].a;t.b=l[j].b;
+	   	   ans=max(cal(t),ans);
+	   }
+    if(ans==inf)printf(&quot;Through all the pipe.&quot;);
+    else printf(&quot;%.2lf&quot;,ans);
+    printf(&quot;\n&quot;);
+}
+int main()
+{
+	while(scanf(&quot;%d&quot;,&amp;n)&amp;&amp;n)
+	{
+	    for(int i=1;i&lt;=n;i++)
+		{
+	        scanf(&quot;%lf%lf&quot;,&amp;l[i].a.x,&amp;l[i].a.y);
+	        l[i].b.x=l[i].a.x;l[i].b.y=l[i].a.y-1;
+	    }
+	    solve();
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2625" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

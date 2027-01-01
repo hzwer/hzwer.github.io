@@ -1,0 +1,126 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1627」[Usaco2007 Dec] 穿越泥地 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3171.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1627」[Usaco2007 Dec] 穿越泥地</h1><div class="muted">2014-05-23 · 短解 · <a href="/oi/tags/bfs.html">广度优先搜索</a><span data-visit data-legacy-pv="3785" title="旧站浏览量，截至 2026-12-31"> · 3,785 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+清早6：00，Farmer John就离开了他的屋子，开始了他的例行工作：为贝茜挤奶。前一天晚上，整个农场刚经受过一场瓢泼大雨的洗礼，于是不难想见，FJ 现在面对的是一大片泥泞的土地。FJ的屋子在平面坐标(0, 0)的位置，贝茜所在的牛棚则位于坐标(X,Y) (-500 &lt;= X &lt;= 500; -500 &lt;= Y &lt;= 500)处。当然咯， FJ也看到了地上的所有N(1 &lt;= N &lt;= 10,000)个泥塘，第i个泥塘的坐标为 (A_i, B_i) (-500 &lt;= A_i &lt;= 500；-500 &lt;= B_i &lt;= 500)。每个泥塘都只占据了它所在的那个格子。 Farmer John自然不愿意弄脏他新买的靴子，但他同时想尽快到达贝茜所在的位置。为了数那些讨厌的泥塘，他已经耽搁了一些时间了。如果Farmer John 只能平行于坐标轴移动，并且只在x、y均为整数的坐标处转弯，那么他从屋子门口出发，最少要走多少路才能到贝茜所在的牛棚呢？你可以认为从FJ的屋子到牛棚总是存在至少一条不经过任何泥塘的路径。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* 第1行: 3个用空格隔开的整数：X，Y 和 N
+
+* 第2..N+1行: 第i+1行为2个用空格隔开的整数：A_i 和 B_i
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+* 第1行: 输出1个整数，即FJ在不踏进泥塘的情况下，到达贝茜所在牛棚所需要 走过的最小距离
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>1 2 7
+0 2
+-1 3
+3 1
+1 1
+4 2
+-1 1
+2 2
+
+输入说明:
+
+贝茜所在牛棚的坐标为(1, 2)。Farmer John能看到7个泥塘，它们的坐标分
+别为(0, 2)、(-1, 3)、(3, 1)、(1, 1)、(4, 2)、(-1, 1)以及(2, 2)。
+以下为农场的简图：（*为FJ的屋子，B为贝茜呆的牛棚）
+
+4 . . . . . . . .
+3 . M . . . . . .
+Y 2 . . M B M . M .
+1 . M . M . M . .
+0 . . * . . . . .
+-1 . . . . . . . .
+-2-1 0 1 2 3 4 5
+
+X
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>11
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+<div>    约翰的最佳路线是：(0，0)，（一1，0），（一2，0），（一2，1），（一2，2），（一2，3），（一2，4），（一1，4），(0,4),  (0,3),  (1,3),  (1,2).</div>
+</div></div></details><p>直接广搜没了。。</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bx,by,n;
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+bool mp[1005][1005];
+struct data{int x,y,step;}q[1000005];
+void bfs()
+{
+	int t=0,w=1;
+    q[0].x=bx;q[0].y=by;
+    mp[bx][by]=1;
+	while(t&lt;w)
+	{
+		int x=q[t].x,y=q[t].y,s=q[t].step;t++;
+		for(int i=0;i&lt;4;i++)
+	    {
+	    	int nowx=x+xx[i],nowy=y+yy[i];
+	    	if(mp[nowx][nowy]||nowx&lt;0||nowy&lt;0||nowx&gt;1000||nowy&gt;1000)
+	    	    continue;
+	    	if(nowx==500&amp;&amp;nowy==500){printf(&quot;%d&quot;,s+1);return;}
+	    	q[w].x=nowx;q[w].y=nowy;q[w].step=s+1;
+	    	mp[nowx][nowy]=1;
+			w++;
+	    }
+    }   
+}
+int main()
+{
+	bx=read(),by=read(),n=read();
+	bx+=500;by+=500;
+	for(int i=1;i&lt;=n;i++)
+    {
+    	int x=read()+500,y=read()+500;
+    	mp[x][y]=1;
+    }
+    bfs();
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3171" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

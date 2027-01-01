@@ -1,0 +1,417 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「百度之星2017」程序设计大赛 初赛(B) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8835.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「百度之星2017」程序设计大赛 初赛(B)</h1><div class="muted">2017-08-13 · 训练 · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/bfs.html">广度优先搜索</a> · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/floyd.html">Floyd</a> · <a href="/oi/tags/min-cost-flow.html">费用流</a><span data-visit data-legacy-pv="11908" title="旧站浏览量，截至 2026-12-31"> · 11,908 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">1001.Chess</a><a href="#section-2">1002.Factory</a><a href="#section-3">1005.度度熊的交易计划</a><a href="#section-4">1006.小小粉丝度度熊</a></div></details>
+<div class="prose"><p>好气啊突然发现复赛的时候要军训</p><h2 id="section-1">1001.Chess</h2><p>f(i,j)表示最后一个棋放在(i,j)的方案</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+int n, m;
+int f[1005][1005], g[1005][1005];
+int main()
+{
+    T = read();
+    while(T--)
+    {
+        memset(f, 0, sizeof(f));
+        memset(g, 0, sizeof(g));
+        n = read(); m = read();
+        if(n &gt; m)swap(n, m);
+        for(int i = 1; i &lt;= m; i++)
+        {
+            f[1][i] = 1;
+            g[1][i] = i;
+        }
+        for(int i = 2; i &lt;= n; i++)
+            for(int j = 1; j &lt;= m; j++)
+            {
+                f[i][j] = g[i - 1][j - 1];
+                g[i][j] = (g[i][j - 1] + f[i][j]) % mod;
+            }
+        cout &lt;&lt; g[n][m] &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">1002.Factory</h2><p>把集合分为元素个数大于<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003D;</mo><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math>，和小等于 m 的</p><p>对于元素个数很多的集合，每个集合 bfs 一次，预处理出到其它集合的距离</p><p>如果询问的两个集合的元素个数都比较少，建一下虚树 dp</p><p>。。。我不慎误算复杂度把这里写成了记忆化搜索+暴力，结果还过了</p><details class="code"><summary>展开代码 · 160 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool vis[100005];
+int T;
+int n, m, Q, id, cnt;
+int last[100005];
+int mp[100005], q[100005], dis[100005];
+int dep[100005], D[100005];
+vector&lt;int&gt;G[100005], B[100005];
+int ans[205][100005];
+int fa[100005][17];
+map&lt;int, int&gt;ANS[100005];
+struct data{
+    int to, next, v;
+}e[200005];
+int lca(int x, int y)
+{
+    if(dep[x] &lt; dep[y])swap(x, y);
+    int d = dep[x] - dep[y];
+    for(int i = 0; i &lt;= 16; i++)
+        if((1 &lt;&lt; i) &amp; d)x = fa[x][i];
+    for(int i = 16; i &gt;= 0; i--)
+        if(fa[x][i] != fa[y][i])
+            x = fa[x][i], y = fa[y][i];
+    if(x == y)return x;
+    return fa[x][0];
+}
+void insert(int u, int v, int w)
+{
+    e[++cnt].to = v; e[cnt].next = last[u]; e[cnt].v = w; last[u] = cnt; 
+    e[++cnt].to = u; e[cnt].next = last[v]; e[cnt].v = w; last[v] = cnt;
+}
+void bfs(int x)
+{
+    memset(vis, 0, sizeof(vis));
+    memset(dis, 0, sizeof(dis));
+    if(!mp[x])mp[x] = ++id;
+    int now = mp[x], l = 0, r = 0;
+    for(int i = 0; i &lt; G[x].size(); i++)
+    {
+        q[r] = G[x][i];
+        vis[G[x][i]] = 1;
+        r++;
+    }
+    while(l &lt;= r)
+    {
+        int u = q[l]; l++;
+        for(int i = 0; i &lt; B[u].size(); i++)
+            ans[now][B[u][i]] = min(ans[now][B[u][i]], dis[u]);
+        for(int i = last[u]; i; i = e[i].next)
+            if(!vis[e[i].to])
+            {
+                vis[e[i].to] = 1;
+                dis[e[i].to] = dis[u] + e[i].v;
+                q[r] = e[i].to;
+                r++;
+            }
+    }    
+}
+void dfs(int x)
+{
+    for(int i = 1; i &lt;= 16; i++)
+        fa[x][i] = fa[fa[x][i - 1]][i - 1];
+    for(int i = last[x]; i; i = e[i].next)
+        if(e[i].to != fa[x][0])
+        {
+            fa[e[i].to][0] = x;
+            D[e[i].to] = D[x] + e[i].v;
+            dep[e[i].to] = dep[x] + 1;
+            dfs(e[i].to);
+        }
+}
+int getdis(int x, int y)
+{
+    int f = lca(x, y);
+    return D[x] + D[y] - 2 * D[f];
+}
+int main()
+{
+    T = read();
+    while(T--)
+    {
+        cnt = id = 0;
+        memset(last, 0, sizeof(last));
+        memset(mp, 0, sizeof(mp));
+        memset(ans, 127, sizeof(ans));
+        for(int i = 1; i &lt;= 100000; i++)
+        {
+            G[i].clear();
+            B[i].clear();
+            ANS[i].clear();
+        }
+        n = read(); m = read();
+        for(int i = 1; i &lt; n; i++)
+        {
+            int u = read(), v = read(), w = read();
+            insert(u, v, w);
+        }
+        for(int i = 1; i &lt;= m; i++)
+        {
+            int x, y;
+            x = read();
+            for(int j = 1; j &lt;= x; j++)
+            {
+                y = read();
+                G[i].push_back(y);
+                B[y].push_back(i);
+            }
+        }
+        for(int i = 1; i &lt;= m; i++)
+            if(G[i].size() &gt;= 500)
+                bfs(i);
+        dfs(1);
+        Q = read();
+        for(int i = 1; i &lt;= Q; i++)
+        {
+            int x = read(), y = read();
+            if(G[y].size() &gt; G[x].size())swap(x, y);
+            if(G[x].size() &gt;= 500)
+            {
+                int now = mp[x];
+                printf(&quot;%d\n&quot;, ans[now][y]);
+            }
+            else
+            {
+                if(ANS[x][y])
+                    printf(&quot;%d\n&quot;, ANS[x][y] - 1);
+                else
+                {
+                    int ans = inf;
+                    for(int p = 0; p &lt; G[x].size(); p++)
+                        for(int q = 0; q &lt; G[y].size(); q++)
+                            ans = min(ans, getdis(G[x][p], G[y][q]));                    ANS[x][y] = ans + 1;
+                    printf(&quot;%d\n&quot;, ans);
+                }
+            }
+        }
+    }
+    return 0;
+}</code></pre></details><h2 id="section-3">1005.度度熊的交易计划</h2><p>预处理最短路，枚举n^2点对建图费用流</p><details class="code"><summary>展开代码 · 121 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+int n, m, cnt, ans;
+int last[1005], q[1005], dis[1005];
+int a[505], b[505], c[505], d[505];
+int D[505][505];
+struct edge{
+    int to,next,v,c;
+}e[200005];
+bool mark[1005],inq[1005];
+void insert(int u,int v,int w,int c)
+{
+    e[++cnt]=(edge){v,last[u],w,c};last[u]=cnt;
+    e[++cnt]=(edge){u,last[v],0,-c};last[v]=cnt;
+}
+bool spfa()
+{
+    for(int i=0;i&lt;=T;i++)dis[i]=-inf;
+    int head=0,tail=1;
+    q[0]=T;dis[T]=0;
+    while(head!=tail)
+    {
+        int now=q[head];head++;if(head==1005)head=0;
+        inq[now]=0;
+        for(int i=last[now];i;i=e[i].next)
+            if(e[i^1].v&amp;&amp;dis[now]-e[i].c&gt;dis[e[i].to])
+            {
+                dis[e[i].to]=dis[now]-e[i].c;
+                if(!inq[e[i].to])
+                {
+                    q[tail++]=e[i].to;
+                    if(tail==1005)tail=0;
+                    inq[e[i].to]=1;
+                }
+            }
+    }
+    return dis[0]&gt;0;
+}
+int dfs(int x,int f)
+{
+    mark[x]=1;
+    if(x==T)return f;
+    int w,used=0;
+    for(int i=last[x];i;i=e[i].next)
+        if(e[i].v&amp;&amp;dis[x]-e[i].c==dis[e[i].to]&amp;&amp;!mark[e[i].to])
+        {
+            w=dfs(e[i].to,min(e[i].v,f-used));
+            e[i].v-=w;e[i^1].v+=w;
+            ans+=e[i].c*w;used+=w;if(used==f)return f;
+        }
+    return used;
+}
+void zkw()
+{
+    while(spfa())
+    {
+        for(int i=0;i&lt;=T;i++)mark[i]=0;
+        mark[T]=1;
+        while(mark[T])
+            mark[T]=0,dfs(0,inf);
+    }
+}
+int main()
+{
+    while(scanf(&quot;%d%d&quot;, &amp;n, &amp;m) != EOF)
+    {
+        T = 2 * n + 1;
+        cnt = 1;
+        memset(last, 0, sizeof(last));
+        for(int i = 1; i &lt;= n; i++)
+            a[i] = read(), b[i] = read(), c[i] = read(), d[i] = read();
+        memset(D, 127 / 2, sizeof(D));
+        for(int i = 1; i &lt;= n; i++)
+            D[i][i] = 0;
+        for(int i = 1; i &lt;= m; i++)
+        {
+            int u = read(), v = read(), w = read();
+            D[u][v] = D[v][u] = min(D[u][v], w);
+        }
+        for(int k = 1; k &lt;= n; k++)
+            for(int i = 1; i &lt;= n; i++)
+                for(int j = 1; j &lt;= n; j++)
+                    D[i][j] = min(D[i][j], D[i][k] + D[k][j]);
+        for(int i = 1; i &lt;= n; i++)
+            for(int j = 1; j &lt;= n; j++)
+                if(D[i][j] + a[i] &lt; c[j])
+                {
+                    insert(i, j + n, inf, c[j] - D[i][j] - a[i]);
+                }
+        for(int i = 1; i &lt;= n; i++)
+        {
+            insert(0, i, b[i], 0);
+            insert(i + n, T, d[i], 0);
+        }
+        ans = 0;
+        zkw();
+        cout &lt;&lt; ans &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">1006.小小粉丝度度熊</h2><p>先处理出互不相交的区间</p><p>枚举答案的左边第一个区间，最后一个区间是单调往右的</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n, m, top;
+int l[100005], r[100005], sum[100005];
+struct data{
+    int l, r, sum;
+}a[100005], b[100005];
+bool cmp(data a, data b)
+{
+    return a.l &lt; b.l;
+}
+int main()
+{
+    while(scanf(&quot;%d%d&quot;, &amp;n, &amp;m) != EOF)
+    {
+        top = 0;
+        for(int i = 1; i &lt;= n; i++)
+            a[i].l = read(), a[i].r = read();
+        sort(a + 1, a + n + 1, cmp);
+        int l = 0, r = 0;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            if(a[i].l &lt;= r)r = max(r, a[i].r + 1);
+            else
+            {
+                if(r)b[++top] = (data){l, r - 1, r - l};
+                l = a[i].l, r = a[i].r + 1;
+            }
+        }
+        b[++top] = (data){l, r - 1, r - l};
+        for(int i = 1; i &lt;= top; i++)
+            sum[i] = sum[i - 1] + b[i].sum;
+        r = 1;
+        int ans = 0;
+        for(int i = 1; i &lt;= top; i++)
+        {
+            while(sum[r + 1] - sum[i - 1] + m &gt;= b[r + 1].r - b[i].l + 1 &amp;&amp; r + 1 &lt;= top)
+                r++;
+            int t = (b[r].r - b[i].l + 1) - (sum[r] - sum[i - 1]);
+            ans = max(ans, (b[r].r - b[i].l + 1) + m - t);
+        }
+        cout &lt;&lt; ans &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8835" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-7790"><strong>EECS_Hope</strong><small><a href="#comment-7790">2017-09-11 13:05</a></small><p>上课偶遇大神，小人我口出狂言，谢罪，谢罪。</p></div><div class="old" id="comment-7746"><strong>Linjie Xu</strong><small><a href="#comment-7746">2017-08-29 23:04</a></small><p>搞不懂你们学校这时候军训。</p></div><div class="old" id="comment-7696"><strong>千千</strong><small><a href="#comment-7696">2017-08-21 21:35</a></small><p>所以复赛就没有参加嘛</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

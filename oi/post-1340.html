@@ -1,0 +1,167 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2006最大获利 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1340.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>NOI2006最大获利</h1><div class="muted">2014-01-18 · 题解 · <a href="/oi/tags/min-cut.html">最小割</a><span data-visit data-legacy-pv="9717" title="旧站浏览量，截至 2026-12-31"> · 9,717 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>新的技术正冲击着手机通讯市场，对于各大运营商来说，这既是机遇，更是 挑战。THU 集团旗下的 CS&amp;T 通讯公司在新一代通讯技术血战的前夜，需要做 太多的准备工作，仅就站址选择一项，就需要完成前期市场研究、站址勘测、最 优化等项目。 在前期市场调查和站址勘测之后，公司得到了一共 N 个可以作为通讯信号中 转站的地址，而由于这些地址的地理位置差异，在不同的地方建造通讯中转站需 要投入的成本也是不一样的，所幸在前期调查之后这些都是已知数据：建立第 i 个通讯中转站需要的成本为 Pi（1≤i≤N）。 另外公司调查得出了所有期望中的用户群，一共 M 个。关于第 i 个用户群的 信息概括为 Ai, Bi和 Ci：这些用户会使用中转站 Ai和中转站 Bi进行通讯，公司 可以获益 Ci。（1≤i≤M, 1≤Ai, Bi≤N） THU 集团的 CS&amp;T 公司可以有选择的建立一些中转站（投入成本），为一些 用户提供服务并获得收益（获益之和）。那么如何选择最终建立的中转站才能让 公司的净获利最大呢？（净获利 = 获益之和 – 投入成本之和）</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>输入文件中第一行有两个正整数 N 和 M 。 第二行中有 N 个整数描述每一个通讯中转站的建立成本，依次为 P1, P2, …, PN 。 以下 M 行，第(i + 2)行的三个数 Ai, Bi和 Ci描述第 i 个用户群的信息。 所有变量的含义可以参见题目描述。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>你的程序只要向输出文件输出一个整数，表示公司可以得到的最大净获利。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>5 5
+
+1 2 3 4 5
+
+1 2 3
+
+2 3 4
+
+1 3 3
+
+1 4 2
+
+4 5 3</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>4</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>选择建立 1、2、3 号中转站，则需要投入成本 6，获利为 10，因此得到最大 收益 4。
+
+80%的数据中：N≤200，M≤1 000。
+
+100%的数据中：N≤5 000，M≤50 000，0≤Ci≤100，0≤Pi≤100。</blockquote>
+</div><div>
+</div></div></details><p>若a,b之间有一条收益为c的边，则新建一个点，点权为c，分别向a,b连边，a,b点权为他们的花费，这样转换成求最大权封闭子图，详见胡伯涛论文，s向正权点连边（容量为权值），负权点向t连边（容量为权值的绝对值），可以证明一个方案和一个割一一对应。</p><details class="code"><summary>展开代码 · 93 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define INF 0x7fffffff
+using namespace std;
+struct data{
+	int next,to,v;
+}e[500001];
+int n,m,ans;
+int ne=1;
+int q[60001],head[60001],h[60001];
+void insert(int u,int v,int w)
+{
+	ne++;
+	e[ne].to=v;
+	e[ne].v=w;
+	e[ne].next=head[u];
+	head[u]=ne;
+	ne++;
+	e[ne].to=u;
+	e[ne].next=head[v];
+	head[v]=ne; 
+}
+bool bfs()
+{
+	int now,t=0,w=1,p,i;
+	memset(h,-1,sizeof(h));
+	q[t]=h[0]=0;
+	while(t&lt;w)
+	{
+		now=q[t];t++;
+		i=head[now];
+		while(i)
+		{
+			if(e[i].v&amp;&amp;h[e[i].to]&lt;0)
+			{
+				q[w++]=e[i].to;
+				h[e[i].to]=h[now]+1;
+			}
+			i=e[i].next;
+		}
+	}
+	if(h[n+m+1]==-1)return 0;
+	return 1;
+}
+int dfs(int x,int f)
+{
+	if(x==n+m+1)return f;
+	int i=head[x];
+	int w,used=0;
+	while(i)
+	{
+		if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+		{
+			w=f-used;
+			w=dfs(e[i].to,min(w,e[i].v));
+			e[i].v-=w;
+			e[i^1].v+=w;
+			used+=w;
+			if(used==f)return f;
+		}
+		i=e[i].next;
+	}
+	if(!used)h[x]=-1;
+	return used;
+}
+void dinic()
+{
+	while(bfs())ans+=dfs(0,INF);
+}
+int main()
+{
+	int sum=0;
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+	{
+		int a;
+		scanf(&quot;%d&quot;,&amp;a);
+		insert(0,i,a);
+	}
+	for(int i=1;i&lt;=m;i++)
+	{
+		int a,b,c;
+		scanf(&quot;%d%d%d&quot;,&amp;a,&amp;b,&amp;c);
+		insert(a,n+i,INF);
+		insert(b,n+i,INF);
+		insert(n+i,n+m+1,c);
+		sum+=c;
+	}
+	dinic();
+	printf(&quot;%d&quot;,sum-ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1340" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2227"><strong>郭天成</strong><small><a href="#comment-2227">2015-05-12 17:47</a></small><p>黄学长，这题用最大密度子图怎么搞，就是胡伯涛论文里的O(MaxFlow(n,n+m))..并不会~</p><div class="old" id="comment-2231"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2231">2015-05-12 19:12</a></small><p>不会</p><div class="old" id="comment-2238"><strong>郭天成</strong><small><a href="#comment-2238">2015-05-13 18:25</a></small><p>黄学长别装弱</p></div></div><div class="old" id="comment-2240"><strong>TigerTang</strong><small><a href="#comment-2240">2015-05-13 18:47</a></small><p>并不会用最大密度子图搞</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「fjWC2015」三视图 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6306.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「fjWC2015」三视图</h1><div class="muted">2015-02-04 · 题解 · <a href="/oi/tags/bitmask-dp.html">状压 DP</a><span data-visit data-legacy-pv="5891" title="旧站浏览量，截至 2026-12-31"> · 5,891 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><span>「题目描述」</span></p>
+<p><span> 史蒂夫想在minecraft里盖一座房子，众所周知，minecraft世界主要是由各式各样的立方体组成的。</span></p>
+<p><span>可惜的是，现在史蒂夫只拿到了建筑图纸的左视图和正视图（如下所示）。请问可能有多少种建筑符合给定的左视图和正视图，答案对10^9 + 9取模。方块不能悬空摆放。</span></p>
+<p><span>「输入格式」</span></p>
+<p><span>第一行一个整数n，表示正视图的列数。</span></p>
+<p><span>第二行n个整数，表示每列能看到的最高的立方体柱的高度。</span></p>
+<p><span>第三行一个整数m，表示左视图的列数。</span></p>
+<p><span>第四行m个整数，表示每列能看到的最高的立方体柱的高度。</span></p>
+<p><span>「输出格式」</span></p>
+<p><span>一个整数表示答案。</span></p>
+<p><span>「样例输入」</span></p>
+<p><span>2</span></p>
+<p><span>1 1</span></p>
+<p><span>2</span></p>
+<p><span>1 1</span></p>
+<p><span>「样例输出」</span></p>
+<p><span>7</span></p>
+<p><span>「数据范围」</span></p>
+<p><span>对于10%的数据，1 &lt;= n,m &lt;= 5；</span></p>
+<p><span>对于30%的数据，1 &lt;= n,m &lt;= 10； </span></p>
+<p><span>对于60%的数据，1 &lt;= n,m &lt;= 25； </span></p>
+<p><span>对于100%的数据，1 &lt;= n,m &lt;= 50，所有出现的数不超过10^4。</span></p>
+<p></p></div></details><p>给定一个矩阵每行每列的最大值</p><p>求矩阵填数方案</p><p>蒟蒻只yy出30分。。。</p><p>将每一行/列是否有已有最大值状压</p><p>然后枚举每个格子填数</p><p>复杂度n^2 2^n</p><p>搬运coolinging神犇学长的题解</p><p>易得本题中左视图和正视图中数字的顺序是独立的，故可将两行数字排序后处理。</p><p>左/正视图中的第i个数字h限制了俯视图中第i行/列的所有格子不超过高度h，且至少有一格高度为h。</p><p>第i行第j列的数字的最大值为d[i][j] = min(左视图第i个数字, 正视图第j个数字)，即数字范围是[0, d[i][j]]。若将两行数字从小到大排序后，d[i][j]相同的数字会形成一个个L型。易于发现，d[i][j]不同的格子之间是互不影响的。</p><p>现在问题简化为求每个L型的填放方案数，设数字的取值范围为[0, h]。“每行/列至少有一个高度为h的格子”的反面是“每行/每列所有格子高度&lt;h”，后者显然比前者好统计（即数字范围为[0,h-1]，方案数=h^格子数）。</p><p>故采用容斥法求解，先无视每行每列至少有一高度为h的格子这一限制条件，求出一个总方案数，再减去非法的方案数。求解非法的方案数时，枚举共有i行j列不满足条件（使用组合数学求得非法行列的取法总数）,则其余行列满足条件。注意其余行列同样构成一个L型，故转化为了子问题，使用动态规划解决。</p><p>时间复杂度O((nm)^2 * (n+m))</p><p>30分</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cstdio&gt;
+#include&lt;ctime&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define rad 100000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+#define dfsnxt(x,y) y==m?dfs(x+1,1):dfs(x,y+1)
+#define mod 1000000009
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int x[55],y[55];
+int bin[20];
+ll f[1025][1025],g[1025][1025];
+void dfs(int a,int b)
+{
+    if(a==n+1)return;
+    for(int i=0;i&lt;=bin[n]-1;i++)
+        for(int j=0;j&lt;=bin[m]-1;j++)
+        if(g[i][j])
+        {
+           if(x[a]==y[b])
+           {
+               f[i|bin[a-1]][j|bin[b-1]]=(f[i|bin[a-1]][j|bin[b-1]]+g[i][j])%mod;
+           }
+           else if(x[a]&lt;y[b])
+               f[i|bin[a-1]][j]=(f[i|bin[a-1]][j]+g[i][j])%mod;
+           else f[i][j|bin[b-1]]=(f[i][j|bin[b-1]]+g[i][j])%mod;
+           f[i][j]=(f[i][j]+g[i][j]*min(x[a],y[b]))%mod;
+        }
+    for(int i=0;i&lt;=bin[n]-1;i++)
+        for(int j=0;j&lt;=bin[m]-1;j++)
+            g[i][j]=f[i][j],f[i][j]=0;
+    dfsnxt(a,b);
+}
+int main()
+{
+    //freopen(&quot;ensconce.in&quot;,&quot;r&quot;,stdin);
+    //freopen(&quot;ensconce.out&quot;,&quot;w&quot;,stdout);
+    bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    n=read();
+    for(int i=1;i&lt;=n;i++)x[i]=read();
+    m=read();
+    for(int i=1;i&lt;=m;i++)y[i]=read();
+    g[0][0]=1;
+    dfs(1,1);
+    printf(&quot;%d\n&quot;,g[bin[n]-1][bin[m]-1]);
+    return 0;
+}</code></pre></details><p>100待填坑</p></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6306" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2239"><strong>xiaoyinan</strong><small><a href="#comment-2239">2015-05-13 18:40</a></small><p>Orz</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1965」[Ahoi2005] SHUFFLE 洗牌 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5903.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1965」[Ahoi2005] SHUFFLE 洗牌</h1><div class="muted">2014-12-30 · 题解 · <a href="/oi/tags/fast-power.html">快速幂</a> · <a href="/oi/tags/modular-inverse.html">乘法逆元</a><span data-visit data-legacy-pv="4883" title="旧站浏览量，截至 2026-12-31"> · 4,883 次浏览</span></div>
+<div class="prose"><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi><mo>&#x0002A;</mo><mo stretchy="false">&#x00028;</mo><msup><mn>2</mn><mi>m</mi></msup><mo stretchy="false">&#x00029;</mo><mo>&#x02261;</mo><mi>l</mi><mo stretchy="false">&#x00028;</mo><mi>m</mi><mi>o</mi><mi>d</mi><mtext>&#x000A0;</mtext><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math>x在mod n+1下逆元是n/2+1</p><p>所以移项得<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi><mo>&#x02261;</mo><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002F;</mo><mn>2</mn><mo>&#x0002B;</mo><mn>1</mn><msup><mo stretchy="false">&#x00029;</mo><mi>m</mi></msup><mo>&#x0002A;</mo><mi>l</mi><mo stretchy="false">&#x00028;</mo><mi>m</mi><mi>o</mi><mi>d</mi><mtext>&#x000A0;</mtext><mi>n</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math></p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-6
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+ll n,m,l,ine;
+ll mul(ll a,ll b,ll p)
+{
+	ll ans=0;
+	for(ll i=b;i;i&gt;&gt;=1,a=(a+a)%p)
+		if(i&amp;1)ans=(ans+a)%p;
+	return ans;
+}
+ll qpow(ll a,ll b,ll p)
+{
+	ll ans=1;
+	for(ll i=b;i;i&gt;&gt;=1,a=mul(a,a,p))
+		if(i&amp;1)ans=mul(ans,a,p);
+	return ans;
+}
+int main()
+{
+	n=read();m=read();l=read();
+	ine=n/2+1;
+	ine=qpow(ine,m,n+1);
+	printf(&quot;%lld&quot;,mul(ine,l,n+1));
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5903" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-8323"><strong>kadfin</strong><small><a href="#comment-8323">2019-04-30 12:46</a></small><p>应该是 2在mod n+1下逆元是n/2+1</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

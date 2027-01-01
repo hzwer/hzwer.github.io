@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1857」[SCOI2010] 传送带 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4255.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1857」[SCOI2010] 传送带</h1><div class="muted">2014-09-05 · 短解 · <a href="/oi/tags/ternary-search.html">三分法</a><span data-visit data-legacy-pv="5524" title="旧站浏览量，截至 2026-12-31"> · 5,524 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>在一个2维平面上有两条传送带，每一条传送带可以看成是一条线段。两条传送带分别为线段AB和线段CD。lxhgww在AB上的移动速度为P，在CD上的移动速度为Q，在平面上的移动速度R。现在lxhgww想从A点走到D点，他想知道最少需要走多长时间</div>
+<div class="problem-label">Input</div>
+<div>输入数据第一行是4个整数，表示A和B的坐标，分别为Ax，Ay，Bx，By 第二行是4个整数，表示C和D的坐标，分别为Cx，Cy，Dx，Dy 第三行是3个整数，分别是P，Q，R</div>
+<div class="problem-label">Output</div>
+<div>输出数据为一行，表示lxhgww从A点走到D点的最短时间，保留到小数点后2位</div>
+<div class="problem-label">Sample Input</div>
+<div><span>0 0 0 100
+100 0 100 100
+2 2 1
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>136.60
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于100%的数据，1&lt;= Ax，Ay，Bx，By，Cx，Cy，Dx，Dy&lt;=1000
+1&lt;=P，Q，R&lt;=10
+
+</div></div></details><p>三分套三分。。。</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define eps 1e-3
+using namespace std;
+int ax,ay,bx,by;
+int cx,cy,dx,dy;
+int p,q,r;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+double dis(double x1,double y1,double x2,double y2)
+{
+	return sqrt((x1-x2)*(x1-x2)+(y1-y2)*(y1-y2));
+}
+double cal(double x,double y)
+{
+	double lx=cx,ly=cy,rx=dx,ry=dy;
+	double x1,y1,x2,y2,t1,t2;
+	while(fabs(rx-lx)&gt;eps||fabs(ry-ly)&gt;eps)
+	{
+		x1=lx+(rx-lx)/3;y1=ly+(ry-ly)/3;
+		x2=lx+(rx-lx)/3*2;y2=ly+(ry-ly)/3*2;
+		t1=dis(ax,ay,x,y)/p+dis(x,y,x1,y1)/r+dis(x1,y1,dx,dy)/q;
+		t2=dis(ax,ay,x,y)/p+dis(x,y,x2,y2)/r+dis(x2,y2,dx,dy)/q;
+		if(t1&gt;t2){lx=x1;ly=y1;}
+		else {rx=x2;ry=y2;}
+	}
+	return  dis(ax,ay,x,y)/p+dis(x,y,lx,ly)/r+dis(lx,ly,dx,dy)/q;
+}
+int main()
+{
+    ax=read(),ay=read(),bx=read(),by=read();
+	cx=read(),cy=read(),dx=read(),dy=read();
+	p=read();q=read();r=read();
+	double lx=ax,ly=ay,rx=bx,ry=by;
+	double x1,y1,x2,y2,t1,t2;
+	while(fabs(rx-lx)&gt;eps||fabs(ry-ly)&gt;eps)
+	{
+		x1=lx+(rx-lx)/3;y1=ly+(ry-ly)/3;
+		x2=lx+(rx-lx)/3*2;y2=ly+(ry-ly)/3*2;
+		t1=cal(x1,y1);t2=cal(x2,y2);
+		if(t1&gt;t2){lx=x1;ly=y1;}
+		else {rx=x2;ry=y2;}
+	}
+	printf(&quot;%.2lf\n&quot;,cal(lx,ly));
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4255" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4077"><strong>SuperFashi</strong><small><a href="#comment-4077">2016-04-25 13:04</a></small><p>完全没有看懂啊！！！</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

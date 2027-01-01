@@ -1,0 +1,199 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「JoyOI」五月有奖赛 暨Loi 55 Round #1 Day2 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6946.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「JoyOI」五月有奖赛 暨Loi 55 Round #1 Day2</h1><div class="muted">2015-05-01 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/bitmask-dp.html">状压 DP</a><span data-visit data-legacy-pv="4041" title="旧站浏览量，截至 2026-12-31"> · 4,041 次浏览</span></div>
+<div class="prose"><p>抱枕被抢走了QAQ</p><p>为何ZJ神犇要来虐蒟蒻</p><p>控油刚捡肥皂</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;complex&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int bin[20];
+int n,W,K;
+int w[305],s[305],t[305];
+int f[105][1024],g[105][1024];
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read();W=read();K=read();
+	for(int i=1;i&lt;=n;i++)
+		w[i]=read(),s[i]=read(),t[i]=read();
+	memset(f,-1,sizeof(f));
+	memset(g,-1,sizeof(g));
+	f[0][0]=0;
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=0;j&lt;=W;j++)
+				for(int k=0;k&lt;bin[K];k++)
+					if(f[j][k]!=-1)
+					{
+						g[j][k]=max(g[j][k],f[j][k]);
+						if(j+w[i]&lt;=W)g[j+w[i]][k|bin[t[i]-1]]=max(g[j+w[i]][k|bin[t[i]-1]],f[j][k]+s[i]);			
+					}
+		for(int j=0;j&lt;=W;j++)
+			for(int k=0;k&lt;bin[K];k++)
+				f[j][k]=g[j][k],g[j][k]=-1;
+	}
+	int mx=0,ans=0;
+	for(int i=0;i&lt;=W;i++)
+		for(int k=0;k&lt;bin[K];k++)
+			if(f[i][k]!=-1)
+			{
+				int tot=0;
+				for(int j=0;j&lt;K;j++)
+					if(k&amp;bin[j])tot++;
+				if(tot&gt;mx)mx=tot,ans=0;
+				if(tot==mx)ans=max(ans,f[i][k]);
+			}
+	printf(&quot;%d %d\n&quot;,mx,ans);
+	return 0;
+}</code></pre></details><p>dC 和 俄罗斯方块</p><p>我yy了一个奇怪的dp，高精模板太傻了就写了python</p><pre>f=[[0]*5 for i in range(100005)];
+n=int(raw_input());
+f[1][0]=1;
+for i in range(1,n+1):
+    f[i][1]=f[i][1]+f[i][0];
+    f[i][2]=f[i][2]+f[i][0];
+    f[i+1][3]=f[i+1][3]+f[i][0]+f[i][0];
+    f[i+1][0]=f[i+1][0]+f[i][1]+f[i][3];
+    f[i+2][0]=f[i+2][0]+f[i][1]+f[i][2]+f[i][3];
+print f[n+1][0];</pre><p>Loi_M的Yo Gi Oh计划 （by Loi_imcy）</p><details class="code"><summary>展开代码 · 107 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+#define mod 1000000000
+#define p(x,y) make_pair(x,y)
+#define atk(a) a.first
+#define sta(a) a.second
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,x,y,h1,h2,cnt;
+vector&lt;pair&lt;int,int&gt; &gt;a1,a2,b1,b2;
+pair&lt;int,int&gt;q1[205],q2[205];
+int solve()
+{
+	cnt++;
+	int tot=0;
+	if(!b1.empty()&amp;&amp;a1.size()&lt;5)
+	{
+		a1.push_back(b1.back());b1.pop_back();
+		sort(a1.begin(),a1.end());
+	}
+	if(a1.size()&amp;&amp;a2.size())
+	{
+		for(int i=a1.size()-1,j=0;i&gt;=0&amp;&amp;j&lt;a2.size();i--,j++)
+			if(atk(a1[i])-atk(a2[j])&gt;0)tot+=atk(a1[i])-atk(a2[j]);
+		if(tot&gt;=h2)return 1;
+		for(int i=a1.size()-1;i&gt;=0;i--)
+			for(int j=a2.size()-1;j&gt;=0;j--)
+				if(a1[i]&gt;a2[j])
+				{
+					h2-=atk(a1[i])-atk(a2[j]);
+					if(h2&lt;=0)return 1;
+					a2.erase(a2.begin()+j);
+					sort(a2.begin(),a2.end());break;
+			   }
+	}
+	while(b1.size()&gt;6)b1.erase(b1.begin());
+	if(!b2.empty()&amp;&amp;a2.size()&lt;5)
+	{
+		a2.push_back(b2.back());b2.pop_back();
+		sort(a2.begin(),a2.end());
+	}
+	cnt++;
+	tot=0;
+	if(a1.size()&amp;&amp;a2.size())
+	{
+		for(int i=a2.size()-1,j=0;i&gt;=0&amp;&amp;j&lt;a1.size();i--,j++)
+			if(atk(a2[i])-atk(a1[j])&gt;0)tot+=atk(a2[i])-atk(a1[j]);
+		if(tot&gt;=h1)return 2;
+		for(int i=a2.size()-1;i&gt;=0;i--)
+			for(int j=a1.size()-1;j&gt;=0;j--)
+				if(a2[i]&gt;a1[j])
+				{
+					h1-=atk(a2[i])-atk(a1[j]);
+					if(h1&lt;=0)return 2;
+					a1.erase(a1.begin()+j);
+					sort(a1.begin(),a1.end());break;
+				}
+	}
+	while(b2.size()&gt;6)b2.erase(b2.begin());
+	return 0;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=5;i++)
+	{
+		y=read(),x=read();
+		b1.push_back(p(x,y));
+	}
+	for(int i=1;i&lt;=5;i++)
+	{
+		y=read(),x=read();
+		b2.push_back(p(x,y));
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		y=read(),x=read();
+		q1[i]=p(x,y);
+		y=read(),x=read();
+		q2[i]=p(x,y);
+	}
+	h1=h2=8000;
+	for(int i=1;i&lt;=200;i++)
+	{
+		if(i&lt;=n)b1.push_back(p(atk(q1[i]),sta(q1[i])));
+		if(i&lt;=n)b2.push_back(p(atk(q2[i]),sta(q2[i])));
+		sort(b1.begin(),b1.end());
+		sort(b2.begin(),b2.end());
+		int t=solve();
+		if(t==1){printf(&quot;win %d\n&quot;,cnt);return 0;}
+		if(t==2){printf(&quot;lose %d\n&quot;,cnt);return 0;}
+	}
+	puts(&quot;both are baka!&quot;);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6946" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

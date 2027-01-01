@@ -1,0 +1,183 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「codechef」December Challenge 2014 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6085.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「codechef」December Challenge 2014</h1><div class="muted">2015-01-09 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a> · <a href="/oi/tags/gaussian-elimination.html">高斯消元</a><span data-visit data-legacy-pv="3679" title="旧站浏览量，截至 2026-12-31"> · 3,679 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">「codechefCAPPLE」Chef and Apple Trees</a><a href="#section-2">「codechefXORSUB」XOR with Subset</a><a href="#section-3">「codechefSANSKAR」Alok-nath and His Sanskars</a></div></details>
+<div class="prose"><h2 id="section-1">「codechefCAPPLE」Chef and Apple Trees</h2><p>其实我想练习打字，点开codechef随便做。。。后来发现这是在challenge，后来补了俩题</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int ans;
+int T,n;
+int a[100005];
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		ans=0; 
+		memset(a,0,sizeof(a));
+		n=read();
+		for(int i=1;i&lt;=n;i++)
+		{
+			int x=read();
+			a[x]++;
+			if(a[x]==1)ans++;
+		}
+		printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-2">「codechefXORSUB」XOR with Subset</h2><p>求线性基，裸题</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,K,now;
+int a[1005];
+int bin[15];
+void gauss()
+{
+	now=0;
+	for(int i=10;i&gt;=0;i--)
+	{
+		int j=now+1;
+		while((bin[i]&amp;a[j])==0&amp;&amp;j&lt;=n)j++;
+		if(j==n+1)continue;
+		now++;swap(a[j],a[now]);
+		for(int k=1;k&lt;=n;k++)
+			if((a[k]&amp;bin[i])&amp;&amp;k!=now)a[k]^=a[now];
+	}
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;=10;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	T=read();
+	while(T--)
+	{
+		n=read();K=read();
+		for(int i=1;i&lt;=n;i++)
+			a[i]=read();
+		gauss();
+		for(int i=1;i&lt;=now;i++)
+			if((K^a[i])&gt;K)K^=a[i];
+		printf(&quot;%d\n&quot;,K);
+	}
+	return 0;
+}</code></pre></details><h2 id="section-3">「codechefSANSKAR」Alok-nath and His Sanskars</h2><p>从大到小排序后优先用大的合成</p><p>随便搜索一下TAT</p><p>这样过了codechef</p><p>但是似乎会被构造卡掉</p><p>14 4</p><p>15 10 17 16 12 1 10 20 17 19 4 5 9 5</p><p>正确应为yes,每段长度为40,一种可能解为 (20 15 5 ),(19 17 4 ),( 17 12 10 1 ), ( 16 10 9 5 )</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool flag;
+int T,n,K;
+ll a[25],sum;
+bool mark[25],sel[25];
+bool dfs(int x,ll tot)
+{
+	tot+=a[x];
+	if(tot&gt;sum)return 0;
+	if(tot==sum)
+	{
+		for(int i=1;i&lt;=n;i++)
+			if(sel[i])mark[i]=1;
+		return 1;
+	}
+	for(int i=x+1;i&lt;=n;i++)
+		if(!mark[i])
+		{
+			sel[i]=1;
+			if(dfs(i,tot))return 1;
+			sel[i]=0;
+		}
+	return 0;
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		memset(mark,0,sizeof(mark));
+		n=read();K=read();
+		for(int i=1;i&lt;=n;i++)a[i]=read();
+		if(K&gt;n){puts(&quot;no&quot;);continue;}
+		sort(a+1,a+n+1,greater&lt;int&gt;());
+		sum=0;
+		while(n&amp;&amp;a[n]==0)n--;
+		for(int i=1;i&lt;=n;i++)sum+=a[i];
+		if(sum%K!=0){puts(&quot;no&quot;);continue;}
+		sum=sum/K;
+		flag=1;
+		for(int i=1;i&lt;=n;i++)
+			if(!mark[i])
+			{
+				sel[i]=1;
+				memset(sel,0,sizeof(sel));
+				if(!dfs(i,0)){flag=0;puts(&quot;no&quot;);break;}
+			}
+		if(flag)puts(&quot;yes&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6085" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

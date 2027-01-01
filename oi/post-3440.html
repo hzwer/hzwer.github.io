@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「泉七培训 - 黄施霖」最近公共祖先 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3440.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「泉七培训 - 黄施霖」最近公共祖先</h1><div class="muted">2014-06-14 · 题解 · <a href="/oi/tags/lca.html">最近公共祖先</a><span data-visit data-legacy-pv="4728" title="旧站浏览量，截至 2026-12-31"> · 4,728 次浏览</span></div>
+<div class="prose"><p>第一次做交互题。。。</p><p>可以任意询问俩点的lca，然后要求回答出树的形态，最多50000个点</p><p>各种乱搞搞了90分</p><p>首先对于一条链的情况可以用平衡树维护点之间的关系，不过如果直接写个快排也是可以的</p><p>那么对于一棵树可以这样考虑</p><p>假设我们大致知道了前i个点的情况，这时候加入一个点x</p><p>先求其与当前根root的lca设为t，如果t=x，那么fa[root]=x,ls[x]=root,root=x</p><p>否则有两种情况，x在root的左子树，或者在右子树，就可以递归下去</p><p>所以只要先选俩个点和他们的lca作为起始点然后一个个加入点即可</p><p>如果数据是随机的话，复杂度应该是nlogn</p><p>判断一条链只要递归次数远超过nlogn基本可以确定</p><p>但是由于出题人比较丧病。。一条链加一棵小树就能卡掉这种做法。。所以被卡了10分，暂时还没想到好的做法解决这种情况，大概这种做法的出发点就决定了会被卡吧，如果随机把一棵树分成俩棵什么的这样就不会在这里被卡</p><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &quot;lca_lib_c.h&quot;
+#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#define ll long long
+using namespace std;
+int n=50000,tmp,size;
+int root;
+int ls[50005],rs[50005];
+int fa[50005],son[50005],id[50005],rnd[50005];
+int ans[50005];
+ll cnt;
+void rturn(int &amp;k)
+{int t=ls[k];ls[k]=rs[t];rs[t]=k;k=t;}
+void lturn(int &amp;k)
+{int t=rs[k];rs[k]=ls[t];ls[t]=k;k=t;}
+void printans()
+{
+	for(int i=1;i&lt;=n;i++)
+	    if(fa[i]&amp;&amp;fa[i]!=i)
+			answer(fa[i],i);
+}
+void printchain(int k)
+{
+	if(!k)return;
+	printchain(ls[k]);
+	ans[++cnt]=id[k];
+	printchain(rs[k]);
+}
+void insert(int &amp;k,int num)
+{
+	if(!k){k=++size;id[k]=num;rnd[k]=rand();return;}
+	int t=query(num,id[k]);
+	if(t==num){insert(ls[k],num);if(rnd[ls[k]]&lt;rnd[k])rturn(k);}
+	else {insert(rs[k],num);if(rnd[rs[k]]&lt;rnd[k])lturn(k);} 
+}
+void chain()
+{
+	memset(ls,0,sizeof(ls));
+	memset(rs,0,sizeof(rs));
+	root=0;cnt=0;
+	for(int i=1;i&lt;=n;i++)insert(root,i);
+	printchain(root);
+	for(int i=1;i&lt;n;i++)
+	    answer(ans[i],ans[i+1]);
+}
+void solve(int k,int x)
+{
+	cnt++;
+	int l,r;
+	if(ls[k])
+	{
+		l=query(ls[k],x);
+    	if(l==ls[k])solve(ls[k],x);
+    	else if(l==x){fa[x]=k;fa[ls[k]]=x;ls[x]=ls[k];ls[k]=x;}
+    	else if(l==k&amp;&amp;(!rs[k])){rs[k]=x;fa[x]=k;return;}
+    }
+    if(rs[k])
+    {  
+		r=query(rs[k],x);
+    	if(r==rs[k])solve(rs[k],x);
+    	else if(r==x){fa[rs[k]]=x;fa[x]=k;ls[x]=rs[k];rs[k]=x;}
+    	else if(r==k&amp;&amp;(!ls[k])){ls[k]=x;fa[x]=k;return;}
+    }
+    if(!ls[k]&amp;&amp;!rs[k]){ls[k]=x;fa[x]=k;}
+}
+int main()
+{
+	generate(n);
+    n=init();
+    int a=1,b=2;
+    root=query(a,b);
+    if(root!=a){ls[root]=a;fa[a]=root;}
+    if(root!=b){rs[root]=b;fa[b]=root;}
+	for(int i=1;i&lt;=n;i++)
+    {
+		if(i==a||i==b)continue;
+		int tmp=query(root,i);
+		if(tmp==root)solve(root,i);
+		else if(tmp==i){ls[i]=root;fa[root]=i;root=i;}
+		if(cnt&gt;3000000)break;
+	}
+	if(cnt&gt;3000000)chain();
+	else printans();
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3440" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3662"><strong>wyj</strong><small><a href="#comment-3662">2016-02-14 10:41</a></small><p>呵呵</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

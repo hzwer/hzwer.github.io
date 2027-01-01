@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」median · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5075.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」median</h1><div class="muted">2014-11-06 · 短解 · <a href="/oi/tags/median.html">中位数</a> · <a href="/oi/tags/prefix-sum.html">前缀和</a><span data-visit data-legacy-pv="3011" title="旧站浏览量，截至 2026-12-31"> · 3,011 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>题目说明</p>
+<p>给出1~n的一个排列，统计该排列有多少个长度为奇数的连续子序列的中位数是b。中位</p>
+<p>数是指把所有元素从小到大排列后，位于中间的数。</p>
+<p>输入格式</p>
+<p>第一行为两个正整数n和b ，第二行为1~n 的排列。</p>
+<p>输出格式</p>
+<p>输出一个整数，即中位数为b的连续子序列个数。</p>
+<p>Sample Input</p>
+<p>7 4</p>
+<p>5 7 2 4 3 1 6</p>
+<p>Sample Output</p>
+<p>4</p>
+<p>Hint</p>
+<p>第三个样例解释：{4}, {7,2,4}, {5,7,2,4,3}和{5,7,2,4,3,1,6}</p>
+<p>N&lt;=100000</p>
+<p>相关信息</p>
+<p>文件名: median.pas/c/cpp</p>
+<p>输入文件: median.in</p>
+<p>输出文件: median.out</p>
+<p>时限: 1s</p>
+<p>空间限制: 64MB</p>
+<p></p></div></details><p>好像是cqoi的中位数图吧。。</p><p>随便搞</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,pos;
+int a[100005],b[200005];
+ll ans;
+int main()
+{
+	freopen(&quot;median.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;median.out&quot;,&quot;w&quot;,stdout);
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		a[i]=read();
+		if(a[i]==m)pos=i;
+	}
+	int now=0;
+	for(int i=pos-1;i;i--)
+	{
+		if(a[i]&lt;m)now++;
+		else now--;
+		b[now+n]++;
+	}
+	ans+=b[n];
+	b[n]++;
+	now=0;
+	for(int i=pos+1;i&lt;=n;i++)
+	{
+		if(a[i]&lt;m)now++;
+		else now--;
+		ans+=b[n-now];
+	}
+	cout&lt;&lt;ans+1&lt;&lt;endl;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5075" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

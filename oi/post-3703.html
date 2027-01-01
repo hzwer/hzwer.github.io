@@ -1,0 +1,172 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3698」「FJ2014集训」XWW的难题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3703.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3698」「FJ2014集训」XWW的难题</h1><div class="muted">2014-07-20 · 题解 · <a href="/oi/tags/bounded-flow.html">上下界网络流</a><span data-visit data-legacy-pv="5528" title="旧站浏览量，截至 2026-12-31"> · 5,528 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><strong>「问题描述」 </strong>
+
+XWW是个影响力很大的人，他有很多的追随者。这些追随者都想要加入XWW教成为XWW的教徒。但是这并不容易，需要通过XWW的考核。
+
+XWW给你出了这么一个难题：XWW给你一个N*N的正实数矩阵A，满足XWW性。
+
+称一个N*N的矩阵满足XWW性当且仅当：（1）A[N][N]=0；（2）矩阵中每行的最后一个元素等于该行前N-1个数的和；（3）矩阵中每列的最后一个元素等于该列前N-1个数的和。
+
+现在你要给A中的数进行取整操作（可以是<strong>上取整或者下取整</strong>），使得最后的A矩阵仍然满足XWW性。同时XWW还要求A中的元素之和<strong>尽量大</strong>。
+
+<strong>「输入文件」</strong>
+
+第一行一个整数N,N≤ 100。
+
+接下来N行每行包含N个绝对值小于等于1000的实数，最多一位小数。
+
+<strong>「输出文件」</strong>
+
+输出一行，即取整后A矩阵的元素之和的最大值。无解输出No。
+
+<strong>「样例输入输出」</strong>
+<table>
+<tbody>
+<tr>
+<td><strong>novel.in</strong></td>
+<td><strong>novel.out</strong></td>
+</tr>
+<tr>
+<td>4
+3.1 6.8 7.3 17.2
+9.6 2.4 0.7 12.7
+3.6 1.2 6.5 11.3
+16.3 10.4 14.5 0</td>
+<td>129</td>
+</tr>
+</tbody>
+</table>
+<strong>
+</strong><strong>「数据规模与约定」</strong>
+
+有10组数据，n的大小分别为10,20,30...100。
+
+<strong>「样例说明」</strong>
+
+样例中取整后满足XWW性的和最大的矩阵为：
+
+3 7 8 18
+
+10 3 0 13
+
+4 1 7 12
+
+17 11 15 0</div></details><p>直接上下界网络流就行，跟poj2396很像。。。</p><p>md最后一天集训交了这么一题，还对拍了一下，讲评的时候在测评结果上找不到名字，以为爆零了，后来才知道提交没成功T T</p><p>害我重写一次</p><p>用emacs还是觉得很吃力啊</p><details class="code"><summary>展开代码 · 93 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+using namespace std;
+int S,T,SS,TT;
+int n,cnt=1,tot,ans;
+int h[205],q[205],in[205],last[205],cur[205];
+double a[205][205];
+struct data{int to,next,v;}e[100005];
+void ins(int u,int v,int w)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,0);}
+bool bfs(int x,int y)
+{
+    for(int i=1;i&lt;=TT;i++)h[i]=-1;
+    h[x]=0;q[0]=x;
+    int head=0,tail=1;
+    while(head!=tail)
+    {
+		int now=q[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;h[e[i].to]==-1)	    
+            {
+				h[e[i].to]=h[now]+1;
+				q[tail++]=e[i].to;
+			}
+    }
+    return h[y]!=-1;
+}
+int dfs(int x,int y,int f)
+{
+    if(x==y)return f;
+    int w,used=0;
+    for(int i=cur[x];i;i=e[i].next)
+		if(h[e[i].to]==h[x]+1)    
+		{
+			w=f-used;w=dfs(e[i].to,y,min(e[i].v,w));
+			e[i].v-=w;if(e[i].v)cur[x]=i;
+			e[i^1].v+=w;used+=w;if(used==f)return f;
+		}
+    if(!used)h[x]=-1;
+    return used;
+}
+void build()
+{
+    for(int i=1;i&lt;n;i++)
+    {
+		if(a[i][n]!=(int)a[i][n])
+			insert(S,i,1);
+		in[S]-=(int)a[i][n];in[i]+=(int)a[i][n];
+    }
+    for(int i=1;i&lt;n;i++)
+    {
+		if(a[n][i]!=(int)a[n][i])
+			insert(i+n,T,1);
+		in[i+n]-=(int)a[n][i];in[T]+=(int)a[n][i];
+    }
+    for(int i=1;i&lt;n;i++)
+		for(int j=1;j&lt;n;j++)
+		{
+			if(a[i][j]!=(int)a[i][j])
+				insert(i,j+n,1);
+			in[i]-=(int)a[i][j];in[j+n]+=(int)a[i][j];
+		}
+    for(int i=1;i&lt;=TT;i++)
+		if(in[i]&gt;0){tot+=in[i];insert(SS,i,in[i]);}
+		else insert(i,TT,-in[i]);
+
+}
+void dinic(int x,int y)
+{
+    while(bfs(x,y)){for(int i=1;i&lt;=TT;i++)cur[i]=last[i];ans+=dfs(x,y,inf);}
+}
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    S=2*n+1;T=S+1;SS=T+1;TT=SS+1;
+    for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+			scanf(&quot;%lf&quot;,&amp;a[i][j]);
+    build();
+    insert(T,S,inf);
+    dinic(SS,TT);
+    if(tot!=ans){printf(&quot;No&quot;);return 0;}
+    ans=0;
+    dinic(S,T);
+    printf(&quot;%d&quot;,ans*3);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3703" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-545"><strong>读者</strong><small><a href="#comment-545">2014-07-21 15:45</a></small><p>给写上下界网络流的hzwer神犇跪烂烂...</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

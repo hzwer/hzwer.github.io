@@ -1,0 +1,184 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2595」[Wc2008] 游览计划 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5730.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ2595」[Wc2008] 游览计划</h1><div class="muted">2014-12-20 · 题解 · <a href="/oi/tags/bitmask-dp.html">状压 DP</a><span data-visit data-legacy-pv="7929" title="旧站浏览量，截至 2026-12-31"> · 7,929 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：1(1).jpg〕</span>
+<span class="picture-note">〔旧稿仅存图片引用：2.jpg〕</span>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行有两个整数，N和 M，描述方块的数目。
+接下来 N行， 每行有 M 个非负整数， 如果该整数为 0， 则该方块为一个景点；
+否则表示控制该方块至少需要的志愿者数目。 相邻的整数用 （若干个） 空格隔开，
+行首行末也可能有多余的空格。
+
+</div>
+<div class="problem-label">Output</div>
+<div>由 N + 1行组成。第一行为一个整数，表示你所给出的方案
+中安排的志愿者总数目。
+接下来 N行，每行M 个字符，描述方案中相应方块的情况：
+z  ‘_’（下划线）表示该方块没有安排志愿者；
+z  ‘o’（小写英文字母o）表示该方块安排了志愿者；
+z  ‘x’（小写英文字母x）表示该方块是一个景点；
+注：请注意输出格式要求，如果缺少某一行或者某一行的字符数目和要求不
+一致（任何一行中，多余的空格都不允许出现） ，都可能导致该测试点不得分。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4 4
+0 1 1 0
+2 5 5 1
+1 5 5 1
+0 1 1 0
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>6
+xoox
+___o
+___o
+xoox
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 对于100%的数据，N,M,K≤10，其中K为景点的数目。输入的所有整数均在[0,2^16]的范围内
+
+</div></div></details><p>斯坦纳树</p><p>大家一起orz zky吧</p><p>http://blog.csdn.net/iamzky/article/details/42029921</p><details class="code"><summary>展开代码 · 115 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define ll long long
+#define inf 100000000
+using namespace std;
+int read()
+{
+	int x=0;char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x;
+}
+int a[15][15];
+int bin[20];
+int n,m,K;
+int f[12][12][1024];
+struct data{
+	int fit,sed,thd;
+}pre[15][15][1024];
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+queue&lt;pa&gt;q;
+bool inq[15][15],vis[15][15];
+void spfa(int sta)
+{
+	while(!q.empty())
+	{
+		int x=q.front().first,y=q.front().second;
+		inq[x][y]=0;q.pop();
+		for(int k=0;k&lt;4;k++)
+		{
+			int nowx=x+xx[k],nowy=y+yy[k];
+			if(x&lt;1||y&lt;1||x&gt;n||y&gt;m)continue;
+			if(f[nowx][nowy][sta]&gt;f[x][y][sta]+a[nowx][nowy])
+			{
+				f[nowx][nowy][sta]=f[x][y][sta]+a[nowx][nowy];
+				pre[nowx][nowy][sta]=(data){x,y,sta};
+				if(!inq[nowx][nowy])
+				{
+					q.push(make_pair(nowx,nowy));
+					inq[nowx][nowy]=1;
+				}
+			}
+		}
+	}
+}
+void dfs(int x,int y,int sta)
+{
+	if(x&gt;inf||pre[x][y][sta].thd==0)return;
+	vis[x][y]=1;
+	data t=pre[x][y][sta];
+	dfs(t.fit,t.sed,t.thd);
+	if(t.fit==x&amp;&amp;t.sed==y)dfs(x,y,sta-t.thd);
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+		{
+			a[i][j]=read();
+			if(!a[i][j])K++;
+		}
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			for(int k=0;k&lt;bin[K];k++)
+				f[i][j][k]=pre[i][j][k].fit=inf;
+	K=0;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			if(!a[i][j])
+				f[i][j][bin[K]]=0,K++;
+	for(int sta=1;sta&lt;bin[K];sta++)
+	{
+		for(int i=1;i&lt;=n;i++)
+			for(int j=1;j&lt;=m;j++)
+			{
+				for(int s=sta&amp;(sta-1);s;s=sta&amp;(s-1))
+				{
+					int t=f[i][j][s]+f[i][j][sta-s]-a[i][j];
+					if(t&lt;f[i][j][sta])
+					{
+						f[i][j][sta]=t;
+						pre[i][j][sta]=(data){i,j,s};
+					}
+				}
+				if(f[i][j][sta]&lt;inf)
+					q.push(make_pair(i,j)),inq[i][j]=1;
+			}spfa(sta);
+	}
+	int x,y;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			if(!a[i][j])
+			{
+				x=i;y=j;break;
+			}
+	dfs(x,y,bin[K]-1);
+	printf(&quot;%d\n&quot;,f[x][y][bin[K]-1]);
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=1;j&lt;=m;j++)
+		{
+			if(!a[i][j])printf(&quot;x&quot;);
+			else if(vis[i][j])printf(&quot;o&quot;);
+			else printf(&quot;_&quot;);
+		}
+		puts(&quot;&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5730" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3889"><strong>广大圆明</strong><small><a href="#comment-3889">2016-03-24 20:25</a></small><p>另外第52行的那个x&gt;inf应该是x&gt;=inf</p></div><div class="old" id="comment-3888"><strong>广大圆明</strong><small><a href="#comment-3888">2016-03-24 20:11</a></small><p>黄学长的第36行的那个程序应该把x改成nowx，y改成nowy吧，我纯口胡。。。</p></div><div class="old" id="comment-2869"><strong>ez_zjt</strong><small><a href="#comment-2869">2015-08-21 14:54</a></small><p>扑通扑通跪下来，千古神犇黄哲威</p></div><div class="old" id="comment-1208"><strong>wyh_ct_681</strong><small><a href="#comment-1208">2014-12-20 23:15</a></small><p>发现看着学长的博客，受益匪浅，orz zky</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

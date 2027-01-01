@@ -1,0 +1,129 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1644」[Usaco2007 Oct] Obstacle Course 障碍训练课 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3839.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1644」[Usaco2007 Oct] Obstacle Course 障碍训练课</h1><div class="muted">2014-07-27 · 短解 · <a href="/oi/tags/bfs.html">广度优先搜索</a><span data-visit data-legacy-pv="3616" title="旧站浏览量，截至 2026-12-31"> · 3,616 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+考虑一个 N x N (1 &lt;= N &lt;= 100)的有1个个方格组成的正方形牧场。有些方格是奶牛们不能踏上的，它们被标记为了'x'。例如下图：
+
+. . B x .
+. x x A .
+. . . x .
+. x . . .
+. . x . .
+
+ 
+
+贝茜发现自己恰好在点A处，她想去B处的盐块舔盐。缓慢而且笨拙的动物，比如奶牛，十分讨厌转弯。尽管如此，当然在必要的时候她们还是会转弯的。对于一个给定的牧场，请你计算从A到B最少的转弯次数。开始的时候，贝茜可以使面对任意一个方向。贝茜知道她一定可以到达。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第 1行: 一个整数 N 行
+
+2..N + 1: 行 i+1 有 N 个字符 ('.', 'x', 'A', 'B')，表示每个点的状态。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+行 1: 一个整数，最少的转弯次数。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3
+.xA
+...
+Bx.
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+</span></div></div></details><p>直接bfs T T</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int n;
+int xx[4]={1,-1,0,0},yy[4]={0,0,1,-1};
+int bx,by,ex,ey;
+bool mp[105][105];
+int dis[4][105][105];
+struct data{int x,y,d,step;}q[40005];
+void bfs()
+{
+	int head=0,tail=0;
+	for(int i=0;i&lt;4;i++)
+	{
+		q[tail].x=bx;q[tail].y=by;q[tail].d=i;
+		dis[i][bx][by]=0;
+	    tail++;
+	}
+	while(head!=tail)
+	{
+		int x=q[head].x,y=q[head].y,d=q[head].d,step=q[head].step;head++;
+		if(head==40001)head=0;
+		for(int i=0;i&lt;4;i++)
+			if(step+1&lt;dis[i][x][y])
+			{
+				q[tail].x=x;q[tail].y=y;q[tail].d=i;q[tail].step=step+1;
+				dis[i][x][y]=step+1;
+				tail++;if(tail==40001)tail=0;
+			}
+		int nowx=x+xx[d],nowy=y+yy[d];
+		if(nowx&lt;1||nowy&lt;1||nowx&gt;n||nowy&gt;n||mp[nowx][nowy])continue;
+		if(step+1&lt;dis[d][nowx][nowy])
+		{
+			q[tail].x=nowx;q[tail].y=nowy;q[tail].d=d;q[tail].step=step;
+			dis[d][nowx][nowy]=step;
+			tail++;if(tail==40001)tail=0;
+		}
+	}
+}
+int main()
+{
+	memset(dis,127/3,sizeof(dis));
+	scanf(&quot;%d&quot;,&amp;n);
+	char ch[105];
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		for(int j=1;j&lt;=n;j++)
+			if(ch[j]==&#x27;A&#x27;)bx=i,by=j;
+			else if(ch[j]==&#x27;B&#x27;)ex=i,ey=j;
+			else if(ch[j]==&#x27;x&#x27;)mp[i][j]=1;
+	}
+	bfs();
+	int ans=inf;
+	for(int i=0;i&lt;4;i++)
+		ans=min(ans,dis[i][ex][ey]);
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3839" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

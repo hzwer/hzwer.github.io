@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2281」[SDOI2011] 黑白棋 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5760.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ2281」[SDOI2011] 黑白棋</h1><div class="muted">2014-12-22 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/game-theory.html">博弈论</a> · <a href="/oi/tags/combinatorics.html">排列组合</a><span data-visit data-legacy-pv="9775" title="旧站浏览量，截至 2026-12-31"> · 9,775 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div><b>黑白棋（</b>game<b>）</b></div>
+<div>「问题描述」</div>
+<div>小A和小B又想到了一个新的游戏。</div>
+<div>这个游戏是在一个1*n的棋盘上进行的，棋盘上有k个棋子，一半是黑色，一半是白色。</div>
+<div>最左边是白色棋子，最右边是黑色棋子，相邻的棋子颜色不同。</div>
+<div>小A可以移动白色棋子，小B可以移动黑色的棋子，他们每次操作可以移动1到d个棋子。</div>
+<div>每当移动某一个棋子时，这个棋子不能跨越两边的棋子，当然也不可以出界。当谁不可以操作时，谁就失败了。</div>
+<div>小A和小B轮流操作，现在小A先移动，有多少种初始棋子的布局会使他胜利呢？</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>共一行，三个数，n,k,d。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>输出小A胜利的方案总数。答案对1000000007取模。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>10 4 2
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>182
+「数据规模和约定」
+对于100%的数据，有1&lt;=d&lt;=k&lt;=n&lt;=10000, k为偶数，k&lt;=100。</span></div></div></details><p>K=2的情况，显然是A胜利</p><p>A第一步将其棋子紧靠B，则接下来B只能右移，若B移动，A下一步也能靠着它，除非A一开始就无法移动</p><p>这样答案显然是C(n,2) – (n-1)</p><p>其实从K=2的情况我们可以看出，B的右移是没有意义的</p><p>因为A可以模仿B，同理A的左移是没有意义的，那么就能转换为一个nim游戏</p><p>第i个白子，匹配第i个黑子，把他们中间的格子看成石子堆，变成一个每次可以取d堆的nim游戏</p><p>结论：必败态是把每堆石子转换为二进制后，其中每一位上为1的石子堆数都能被(d+1)整除</p><p>（详解=&gt; http://blog.csdn.net/weixinding/article/details/7321139）</p><p>用f[i][j]表示考虑二进制前i位，放置了j个石头的方案数</p><p>枚举每一位</p><p>有q*(d+1)堆是1，即放了q*(d+1)*(1&lt;&lt;i)个，用排列组合计算这q*(d+1)堆是K堆中的那些</p><p>f[i+1][j+k*(d+1)*bin[i]]+=f[i][j]*C(K/2,k*(d+1))</p><p>然后用总方案-必败局面数，总方案显然是C(N,K)</p><p>2015-11-22</p><p>其实转成nim游戏是有误的</p><p>这个游戏往左移，是可以加石子的，虽然后手可以模仿，但是要消耗下次可操作的堆数，并非没有意义</p><p>反例：d = 2</p><p>[ ]OX[ ]O[ ]XO[ ]XO[ ]X          0 1 1 1</p><p>前两个白棋往两边移动</p><p>O[ ]X[ ][ ]OXO[ ]XO[ ]X          1 0 1 1</p><p>必败能转移成必败！</p><p>所以题目中要增加限制：先手不能左移，后手不能右移</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+	int x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x;
+}
+ll tot,ans;
+int n,K,d,p;
+ll bin[25];
+ll c[10005][205],f[25][10005];
+void cal(ll &amp;x,ll y)
+{
+	x=(x+y)%mod;
+}
+void pre()
+{
+	for(int i=0;i&lt;=n;i++)c[i][0]=1;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=min(2*K,i);j++)
+			c[i][j]=(c[i-1][j]+c[i-1][j-1])%mod;
+}
+int C(int n,int m)
+{
+	if(m&gt;n-m)m=n-m;
+	return c[n][m];
+}
+void add(ll &amp;x,ll y)
+{
+	x=(x+y)%mod;
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;=15;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read();K=read();d=read();K/=2;
+	pre();
+	f[0][0]=1;
+	for(int i=0;i&lt;15;i++)
+		for(int j=0;j&lt;=n-2*K;j++)
+		    for(int k=0;k*(d+1)&lt;=K&amp;&amp;j+k*(d+1)*bin[i]&lt;=n-2*K;k++)
+			{
+				add(f[i+1][j+k*(d+1)*bin[i]],f[i][j]*C(K,k*(d+1)));
+			}
+	for(int i=0;i&lt;=n-2*K;i++)
+		add(ans,f[15][i]*C(n-i-K,K));
+	tot=C(n,K*2);
+	cout&lt;&lt;(tot-ans+mod)%mod;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5760" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3306"><strong>喵</strong><small><a href="#comment-3306">2015-11-23 15:21</a></small><p>for(int i=0;i&lt;=n-2*K;i++)
+		add(ans,f[15][i]*C(n-i-K,K));
+ 为什么f的第二维的范围是n-2K</p><div class="old" id="comment-3307"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3307">2015-11-23 22:35</a></small><p>因为要放2K个棋子，n-2K是剩余的格子数</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,168 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「fjWC2015」圣诞树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6297.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「fjWC2015」圣诞树</h1><div class="muted">2015-02-04 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/combinatorics.html">排列组合</a><span data-visit data-legacy-pv="5106" title="旧站浏览量，截至 2026-12-31"> · 5,106 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><span>「题目描述」</span></p>
+<p><span>用m种颜色的彩球装点n层的圣诞树。圣诞树的第i层恰由l[i]个彩球串成一行，且同一层内的相邻彩球颜色不同，同时相邻两层所使用彩球的颜色集合不同。求有多少种装点方案，答案对p取模。</span></p>
+<p><span>只要任一位置上的彩球颜色不同，就算作不同的方案。</span></p>
+<p><span>「输入格式」</span></p>
+<p><span>第一行三个整数n,m,p，表示圣诞树的层数、彩球的颜色数和取模的数。</span></p>
+<p><span>接下来一行包含n个整数，表示l[i]。</span></p>
+<p><span>「输出格式」</span></p>
+<p><span>一个整数表示答案。</span></p>
+<p><span>「样例输入」</span></p>
+<p><span>3 2 1000</span></p>
+<p><span>3 1 2</span></p>
+<p><span>「样例输出」</span></p>
+<p><span>8</span></p>
+<p><span>「数据范围」</span></p>
+<p><span> 对于30%的数据，m &lt;= 2, Σl[i] &lt;= 10</span></p>
+<p><span> 对于60%的数据，n &lt;= 20, l[i] &lt;= 100</span></p>
+<p><span>对于100%的数据，1 &lt;= n,m &lt;= 10^6, 2 &lt;= p &lt;= 10^9, 1 &lt;= l[i] &lt;= 5000, Σl[i] &lt;= 10^7</span></p>
+<p></p></div></details><p>30%直接2^∑l[i]爆搜判断即可</p><p>100%</p><p>搬运coolinging神犇学长的题解</p><p>题目来源：CodeForces 140 E</p><p>考察要点：动态规划、组合数学</p><p>先考虑小问题：恰用j种颜色布置一行i个球的方案数dp[i][j]。</p><p>用类似于最小表示法的思想，我们要求x号颜色的首次出现位置必须比x+1号颜色的早，这样一来将所求得的方案数乘以颜色的全排列数j!就是原来的方案数。</p><p>若前i-1个球使用了j-1种颜色，则第i个球必然使用了第j种颜色；若前i-1个球已使用了j种颜色，则第i个球使用的颜色必须与第i-1个球不同，所以有(j-1)种方案。故可由简单的dp递推而得：</p><p>F[i][j] = F[i-1][j-1] + F[i-1][j] * (j-1)</p><p>现在考虑相邻两层之间的限制，用d[i][j]表示前i层中第i层恰用了j种颜色的方案数。因为使用的颜色数不可能多于球数，又总球数不超过10^7,故d[i][j]的状态总数也不超过10^7。</p><p>若不考虑两层之间的颜色集合需不同这一条件，则转移方程为</p><p>d[i][j] = (m!/(m-j)!) * F[l[i]][j] * Σd[i-1][k]</p><p>再减去不符合这一条件的部分即可：</p><p>d[i][j] = (m!/(m-j)!) * F[l[i]][j] * Σd[i-1][k] - d[i-1][j] * F[l[i]][j] * j!</p><p>其中(m!/(m-j)!)与j!都可以预处理得到</p><p>时间复杂度：O(Σl[i] + l[i]^2)</p><p>30分</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cstdio&gt;
+#include&lt;ctime&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define rad 100000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,p,ans;
+int l[100005];
+ll f[5005][5005];
+int s[105],c[105];
+int sum;
+bool jud()
+{
+     int now=0;
+     memset(s,0,sizeof(s));
+	 for(int i=1;i&lt;=n;i++)
+     {
+         for(int j=now+1;j&lt;=now+l[i];j++)
+         {
+             if(j!=now+1&amp;&amp;c[j]==c[j-1])return 0;
+             s[i]|=1&lt;&lt;(c[j]-1);
+         }
+         now+=l[i];
+     }
+     for(int i=2;i&lt;=n;i++)if(s[i]==s[i-1])return 0;
+     return 1;
+}
+void solve(int k)
+{
+     if(k==sum+1)
+     {
+         ans+=jud();ans%=p;
+         return;
+     }
+     for(int i=1;i&lt;=m;i++)
+     {
+         c[k]=i;solve(k+1);
+     }
+}
+int main()
+{
+    //freopen(&quot;christmas.in&quot;,&quot;r&quot;,stdin);
+    //freopen(&quot;christmas.out&quot;,&quot;w&quot;,stdout);
+    n=read();m=read();p=read();
+    for(int i=1;i&lt;=n;i++)l[i]=read(),sum+=l[i];
+    solve(1);
+	printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><p>100分</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,p;
+ll C[1000005],l[1000005],g[5005],fac[5005],pr[5005];
+int f[5005][5005];
+void pre()
+{
+	C[0]=1;
+    for(int i=1;i&lt;=m;i++)
+        C[i]=C[i-1]*(m-i+1)%p;
+    f[0][0]=1;
+    for(int i=1;i&lt;=5000;i++)
+        for(int j=1;j&lt;=min(i,m);j++)
+        {
+            f[i][j]=(ll)f[i-1][j]*(j-1)%p+f[i-1][j-1];
+            f[i][j]%=p;
+        }
+    fac[1]=1;
+    for(int i=2;i&lt;=5000;i++)fac[i]=fac[i-1]*i%p;
+}
+void dp()
+{
+	ll sum=1,tmp;
+	for(int i=1;i&lt;=n;i++)
+    {
+    	tmp=0;
+    	for(int j=1;j&lt;=l[i];j++)
+    	    g[j]=(sum*C[j]%p*f[l[i]][j]%p-f[l[i]][j]*pr[j]%p*fac[j]%p+p)%p;
+	    for(int j=1;j&lt;=l[i];j++)
+            tmp=(tmp+g[j])%p;
+        sum=tmp;
+        for(int j=1;j&lt;=l[i-1];j++)pr[j]=0;
+        for(int j=1;j&lt;=l[i];j++)pr[j]=g[j];
+	}
+	printf(&quot;%I64d&quot;,sum);
+}
+int main()
+{
+    //freopen(&quot;christmas.in&quot;,&quot;r&quot;,stdin);
+    //freopen(&quot;christmas.out&quot;,&quot;w&quot;,stdout);
+    n=read();m=read();p=read();
+    pre();
+    for(int i=1;i&lt;=n;i++)l[i]=read();
+    dp();
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6297" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

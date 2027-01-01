@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数字游戏II · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1832.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>数字游戏II</h1><div class="muted">2014-03-04 · 短解 · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="4454" title="旧站浏览量，截至 2026-12-31"> · 4,454 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+　　小W发明了一个游戏，他在黑板上写出了一行数字a1，a2，…an，然后给你m个回合的机会，每回合你可以从中选择一个数擦去它，接着剩下来的每个数字ai都要递减一个值bi如此重复m个回合，所有你擦去的数字之和就是你所得到的分数。
+小W和他的好朋友小Y玩了这个游戏，可是他发现，对于每个给出的an和bn序列，小Y的得分总是比他高。小W很不服气，想让你帮他算算，对于每个an和bn序列，可以得到的最大得分是多少。这样他就知道有没有可能超过小Y的得分。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+输入文件game.in的第1行，一个整数n(1≤n≤200)，表示数字的个数。
+第2行，一个整数m(1≤m≤n)，表示回合数。
+接下来一行有n个不超过10000的正整数，a1，a2，…an，表示原始数字
+最后一行有n个不超过500的正整数，b1，b2，…bn，表示每回合每个数字递减的值
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+一个整数，表示最大可能的得分。结果输出到文件game.out。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>3 3 10 20 30 4 5 6</div>
+<div class="problem-label">样例输出</div>
+<div>47</div></div></details><p>如果要取俩个数，一定是每轮减少多的一个放在前面取</p><p>所以按照b降序排序</p><p>dp方程很好想。。</p><details class="code"><summary>展开代码 · 20 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+struct data{int a,b;}a[201];
+int n,m,f[201][201];
+inline bool cmp(data a,data b)
+{return a.b&gt;b.b;}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;a[i].a);
+    for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;a[i].b);
+    sort(a+1,a+n+1,cmp);
+    for(int i=1;i&lt;=n;i++)
+       for(int j=1;j&lt;=m;j++)
+          f[i][j]=max(f[i-1][j],f[i-1][j-1]+a[i].a-a[i].b*(j-1));
+    printf(&quot;%d&quot;,f[n][m]);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1832" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

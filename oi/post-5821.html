@@ -1,0 +1,180 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「泉七培训 - 杨国烨」出纳员zgg · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5821.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「泉七培训 - 杨国烨」出纳员zgg</h1><div class="muted">2014-12-26 · 题解 · <a href="/oi/tags/tree-dp.html">树形 DP</a><span data-visit data-legacy-pv="3937" title="旧站浏览量，截至 2026-12-31"> · 3,937 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><span>「题目描述」</span></p>
+<p><span>zgg去当出纳员了！zgg所在的公司的工资是按年发放的。在每年的元旦，每个员工的工资额会被修改为0元；在每年的除夕，员工按工资额领取相应的工资。zgg的上司是一位和蔼可亲的老爷爷，他经常给员工们提升工资。而zgg的工作，就是帮助所有员工统计最后的工资额。</span></p>
+<p><span>老爷爷只会用以下两种指令给员工们提升工资：1.让某个员工的工资额提升X元；2.让所有员工的工资额变成原来的X倍。</span></p>
+<p><span>然则，由于老爷爷实在是太和蔼了，以至于提升工资的指令数目达到了10^10级别，这无疑使zgg的工作变得困难重重。</span></p>
+<p><span>还好，老爷爷的指令最多只有N种。为了提高工作效率，zgg又定义了一些宏指令：某个宏指令包括2个分指令（可以是宏指令或基本指令），执行宏指令相当于先后执行这两个分指令。</span></p>
+<p><span>许多年后，zgg发现，这些指令构成了一棵二叉树：如果把宏指令当成某个结点，那么两个分指令则相当于该结点的左右儿子，而叶子结点就是那些基本指令。</span></p>
+<p><span>现在，除夕即将来临，zgg却发现自己的工作一点都没</span></p>
+<p><span>有完成！还好，所有的指令都按顺序记录下来了。为了自己的工资，zgg想请你帮忙，统计出所有人的工资。</span></p>
+<p><span>「输入格式」</span></p>
+<p><span>第一行三个正整数N,M,Q,分别表示基本指令的种类数目、所有指令的数目、员工数目。</span></p>
+<p><span>接下来N行，第i+1行代表第i种指令（基本指令），有两种类型：</span></p>
+<p><span>1.每行3个整数1 X Y：表示让X号员工的工资额提升Y元；</span></p>
+<p><span>2.每行2个整数2 X：表示让所有员工的工资额变为原来的X倍。</span></p>
+<p><span>接下来N-1行，第i+N+1行代表第i+N种指令（宏指令），每行2个正整数A B，表示第i+N种指令的分指令。</span></p>
+<p><span>接下来M行，每行一个正整数A，表示执行A指令。</span></p>
+<p><span>「输出格式」</span></p>
+<p><span>共Q行，每行一个整数Ansi,表示第i号员工最后的工资。</span></p>
+<p><span>「样例输入」</span></p>
+<p><span>4 5 2</span></p>
+<p><span>1 2 3</span></p>
+<p><span>1 1 1</span></p>
+<p><span>2 2</span></p>
+<p><span>1 1 10</span></p>
+<p><span>6 7</span></p>
+<p><span>2 1</span></p>
+<p><span>3 4</span></p>
+<p><span>2</span></p>
+<p><span>6</span></p>
+<p><span>7</span></p>
+<p><span>5</span></p>
+<p><span>3</span></p>
+<p><span>「样例输出」</span></p>
+<p><span>80</span></p>
+<p><span>36</span></p>
+<p><span>「数据规模和约定」</span></p>
+<p><span>有50%的数据平均分布在测试点中,满足：基本指令均为第1种指令。</span></p>
+<p><span>30%的数据满足N&lt;=200,M&lt;=200,Q&lt;=100；</span></p>
+<p><span>60%的数据满足N&lt;=10000,M&lt;=20000,Q&lt;=100；</span></p>
+<p><span>100%的数据满足N,M,Q&lt;=100000，所有员工任何时候的工资额都不会超过10^9元。</span></p>
+<p><span>第一种指令1 X Y满足1&lt;=X&lt;=Q,0&lt;=Y&lt;=100；</span></p>
+<p><span>第二种指令2 X满足0&lt;=X&lt;=10。</span></p>
+<p></p></div></details><p>题解。。。</p><p>因为所有员工任何时候工资不超过10^9，所以有效的乘法操作不超过31个，*1视为+0</p><p>那么依次处理宏指令，若这个宏指令的子树中无乘法运算则打标记，若有乘法运算暴力处理整棵树的标记再暴力执行这个宏指令</p><p>但是注意到有*0的操作</p><p>所以应该从最后一个有子树中有*0的宏指令开始做，前面的无视，这样才能保证复杂度</p><p>但是还有一个问题，所有其余的乘法操作并不一定都有效！可能序列全为0时，执行一堆乘法。。。</p><p>还要记录下每个宏指令是否有有效的加法操作，序列都为0的时候无视乘法</p><p>最后似乎还有一种情况，最后一个有子树中有*0的宏指令执行之后，不好确定序列是否全0，嗯暴力判断一下</p><details class="code"><summary>展开代码 · 112 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int f=1,x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int N,M,Q,root,start;
+int opt[100005],x[100005],y[100005];
+int ls[200005],rs[200005],d[200005],A[100005];
+int tag[200005],ans[200005];
+bool zero[200005],mul[200005],add[200005];
+void dp(int x)
+{
+	if(!ls[x])return;
+	dp(ls[x]);dp(rs[x]);
+	mul[x]|=(mul[ls[x]]|mul[rs[x]]);
+	zero[x]|=(zero[ls[x]]|zero[rs[x]]);
+	add[x]|=(add[ls[x]]|add[rs[x]]);
+}
+void pushdown(int x)
+{
+	int l=ls[x],r=rs[x];
+	tag[l]+=tag[x];
+	tag[r]+=tag[x];
+	tag[x]=0;
+}
+void solve(int k)
+{
+	if(!ls[k])
+	{
+		if(opt[k]==1)ans[x[k]]+=tag[k]*y[k];
+		else if(tag[k])
+			for(int i=1;i&lt;=Q;i++)
+				ans[i]*=x[k];
+		tag[k]=0;
+		return;
+	}
+	pushdown(k);
+	solve(ls[k]);solve(rs[k]);
+}
+int main()
+{
+	N=read();M=read();Q=read();
+	for(int i=1;i&lt;=N;i++)
+	{
+		opt[i]=read();
+		if(opt[i]==1)
+		{
+			x[i]=read(),y[i]=read();
+			if(y[i])add[i]=1;
+		}
+		else 
+		{
+			x[i]=read();
+			if(x[i]==1)opt[i]=1;
+			else 
+			{
+				mul[i]=1;
+				if(x[i]==0)zero[i]=1;
+			}
+		}
+	}
+	for(int i=N+1;i&lt;2*N;i++)
+	{
+		ls[i]=read(),rs[i]=read();
+		d[ls[i]]++;d[rs[i]]++;
+	}
+	for(int i=N+1;i&lt;2*N;i++)
+		if(!d[i])root=i;
+	dp(root);
+	for(int i=1;i&lt;=M;i++)A[i]=read();
+	start=1;
+	for(int i=1;i&lt;=M;i++)
+		if(zero[A[i]])start=i;
+	bool flag=0;
+	for(int i=start;i&lt;=M;i++)
+	{
+		if(add[A[i]])
+		{
+			flag=1;
+			if(zero[A[i]])
+			{
+				flag=0;
+				for(int i=1;i&lt;=Q;i++)if(ans[i]!=0)flag=1;
+			}
+		}
+		if(mul[A[i]])
+		{
+			if(!flag)continue;
+			solve(root);
+			tag[A[i]]=1;
+			solve(A[i]);
+		}
+		else tag[A[i]]++;
+	}
+	solve(root);
+	for(int i=1;i&lt;=Q;i++)printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5821" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

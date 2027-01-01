@@ -1,0 +1,254 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1001」[BJ2006] 狼抓兔子 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1261.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1001」[BJ2006] 狼抓兔子</h1><div class="muted">2014-01-09 · 短解 · <a href="/oi/tags/min-cut.html">最小割</a> · <a href="/oi/tags/spfa.html">SPFA</a> · <a href="/oi/tags/max-flow.html">最大流</a> · <a href="/oi/tags/shortest-path.html">最短路</a><span data-visit data-legacy-pv="29610" title="旧站浏览量，截至 2026-12-31"> · 29,610 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+现在小朋友们最喜欢的"喜羊羊与灰太狼",话说灰太狼抓羊不到，但抓兔子还是比较在行的，而且现在的兔子还比较笨，它们只有两个窝，现在你做为狼王，面对下面这样一个网格的地形： <span class="picture-note">〔旧稿仅存图片引用：1001.jpg〕</span> 左上角点为(1,1),右下角点为(N,M)(上图中N=4,M=5).有以下三种类型的道路 1:(x,y)&lt;==&gt;(x+1,y) 2:(x,y)&lt;==&gt;(x,y+1) 3:(x,y)&lt;==&gt;(x+1,y+1) 道路上的权值表示这条路上最多能够通过的兔子数，道路是无向的. 左上角和右下角为兔子的两个窝，开始时所有的兔子都聚集在左上角(1,1)的窝里，现在它们要跑到右下解(N,M)的窝中去，狼王开始伏击这些兔子.当然为了保险起见，如果一条道路上最多通过的兔子数为K，狼王需要安排同样数量的K只狼，才能完全封锁这条道路，你需要帮助狼王安排一个伏击方案，使得在将兔子一网打尽的前提下，参与的狼的数量要最小。因为狼还要去找喜羊羊麻烦.
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行为N,M.表示网格的大小，N,M均小于等于1000.接下来分三部分第一部分共N行，每行M-1个数，表示横向道路的权值. 第二部分共N-1行，每行M个数，表示纵向道路的权值. 第三部分共N-1行，每行M-1个数，表示斜向道路的权值. 输入文件保证不超过10M
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出一个整数，表示参与伏击的狼的最小数量.
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>3 4
+5 6 4
+4 3 1
+7 5 3
+5 6 7 8
+8 7 6 5
+5 5 5
+6 6 6</div>
+<div class="problem-label">Sample Output</div>
+<div>14</div></div></details><p>最大流</p><details class="code"><summary>展开代码 · 94 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,m;
+int ne;
+struct data{int to,next,v;}e[6000001];
+int head[1000001];
+int h[1000001],q[1000001],ans;
+void insert(int u,int v,int w)
+{
+	ne++;
+	e[ne].to=v;
+	e[ne].v=w;
+	e[ne].next=head[u];
+	head[u]=ne;
+}
+bool bfs()
+{
+    int now,i;
+    memset(h,-1,sizeof(h));
+    int t=0,w=1;
+    q[t]=1;h[1]=0;
+    while(t&lt;w)
+    {   
+        now=q[t];t++;
+        i=head[now];
+        while(i)
+        {
+            if(e[i].v&amp;&amp;h[e[i].to]&lt;0)
+            {
+				q[w++]=e[i].to;
+				h[e[i].to]=h[now]+1;                 
+            }
+            i=e[i].next;
+        }
+    }
+    if(h[n*m]==-1)return 0;
+    return 1;
+}
+int dfs(int x,int f)
+{
+    if(x==n*m)return f;
+    int i=head[x];
+    int w,used=0;
+    while(i)
+    {
+        if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+        {
+            w=f-used;
+            w=dfs(e[i].to,min(w,e[i].v));
+            e[i].v-=w;
+            e[i+1].v+=w;
+            used+=w;
+            if(used==f)return f;
+		}
+		i=e[i].next;
+	}
+	if(!used)h[x]=-1;
+	return used;
+}
+void dinic()
+{
+	while(bfs())ans+=dfs(1,0x7fffffff);
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    int x;
+    for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;m;j++)
+		{
+			scanf(&quot;%d&quot;,&amp;x);
+			insert(m*(i-1)+j,m*(i-1)+j+1,x);
+			insert(m*(i-1)+j+1,m*(i-1)+j,x);
+		}
+    for(int i=1;i&lt;n;i++)
+		for(int j=1;j&lt;=m;j++)
+		{
+			scanf(&quot;%d&quot;,&amp;x);
+			insert(m*(i-1)+j,m*(i)+j,x);
+			insert(m*(i)+j,m*(i-1)+j,x);
+		}
+    for(int i=1;i&lt;n;i++)
+		for(int j=1;j&lt;m;j++)
+		{
+			scanf(&quot;%d&quot;,&amp;x);
+			insert(m*(i-1)+j,m*(i)+j+1,x);
+			insert(m*(i)+j+1,m*(i-1)+j,x);
+		}
+    dinic();
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details><p>spfa周冬《两极相通——浅析最大—最小定理在信息学竞赛中的应用》</p><details class="code"><summary>展开代码 · 96 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#define M 2000001
+using namespace std;
+int n,m,nm;
+struct data{
+	int to,next,v;
+}e[4*M];
+int dis[M],q[M],head[M];
+bool flag[M];
+int ne;
+void insert(int u,int v,int w)
+{
+	ne++;
+	e[ne].to=v;
+	e[ne].v=w;
+	e[ne].next=head[u];
+	head[u]=ne;
+	ne++;
+	e[ne].to=u;
+	e[ne].v=w;
+	e[ne].next=head[v];
+	head[v]=ne;
+}
+void spfa()
+{
+    memset(dis,0x3f,sizeof(dis));
+    int i,t=0,w=1;
+    dis[0]=q[w]=0;flag[0]=1;
+    while(t!=w)
+    {
+        int u=q[t++];
+        flag[u]=0;
+        if(t==M)t=0;
+        for(int i=head[u];i;i=e[i].next)
+        {
+            int v=e[i].to;
+            if(dis[v]&gt;dis[u]+e[i].v)
+            {
+                dis[v]=dis[u]+e[i].v;
+                if(flag[v]==0)
+                {
+                    flag[v]=1;
+                    q[w++]=v;
+                    if(w==M)w=0;
+                }
+            }
+        }
+    }
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	nm=(n*m-m-n+1)&lt;&lt;1;
+	int x;
+	for(int j=1;j&lt;m;j++)
+	{
+		scanf(&quot;%d&quot;,&amp;x);
+		insert(j,nm+1,x);
+	}
+	for(int i=1;i&lt;n-1;i++)
+	{
+		for(int j=1;j&lt;m;j++)
+		{
+			scanf(&quot;%d&quot;,&amp;x);
+			insert((i&lt;&lt;1)*(m-1)+j,((i&lt;&lt;1)-1)*(m-1)+j,x);
+	    } 
+	}
+	for(int j=1;j&lt;m;j++)
+	{
+		scanf(&quot;%d&quot;,&amp;x);
+		insert(0,((n&lt;&lt;1)-3)*(m-1)+j,x);
+	}
+	for(int i=0;i&lt;n-1;i++)
+	{
+		for(int j=1;j&lt;=m;j++)
+		{
+			scanf(&quot;%d&quot;,&amp;x);
+			if(j==1)insert(0,(i&lt;&lt;1)*(m-1)+m,x);
+			else if(j==m)insert((i&lt;&lt;1|1)*(m-1),nm+1,x);
+			else insert((i&lt;&lt;1)*(m-1)+j-1,(i&lt;&lt;1)*(m-1)+j+m-1,x);
+		}
+	}
+	for(int i=0;i&lt;n-1;i++)
+	{
+		for(int j=1;j&lt;m;j++)
+		{
+			scanf(&quot;%d&quot;,&amp;x);
+			insert((i&lt;&lt;1|1)*(m-1)+j,(i&lt;&lt;1)*(m-1)+j,x);
+		}
+	}
+	spfa();
+	printf(&quot;%d&quot;,dis[nm+1]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1261" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4120"><strong>why_always_china</strong><small><a href="#comment-4120">2016-05-06 21:50</a></small><p>我拍了拍最大流那个算法发现有时候会有错点`附一组样例
+3 6
+3 1 3 6 0 
+5 2 4 1 6 
+0 3 5 0 0 
+3 4 6 6 4 0 
+5 2 3 3 1 4 
+6 0 2 2 1 
+2 2 4 3 3 
+从右下角割一下就可以得到7
+但是程序输出8</p></div><div class="old" id="comment-2356"><strong>mps</strong><small><a href="#comment-2356">2015-06-01 23:52</a></small><p>没能理解为甚右下角会是(4,5)黄学长能讲一下吗？Orz</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

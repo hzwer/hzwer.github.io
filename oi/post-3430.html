@@ -1,0 +1,246 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「泉七培训 - 刘定峰」链型网络 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3430.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「泉七培训 - 刘定峰」链型网络</h1><div class="muted">2014-12-26 · 题解 · <a href="/oi/tags/union-find.html">并查集</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="5850" title="旧站浏览量，截至 2026-12-31"> · 5,850 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面</summary><div class="problem-body">题意
+
+给定一张无重边，自环的无向图
+
+每次可以加边，或者询问有多少个点满足将该点删除后，原图的每个连通块都为一条链
+
+ 
+
+数据范围
+
+30%的数据n&lt;=100 m&lt;=2n
+
+100%的数据n&lt;=100000,m&lt;=2n</div></details><p>30分很简单</p><p>对于每次询问枚举删去每一个点，然后再用O（n）的时间在图上判环以及度数是否都小等于2</p><p>然后正解。。。</p><p>考虑以下一些简单的情况</p><p>原图为若干条链，则答案为点数N</p><p>原图为单个简单环加若干条链，则答案为环大小</p><p>原图中超过一个连通块有环，答案为0</p><p>原图中一个连通块为一个点连接三条链，答案为4，三棵树不是很容易确定</p><p>原图中一个连通块为一个点连接三条以上的链，答案为1</p><p>另外显然随着边的加入，答案不会增大</p><p>考虑链的性质，一个图的每个连通块为链，等价于每个点的度数小于等于2且无环</p><p>考虑图中如果存在一个度数大于等于3的点u, 因为要保证去掉一个点后每个点的度数都小于等于2，我们要么去掉u，要么在u度数恰好为3时，去掉u 的三个相邻点中的一个，而其他的点均不可能成为答案</p><p>这样我们只需要在加边过程中第一次出现度数为3的点的时候， 对于可能成为答案的4个点，分别维护一个去掉该点之后的图，然后询问在4个图中分别进行判断，若某个图中无环且无度数&gt;=3的点，即图中连通块均为链，则ans++</p><p>实现只要用个带权并查集</p><p>30分</p><details class="code"><summary>展开代码 · 86 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstring&gt;
+#include&lt;ctime&gt;
+#define ll long long
+using namespace std;
+//----------------------------------------------------------------
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+//----------------------------------------------------------------快速读入 
+int n,m,cnt;
+int d[100005],head[100005];
+bool vis[100005];
+struct data{int to,next;}e[200005];
+void ins(int u,int v)
+{
+	d[u]++;d[v]++;
+	e[++cnt].to=v;e[cnt].next=head[u];head[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=head[v];head[v]=cnt;
+}
+bool dfs(int x,int f,int y)
+{
+	vis[x]=1;
+	for(int i=head[x];i;i=e[i].next)
+	{
+		if(e[i].to==f||e[i].to==y)continue;
+	    if(vis[e[i].to])return 0;
+	    else if(!dfs(e[i].to,f,x))return 0;
+	}
+	return 1;
+}
+bool jud(int x)
+{
+	for(int i=1;i&lt;=n;i++)
+	    if(i!=x&amp;&amp;d[i]&gt;2)return 0;
+	memset(vis,0,sizeof(vis));
+	for(int i=1;i&lt;=n;i++)
+	    if(!vis[i]&amp;&amp;i!=x){if(!dfs(i,x,0))return 0;}
+	return 1;
+}
+int getans()
+{
+	int sum=0;
+	for(int x=1;x&lt;=n;x++)
+	{
+		for(int i=head[x];i;i=e[i].next)
+	    d[e[i].to]--;
+	    if(jud(x))sum++;
+	    for(int i=head[x];i;i=e[i].next)
+	    d[e[i].to]++;   
+	}
+	return sum;
+}
+int main()
+{
+	n=read();m=read();
+	bool flag=0;
+	for(int i=1;i&lt;=m;i++)
+	{
+		char ch[10];
+		scanf(&quot;%s&quot;,ch);
+		if(ch[0]==&#x27;Q&#x27;)
+		{
+			if(flag)puts(&quot;0&quot;);
+			else 
+			{
+				int t=getans();
+				printf(&quot;%d\n&quot;,t);
+				if(t==0)flag=1;
+			}
+		}
+		else 
+		{
+			int u=read(),v=read();
+			if(!flag)ins(u,v);
+		}
+    } 
+	return 0;
+}</code></pre></details><p>100分</p><details class="code"><summary>展开代码 · 122 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;set&gt;
+#define ll long long
+#define mod 1000000007
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int f=1,x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt;
+struct E{
+	int to,next,v;
+}e[1000005];
+struct G{
+	int hoop,hpsize,del;
+	bool d3;
+	int fa[100005],d[100005],last[100005],size[100005];
+	void ini(){
+		for(int i=1;i&lt;=n;i++)fa[i]=i,size[i]=1;
+	}
+	void insert(int u,int v){
+		e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+		e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+	}
+	int find(int x){
+		return x==fa[x]?x:fa[x]=find(fa[x]);
+	}
+	void add_edge(int u,int v){
+		if(u==del||v==del)return;
+		d[u]++;d[v]++;
+		insert(u,v);
+		if(d[u]&gt;=3||d[v]&gt;=3)d3=true;
+		int p=find(u),q=find(v);
+		if(p==q)
+		{
+			hoop++;hpsize=size[q];
+		}
+		else 
+		{
+			fa[p]=q;size[q]+=size[p];
+		}
+	}
+}g[5];
+void Del(int p,int tmp)
+{
+	g[tmp].ini();
+	g[tmp].del=p;
+	for(int k=1;k&lt;=n;k++)
+		for(int i=g[0].last[k];i;i=e[i].next)
+			if(e[i].to&gt;k)		
+				g[tmp].add_edge(k,e[i].to);
+}
+void rebuild()
+{
+	int p,tmp=0;
+	for(int i=1;i&lt;=n;i++)if(g[0].d[i]&gt;=3)p=i;
+	for(int i=g[0].last[p];i;i=e[i].next)
+		Del(e[i].to,++tmp);
+	Del(p,++tmp);
+}
+int getans()
+{
+	if(g[0].hoop&gt;1)return 0;
+	else 
+	{
+		if(g[0].d3==0)
+		{
+			if(!g[0].hoop)return n;
+			else return g[0].hpsize;
+		}
+		else 
+		{
+			int ans=0;
+			for(int i=1;i&lt;=4;i++)
+				if(!g[i].hoop&amp;&amp;!g[i].d3)ans++;
+			return ans;
+		}
+	}
+}
+int main()
+{
+	n=read();m=read();
+	g[0].ini();
+	bool flag=0;
+	char opt[5];int x,y;
+	while(m--)
+	{
+		scanf(&quot;%s&quot;,opt+1);
+	    if(opt[1]==&#x27;Q&#x27;)
+		{
+			if(flag)puts(&quot;0&quot;);
+			else
+			{
+				int t=getans();
+				if(t==0)flag=1;
+				printf(&quot;%d\n&quot;,t);
+			}
+		}
+		else 
+		{
+			x=read();y=read();
+			if(flag)continue;
+			if(g[0].d3==0)
+			{
+				g[0].add_edge(x,y);
+				if(g[0].d3&gt;=1)rebuild();
+			}
+			else for(int i=1;i&lt;=4;i++)g[i].add_edge(x,y);
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3430" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

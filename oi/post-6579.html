@@ -1,0 +1,133 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3932」[CQOI2015] 任务查询系统 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6579.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3932」[CQOI2015] 任务查询系统</h1><div class="muted">2015-04-08 · 题解 · <a href="/oi/tags/fenwick.html">树状数组</a> · <a href="/oi/tags/chairman-tree.html">主席树</a><span data-visit data-legacy-pv="8654" title="旧站浏览量，截至 2026-12-31"> · 8,654 次浏览</span></div>
+<div class="prose"><p>好好的一道主席树题我写成了树状数组套主席树T T</p><p>原因是 为了练习模板</p><p>（一开始根本没想。。。）</p><p>T T</p><p>bzoj 16s通过，倒数第二是9s。。。多个log萌萌哒</p><details class="code"><summary>展开代码 · 103 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 100000000000000LL
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int m,n,cnt,mx;
+int q[100005],top;
+int S[100005],E[100005],P[100005],disc[100005];
+int root[100005],size[20000005],a[20000005][2];
+ll sum[20000005];
+int insert(int x,int val,int f)
+{
+	if(!x)x=++cnt;
+	size[x]+=f;sum[x]+=f*disc[val];
+	int tmp=x;
+	int l=1,r=2*m;
+	while(l!=r)
+	{
+		int mid=(l+r)&gt;&gt;1,t=0;
+		if(val&gt;mid)t^=1,l=mid+1;
+		else r=mid;
+		if(!a[x][t])a[x][t]=++cnt;
+		x=a[x][t];size[x]+=f;
+		sum[x]+=f*disc[val];
+	}
+	return tmp;
+}
+void update(int x,int val,int f)
+{
+	for(int i=x;i&lt;=n;i+=i&amp;-i)
+		root[i]=insert(root[i],val,f);
+}
+ll query(int x,int K)
+{
+	ll ans=0,tot=0;
+	top=0;
+	for(int i=x;i;i-=i&amp;-i)
+	{
+		q[++top]=root[i],tot+=size[root[i]];
+		ans+=sum[root[i]];
+	}
+	if(K&gt;tot)return ans;
+	else ans=0;
+	int l=1,r=2*m;
+	while(l!=r)
+	{
+		int mid=(l+r)&gt;&gt;1,t,tmp=0;
+		for(int i=1;i&lt;=top;i++)
+			tmp+=size[a[q[i]][0]];
+		if(tmp&lt;K)
+		{
+			for(int i=1;i&lt;=top;i++)ans+=sum[a[q[i]][0]];
+			t=1;
+			K-=tmp,l=mid+1;
+		}
+		else r=mid,t=0;
+		for(int i=1;i&lt;=top;i++)
+			q[i]=a[q[i]][t];
+	}
+	ans+=1LL*K*disc[l];
+	return ans;
+}
+int main()
+{
+	m=read();n=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		S[i]=read(),E[i]=read(),P[i]=read();
+		disc[i]=P[i];
+	}
+	sort(disc+1,disc+m+1);
+	for(int i=1;i&lt;=m;i++)
+	{
+        P[i]=lower_bound(disc+1,disc+m+1,P[i])-disc;
+		update(S[i],P[i],1),update(E[i]+1,P[i],-1);
+    }
+	ll Pre=1,X,A,B,C,K;
+	for(int i=1;i&lt;=n;i++)
+	{
+		X=read();A=read();B=read();C=read();
+		K=1+(A*Pre+B)%C;
+		Pre=query(X,K);
+		printf(&quot;%lld\n&quot;,Pre);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6579" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">6</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-6089"><strong>天使之翼</strong><small><a href="#comment-6089">2017-02-22 22:26</a></small><p>好像这个可以完全暴力</p></div><div class="old" id="comment-1965"><strong>CreationAugust</strong><small><a href="#comment-1965">2015-04-09 21:06</a></small><p>强制在线不幸福QAQ</p></div><div class="old" id="comment-1942"><strong>黄学长的学弟</strong><small><a href="#comment-1942">2015-04-08 13:50</a></small><p>所以你复杂度多少的，我nlog^2n 8s</p><div class="old" id="comment-1946"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1946">2015-04-08 18:34</a></small><p>nlog^2n。。。捂脸。。。</p><div class="old" id="comment-1964"><strong>黄学长的学弟</strong><small><a href="#comment-1964">2015-04-09 20:52</a></small><p>我也是阿= =我在主席树上二分的，感觉好逗，一个log的怎么做</p><div class="old" id="comment-1970"><strong>黄学长的学弟的学弟</strong><small><a href="#comment-1970">2015-04-09 23:05</a></small><p>我发现我更逗。。把初始操作优先级排序后搞到线段树里开vector存。
+然后询问时取出所有线段树里的节点。
+二分优先值再枚举每一个节点lower_bound。
+竟然是log^3的。。。</p></div></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

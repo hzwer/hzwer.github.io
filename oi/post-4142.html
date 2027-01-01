@@ -1,0 +1,140 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3031」理科男 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4142.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3031」理科男</h1><div class="muted">2014-08-23 · 短解 · <a href="/oi/tags/simulation.html">模拟</a><span data-visit data-legacy-pv="4010" title="旧站浏览量，截至 2026-12-31"> · 4,010 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+
+背景
+
+</div>
+</div>
+<div>
+<div>
+
+吃过草莓刨冰之后,Vani 和 cl 有些疲倦地坐在一个长椅上。 “呐,玩得开心吗?”Vani 忽然问道。 “嗯......很,很开心的说。” “那么,我有一个问题想要问你呢。”
+
+cl 的脸有点红了起来。 “嗯......好吧。问、问吧......我会告诉你的哦......” “那好。对于一个分数 A / B......” “嗯......哎?哎?!” “......就是这个问题。我觉得这个问题好纠结啊......” Vani 淡定地说完这句话。
+“啊?!哈啊?!”
+
+题目描述
+
+对于给定的分数 A/B,求其在 K 进制下是有限小数还是循环小数。如果是有限小数, 求小数点后的位数;如果是循环小数,则求混循环部分和循环节的长度又分别是多少。
+
+注意,循环节指的是最短循环节,且混循环部分的长度也指最短。
+
+输入格式
+
+第一行一个正整数 T,表示测试数据的数目。 每个测试数据包含三个空格分隔的整数 A, B, K。含义如题目所示。
+
+输出格式
+
+对于每个测试数据,在单独的一行内输出两个空格分隔的整数 M, R。
+其中 M 表示混循环部分的长度,R 表示循环节的长度。
+如果 A/B 在 K 进制下是有限小数,则 R=0,M 为小数点后面的位数;如果 A/B
+
+在 K 进制下是纯循环小数,则 M = 0。 样例输入
+<pre>3
+1 8 10
+17 99 10
+217 990 10
+</pre>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+
+样例输出
+
+3 0
+
+0 2
+
+1 2
+
+数据范围与约定
+
+对于 50% 的数据,B≤100000。
+对于 100% 的数据,1≤A&lt;B≤1012,K≤1012,T≤10。
+</div></div></div></div></details><p>暴力完我就不会了</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;map&gt;
+#include&lt;cstdlib&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define linf 9000000000000000000LL
+#define ll long long
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+ll A,B,K;
+ll a[2];
+int last[100005];
+ll gcd(ll a,ll b)
+{
+	return b==0?a:gcd(b,a%b);
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		memset(last,0,sizeof(last));
+		A=read();B=read();K=read();
+		ll t=gcd(A,B);A/=t;B/=t;
+		a[1]=A;last[a[1]]=1;
+		for(int i=2;;i++)
+		{
+			a[i&amp;1]=a[(i-1)&amp;1]*K%B;
+			if(a[i&amp;1]==0)
+			{
+				printf(&quot;%d 0\n&quot;,i-1);
+				break;
+			}
+			else if(!last[a[i&amp;1]])last[a[i&amp;1]]=i;
+			else 
+			{
+				printf(&quot;%d %d\n&quot;,last[a[i&amp;1]]-1,i-last[a[i&amp;1]]);
+				break;
+			}
+		}
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4142" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2728"><strong>夏林翰</strong><small><a href="#comment-2728">2015-07-24 16:33</a></small><p>我是宇宙金牌爷夏林翰，这样的题目很垃圾。</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

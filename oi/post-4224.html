@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ2187」Beauty Contest · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4224.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ2187」Beauty Contest</h1><div class="muted">2015-01-25 · 题解 · <a href="/oi/tags/convex-hull.html">凸包</a> · <a href="/oi/tags/rotating-calipers.html">旋转卡壳</a><span data-visit data-legacy-pv="9079" title="旧站浏览量，截至 2026-12-31"> · 9,079 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>Bessie, Farmer John's prize cow, has just won first place in a bovine beauty contest, earning the title 'Miss Cow World'. As a result, Bessie will make a tour of N (2 &lt;= N &lt;= 50,000) farms around the world in order to spread goodwill between farmers and their cows. For simplicity, the world will be represented as a two-dimensional plane, where each farm is located at a pair of integer coordinates (x,y), each having a value in the range -10,000 ... 10,000. No two farms share the same pair of coordinates.Even though Bessie travels directly in a straight line between pairs of farms, the distance between some farms can be quite large, so she wants to bring a suitcase full of hay with her so she has enough food to eat on each leg of her journey. Since Bessie refills her suitcase at every farm she visits, she wants to determine the maximum possible distance she might need to travel so she knows the size of suitcase she must bring.Help Bessie by computing the maximum distance among all pairs of farms.</div>
+<div class="problem-label">Input</div>
+<div>* Line 1: A single integer, N* Lines 2..N+1: Two space-separated integers x and y specifying coordinate of each farm</div>
+<div class="problem-label">Output</div>
+<div>* Line 1: A single integer that is the squared distance between the pair of farms that are farthest apart from each other.</div>
+<div class="problem-label">Sample Input</div>
+<pre>4
+0 0
+0 1
+1 1
+1 0
+</pre>
+<div class="problem-label">Sample Output</div>
+<pre>2
+</pre>
+<div class="problem-label">Hint</div>
+<div>Farm 1 (0, 0) and farm 3 (1, 1) have the longest distance (square root of 2)</div></div></details><p>旋转卡壳</p><p>旋转(zhuan4)卡（qia3）壳（ke2）是这么念的么2333</p><p>网上似乎教程都是这样：</p><p>旋转卡壳可以用于求凸包的直径、宽度，两个不相交凸包间的最大距离和最小距离等。虽然算法的思想不难理解，但是实现起来真的很容易让人“卡壳”。</p><p>拿凸包直径(也就是凸包上最远的两点的距离）为例，原始的算法是这样子：</p><p>Compute the polygon&#x27;s extreme points in the y direction. Call them ymin and ymax.</p><p>Construct two horizontal lines of support through ymin and ymax. Since this is already an anti-podal pair, compute the distance, and keep as maximum.</p><p>Rotate the lines until one is flush with an edge of the polygon.</p><p>A new anti-podal pair is determined. Compute the new distance, compare to old maximum, and update if necessary.</p><p>Repeat steps 3 and 4 until the anti-podal pair considered is (ymin,ymax) again.</p><p>Output the pair(s) determining the maximum as the diameter pair(s).</p><p>更具体的可参见http://cgm.cs.mcgill.ca/~orm/rotcal.frame.html</p><p>直接按照这个描述可以实现旋转卡壳算法，但是代码肯定相当冗长。逆向思考，如果qa，qb是凸包上最远两点，必然可以分别过qa，qb画出一对平行线。通过旋转这对平行线，我们可以让它和凸包上的一条边重合,如图中蓝色直线，可以注意到，qa是凸包上离p和qb所在直线最远的点。于是我们的思路就是枚举凸包上的所有边，对每一条边找出凸包上离该边最远的顶点，计算这个顶点到该边两个端点的距离，并记录最大的值。直观上这是一个O(n2)的算法，和直接枚举任意两个顶点一样了。但是注意到当我们逆时针枚举边的时候，最远点的变化也是逆时针的，这样就可以不用从头计算最远点，而可以紧接着上一次的最远点继续计算(详细的证明可以参见上面链接中的论文)。于是我们得到了O(n)的算法。</p><p>其实直接看代码就好了T T</p><details class="code"><summary>展开代码 · 104 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-8
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,top;
+double ans;
+double sqr(double x)
+{
+
+	return x*x;
+}
+struct P{
+	double x,y;
+	P(){}
+	P(double _x,double _y):x(_x),y(_y){}
+	friend P operator +(P a,P b){
+		return P(a.x+b.x,a.y+b.y);
+	}
+	friend P operator -(P a,P b){
+		return P(a.x-b.x,a.y-b.y);
+	}
+	friend double operator*(P a,P b){
+		return a.x*b.y-a.y*b.x;
+	}
+	friend double operator/(P a,P b){
+		return a.x*b.x+a.y*b.y;
+	}
+	friend bool operator==(P a,P b){
+		return fabs(a.x-b.x)&lt;eps&amp;&amp;fabs(a.y-b.y)&lt;eps;
+	}
+	friend bool operator!=(P a,P b){
+		return !(a==b);
+	}
+	friend bool operator&lt;(P a,P b){
+		if(fabs(a.y-b.y)&lt;eps)return a.x&lt;b.x;
+		return a.y&lt;b.y;
+	}
+	friend double dis2(P a){
+		return sqr(a.x)+sqr(a.y);
+	}
+	friend void print(P a){
+		printf(&quot;%.2lf %.2lf\n&quot;,a.x,a.y);
+	}
+}p[50005],q[50005];
+bool cmp(P a,P b)
+{
+	if(fabs((b-p[1])*(a-p[1]))&lt;eps)return dis2(a-p[1])&lt;dis2(b-p[1]);
+	return (a-p[1])*(b-p[1])&gt;0;
+}
+void graham()
+{
+	for(int i=1;i&lt;=n;i++)
+		if(p[i]&lt;p[1])swap(p[i],p[1]);
+	sort(p+2,p+n+1,cmp);
+	q[++top]=p[1];q[++top]=p[2];
+	for(int i=3;i&lt;=n;i++)
+	{
+		while((q[top]-q[top-1])*(p[i]-q[top-1])&lt;eps&amp;&amp;top&gt;1)top--;
+		q[++top]=p[i];
+	}
+}
+void RC()
+{
+	q[top+1]=q[1];
+	int now=2;
+	for(int i=1;i&lt;=top;i++)
+	{
+		while((q[i+1]-q[i])*(q[now]-q[i])&lt;(q[i+1]-q[i])*(q[now+1]-q[i]))
+		{
+			now++;
+			if(now==top+1)now=1;
+		}
+		ans=max(ans,dis2(q[now]-q[i]));
+	}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+		p[i].x=read(),p[i].y=read();
+	graham();
+	RC();
+	printf(&quot;%d&quot;,(int)ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4224" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3887"><strong>咸鱼</strong><small><a href="#comment-3887">2016-03-24 20:04</a></small><p>这个实现方式值得借鉴呀</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

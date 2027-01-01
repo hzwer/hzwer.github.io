@@ -1,0 +1,134 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[JSOI2010] 旅行 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6474.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>[JSOI2010] 旅行</h1><div class="muted">2015-03-23 · 题解 · <a href="/oi/tags/spfa.html">SPFA</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="5046" title="旧站浏览量，截至 2026-12-31"> · 5,046 次浏览</span></div>
+<div class="prose"><p>给定一张无向图,可以k次交换两条边边权，求1到n的最短路</p><p>交换执行于求最短路之前，边权1&lt;=c&lt;=1000</p><p>点数&lt;=50</p><p>边数&lt;=150</p><p>k&lt;=20</p><p>此题找不到题解求神犇留言做法</p><p>我的想法。。。先求从1-n，无视i条边边权的最短路，然后在路径外找i条最短的加回去。。</p><p>最后只对了5个点。。。</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define eps 1e-8
+#define ll long long
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int mn;
+int head,tail;
+int n,m,K,cnt=1;
+int d[55][25],p[55][25],f[55][25];
+int x[10005],y[10005];
+bool vis[55][25],mark[305];
+int last[55];
+priority_queue&lt;int,vector&lt;int&gt;,greater&lt;int&gt; &gt;q;
+struct edge{
+	int from,to,next,v;
+}e[305];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].from=u;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].from=v;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void push(int nx,int ny)
+{
+	if(!vis[nx][ny])
+	{
+		vis[nx][ny]=1;
+		x[tail]=nx;y[tail]=ny;tail++;
+		if(tail==10005)tail=0;
+	}
+}
+void spfa()
+{
+	tail=1;x[0]=1;
+	while(head!=tail)
+	{
+		int nx=x[head],ny=y[head];head++;
+		if(head==10005)head=0;
+		vis[nx][ny]=0;
+		for(int i=last[nx];i;i=e[i].next)
+		{
+			if(d[nx][ny]+e[i].v&lt;d[e[i].to][ny])
+			{
+				d[e[i].to][ny]=d[nx][ny]+e[i].v;
+				p[e[i].to][ny]=i;f[e[i].to][ny]=1;
+				push(e[i].to,ny);
+			}
+			if(ny&lt;K&amp;&amp;d[nx][ny]&lt;d[e[i].to][ny+1])
+			{
+				d[e[i].to][ny+1]=d[nx][ny];
+				p[e[i].to][ny+1]=i;f[e[i].to][ny+1]=0;
+				push(e[i].to,ny+1);
+			}
+		}
+	}
+}
+void solve(int x)
+{
+	while(!q.empty())q.pop();
+	int nx=n,ny=x,ans=d[n][x];
+    memset(mark,0,sizeof(mark));
+	while(nx!=1)
+	{
+	    int ed=p[nx][ny],flag=f[nx][ny];
+		mark[ed]=flag;
+		ny-=(flag==0);
+		nx=e[ed].from;
+	}
+	for(int i=2;i&lt;=cnt;i+=2)
+		if(!mark[i]&amp;&amp;!mark[i^1])q.push(e[i].v);
+	while(x--)
+		ans+=q.top(),q.pop();
+	mn=min(mn,ans);
+}
+int main()
+{
+	n=read();m=read();K=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read(),w=read();
+		insert(u,v,w);
+	}
+	memset(d,127/3,sizeof(d));
+	d[1][0]=0;
+	spfa();
+	mn=inf;
+	for(int i=0;i&lt;=K;i++)
+		solve(i);
+	printf(&quot;%d\n&quot;,mn);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6474" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-7738"><strong>anonymous</strong><small><a href="#comment-7738">2017-08-27 12:05</a></small><p>一定是选一条路径，将大的边换成小的。但是不能直接取前K小，有可能会交换到已经在路径上的边。
+注意到已经在路径上的边加上交换的边一定是排序后边的一个前缀，所以可以枚举这个前缀，然后求出dis[u][i][j]表示从1到u，经过i条已经在前缀的边，替换了j条边，这种情况的最短路（不包含这i+j条边），用dis[N][i][j]+w[1..i+j]更新答案（i+j小于前缀长度时可能会不合法，所以只能用i+j等于前缀长度的更新答案）。
+有一个问题是可能存在边权相同的边，排序上可能会有一点问题，我的做法是枚举边权，然后前缀长度就是一个范围。</p></div><div class="old" id="comment-3624"><strong>Wuvin</strong><small><a href="#comment-3624">2016-02-03 22:55</a></small><p>大神，我为什么在bzoj上找不到这道题？</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

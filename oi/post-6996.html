@@ -1,0 +1,206 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TLX Practice Contest · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6996.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>TLX Practice Contest</h1><div class="muted">2015-05-08 · 训练 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/tree-dp.html">树形 DP</a> · <a href="/oi/tags/fast-power.html">快速幂</a> · <a href="/oi/tags/binary-search.html">二分法</a> · <a href="/oi/tags/combinatorics.html">排列组合</a><span data-visit data-legacy-pv="4560" title="旧站浏览量，截至 2026-12-31"> · 4,560 次浏览</span></div>
+<div class="prose"><p>被练习赛虐QAQ</p><p>A</p><p>快速冪脑补一下</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int a,b,k1,k2;
+ll qpow(ll a,ll b,ll p)
+{
+	ll ans=1;
+	for(ll i=b;i;i&gt;&gt;=1,a=a*a%p) 
+		if(i&amp;1)ans=ans*a%p;
+	return ans;
+} 
+int main()
+{
+	a=read();b=read();k1=read();k2=read(); 
+	ll t=a*qpow(10,k1-1,b)%b;
+	for(int i=1;i&lt;=k2-k1+1;i++)
+	{
+		printf(&quot;%lld&quot;,t*10/b);
+		t=t*10%b;
+	}
+	puts(&quot;&quot;);
+	return 0;
+}</code></pre></details><p>B</p><p>把两种行分开</p><p>分别dp求前i行有j行两人都错</p><p>然后枚举两种行分别两人都错了i，j</p><p>用排列组合算一下贡献即可</p><details class="code"><summary>展开代码 · 87 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+#define mod 1000000007
+int read()
+{
+	int x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x;
+}
+int n,t1,t2,sam,dif;
+char ch[2005],c[2005][15];
+ll f[2005][2005],g[2005][2005],C[2005][2005];//same diff
+int a[2005],b[2005],num[2005];
+void pre()
+{
+	C[0][0]=1;
+	for(int i=1;i&lt;=2000;i++)
+	{
+		C[i][0]=1;
+		for(int j=1;j&lt;=2000;j++)
+			C[i][j]=(C[i-1][j-1]+C[i-1][j])%mod;
+	}
+}
+int main()
+{
+	pre();
+	n=read();t1=read();t2=read();
+	if(t1&gt;n||t2&gt;n){puts(&quot;-1&quot;);return 0;}
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		a[i]=ch[1]-&#x27;a&#x27;;
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		b[i]=ch[1]-&#x27;a&#x27;;
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%s&quot;,c[i]);
+		if(c[i][a[i]]==&#x27;.&#x27;||c[i][b[i]]==&#x27;.&#x27;){puts(&quot;-1&quot;);return 0;}
+		for(int j=0;j&lt;5;j++)
+			num[i]+=(c[i][j]!=&#x27;.&#x27;);
+	}
+	for(int i=1;i&lt;=n;i++)
+		if(a[i]==b[i])sam++;
+		else dif++;
+	f[0][0]=1;
+	for(int i=0;i&lt;n;i++)
+		for(int j=0;j&lt;=i;j++)
+		{
+			(f[i+1][j]+=f[i][j])%=mod;
+			if(a[i+1]==b[i+1])
+				(f[i+1][j+1]+=f[i][j]*(num[i+1]-1)%mod+mod)%=mod;
+		}
+	g[0][0]=1;
+	for(int i=0;i&lt;n;i++)
+		for(int j=0;j&lt;=i;j++)
+		{
+			(g[i+1][j]+=g[i][j])%=mod;
+			if(a[i+1]!=b[i+1])
+				(g[i+1][j+1]+=g[i][j]*(num[i+1]-2)%mod+mod)%=mod;
+		}
+	ll ans=0;
+	for(int i=0;i&lt;=sam;i++)
+		for(int j=0;j&lt;=dif;j++)
+		{
+			int q1=t1-(sam-i),q2=t2-(sam-i),tmp=dif-j;
+			if(q1&gt;=0&amp;&amp;q2&gt;=0&amp;&amp;q1+q2==tmp)
+			{
+				ans+=f[n][i]*g[n][j]%mod*C[tmp][q1]%mod;
+				ans%=mod;
+			}
+		}
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details><p>C</p><p>二分+树形dp</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,K;
+int f[100005],size[100005];
+vector&lt;int&gt;a[100005];
+bool cmp(int a,int b)
+{
+	return size[a]-f[a]&lt;size[b]-f[b];
+}
+void dp(int x)
+{
+	size[x]=1;f[x]=0;
+    for(int i=0;i&lt;a[x].size();i++)
+	{
+		dp(a[x][i]);
+		size[x]+=size[a[x][i]];
+	}
+	sort(a[x].begin(),a[x].end(),cmp);
+	int t=0;
+	for(;t+K&lt;a[x].size();t++)
+		f[x]+=size[a[x][t]];
+	for(int i=t;i&lt;a[x].size();i++)
+		f[x]+=f[a[x][i]];
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=2;i&lt;=n;i++)
+	{
+		int x=read();
+		a[x].push_back(i);
+	}
+	int l=0,r=n,ans=0;
+	while(l&lt;=r)
+	{
+		K=(l+r)&gt;&gt;1;
+		dp(1);
+		if(n-f[1]&lt;m)l=K+1;
+		else ans=K,r=K-1;
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6996" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">6</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2209"><strong>宋小明是人</strong><small><a href="#comment-2209">2015-05-09 17:57</a></small><p>黄学长APIO考了多少？</p></div><div class="old" id="comment-2208"><strong>读者</strong><small><a href="#comment-2208">2015-05-09 11:21</a></small><p>Orz黄学长</p></div><div class="old" id="comment-2205"><strong>minitotoro</strong><small><a href="#comment-2205">2015-05-08 20:42</a></small><p>OTL！！</p></div><div class="old" id="comment-2204"><strong>YXR童鞋</strong><small><a href="#comment-2204">2015-05-08 20:07</a></small><p>Orz 黄学长！！！</p></div><div class="old" id="comment-2203"><strong>魔法炮</strong><small><a href="#comment-2203">2015-05-08 18:21</a></small><p>B题太神了QTATQ</p></div><div class="old" id="comment-2202"><strong>Miskcoo</strong><small><a href="#comment-2202">2015-05-08 15:28</a></small><p>Orz 黄学长！！！</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

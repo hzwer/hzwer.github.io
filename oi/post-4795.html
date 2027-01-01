@@ -1,0 +1,128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」jams倒酒 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4795.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」jams倒酒</h1><div class="muted">2014-10-23 · 短解 · <a href="/oi/tags/extended-gcd.html">扩展欧几里得算法</a><span data-visit data-legacy-pv="4214" title="旧站浏览量，截至 2026-12-31"> · 4,214 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">Jams是一家酒吧的老板，他的酒吧提供2种体积的啤酒，a ml 和 b ml，分别使用容积为a ml 和 b ml的酒杯来装载。
+
+酒吧的生意并不好。Jams发现酒鬼们都很穷，不像他那么土豪。有时，他们会因为负担不起a ml 或者 b ml酒的消费，而不得不离去。因此，Jams决定出手第三种体积的啤酒(较小体积的啤酒)。
+
+Jams只有两种杯子，容积分别为 a ml 和 b ml，而且啤酒杯是没有刻度的。他只能通过两种杯子和酒桶间的互相倾倒来得到新的体积的酒。
+
+倒酒步骤为:
+<ul>
+<li>规定a&gt;=b</li>
+<li>酒桶容积无限，酒桶中酒体积无限大。</li>
+<li>只能包含三种可能的倒酒操作：
+<ul>
+<li>将酒桶中的酒倒入容积为b ml的酒杯中；</li>
+<li>将容积为a ml的酒杯中的酒倒入酒桶；</li>
+<li>将容积为b ml的酒杯中的酒倒入容积为 a ml的酒杯中。</li>
+</ul>
+</li>
+<li>每次倒酒必须把杯子倒满或者把被倾倒的杯子倒空。</li>
+</ul>
+Jams希望通过若干次倾倒得到容积为 a ml酒杯中剩下的就体积尽可能小，他请求你帮助他设计倾倒方案。
+
+ 
+
+输入:
+
+两个整数a,b(0&lt;b&lt;=a&lt;=10^9)
+
+输出
+
+第一行一个整数，表示可以得到的最小体积的酒。
+
+第二行两个整数Pa和Pb（中间用一个空格分开），分别表示从体积为a ml的酒杯中到处酒的次数和将酒倒入体积为b ml的酒杯的次数。
+
+若有多种可能的Pa，Pb满足要求，那么请输出Pa最小的。若Pa最小的时候有多个Pb，那么输出Pb最小的。
+
+样例输入
+
+5 3
+
+样例输出
+
+1
+
+1 2
+
+ 
+
+倾倒方案为：
+<ul>
+<li>桶-&gt;B；</li>
+<li>B-&gt;A；</li>
+<li>桶-&gt;B;</li>
+<li>B-&gt;A;</li>
+<li>A-&gt;桶；</li>
+<li>B-&gt;A;</li>
+</ul>
+ 
+
+对于20%的数据，pa,pb总和不超过5
+
+对于60%的数据，pa&lt;=10^8
+
+对于100%的数据，0&lt;b&lt;=a&lt;=10^9</div></details><p>exgcd得出一组解后调整为最优合法解</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int gcd(int a,int b)
+{
+    return b==0?a:gcd(b,a%b);
+}
+void exgcd(int a,int b,int &amp;x,int &amp;y)
+{
+    if(b==0){x=1,y=0;return;}
+    exgcd(b,a%b,x,y);
+    int t=x;x=y;y=t-a/b*y;
+}
+int main()
+{
+    n=read();m=read();
+    int t=gcd(n,m);
+    printf(&quot;%d\n&quot;,t);
+    int a=n/t,b=m/t;
+    int x,y;
+    exgcd(a,b,x,y);
+    while(x&gt;0||y&lt;0)x-=b,y+=a;
+    while(x+b&lt;=0&amp;&amp;y-a&gt;=0)x+=b,y-=a;
+    printf(&quot;%d %d\n&quot;,-x,y);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4795" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

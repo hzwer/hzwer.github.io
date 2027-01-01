@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ1006」生理周期 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3299.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ1006」生理周期</h1><div class="muted">2014-05-31 · 短解 · <a href="/oi/tags/modular-equations.html">线性同余方程组</a><span data-visit data-legacy-pv="1071" title="旧站浏览量，截至 2026-12-31"> · 1,071 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>人生来就有三个生理周期，分别为体力、感情和智力周期，它们的周期长度为23天、28天和33天。每一个周期中有一天是高峰。在高峰这天，人会在相应的方面表现出色。例如，智力周期的高峰，人会思维敏捷，精力容易高度集中。因为三个周期的周长不同，所以通常三个周期的高峰不会落在同一天。对于每个人，我们想知道何时三个高峰落在同一天。对于每个周期，我们会给出从当前年份的第一天开始，到出现高峰的天数（不一定是第一次高峰出现的时间）。你的任务是给定一个从当年第一天开始数的天数，输出从给定时间开始（不包括给定时间）下一次三个高峰落在同一天的时间（距给定时间的天数）。例如：给定时间为10，下次出现三个高峰同天的时间是12，则输出2（注意这里不是3）。</div>
+<div class="problem-label">Input</div>
+<div>输入四个整数：p, e, i和d。 p, e, i分别表示体力、情感和智力高峰出现的时间（时间从当年的第一天开始计算）。d 是给定的时间，可能小于p, e, 或 i。 所有给定时间是非负的并且小于365, 所求的时间小于21252。
+
+当p = e = i = d = -1时，输入数据结束。</div>
+<div class="problem-label">Output</div>
+<div>从给定时间起，下一次三个高峰同天的时间（距离给定时间的天数）。
+
+采用以下格式：
+Case 1: the next triple peak occurs in 1234 days.
+
+注意：即使结果是1天，也使用复数形式“days”。</div>
+<div class="problem-label">Sample Input</div>
+<pre>0 0 0 0
+0 0 0 100
+5 20 34 325
+4 5 6 7
+283 102 23 320
+203 301 203 40
+-1 -1 -1 -1</pre>
+<div class="problem-label">Sample Output</div>
+<pre>Case 1: the next triple peak occurs in 21252 days.
+Case 2: the next triple peak occurs in 21152 days.
+Case 3: the next triple peak occurs in 19575 days.
+Case 4: the next triple peak occurs in 16994 days.
+Case 5: the next triple peak occurs in 8910 days.
+Case 6: the next triple peak occurs in 10789 days.</pre></div></details><p>此题是中国剩余定理。。。</p><p>自行百度。。</p><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int p,e,i,d;
+int main()
+{
+	int T=0;
+	while(scanf(&quot;%d%d%d%d&quot;,&amp;p,&amp;e,&amp;i,&amp;d))
+	{
+		T++;
+		if(p==-1)break;
+		int lcm=21252;
+		int t=(5544*p+14421*e+1288*i-d+lcm)%lcm;
+		if(t==0)t=21252;
+		printf(&quot;Case %d: the next triple peak occurs in %d days.\n&quot;,T,t);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3299" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-362"><strong>去掉头剩下的部分可以吃</strong><small><a href="#comment-362">2014-06-17 10:19</a></small><p>黄学长是强啊</p></div><div class="old" id="comment-306"><strong>Mektpoy</strong><small><a href="#comment-306">2014-05-31 23:41</a></small><p>TMD我的扩展CRT至今没写对</p><div class="old" id="comment-310"><strong>黑暗世界</strong><small><a href="#comment-310">2014-06-01 13:54</a></small><p>我只写过一次，差不多都忘记了= =</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

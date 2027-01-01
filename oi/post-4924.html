@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」挖掘机 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4924.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」挖掘机</h1><div class="muted">2014-10-31 · 短解 · <a href="/oi/tags/simulation.html">模拟</a><span data-visit data-legacy-pv="3054" title="旧站浏览量，截至 2026-12-31"> · 3,054 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><strong>背景</strong>
+
+附中机房谁最虚？高二一班***！感觉很顺，是吧？
+
+<strong>题目描述</strong>
+
+今天，丧尸czy开着挖掘机去上学(……)。但是他发现他的mz满天下，所以一路上他碰到了好多他的mz。一开始他以1km/min的速度(=60km/h……)开着挖掘机前进。他发现他只会在恰好到达某一时刻或者到达某个距离遇到mz。每次遇到mz，czy都会毫不犹豫的把她们顺路捎走(^_^)。但是他实在是太虚了，以至于当有i个mz时他的速度下降到1/(i+1)。具体说，一开始czy以1km/min速度前进，有1个mz的时候速度变为1/2 km/min，有2个时变为1/3 km/min……以此类推。现在问题来了，给出每个mz在何时出现，请你算出czy到学校要多久。
+
+<strong>格式</strong>
+
+输入第一行2个数n，m，分别表示mz数和czy与学校的距离(km)
+
+接下来2到n+1行由字符串与数字构成
+
+Dist x表示在距离达到x km时出现一个mz
+
+Time x表示在时间达到x min时出现一个mz
+
+输出一个整数，表示到达学校的时间。如果不能整除，直接输出整数部分即可。
+
+<strong>样例输入</strong>
+
+2 20
+
+Time 3
+
+Dist 10
+
+<strong>样例输出</strong>
+
+47
+
+<strong>数据范围</strong>
+
+对于30%数据，n,m&lt;=50
+
+对于50%数据，n,m&lt;=2000
+
+对于100%数据，n,m&lt;=200000,x&lt;=10^9,保证输入的数字都是整数</div></details><p>直接模拟。。。</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long
+#define double long double
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+double m,ans;
+int t1,t2;
+double t[200005],d[200005];
+void solve()
+{
+    int a=1,b=1;
+    double time=0,v=0,dis=0;
+    while(a&lt;=t1||b&lt;=t2)
+    {
+		v=1/(double)(a+b-1);
+		if(((t[a]-time)*v&lt;(d[b]-dis)&amp;&amp;a&lt;=t1)||b&gt;t2)
+		{
+			dis+=(t[a]-time)*v;
+			time=t[a];
+			a++;
+		}
+		else 
+		{
+			time+=(d[b]-dis)/v;
+			dis=d[b];
+			b++;
+		}
+    }
+    ans=time+(m-dis)*(n+1);
+}
+int main()
+{
+    //freopen(&quot;dig.in&quot;,&quot;r&quot;,stdin);
+    //freopen(&quot;dig.out&quot;,&quot;w&quot;,stdout);
+    n=read();m=read();
+    char ch[5];
+    for(int i=1;i&lt;=n;i++)
+    {
+		scanf(&quot;%s&quot;,ch);
+		if(ch[0]==&#x27;T&#x27;)t[++t1]=read();
+		else d[++t2]=read();
+    }
+    sort(t+1,t+t1+1);
+    sort(d+1,d+t2+1);
+    solve();
+    printf(&quot;%I64d&quot;,(ll)ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4924" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

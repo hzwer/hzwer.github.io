@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「泉七培训 - 郑予凡」子集 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3428.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「泉七培训 - 郑予凡」子集</h1><div class="muted">2014-06-14 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="3778" title="旧站浏览量，截至 2026-12-31"> · 3,778 次浏览</span></div>
+<div class="prose"><p>炫教的题解：</p><p>为叙述方便，我们不妨设S={-n,-n+1,...,n}。本题就转化为求解∑χ(A)。其中求和式取遍S的k元子集A，而χ(A)当A的元素之和为0时返回1，否则返回0。</p><p>我们给出一些在比赛过程中解决本题的常见的算法。</p><p>「算法1：枚举」</p><p>顾名思义，这个算法直接枚举所有可能的A，然后逐一考察χ(A)。</p><p>期望得分：10</p><p>「算法2：动态规划」</p><p>记dp[a][b][c]为“从-n到n，当前已枚举到a∈S并已考虑完其是否在A中，已经确定了b个数在集合A中，这b个数之和为c”的方案数。易见答案就是dp[n][k][0] mod p。而边界条件和转移方程不难列出。当然，在实际程序设计过程中，dp数组要处处 mod p。</p><p>期望得分：30</p><p>「算法3：找规律/数学推导」（针对k=3的数据）</p><p>如果有尝试去找k=3时答案的规律，容易得到当n从1,2,3,...开始，答案依次取下列数：</p><p>1,2,5,8,13,18,25,32,41,50,...</p><p>可以发现规律Ans_3(n) = [n^2/2]，其中[x]表示最小的大等于x的整数。</p><p>当然，也可以通过数学推导来得到这个公式。那么对n的奇偶性进行讨论就不难快速计算Ans_3(n) mod p。</p><p>期望得分：10</p><p>「算法4：数学推理」（针对p=2的数据）</p><p>注意到当p=2时实际上是要我们给出答案的奇偶性。</p><p>不难发现，对于一个合法方案A={a_1,a_2,...,a_k}，我们可以用另一个合法方案A&#x27;={-a_1,-a_2,...,-a_k}与其配对。故而答案总为偶数。⋯⋯但是这显然与事实不符。这是因为有一些方案A是不可配对的，其原因是由于对于这些A有A&#x27;=A。那么我们只需要考虑这些A即可。（其他的A都已两两配对，不需考虑）不难得出这些A的总数是C(n,[k/2])，其中C(N,M)是组合数而[x]表示最大的小等于x的正整数。问题就转变为求C(N,M) mod 2。注意到N&lt;=10000且M&lt;=5，直接使用组合数的递推公式来求解即可。</p><p>期望得分：10</p><p>至此，整合算法2、3、4，总共可以得到50分。这也是我设定的理想中的非完美算法可以达到的最高分数。接下来的两个算法均是完美（满分）算法。</p><p>「算法5：动态规划II」</p><p>普通的动态规划思路在算法2即已达到极限，所以我们应该寻求另一种动态规划的思路。</p><p>容易知道，χ(A)=1当且仅当A中正数绝对值之和等于负数绝对值之和。方便起见，我们暂时不考虑0属于或不属于A。（如果不考虑0可做，那么考虑0依然可做）若枚举A中正数个数l，问题就转变为：</p><p>“求满足∑a_i=∑b_i的序列1&lt;=a_1&lt;a_2&lt;...&lt;a_l&lt;=n与1&lt;=b_1&lt;b_2&lt;...&lt;b_(k-l)&lt;=n个数。”</p><p>在算法2中，我们采取的基本思路是逐个确定每个数是否在A中。在这里，我们转换一下思路，我们同时来确定所有的a_i和b_i。当然，这样算法就退化成了枚举。于是，我们采取折衷的策略：每次同时确定所有a_i和b_i的一个二进制位！</p><p>有了这样的想法，就不难设计出一个状态压缩动态规划算法。为了保证1&lt;=a_1&lt;a_2&lt;...&lt;a_l&lt;=n与1&lt;=b_1&lt;b_2&lt;...&lt;b_(k-l)&lt;=n以及最后能有∑a_i=∑b_i，我们需要表示状态的两个量opt_A和opt_B来记录一些关于a_i与b_i（还有与n）的大小关系，以及它们的和的进位情况的信息。记dp[j][opt_A][opt_B]为“已经从低位至高位确定到所有a_i和b_i和前j个二进制位，状态信息分别为opt_A与opt_B，目前保证在只考虑每个数的前j个二进制位的情况下∑a_i=∑b_i”的方案数。这样，边界条件与状态转移方程也不难列出。易见，答案就是dp[∞][X][X]，其中X代表所有数均已严格分出大小且已无进位。当然，在实际程序设计过程中，dp数组要处处 mod p，且答案应该取dp[20][X][X]为妥。（因为n&lt;=10000且k&lt;=10，任一方案中的所有数绝对值相加不可能超过2^19）</p><p>在dp转移的时候，直接暴力大转移而不逐个转移，从而导致复杂度因子从2^k升为2^(2k)，只能拿到60分。（比如配套标程中的std_clj.cpp，我不确定你们看到这份解题报告的时候能不能拿到这个程序）当然，配合算法4还是可以拿到70分的。</p><p>期望得分：100~60</p><p>「算法6：找规律II+程序辅助」</p><p>如果我们固定k，考察数列{A_k(n)}（去掉开头的k项），会发现：它们都满足线性递推关系！进一步地，这个线性递推关系的阶数是O(k^2)。那么，我们就可以使用算法2，再辅以高斯消元法来求出k为某固定值时{A_k(n)}满足的线性递推方程。</p><p>利用算法2计算初值，再辅以递推式，可以轻松计算出答案。</p><p>附注：如果选手直觉较为敏锐，还可以发现 {A_k(n)}（去掉开头的k项）满足的线性递推关系的特征方程为：</p><p>(x-1)(x^2-1)(x^3-1)...(x^k-1) = 0</p><p>（注意，此处并不一定是最简线性递推关系。举个例子：斐波那契数列同样满足F_n = 2F_(n-2)+F_(n-3)。）</p><p>期望得分：100</p><p>蒟蒻hzwer水平太低，只能写40分</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 0x7fffffff
+using namespace std;
+int n,m,p;
+int a[105];
+int f1[55][15][505];
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+void solve1()
+{
+	ll ans=0;
+	memset(f1,0,sizeof(f1));
+	f1[0][0][0]=1;
+	for(int i=1;i&lt;=n;i++)
+	    for(int j=0;j&lt;=m;j++)
+	        for(int k=0;k&lt;=500;k++)
+	        {
+	            f1[i][j][k]=f1[i-1][j][k];
+	            if(k&gt;=i&amp;&amp;j)f1[i][j][k]+=f1[i-1][j-1][k-i];
+	            f1[i][j][k]%=p;
+			}
+	for(int i=0;i&lt;=m;i++)
+	    for(int j=0;j&lt;=500;j++)
+	    {
+	        ans+=(ll)f1[n][i][j]*f1[n][m-i][j];
+	        ans%=p;
+	        ans+=(ll)f1[n][i][j]*f1[n][m-i-1][j];
+	        ans%=p;
+		}
+	printf(&quot;%I64d\n&quot;,ans);
+}
+void solve2()
+{
+	ll ans=0;
+	for(int i=1;i&lt;=n;i++)
+	{ans++;ans+=(i-1)/2*2;ans%=p;}
+	printf(&quot;%I64d\n&quot;,ans);
+}
+int main()
+{
+	//freopen(&quot;subset.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;subset.out&quot;,&quot;w&quot;,stdout);
+	int test=read();
+	while(test--)
+	{
+    	n=read(),m=read(),p=read();
+        if(n&lt;=50)solve1();
+        else if(m==3)solve2();
+        else printf(&quot;5125\n&quot;);
+    }
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3428" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

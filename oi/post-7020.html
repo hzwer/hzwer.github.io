@@ -1,0 +1,213 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>POJ openjudge 个人测试 #2 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7020.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>POJ openjudge 个人测试 #2</h1><div class="muted">2015-05-12 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="5194" title="旧站浏览量，截至 2026-12-31"> · 5,194 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">1295.I hate SPAM, but some people love it</a><a href="#section-2">1941.The Sierpinski Fractal</a><a href="#section-3">1663.Number Steps</a></div></details>
+<div class="prose"><p>事情比较多QAQ</p><h2 id="section-1">1295.I hate SPAM, but some people love it</h2><p>直接dfs。。。然后用一堆stl</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define eps 1e-1
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,x,t1,t2;
+string a1,a2,a3;
+vector&lt;int&gt;ve[25];
+vector&lt;string&gt;ans[25];
+string nam[25];
+bool vis[25];
+void solve(int x)
+{
+	if(vis[x])return;
+	vis[x]=1;
+	if(ve[x].size()&lt;t1)ans[x].push_back(a1);
+	else if(ve[x].size()&lt;t2)ans[x].push_back(a2);
+	else ans[x].push_back(a3);
+	for(int i=0;i&lt;ve[x].size();i++)
+		solve(ve[x][i]);
+}
+int main()
+{
+	while(1)
+	{
+		n=read();
+		if(n==0)return 0;
+		for(int i=1;i&lt;=n;i++)
+		{
+			x=read();
+			while(x)
+			{
+				ve[i].push_back(x);
+				x=read();
+			}
+		}
+		x=read();
+		while(x)
+		{
+			t1=read();t2=read();
+			cin&gt;&gt;a1&gt;&gt;a2&gt;&gt;a3;
+			memset(vis,0,sizeof(vis));
+			solve(x);
+			x=read();
+			for(int i=1;i&lt;=n;i++)
+				if(!vis[i])ans[i].push_back(a1);
+		}
+		for(int i=1;i&lt;=n;i++)cin&gt;&gt;nam[i];
+		for(int i=1;i&lt;=n;i++)
+		{
+			cout&lt;&lt;nam[i]&lt;&lt;&quot;: &quot;;
+			for(int j=0;j&lt;ans[i].size();j++)
+				cout&lt;&lt;ans[i][j]&lt;&lt;&#x27; &#x27;;
+			cout&lt;&lt;endl;
+		}
+		for(int i=1;i&lt;=n;i++)
+			ve[i].clear(),ans[i].clear();
+	}
+	return 0;
+}</code></pre></details><h2 id="section-2">1941.The Sierpinski Fractal</h2><p>递归QAQ</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define eps 1e-1
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,t;
+string s[2]={&quot; /\\ &quot;,&quot;/__\\&quot;};
+char ans[3005][3005];
+void solve(int a,int b,int t)
+{
+	if(t==2)
+	{
+		for(int i=0;i&lt;s[0].length();i++)
+		{
+			ans[a][i+b+1]=s[0][i];
+			ans[a+1][i+b+1]=s[1][i];
+		}
+		return;
+	}
+	solve(a,b+t/2,t/2);
+	solve(a+t/2,b,t/2);
+	solve(a+t/2,b+t,t/2);
+}
+int main()
+{
+	while(scanf(&quot;%d&quot;,&amp;n))
+	{
+		t=1;
+		if(!n)return 0;
+		for(int i=1;i&lt;=n;i++)t*=2;
+		for(int i=0;i&lt;t;i++)
+			for(int j=1;j&lt;=2*t;j++)
+				ans[i][j]=&#x27; &#x27;;
+		solve(0,0,t);
+		for(int i=0;i&lt;t;i++)
+		{
+			for(int j=1;j&lt;=2*t;j++)
+				cout&lt;&lt;ans[i][j];
+			cout&lt;&lt;endl;
+		}
+		cout&lt;&lt;endl;
+	}
+	return 0;
+}</code></pre></details><h2 id="section-3">1663.Number Steps</h2><p>模拟用map把图直接存下来。。。</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define eps 1e-1
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+map&lt;int,int&gt;mp[5005];
+void pre()
+{
+	mp[0][0]=1;
+	mp[1][1]=2;
+	mp[2][0]=3;
+	mp[3][1]=4;
+	for(int i=2;i&lt;=5000;i++)
+		mp[i][i]=mp[i-2][i-2]+4;
+	for(int i=4;i&lt;=5000;i++)
+		mp[i][i-2]=mp[i-2][i-4]+4;
+}
+int main()
+{
+	pre();
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x=read(),y=read();
+		if(!mp[x][y])puts(&quot;No Number&quot;);
+		else printf(&quot;%d\n&quot;,mp[x][y]-1);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-7020" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2299"><strong>55242</strong><small><a href="#comment-2299">2015-05-24 07:41</a></small><p>1663.Number Steps那道题貌似是错的吧。。。</p></div><div class="old" id="comment-2284"><strong>吴一凡</strong><small><a href="#comment-2284">2015-05-22 10:39</a></small><p>后两个代码是一样的什么鬼</p><div class="old" id="comment-2286"><strong>s.w.t</strong><small><a href="#comment-2286">2015-05-22 19:04</a></small><p>orzzzzz 吴一凡</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

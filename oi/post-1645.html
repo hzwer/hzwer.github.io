@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「fjWC2014」猜数字 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1645.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「fjWC2014」猜数字</h1><div class="muted">2014-02-16 · 题解 · <a href="/oi/tags/greedy.html">贪心</a><span data-visit data-legacy-pv="4046" title="旧站浏览量，截至 2026-12-31"> · 4,046 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+
+K国在胖哥的英明统治下，近来迷上了一款非常脑残的游戏，叫做猜数字，这个游戏是一个二人游戏，胖哥认为它非常有利于促进两个人之间的感情，假设玩家A和玩家B进行这个游戏，首先他们会确定一个正整数n，然后A从1-n中选定一个整数，注意一旦选定之后只有游戏结束都不能修改这个数字，假设这个数字是x，然后游戏开始，每次B都可以在1-n中选择一个整数，假设这个数字是y，然后A会告诉他gcd(x,y)的值，即x和y的最大公约数，B可以利用之前A回答的结果决定每一轮中他所选择的数字，如果在某一时刻，B可以用A回答的结果推理出A选择的数字，则游戏结束，假设n=6，如果A选定了数字2，然后第一轮B询问了数字6，A回答2，这时B可以推断出A手中的数字只能是2或者4，然后B询问数字2就可以知道A手中的数字了（这只是一种可能的游戏进行方式，可能并非最优策略），作为K国的国王，胖哥已经疯狂的迷恋上了这个游戏，他想要知道，对于一个确定的正整数n，在最坏的情况下游戏会进行几轮，即无论A选择了什么数字，B都可以保证有一个策略使得游戏在这么多轮之内结束，可以游戏双方都遵循最优策略进行，同时你可以认为K国的国民都十分诚实，他们一旦选定了数字之后就永远不会改变
+
+ 
+
+Input
+
+首先输入一个数Q，表示有Q(Q ≤ 10)组样例
+
+每组样例首先输入一个整数n (2 ≤ n ≤ 10000)，表示在这组样例中游戏前确定的正整数n
+
+ 
+
+Output
+
+对于每组样例，首先输出样例编号，之后输出在最优策略下，最坏的情况需要询问几次，具体格式见sample output
+
+ 
+
+Sample Input
+<p>4</p>
+<p>2</p>
+<p>3</p>
+<p>5</p>
+<p>6</p>
+ 
+
+ 
+
+Sample Output
+<p>Case 1: 1</p>
+<p>Case 2: 2</p>
+<p>Case 3: 3</p>
+<p>Case 4: 2</p>
+ 
+
+ 
+
+ 
+
+数据范围：
+
+ 
+
+ 
+
+样例                     n
+
+1                          ≤ 10
+
+2                          ≤ 20
+
+3                          ≤ 50
+
+4                          ≤ 100
+
+5                          ≤ 200
+
+6                          ≤ 1000
+
+7                          ≤ 10000
+
+8                          ≤ 10000
+
+9                          ≤ 10000
+
+10                         ≤ 10000</div></details><p>贪心策略</p><p>若想知道对方手中的数字。需要确定是否存在《=n的每一个质数</p><p>如n=10，要分别确定2,3,5,7</p><p>首先的想法是把小的质数放在一起问</p><p>但是发现大质数每个依然要问一次</p><p>所以应该把大质数后小质数一起问</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,cnt;
+int p[2005];
+bool mark[10005];
+void pre()
+{
+	for(int i=2;i&lt;=10000;i++)
+	{
+		if(!mark[i])p[++cnt]=i;
+		for(int j=1;p[j]*i&lt;=10000&amp;&amp;j&lt;=cnt;j++)
+		{
+			mark[p[j]*i]=1;
+			if(i%p[j]==0)break;
+		}
+	}
+}
+int main()
+{
+	pre();
+	int T;scanf(&quot;%d&quot;,&amp;T);
+	for(int l=1;l&lt;=T;l++)
+	{
+		printf(&quot;Case %d: &quot;,l);
+		memset(mark,0,sizeof(mark));
+		scanf(&quot;%d&quot;,&amp;n);
+		int now=1,ans=0;
+		for(int i=cnt;i&gt;=now;i--)
+			if(!mark[i]&amp;&amp;p[i]&lt;=n)
+			{
+				int sum=p[i];
+				mark[i]=1;ans++;
+				while(sum*p[now]&lt;=n)
+				{
+					sum*=p[now];
+					mark[now]=1;
+					now++;
+				}
+		}
+		printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><p>由于n《=10000</p><p>所以我们可以.。。打表</p></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1645" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

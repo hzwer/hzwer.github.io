@@ -1,0 +1,193 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「点分治练习」boatherds · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6100.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「点分治练习」boatherds</h1><div class="muted">2015-01-10 · 题解 · <a href="/oi/tags/centroid-decomposition.html">点分治</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="4872" title="旧站浏览量，截至 2026-12-31"> · 4,872 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+
+「问题描述」
+
+</div>
+</div>
+<div>
+<div>
+
+询问一颗树上距离为 K 的点对是否存在
+
+</div>
+</div>
+<div>
+<div>
+
+「输入格式」
+
+第一行两个整数 n,m
+接下来 n-1 条边 a,b,c 描述 a 到 b 有一条长度为 c 的路径 接下来 m 行每行询问一个 K
+
+「输出格式」
+
+对于每个 K 每行输出一个答案
+
+存在输出”AYE”, 否则输出”NYE”(不包含引号)
+
+「样例输入」
+
+2 2
+
+1 2 1
+
+1
+
+2
+
+「样例输出」
+<div>
+<div>
+<div>
+
+AYE
+
+NYE
+
+</div>
+</div>
+</div>
+「数据规模与约定」
+
+对于 30% 的数据,有 1 ≤ n ≤ 100
+
+对于 60% 的数据,有 1 ≤ n ≤ 10^3 1 ≤ m ≤ 50
+
+对于100%的数据,有1≤n≤10^4,1≤m≤100,1≤c≤1000,1≤K≤10^7
+
+</div>
+</div>
+</div></div></details><p>czy神犇良心出题照顾蒟蒻</p><p>点分治的时候暴力枚举一下a_i，在set中查询</p><p>复杂度O(nmlogn^2)</p><details class="code"><summary>展开代码 · 101 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;set&gt;
+#include&lt;vector&gt;
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,cnt,rt,sum,top;
+int f[10005],size[10005],dis[10005];
+int a[105],tmp[10005],last[10005];
+set&lt;int&gt; st;
+bool ans[105],vis[10005];
+struct edge{
+	int to,next,v;
+}e[20005];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void getrt(int x,int fa)
+{
+	f[x]=0;size[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to]&amp;&amp;e[i].to!=fa)
+		{
+			getrt(e[i].to,x);
+			size[x]+=size[e[i].to];
+			f[x]=max(f[x],size[e[i].to]);
+		}
+	f[x]=max(f[x],sum-size[x]);
+	if(f[x]&lt;f[rt])rt=x;
+}
+void dfs(int x,int fa)
+{
+	tmp[++top]=dis[x];
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to]&amp;&amp;e[i].to!=fa)
+		{
+			dis[e[i].to]=dis[x]+e[i].v;
+			dfs(e[i].to,x);
+		}
+}
+void query(int x)
+{
+	for(int i=1;i&lt;=m;i++)
+		if(!ans[i])
+		{
+			int K=a[i];
+			if(*st.lower_bound(K-x)==K-x)
+				ans[i]=1;
+		}
+}
+void solve(int x)
+{
+	vis[x]=1;
+	st.clear();st.insert(0);
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			top=0;
+			dis[e[i].to]=e[i].v;
+			dfs(e[i].to,x);
+			for(int j=1;j&lt;=top;j++)query(tmp[j]);
+			for(int j=1;j&lt;=top;j++)st.insert(tmp[j]);
+		}
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			rt=0;sum=size[e[i].to];
+			getrt(e[i].to,0);
+			solve(rt);
+		}
+}
+int main()
+{
+//	freopen(&quot;boatherds.in&quot;,&quot;r&quot;,stdin);
+//	freopen(&quot;boatherds.out&quot;,&quot;w&quot;,stdout);
+	n=read();m=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read(),w=read();
+		insert(u,v,w);
+	}
+	for(int i=1;i&lt;=m;i++)a[i]=read();
+	rt=0;sum=n;f[0]=n+1;
+	getrt(1,0);
+	solve(rt);
+	for(int i=1;i&lt;=m;i++)
+		if(ans[i])puts(&quot;AYE&quot;);
+		else puts(&quot;NAY&quot;);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6100" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-6074"><strong>Zijini</strong><small><a href="#comment-6074">2017-02-17 13:59</a></small><p>黄学长，您的代码似乎有些问题
+3 1
+1 2 4
+1 3 1
+2</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

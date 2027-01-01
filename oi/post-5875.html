@@ -1,0 +1,161 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ1637」Sightseeing tour · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5875.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ1637」Sightseeing tour</h1><div class="muted">2014-12-29 · 题解 · <a href="/oi/tags/max-flow.html">最大流</a> · <a href="/oi/tags/eulerian-graph.html">欧拉图</a><span data-visit data-legacy-pv="6387" title="旧站浏览量，截至 2026-12-31"> · 6,387 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>The city executive board in Lund wants to construct a sightseeing tour by bus in Lund, so that tourists can see every corner of the beautiful city. They want to construct the tour so that every street in the city is visited exactly once. The bus should also start and end at the same junction. As in any city, the streets are either one-way or two-way, traffic rules that must be obeyed by the tour bus. Help the executive board and determine if it's possible to construct a sightseeing tour under these constraints.</div>
+<div class="problem-label">Input</div>
+<div>On the first line of the input is a single positive integer n, telling the number of test scenarios to follow. Each scenario begins with a line containing two positive integers m and s, 1 &lt;= m &lt;= 200,1 &lt;= s &lt;= 1000 being the number of junctions and streets, respectively. The following s lines contain the streets. Each street is described with three integers, xi, yi, and di, 1 &lt;= xi,yi &lt;= m, 0 &lt;= di &lt;= 1, where xi and yi are the junctions connected by a street. If di=1, then the street is a one-way street (going from xi to yi), otherwise it's a two-way street. You may assume that there exists a junction from where all other junctions can be reached.</div>
+<div class="problem-label">Output</div>
+<div>For each scenario, output one line containing the text "possible" or "impossible", whether or not it's possible to construct a sightseeing tour.</div>
+<div class="problem-label">Sample Input</div>
+<pre>4
+5 8
+2 1 0
+1 3 0
+4 1 1
+1 5 0
+5 4 1
+3 4 0
+4 2 1
+2 2 0
+4 4
+1 2 1
+2 3 0
+3 4 0
+1 4 1
+3 3
+1 2 0
+2 3 0
+3 2 0
+3 4
+1 2 0
+2 3 1
+1 2 0
+3 2 0</pre>
+<div class="problem-label">Sample Output</div>
+<pre>possible
+impossible
+impossible
+possible</pre></div></details><p>混合图欧拉回路</p><p>设点x的出度-入度为d[x]</p><p>对于无向图先任意定向，若任意x，d[x]非偶数则impossible</p><p>d[x]/2即为连接每个点的边需要反向的数量</p><p>若d[x]/2&gt;0 连S-&gt;T 容量d[x]/2</p><p>否则d[x]/2&lt;0 连 x-&gt;T 容量-d[x]/2</p><p>舍弃有向边，将定向后的无向边放进网络流图中</p><p>判最大流是否等于∑ d[x]/2</p><p>没有理解建图可参照网络流建模总结</p><p>http://wenku.baidu.com/link?url=Eu-odIezr8ArWPR0MZ55vSL9dENzUhesNZpdrt5mc0ouQpBe_sFiy3lBu9dJV-DzsUHbs_eX2LX8zMLhUZ7F8L3gV0xPfYMTN_MWIT_K3gK</p><details class="code"><summary>展开代码 · 99 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int S,T,n,m,cnt,tot;
+int cur[205],last[205],h[205],q[205],d[205];
+struct edge{
+	int to,next,v;
+}e[20005];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=0;
+}
+bool bfs()
+{
+	int head=0,tail=1;
+	memset(h,-1,sizeof(h));
+	q[0]=S;h[S]=0;
+	while(head!=tail)
+	{
+		int now=q[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;h[e[i].to]==-1)
+			{
+				h[e[i].to]=h[now]+1;
+				q[tail++]=e[i].to;
+			}
+	}
+	return h[T]!=-1;
+}
+int dfs(int x,int f)
+{
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=cur[x];i;i=e[i].next)
+		if(h[e[i].to]==h[x]+1)
+		{
+			w=dfs(e[i].to,min(f-used,e[i].v));
+			e[i].v-=w;e[i^1].v+=w;
+			if(e[i].v)cur[x]=i;
+			used+=w;if(used==f)return f;
+		}
+	if(!used)h[x]=-1;
+	return used;
+}
+int dinic()
+{
+	int tmp=0;
+	while(bfs())
+	{
+		for(int i=S;i&lt;=T;i++)cur[i]=last[i];
+		tmp+=dfs(S,inf);
+	}
+	return tmp;
+}
+bool jud()
+{
+	for(int i=1;i&lt;=n;i++)
+		if(d[i]%2!=0)return 0;
+	return 1;
+}
+int main()
+{
+	int test=read();
+	while(test--)
+	{
+		memset(last,0,sizeof(last));cnt=1;
+		memset(d,0,sizeof(d));tot=0;
+		n=read();m=read();T=n+1;
+		for(int i=1;i&lt;=m;i++)
+		{
+			int u=read(),v=read(),f=read();
+			d[u]++;d[v]--;
+			if(f==0)insert(u,v,1);
+		}
+		for(int i=1;i&lt;=n;i++)
+		{
+			if(d[i]&lt;0)insert(i,T,-d[i]/2);
+			if(d[i]&gt;0)insert(0,i,d[i]/2),tot+=d[i]/2;
+		}
+		if(!jud()){puts(&quot;impossible&quot;);continue;}
+		if(tot!=dinic())puts(&quot;impossible&quot;);
+		else puts(&quot;possible&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5875" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4206"><strong>rrr</strong><small><a href="#comment-4206">2016-05-31 10:20</a></small><p>jud()放在建图的前面，更快一些</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

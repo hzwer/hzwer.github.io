@@ -1,0 +1,132 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1221」[HNOI2001] 软件开发 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2037.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1221」[HNOI2001] 软件开发</h1><div class="muted">2014-03-16 · 短解 · <a href="/oi/tags/min-cost-flow.html">费用流</a><span data-visit data-legacy-pv="5088" title="旧站浏览量，截至 2026-12-31"> · 5,088 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+某软件公司正在规划一项n天的软件开发计划，根据开发计划第i天需要ni个软件开发人员，为了提高软件开发人员的效率，公司给软件人员提供了很多的服务，其中一项服务就是要为每个开发人员每天提供一块消毒毛巾，这种消毒毛巾使用一天后必须再做消毒处理后才能使用。消毒方式有两种，A种方式的消毒需要a天时间，B种方式的消毒需要b天（b&gt;a），A种消毒方式的费用为每块毛巾fA, B种消毒方式的费用为每块毛巾fB，而买一块新毛巾的费用为f（新毛巾是已消毒的，当天可以使用）；而且f&gt;fA&gt;fB。公司经理正在规划在这n天中，每天买多少块新毛巾、每天送多少块毛巾进行A种消毒和每天送多少块毛巾进行B种消毒。当然，公司经理希望费用最低。你的任务就是：为该软件公司计划每天买多少块毛巾、每天多少块毛巾进行A种消毒和多少毛巾进行B种消毒，使公司在这项n天的软件开发中，提供毛巾服务的总费用最低。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第1行为n,a,b,f,fA,fB. 第2行为n1，n2，……，nn. （注：1≤f,fA,fB≤60，1≤n≤1000）
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+最少费用
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>4 1 2 3 2 1
+8 2 1 6</div>
+<div class="problem-label">Sample Output</div>
+<div>38</div></div></details><p>和餐巾计划问题几乎一样</p><p>输入改一改</p><p>而且第1天用的毛巾第2天才会开始洗</p><details class="code"><summary>展开代码 · 83 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define inf 0x7fffffff
+#define T 2001
+using namespace std;
+int cnt=1,day,p,m,f,n,s,ans;
+int from[2005],q[2005],dis[2005],head[2005];
+bool inq[2005];
+struct data{int from,to,next,v,c;}e[1000001];
+void ins(int u,int v,int w,int c)
+{
+    cnt++;
+    e[cnt].from=u;e[cnt].to=v;
+    e[cnt].v=w;e[cnt].c=c;
+    e[cnt].next=head[u];head[u]=cnt;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+bool spfa()
+{
+    for(int i=0;i&lt;=T;i++)dis[i]=inf;
+    int t=0,w=1,i,now;
+    dis[0]=q[0]=0;inq[0]=1;
+    while(t!=w)
+    {
+        now=q[t];t++;if(t==2001)t=0;
+        for(int i=head[now];i;i=e[i].next)
+        {
+            if(e[i].v&amp;&amp;dis[e[i].to]&gt;dis[now]+e[i].c)
+            {
+                from[e[i].to]=i;
+                dis[e[i].to]=dis[now]+e[i].c;
+                if(!inq[e[i].to])
+                {
+                    inq[e[i].to]=1;
+                    q[w++]=e[i].to;
+                    if(w==2001)w=0;
+                }
+            }
+        }
+        inq[now]=0;
+    }
+    if(dis[T]==inf)return 0;return 1;
+}
+void mcf()
+{
+    int i,x=inf;
+    i=from[T];
+    while(i)
+    {
+        x=min(e[i].v,x);
+        i=from[e[i].from];
+    }
+    i=from[T];
+    while(i)
+    {
+        e[i].v-=x;
+        e[i^1].v+=x;
+        ans+=x*e[i].c;
+        i=from[e[i].from];
+    }
+}
+int main()
+{
+    scanf(&quot;%d%d%d%d%d%d&quot;,&amp;day,&amp;m,&amp;n,&amp;p,&amp;f,&amp;s);
+    for(int i=1;i&lt;=day;i++)
+    {
+            if(i+1&lt;=day)insert(i,i+1,inf,0);
+            if(i+m+1&lt;=day)insert(i,day+i+m+1,inf,f);
+            if(i+n+1&lt;=day)insert(i,day+i+n+1,inf,s);
+            insert(0,day+i,inf,p);
+            }
+    int x;
+    for(int i=1;i&lt;=day;i++)
+    {
+            scanf(&quot;%d&quot;,&amp;x);
+            insert(0,i,x,0);
+            insert(day+i,T,x,0);
+    }
+    while(spfa())mcf();
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2037" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,143 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ3710」Christmas Game · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1962.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ3710」Christmas Game</h1><div class="muted">2014-03-12 · 短解 · <a href="/oi/tags/game-theory.html">博弈论</a><span data-visit data-legacy-pv="5905" title="旧站浏览量，截至 2026-12-31"> · 5,905 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body">Description
+<div>
+
+Harry and Sally were playing games at Christmas Eve. They drew some Christmas trees on a paper:
+<div><span class="picture-note">〔旧稿仅存图片引用：3710_1.png〕</span></div>
+Then they took turns to cut a branch of a tree, and removed the part of the tree which had already not connected with the root. A step shows as follows:
+<div><span class="picture-note">〔旧稿仅存图片引用：3710_2.png〕</span></div>
+Sally always moved first. Who removed the last part of the trees would win the game.
+
+After a while, they all figured out the best strategy and thought the game was too simple for them. Harry said, “The Christmas trees should have some gifts in them!” So Sally drew some gifts (simple polygons) in the initial trees:
+<div><span class="picture-note">〔旧稿仅存图片引用：3710_3.png〕</span></div>
+You may assume the initial picture is a tree with some simple polygons, in which each edge is involved in at most one polygon. We also know that every polygon has only one node involved in the main tree (the hanging point of the giftJ) .In every sub-tree (connected subgraph), there was one and only one node representing the “root”. According to these assumptions, following graphs will never appear:
+<div><span class="picture-note">〔旧稿仅存图片引用：3710_4.png〕</span></div>
+Sally and Harry took turns (Sally was always the first person to move), to cut an edge in the graph, and removed the part of the tree that no longer connected to the root. The person who cannot make a move lost the game.
+
+Your job is to decide who will finally win the game if both of them use the best strategy.
+
+</div>
+Input
+<div>
+
+The input file contains multiply test cases.
+The first line of each test case is an integer <i>N</i> (<i>N</i>&lt;100), which represents the number of sub-trees. The following lines show the structure of the trees. The first line of the description of a tree is the number of the nodes <i>m</i> (<i>m</i>&lt;100) and the number of the edges <i>k</i> (<i>k</i>&lt;500). The nodes of a tree are numbered from 1 to <i>m</i>. Each of following lines contains 2 integers <i>a</i> and <i>b</i> representing an edge &lt;<i>a</i>, <i>b</i>&gt;. Node 1 is always the root.
+
+</div>
+Output
+<div>
+
+For each test case, output the name of the winner.
+
+</div>
+Sample Input
+<pre>2
+2 1
+1 2
+4 4
+1 2
+2 3
+2 4
+3 4</pre>
+Sample Output
+<pre>Sally</pre>
+Hint
+<div>
+<div>
+
+The sample graph is
+
+<span class="picture-note">〔旧稿仅存图片引用：3710_5.png〕</span>
+</div>
+</div></div></details><p>树上删边游戏</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#define N 1001
+using namespace std;
+int n,m,cnt,t,to[N],next[N],head[N],w[N],s[N],top;
+bool vis[N],ve[N];
+void insert(int u,int v)
+{
+    to[++cnt]=v;next[cnt]=head[u];head[u]=cnt;
+    to[++cnt]=u;next[cnt]=head[v];head[v]=cnt;
+}
+int dfs(int x)
+{
+    vis[x]=1;
+    int ans=0;
+    s[++top]=x;
+    for(int i=head[x];i;i=next[i])
+        if(!ve[i])
+        {
+            ve[i]=1;ve[i^1]=1;
+            int temp;
+            if(!vis[to[i]])temp=dfs(to[i])+1;
+            else
+            {
+                int q=s[top--];
+                while(q!=to[i])
+                {
+                    w[q]=1;
+                    q=s[top--];
+                }
+                ++top;
+                return 1;
+            }
+            if(w[to[i]])ans^=(temp)%2;
+            else ans^=temp;
+        }
+    return ans;
+}
+int main()
+{
+    while(scanf(&quot;%d&quot;,&amp;t)!=EOF)
+    {
+        int ans=0;
+        while(t--)
+        {
+            memset(head,0,sizeof(head));
+            memset(next,-1,sizeof(next));
+            memset(vis,0,sizeof(vis));
+            memset(ve,0,sizeof(ve));
+            memset(w,0,sizeof(w));
+            top=0;cnt=1;
+            scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+            for(int i=0;i&lt;m;i++)
+            {
+                int x,y;
+                scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+                insert(x,y);
+            }
+            ans^=dfs(1);
+        }
+        if(ans)puts(&quot;Sally&quot;);
+        else puts(&quot;Harry&quot;);
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1962" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3802"><strong>。。。</strong><small><a href="#comment-3802">2016-03-10 11:44</a></small><p>黄学长，请问为什么不用判断环的长度的奇偶啊。QAQ</p><div class="old" id="comment-3898"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3898">2016-03-25 22:54</a></small><p>应该是有判断的吧</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

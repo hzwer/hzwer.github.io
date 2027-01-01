@@ -1,0 +1,160 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3162」独钓寒江雪 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6246.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3162」独钓寒江雪</h1><div class="muted">2015-01-28 · 题解 · <a href="/oi/tags/hash-table.html">哈希表</a> · <a href="/oi/tags/tree-dp.html">树形 DP</a><span data-visit data-legacy-pv="6368" title="旧站浏览量，截至 2026-12-31"> · 6,368 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面（原稿仅存图片引用）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：problem-10.jpg〕</span>
+<span class="picture-note">〔旧稿仅存图片引用：problem-11.jpg〕</span>
+<span class="picture-note">〔旧稿仅存图片引用：problem-12.jpg〕</span>
+</div></div></details><p>参照2007杨弋论文</p><p>vfk的博客 http://vfleaking.blog.163.com/blog/static/17480763420134452440444/</p><p>太神了orzorzorz</p><details class="code"><summary>展开代码 · 128 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,root,cnt=1;
+int h[2],mn=inf;
+int last[500005],size[500005];
+int st[500005],top;
+ll ine[500005],f[500005][2],ans;
+unsigned ll H[500005];
+struct edge{
+	int to,next;
+}e[1000005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+bool cmp(int x,int y)
+{
+	return H[x]&gt;H[y];
+}
+void dfs(int x,int fa)
+{
+	size[x]=1;
+	int tmp=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa)
+		{
+			dfs(e[i].to,x);
+			size[x]+=size[e[i].to];
+			tmp=max(tmp,size[e[i].to]);
+		}
+	tmp=max(n-size[x],tmp);
+	if(tmp&lt;mn)h[0]=x,h[1]=0,mn=tmp;
+	else if(tmp==mn)h[1]=x;
+}
+int C(int n,int m)
+{
+	ll tmp=1;n%=mod;
+	for(int i=1;i&lt;=m;i++)
+		tmp=tmp*(n-i+1)%mod*ine[i]%mod;
+	return tmp;
+}
+int color(int n,ll m)
+{
+	return C(n+m-1,n);
+}
+void dp(int x,int fa)
+{
+	f[x][0]=f[x][1]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa)
+			dp(e[i].to,x);
+	top=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa)
+			st[top++]=e[i].to;
+	sort(st,st+top,cmp);
+	int j;
+	for(int i=0;i&lt;top;i=j)
+	{
+		for(j=i+1;j&lt;top&amp;&amp;H[st[i]]==H[st[j]];j++);
+		f[x][0]=f[x][0]*color(j-i,f[st[i]][0]+f[st[i]][1])%mod;
+	   	f[x][1]=f[x][1]*color(j-i,f[st[i]][0])%mod;
+	}
+	H[x]=19;
+	for(int i=0;i&lt;top;i++)
+		H[x]=(H[x]*9875321+17*H[st[i]]);
+}
+void pre()
+{
+	ine[1]=1;
+	for(int i=2;i&lt;=n;i++)
+		ine[i]=ine[mod%i]*(mod-mod/i)%mod;
+}
+int main()
+{
+	n=read();pre();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+		insert(v,u);
+	}
+	dfs(1,0);
+	if(h[1])
+	{
+		for(int i=last[h[0]];i;i=e[i].next)
+			if(e[i].to==h[1])
+			{
+				e[i].to=e[i^1].to=root=n+1;
+			}
+		insert(n+1,h[0]);insert(n+1,h[1]);
+	}
+	else root=h[0];
+	dp(root,0);
+	if(!h[1])
+		ans=(f[root][0]+f[root][1])%mod;
+	else 
+	{
+		int x=h[0],y=h[1];
+		if(H[x]==H[y])
+			ans=(f[x][0]*f[y][1]%mod+color(2,f[x][0]))%mod;
+		else 
+			ans=(f[x][0]*f[y][0]%mod+f[x][1]*f[y][0]%mod+f[x][0]*f[x][1]%mod)%mod;
+	}
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6246" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">5</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1504"><strong>Chenyao</strong><small><a href="#comment-1504">2015-02-01 10:33</a></small><p>嗯。。。诡异。。。把你代码中cmp的&gt;换成&lt;就会wa一半，是因为冲突了嘛。。。</p><div class="old" id="comment-1508"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1508">2015-02-01 13:29</a></small><p>这。。。我不懂啊有这种事</p><div class="old" id="comment-1753"><strong>Recursion</strong><small><a href="#comment-1753">2015-03-07 13:49</a></small><p>从大到小排序可以使深度越大的点hash的幂次越高，如果从小到大冲突率会变大</p></div></div></div><div class="old" id="comment-1488"><strong>Chenyao</strong><small><a href="#comment-1488">2015-01-30 15:56</a></small><p>你代码中是直接求出树的重心来当做中心嘛？那树的中心和重心是一个点如何证明呢？我没有搜到相关资料，求证明或链接&gt;_&lt;</p><div class="old" id="comment-1509"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1509">2015-02-01 13:29</a></small><p>好像vfk的题解有吧</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

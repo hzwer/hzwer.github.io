@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「th04」河城荷取 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2153.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「th04」河城荷取</h1><div class="muted">2014-03-23 · 短解 · <a href="/oi/tags/max-flow.html">最大流</a><span data-visit data-legacy-pv="5516" title="旧站浏览量，截至 2026-12-31"> · 5,516 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><strong>Description</strong></p>
+在幻想乡，河城荷取是擅长高科技工业的河童。荷取的得意之作除了光学迷彩外，还有震动整个幻想乡的巨型人形『非想天则』。不过由于人形太过巨大，所以为它充能是一件很麻烦的事。人形一共有N个电能池，编号1..N。其中前L个电能池(即编号为1..L的电能池)连接着外部充能接口，而编号为N的电能池连接着动力炉核心。在N个蓄能池之间有M条单向管道，每条管道有一个激活代价cost和电能传输极限limit。当激活度达到某个值时，所以激活代价小于等于这个值的管道都会被激活，但是每一条管道只能够最多传送limit个单位的电能。外部接口到电能池和电能池到动力炉核心的管道传输没有限制并且激活代价为0。现在荷取想往动力炉核心输入至少K个单位的电能，求需要的最小激活度。
+<p><strong>Input</strong></p>
+第1行：4个正整数N,M,L, K
+第2..M+1行：4个整数，u,v,limit,cost，表示一条由u到v的管道，传输极限limit，激活代价为cost
+<p><strong>Output</strong></p>
+第1行：1个整数，表示最小激活代价
+<p><strong>Sample Input</strong></p>
+ 
+<pre>6 5 3 3 
+1 4 2 4 
+2 4 3 5 
+3 5 4 2 
+4 6 2 3 
+5 6 3 4</pre>
+ 
+<p><strong>Sample Output</strong></p>
+ 
+<pre>4</pre>
+ 
+<p><strong>Hint</strong></p>
+对于30%的数据： 1 ≤ L ≤ N ≤ 100 ，0 ≤ M ≤ 2,000 ，1 ≤ cost ≤ 10,000
+对于60%的数据： 1 ≤ L ≤ N ≤ 1,000，0 ≤ M ≤ 20,000 ，1 ≤ cost ≤ 10,000
+对于100%的数据：1 ≤ L ≤ N ≤ 2,000，0 ≤ M ≤ 80,000 ，1 ≤ cost ≤ 1,000,000
+对于100%的数据：1 ≤ limit ≤ 1,000
+
+保证任意(u,v)都只出现一次</div></details><p>二分答案 + 最大流</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+using namespace std;
+int ans,cnt,mn;
+int n,m,l,k;
+int head[2005],h[2005];
+int u[80001],v[80001],limit[80001],c[80001];
+struct data{int to,next,v;}e[300001];
+void ins(int u,int v,int w)
+{cnt++;e[cnt].to=v;e[cnt].v=w;e[cnt].next=head[u];head[u]=cnt;}
+void insert(int u,int v,int w)
+{ins(u,v,w);ins(v,u,0);}
+bool bfs()
+{
+     int q[2005],t=0,w=1,i,now;
+     memset(h,-1,sizeof(h));
+     q[0]=h[0]=0;
+     while(t!=w)
+     {
+            now=q[t];t++;if(t==2001)t=0;
+            i=head[now];
+            while(i)
+            {
+                  if(e[i].v&amp;&amp;h[e[i].to]&lt;0)
+						{h[e[i].to]=h[now]+1;q[w++]=e[i].to;if(w==2001)w=0;}
+                  i=e[i].next;
+             }
+     }
+     if(h[n+1]==-1)return 0;
+     return 1;
+     }
+int dfs(int x,int f)
+{
+    if(x==n+1)return f;
+    int i=head[x],w,used=0;
+    while(i)
+    {
+            if(e[i].v&amp;&amp;h[e[i].to]==h[x]+1)
+            {
+                w=f-used;
+                w=dfs(e[i].to,min(w,e[i].v));   
+                e[i].v-=w;
+                e[i^1].v+=w;
+                used+=w;
+                if(used==f)return f;                      
+                }
+                i=e[i].next;
+            }
+    if(!used)h[x]=-1;
+    return used;
+    }
+void dinic(){while(bfs())ans+=dfs(0,inf);}
+void build(int x)
+{
+	memset(head,0,sizeof(head));
+	cnt=1;for(int i=1;i&lt;=l;i++)insert(0,i,inf);
+	for(int i=1;i&lt;=m;i++)
+		if(x&gt;=c[i])insert(u[i],v[i],limit[i]);
+	insert(n,n+1,inf);
+}
+int main()
+{
+	 //freopen(&quot;nitori.in&quot;,&quot;r&quot;,stdin);
+	 //freopen(&quot;nitori.out&quot;,&quot;w&quot;,stdout);
+    scanf(&quot;%d%d%d%d&quot;,&amp;n,&amp;m,&amp;l,&amp;k);
+    for(int i=1;i&lt;=m;i++)
+    	  scanf(&quot;%d%d%d%d&quot;,&amp;u[i],&amp;v[i],&amp;limit[i],&amp;c[i]);
+    int l=0,r=1000000;
+    while(l&lt;=r)
+    {
+    	  int mid=(l+r)&gt;&gt;1;
+    	  ans=0;build(mid);dinic();
+    	  if(ans&gt;=k)
+    	  {
+    	  	   mn=mid;
+    	  	   r=mid-1;
+    	  }
+    	  else l=mid+1;
+    }
+    printf(&quot;%d&quot;,mn);
+    return 0; 
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2153" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

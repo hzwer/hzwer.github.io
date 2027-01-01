@@ -1,0 +1,144 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ1556」The Doors · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2607.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ1556」The Doors</h1><div class="muted">2014-04-12 · 短解 · <a href="/oi/tags/spfa.html">SPFA</a> · <a href="/oi/tags/geometry.html">几何</a><span data-visit data-legacy-pv="6658" title="旧站浏览量，截至 2026-12-31"> · 6,658 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body">Description
+<div>You are to find the length of the shortest path through a chamber containing obstructing walls. The chamber will always have sides at x = 0, x = 10, y = 0, and y = 10. The initial and final points of the path are always (0, 5) and (10, 5). There will also be from 0 to 18 vertical walls inside the chamber, each with two doorways. The figure below illustrates such a chamber and also shows the path of minimal length.
+<span class="picture-note">〔旧稿仅存图片引用：1556_1.jpg〕</span></div>
+Input
+<div>The input data for the illustrated chamber would appear as follows.
+
+2
+4 2 7 8 9
+7 3 4.5 6 7
+
+The first line contains the number of interior walls. Then there is a line for each such wall, containing five real numbers. The first number is the x coordinate of the wall (0 &lt; x &lt; 10), and the remaining four are the y coordinates of the ends of the doorways in that wall. The x coordinates of the walls are in increasing order, and within each line the y coordinates are in increasing order. The input file will contain at least one such set of data. The end of the data comes when the number of walls is -1.</div>
+Output
+<div>The output should contain one line of output for each chamber. The line should contain the minimal path length rounded to two decimal places past the decimal point, and always showing the two decimal places past the decimal point. The line should contain no blanks.</div>
+Sample Input
+<pre>1
+5 4 6 7 8
+2
+4 2 7 8 9
+7 3 4.5 6 7
+-1</pre>
+Sample Output
+<pre>10.00
+10.06</pre></div></details><p>此题只要将图中线段的端点拿出来连边即可，需要判断是否不于其它线段相交</p><p>然后随便做个最短路</p><details class="code"><summary>展开代码 · 95 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define eps 1e-5
+#define inf 1e10
+using namespace std;
+int n,m,k,cnt,head[201],q[201];
+bool inq[201];
+double d[201];
+struct point{double x,y;}p[101];
+struct line{point a,b;}l[101];
+struct edge{int to,next;double v;}e[50001];
+double sqr(double x){return x*x;}
+double dis(point a,point b)
+{return sqrt(sqr(a.x-b.x)+sqr(a.y-b.y));}
+void ins(int u,int v,double w)
+{e[++cnt].to=v;e[cnt].v=w;e[cnt].next=head[u];head[u]=cnt;}
+void insert(int u,int v,double w)
+{ins(u,v,w);ins(v,u,w);}
+void con(double x1,double y1,double x2,double y2)
+{
+	m++;l[m].a.x=x1;l[m].a.y=y1;
+	l[m].b.x=x2;l[m].b.y=y2;
+}
+point sub(point a,point b)
+{point t;t.x=a.x-b.x;t.y=a.y-b.y;return t;}
+double cmul(point a,point b)
+{return a.x*b.y-a.y*b.x;}
+double turn(point p1,point p2,point p3)
+{return cmul(sub(p3,p1),sub(p2,p1));}
+bool cross(line a,line b)
+{
+    if(turn(a.a,a.b,b.a)*turn(a.a,a.b,b.b)&gt;=0)return 0;
+    if(turn(b.a,b.b,a.a)*turn(b.a,b.b,a.b)&gt;=0)return 0;
+    return 1;
+}
+bool jud(point a,point b)
+{
+	line t;t.a=a;t.b=b;
+	for(int i=1;i&lt;=m;i++)
+		if(cross(l[i],t))return 0;
+	return 1;
+}
+void build()
+{
+	for(int i=1;i&lt;=k;i++)
+	   for(int j=i+1;j&lt;=k;j++)
+	      if(jud(p[i],p[j]))insert(i,j,dis(p[i],p[j]));
+}
+void spfa()
+{
+	for(int i=1;i&lt;=k;i++)d[i]=inf;
+	int t=0,w=1;
+	q[0]=1;d[1]=0;inq[1]=1;
+	while(t!=w)
+	{
+		int now=q[t];t++;if(t==201)t=0;
+		for(int i=head[now];i;i=e[i].next)
+		{
+			if(d[now]+e[i].v&lt;d[e[i].to])
+			{
+				d[e[i].to]=d[now]+e[i].v;
+				if(!inq[e[i].to])
+				{inq[e[i].to]=1;q[w++]=e[i].to;if(w==201)w=0;}
+			}
+		}
+		inq[now]=0;
+	}
+}
+int main()
+{
+	while(scanf(&quot;%d&quot;,&amp;n)&amp;&amp;n!=-1)
+	{
+		memset(head,0,sizeof(head));
+		m=k=cnt=0;
+		p[++k].x=0;p[k].y=5;
+	    for(int i=1;i&lt;=n;i++)
+		{
+			double x,y1,y2,y3,y4;
+			scanf(&quot;%lf%lf%lf%lf%lf&quot;,&amp;x,&amp;y1,&amp;y2,&amp;y3,&amp;y4);
+			p[++k].x=x;p[k].y=y1;
+			p[++k].x=x;p[k].y=y2;
+			p[++k].x=x;p[k].y=y3;
+			p[++k].x=x;p[k].y=y4;
+			con(x,0,x,y1);con(x,y2,x,y3);con(x,y4,x,10);
+	    }
+	    p[++k].x=10;p[k].y=5;
+	    build(); 
+	    spfa();
+	    if(d[k]==inf)printf(&quot;-1\n&quot;);
+	    else printf(&quot;%.2lf\n&quot;,d[k]);
+	}
+	return 0; 
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2607" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

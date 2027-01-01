@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」 迎接仪式 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4960.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」 迎接仪式</h1><div class="muted">2014-11-02 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="3349" title="旧站浏览量，截至 2026-12-31"> · 3,349 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>「问题描述」</p>
+<p><span>LHX</span>教主要来<span>X</span>市指导<span>OI</span>学习工作了。为了迎接教主，在一条道路旁，一群<span>Orz</span>教主<span>er</span>穿着文化衫站在道路两旁迎接教主，每件文化衫上都印着大字。一旁的<span>Orzer</span>依次摆出“欢迎欢迎欢迎欢迎……”的大字，但是领队突然发现，另一旁穿着“教”和“主”字文化衫的<span>Orzer</span>却不太和谐。</p>
+<p>为了简单描述这个不和谐的队列，我们用“<span>j”</span>替代“教”，“<span>z”</span>替代“主”。而一个“<span>j”</span>与“<span>z”</span>组成的序列则可以描述当前的队列。为了让教主看得尽量舒服，你必须调整队列，使得“<span>jz”</span>子串尽量多。每次调整你可以交换任意位置上的两个人，也就是序列中任意位置上的两个字母。而因为教主马上就来了，时间仅够最多作<span>K</span>次调整（当然可以调整不满<span>K</span>次），所以这个问题交给了你。</p>
+<p>「输入格式」</p>
+<p>输入文件<span>welcome.in</span>的第<span>1</span>行包含<span>2</span>个正整数<span>N</span>与<span>K</span>，表示了序列长度与最多交换次数。</p>
+<p>第<span>2</span>行包含了一个长度为<span>N</span>的字符串，字符串仅由字母“<span><b>j”</b></span>与字母“<span><b>z”</b></span>组成，描述了这个序列。</p>
+<p>「输出格式」</p>
+<p>　　输出文件<span>welcome.out</span>仅包括一个非负整数，为调整最多<span>K</span>次后最后最多能出现多少个“<span>jz”</span>子串。</p>
+<p>「样例输入」</p>
+<p><span>　　</span>5 2</p>
+<p>zzzjj</p>
+<p>「样例输出」</p>
+<p>　　<span>2</span></p>
+<p>「样例说明」</p>
+<p>第<span>1</span>次交换位置<span>1</span>上的<span>z</span>和位置<span>4</span>上的<span>j</span>，变为<span><b>jz</b>zzj</span>；</p>
+<p>第<span>2</span>次交换位置<span>4</span>上的<span>z</span>和位置<span>5</span>上的<span>j</span>，变为<span><b>jz</b>z<b>jz</b></span>。</p>
+<p>最后的串有<span>2</span>个“<span>jz”</span>子串。</p>
+<p>「数据规模」</p>
+<p>对于<span>10%</span>的数据，有<span>N≤10</span>；</p>
+<p>对于<span>30%</span>的数据，有<span>K≤10</span>；</p>
+<p>对于<span>40%</span>的数据，有<span>N≤50</span>；</p>
+<p><span>对于</span>100%<span>的数据，有</span>N≤500<span>，</span>K≤100</p>
+<p></p>
+<p></p></div></details><p>这是一道DP题,本题的难点在于状态的确定,由于调整是任意的,很难划分状态,我们略微修改一下调整的形式:把一次’j’和’z’交换看做两次变换:’j’-&gt;’z’;’z’-&gt;’j’ (zz交换和jj交换是没有意义的,不作考虑);于是最多’j’-&gt;&#x27;z&#x27; &#x27;z&#x27;-&gt;&#x27;j&#x27;各K次. F[i,j,k]:=F[i-2,j-x,k-x]+1;</p><p>If A[i-1]=j then x=0 else x=1</p><p>If A[i]=z then y=0 else y=1</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int t1,t2;
+int n,K,ans;
+char a[505];
+int f[505][105][105];
+void dp()
+{
+    for(int i=2;i&lt;=n;i++)
+	for(int x=0;x&lt;=K;x++)
+	    for(int y=0;y&lt;=K;y++)
+	    {
+		f[i][x][y]=f[i-1][x][y];
+		if(a[i]==&#x27;j&#x27;)t1=1;else t1=0;
+		if(a[i-1]==&#x27;z&#x27;)t2=1;else t2=0;
+		if(x&gt;=t1&amp;&amp;y&gt;=t2)f[i][x][y]=max(f[i-1][x][y],f[i-2][x-t1][y-t2]+1);
+		if(x==y)ans=max(ans,f[i][x][y]);
+	    }
+}
+int main()
+{
+    n=read();K=read();
+    scanf(&quot;%s&quot;,a+1);
+    dp();
+    t1=t2=0;
+    for(int i=1;i&lt;=n;i++)
+	if(a[i]==&#x27;j&#x27;)t1++;
+	else t2++;
+    ans=min(ans,min(t1,t2));
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4960" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

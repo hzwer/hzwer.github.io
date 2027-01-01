@@ -1,0 +1,298 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2009靶形数独 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1330.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>NOIP2009靶形数独</h1><div class="muted">2014-01-16 · 题解 · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="9272" title="旧站浏览量，截至 2026-12-31"> · 9,272 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>小城和小华都是热爱数学的好学生，最近，他们不约而同地迷上了数独游戏，好胜的他
+们想用数独来一比高低。但普通的数独对他们来说都过于简单了，于是他们向Z 博士请教，
+Z 博士拿出了他最近发明的“靶形数独”，作为这两个孩子比试的题目。
+靶形数独的方格同普通数独一样，在 9 格宽×9 格高的大九宫格中有9 个3 格宽×3 格
+高的小九宫格（用粗黑色线隔开的）。在这个大九宫格中，有一些数字是已知的，根据这些
+
+数字，利用逻辑推理，在其他的空格上填入1 到9 的数字。每个数字在每个小九宫格内不能
+重复出现，每个数字在每行、每列也不能重复出现。但靶形数独有一点和普通数独不同，即
+每一个方格都有一个分值，而且如同一个靶子一样，离中心越近则分值越高。
+
+ 
+
+上图具体的分值分布是：最里面一格（黄色区域）为 10 分，黄色区域外面的一圈（红
+色区域）每个格子为9 分，再外面一圈（蓝色区域）每个格子为8 分，蓝色区域外面一圈（棕
+色区域）每个格子为7 分，最外面一圈（白色区域）每个格子为6 分，如上图所示。比赛的
+要求是：每个人必须完成一个给定的数独（每个给定数独可能有不同的填法），而且要争取
+更高的总分数。而这个总分数即每个方格上的分值和完成这个数独时填在相应格上的数字
+的乘积的总和。如图，在以下的这个已经填完数字的靶形数独游戏中，总分数为2829。游
+戏规定，将以总分数的高低决出胜负。
+
+由于求胜心切，小城找到了善于编程的你，让你帮他求出，对于给定的靶形数独，能
+够得到的最高分数。
+
+<span class="picture-note">〔旧稿仅存图片引用：1174.png〕</span></blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>一共 9 行。每行9 个整数（每个数都在0—9 的范围内），表示一个尚未填满的数独方
+格，未填的空格用“0”表示。每两个数字之间用一个空格隔开。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>输出可以得到的靶形数独的最高分数。如果这个数独无解，则输出整数-1。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>「输入输出样例 1」
+
+7 0 0 9 0 0 0 0 1
+1 0 0 0 0 5 9 0 0
+0 0 0 2 0 0 0 8 0
+0 0 5 0 2 0 0 0 3
+0 0 0 0 0 0 6 4 8
+4 1 3 0 0 0 0 0 0
+0 0 7 0 0 2 0 9 0
+2 0 1 0 6 0 8 0 4
+0 8 0 5 0 4 0 1 2
+
+「输入输出样例 2」
+
+0 0 0 7 0 2 4 5 3
+9 0 0 0 0 8 0 0 0
+7 4 0 0 0 5 0 1 0
+1 9 5 0 8 0 0 0 0
+0 7 0 0 0 0 0 2 5
+0 3 0 5 7 9 1 0 8
+0 0 0 6 0 1 0 0 0
+0 6 0 9 0 0 0 0 1
+0 0 0 0 0 0 0 0 6</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>「输入输出样例 1」
+
+2829
+
+「输入输出样例 1」
+
+2852</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>「数据范围」
+40%的数据，数独中非0 数的个数不少于30。
+80%的数据，数独中非0 数的个数不少于26。
+100%的数据，数独中非0 数的个数不少于24。</blockquote>
+</div><div>
+</div></div></details><p>裸搜索在codevs80分，而在vijos上加卡时才能获得75分</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;ctime&gt;
+#define searchnext(x,y) y==9? search(x+1,1):search(x,y+1)
+using namespace std;
+bool r[10][10],l[10][10],s[10][10];//行，列，小九宫格 
+int a[10][10],b[10][10];
+int ans=-1,score;
+int getscore(int x,int y,int k)
+{
+	if(x==5&amp;&amp;y==5)return 10*k;
+	else if(x&gt;=4&amp;&amp;x&lt;=6&amp;&amp;y&gt;=4&amp;&amp;y&lt;=6)return 9*k;
+	else if(x&gt;=3&amp;&amp;x&lt;=7&amp;&amp;y&gt;=3&amp;&amp;y&lt;=7)return 8*k;
+	else if(x&gt;=2&amp;&amp;x&lt;=8&amp;&amp;y&gt;=2&amp;&amp;y&lt;=8)return 7*k;
+	else return 6*k;
+}
+bool fillin(int x,int y,int k)
+{
+	if(r[x][k])return 0;
+	if(l[y][k])return 0;
+	if(s[(x-1)/3*3+(y-1)/3+1][k])return 0;
+	b[x][y]=k;
+	r[x][k]=l[y][k]=s[(x-1)/3*3+(y-1)/3+1][k]=1;
+	score+=getscore(x,y,k);
+	return 1;
+}
+void del(int x,int y,int k)
+{
+	b[x][y]=0;
+	r[x][k]=l[y][k]=s[(x-1)/3*3+(y-1)/3+1][k]=0;
+}
+void search(int x,int y)
+{
+    if(clock()&gt;1000)return;
+	if(x==10&amp;y==1){
+		ans=max(ans,score);
+		return;}
+	if(b[x][y])searchnext(x,y);
+	else 
+		for(int i=1;i&lt;=9;i++)
+		{
+			int t=score;
+			if(fillin(x,y,i))
+			{
+				searchnext(x,y);
+				del(x,y,i);
+				score=t;
+			}
+		}
+}
+int main()
+{
+	for(int i=1;i&lt;=9;i++)
+		for(int j=1;j&lt;=9;j++)
+		{
+			scanf(&quot;%d&quot;,&amp;a[i][j]);
+			if(a[i][j])fillin(i,j,a[i][j]);
+		}
+    search(1,1);
+    printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details><p>倒过来搜索（把输入倒过来...）快多了直接AC，但是在vijos可能还需要卡时。。。</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define searchnext(x,y) y==9? search(x+1,1):search(x,y+1)
+using namespace std;
+bool r[10][10],l[10][10],s[10][10];//行，列，小九宫格 
+int a[10][10],b[10][10];
+int ans=-1,score;
+int getscore(int x,int y,int k)
+{
+    if(x==5&amp;&amp;y==5)return 10*k;
+    else if(x&gt;=4&amp;&amp;x&lt;=6&amp;&amp;y&gt;=4&amp;&amp;y&lt;=6)return 9*k;
+    else if(x&gt;=3&amp;&amp;x&lt;=7&amp;&amp;y&gt;=3&amp;&amp;y&lt;=7)return 8*k;
+    else if(x&gt;=2&amp;&amp;x&lt;=8&amp;&amp;y&gt;=2&amp;&amp;y&lt;=8)return 7*k;
+    else return 6*k;
+}
+bool fillin(int x,int y,int k)
+{
+    if(r[x][k])return 0;
+    if(l[y][k])return 0;
+    if(s[(x-1)/3*3+(y-1)/3+1][k])return 0;
+    b[x][y]=k;
+    r[x][k]=l[y][k]=s[(x-1)/3*3+(y-1)/3+1][k]=1;
+    score+=getscore(x,y,k);
+    return 1;
+}
+void del(int x,int y,int k)
+{
+    b[x][y]=0;
+    r[x][k]=l[y][k]=s[(x-1)/3*3+(y-1)/3+1][k]=0;
+}
+void search(int x,int y)
+{
+    if(x==10&amp;y==1){
+    ans=max(ans,score);
+    return;}
+    if(b[x][y])searchnext(x,y);
+    else 
+    for(int i=1;i&lt;=9;i++)
+    {
+        int t=score;
+        if(fillin(x,y,i))
+        {
+            searchnext(x,y);
+            del(x,y,i);
+            score=t;
+        }
+    }
+}
+int main()
+{
+    for(int i=9;i&gt;0;i--)
+       for(int j=9;j&gt;0;j--)
+       {
+          scanf(&quot;%d&quot;,&amp;a[i][j]);
+          if(a[i][j])fillin(i,j,a[i][j]);
+      }
+    search(1,1);
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details><p>再加一点无聊的，更快。。</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define searchnext(x,y) y==9? search(x+1,1):search(x,y+1)
+using namespace std;
+bool r[10][10],l[10][10],s[10][10];//行，列，小九宫格 
+int a[10][10],b[10][10];
+int getscore[10][10][10];
+int ans=-1,score;
+int culscore(int x,int y,int k)
+{
+    if(x==5&amp;&amp;y==5)return 10*k;
+    else if(x&gt;=4&amp;&amp;x&lt;=6&amp;&amp;y&gt;=4&amp;&amp;y&lt;=6)return 9*k;
+    else if(x&gt;=3&amp;&amp;x&lt;=7&amp;&amp;y&gt;=3&amp;&amp;y&lt;=7)return 8*k;
+    else if(x&gt;=2&amp;&amp;x&lt;=8&amp;&amp;y&gt;=2&amp;&amp;y&lt;=8)return 7*k;
+    else return 6*k;
+}
+bool fillin(int x,int y,int k)
+{
+    if(r[x][k]||l[y][k]||s[(x-1)/3*3+(y-1)/3][k])return 0;
+    b[x][y]=k;
+    r[x][k]=l[y][k]=s[(x-1)/3*3+(y-1)/3][k]=1;
+    score+=getscore[x][y][k];
+    return 1;
+}
+void del(int x,int y,int k)
+{
+    r[x][k]=l[y][k]=s[(x-1)/3*3+(y-1)/3][k]=0;
+}
+void search(int x,int y)
+{
+    if(x==10&amp;y==1){
+    ans=max(ans,score);
+    return;}
+    if(b[x][y])searchnext(x,y);
+    else 
+    {
+    for(int i=1;i&lt;=9;i++)
+    {
+        int t=score;
+        if(fillin(x,y,i))
+        {
+            searchnext(x,y);
+            del(x,y,i);
+            score=t;
+        }
+    }
+    b[x][y]=0;
+    } 
+}
+int main()
+{
+	for(int i=1;i&lt;=9;i++)
+       for(int j=1;j&lt;=9;j++)
+          for(int k=1;k&lt;=9;k++)
+             getscore[i][j][k]=culscore(i,j,k);
+    for(int i=9;i&gt;0;i--)
+       for(int j=9;j&gt;0;j--)
+       {
+          scanf(&quot;%d&quot;,&amp;a[i][j]);
+          if(a[i][j])fillin(i,j,a[i][j]);
+      }
+    search(1,1);
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details><p>或者可以换一种思路，剪枝</p><p>当剩余的数字*9加上当前的分数小于答案就返回</p><p>但是还是超时了什么心态！！不管了！</p><p>出题人故意卡按顺序搜索，所以双向或者从另外三个角开始搜就可以了</p></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1330" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3039"><strong>SuperDashgua</strong><small><a href="#comment-3039">2015-09-26 16:16</a></small><p>vijos数据良心何在？</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

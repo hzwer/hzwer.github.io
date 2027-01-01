@@ -1,0 +1,237 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3676」[Apio2014] 回文串 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6847.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3676」[Apio2014] 回文串</h1><div class="muted">2015-04-23 · 题解 · <a href="/oi/tags/suffix-automaton.html">后缀自动机</a> · <a href="/oi/tags/manacher.html">Manacher</a><span data-visit data-legacy-pv="12184" title="旧站浏览量，截至 2026-12-31"> · 12,184 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+考虑一个只包含小写拉丁字母的字符串s。我们定义s的一个子串t的“出
+现值”为t在s中的出现次数乘以t的长度。请你求出s的所有回文子串中的最
+大出现值。
+<div class="problem-label">Input</div>
+输入只有一行，为一个只包含小写字母(a -z)的非空字符串s。
+<div class="problem-label">Output</div>
+输出一个整数，为逝查回文子串的最大出现值。
+<div class="problem-label">Sample Input</div>
+「样例输入l」
+abacaba
+「样例输入2]
+www
+<div class="problem-label">Sample Output</div>
+「样例输出l」
+7
+「样例输出2]
+4
+<div class="problem-label">HINT</div>
+一个串是回文的，当且仅当它从左到右读和从右到左读完全一样。
+在第一个样例中，回文子串有7个：a，b，c，aba，aca，bacab，abacaba，其中：
+● a出现4次，其出现值为4：1：1=4
+● b出现2次，其出现值为2：1：1=2
+● c出现1次，其出现值为l：1：l=l
+● aba出现2次，其出现值为2：1：3=6
+● aca出现1次，其出现值为1=1：3=3
+●bacab出现1次，其出现值为1：1：5=5
+● abacaba出现1次，其出现值为1：1：7=7
+故最大回文子串出现值为7。
+「数据规模与评分」
+数据满足1≤字符串长度≤300000。</div></details><p>用manacher找出本质不同的回文串，每个串在后缀自动机上查询出现次数</p><p>本质不同的回文串是能使mx增长的回文串</p><p>查询出现次数可以用倍增找出对应结点</p><p>刚A完就被人D飞了：“写什么马拉车+自动机”</p><p>然后就补了个回文自动机。。。</p><p>见 http://blog.csdn.net/u013368721/article/details/42100363。。。</p><p>然后此题是裸题</p><p>sam+manacher</p><details class="code"><summary>展开代码 · 117 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int bin[20];
+int n,p[300005];
+char ch[300005];
+struct sam{
+	int last,cnt;
+	int fa[600005],a[600005][26],mx[600005],size[600005];
+	int v[300005],q[600005],pos[600005],dep[600005],an[600005][19];
+	sam(){
+		last=++cnt;
+	}
+	void extend(int c,int id){
+		int p=last,np=last=++cnt;mx[np]=mx[p]+1;
+		size[np]=1;pos[id]=last;
+		while(p&amp;&amp;!a[p][c])a[p][c]=np,p=fa[p];
+		if(!p)fa[np]=1;
+		else 
+		{
+			int q=a[p][c];
+			if(mx[p]+1==mx[q])fa[np]=q;
+			else 
+			{
+				int nq=++cnt;mx[nq]=mx[p]+1;
+				memcpy(a[nq],a[q],sizeof(a[q]));
+				fa[nq]=fa[q];
+				fa[np]=fa[q]=nq;
+				while(a[p][c]==q)a[p][c]=nq,p=fa[p];
+			}
+		}
+	}
+	void pre(){
+		for(int i=1;i&lt;=cnt;i++)v[mx[i]]++;
+		for(int i=1;i&lt;=n;i++)v[i]+=v[i-1];
+		for(int i=cnt;i;i--)q[v[mx[i]]--]=i;
+		for(int i=cnt;i;i--)
+		{
+			int t=q[i];
+			size[fa[t]]+=size[t];
+		}
+		for(int i=1;i&lt;=cnt;i++)
+		{
+			int t=q[i];
+			dep[t]=dep[fa[t]]+1;
+			an[t][0]=fa[t];
+			for(int j=1;bin[j]&lt;=dep[t];j++)
+				an[t][j]=an[an[t][j-1]][j-1];
+		}
+	}
+	void query(int l,int r){
+		int mid=pos[r];
+		for(int i=18;i&gt;=0;i--)
+		{
+			int t=an[mid][i];
+			if(mx[t]&gt;=r-l+1)mid=t;
+		}
+		ans=max(ans,(ll)size[mid]*(r-l+1));
+	}
+}sam;
+void manacher()
+{
+	int mx=0,id;
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(mx&gt;i)p[i]=min(mx-i,p[2*id-i-1]);
+		else p[i]=0;
+		while(ch[i+p[i]+1]==ch[i-p[i]])
+		{
+			p[i]++;
+			sam.query(i-p[i]+1,i+p[i]);
+		}
+		if(p[i]+i&gt;mx)mx=p[i]+i,id=i;
+	}
+	mx=0;
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(mx&gt;i)p[i]=min(mx-i-1,p[2*id-i]);
+		else {p[i]=1;sam.query(i-p[i]+1,i+p[i]-1);}
+		while(ch[i+p[i]]==ch[i-p[i]])
+		{
+			p[i]++;
+			sam.query(i-p[i]+1,i+p[i]-1);
+		}
+		if(p[i]+i&gt;mx)mx=p[i]+i,id=i;
+	}
+}
+int main()
+{
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	scanf(&quot;%s&quot;,ch+1);
+	n=strlen(ch+1);
+	for(int i=1;i&lt;=n;i++)sam.extend(ch[i]-&#x27;a&#x27;,i);
+	sam.pre();
+	ch[0]=&#x27;+&#x27;;ch[n+1]=&#x27;*&#x27;;
+	manacher();
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details><p>pam</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans;
+int n;
+char ch[300005];
+struct pam{
+	int cnt,last;
+	int a[300005][26],fa[300005],l[300005],size[300005];
+	pam(){
+	    cnt=1;fa[0]=fa[1]=1;l[1]=-1;
+	}
+	void extend(int c,int n){
+		int p=last;
+		while(ch[n-l[p]-1]!=ch[n])p=fa[p];
+		if(!a[p][c])
+		{
+			int now=++cnt,k=fa[p];
+			l[now]=l[p]+2;
+			while(ch[n-l[k]-1]!=ch[n])k=fa[k];
+			fa[now]=a[k][c];a[p][c]=now;
+		}
+		last=a[p][c];
+		size[last]++;
+	}
+	void solve(){
+		for(int i=cnt;i;i--)
+		{
+			size[fa[i]]+=size[i];
+			ans=max(ans,(ll)size[i]*l[i]);
+		}
+	}
+}pam;
+int main()
+{
+	scanf(&quot;%s&quot;,ch+1);
+	n=strlen(ch+1);
+	for(int i=1;i&lt;=n;i++)
+		pam.extend(ch[i]-&#x27;a&#x27;,i);
+	pam.solve();
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6847" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">17</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-8326"><strong>autoint</strong><small><a href="#comment-8326">2019-05-07 11:19</a></small><p>黄学长，你的manacher有些问题
+两个for里面都应该if(mx&gt;i)p[i]=min(mx-i,p[2*id-i]);
+实测AC，跑得更快</p><div class="old" id="comment-8327"><strong>autoint</strong><small><a href="#comment-8327">2019-05-07 11:20</a></small><p>并且就能过掉楼下的hack数据</p></div></div><div class="old" id="comment-5840"><strong>zkeh</strong><small><a href="#comment-5840">2016-12-18 10:36</a></small><p>为什么马拉车字符串之间没有添其他符号啊</p></div><div class="old" id="comment-4215"><strong>modhzwer</strong><small><a href="#comment-4215">2016-06-01 21:56</a></small><p>马拉车部分好像是有些问题的</p></div><div class="old" id="comment-4141"><strong>%%%hzwer</strong><small><a href="#comment-4141">2016-05-11 19:29</a></small><p>学长你的马拉车+sam算法有些问题dtddtddtddtddtddtddtddtddtddtddfddtddtddtddtdftddttdtddtddfddtddtddtddtddtddtddtddtddtddtddttdtdd
+这组应该187,代码跑的192</p></div><div class="old" id="comment-3502"><strong>继续孤单</strong><small><a href="#comment-3502">2016-01-15 10:21</a></small><p>学长求教为什么要倍增啊QAQ
+parent树上倍增要查询什么呢QAQ</p><div class="old" id="comment-3503"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3503">2016-01-15 10:25</a></small><p>在parent树上找对应结点</p><div class="old" id="comment-3504"><strong>继续孤单</strong><small><a href="#comment-3504">2016-01-15 10:27</a></small><p>嗯。。就是不用在自动机上跑一遍就可以找到它的位置是么QAQ</p><div class="old" id="comment-3505"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3505">2016-01-15 10:59</a></small><p>是</p><div class="old" id="comment-3506"><strong>继续孤单</strong><small><a href="#comment-3506">2016-01-15 11:08</a></small><p>嗯嗯谢谢学长，麻烦学长了</p></div></div></div></div></div><div class="old" id="comment-2802"><strong>mxh</strong><small><a href="#comment-2802">2015-08-05 19:46</a></small><p>求教回文自动机</p></div><div class="old" id="comment-2567"><strong>读者</strong><small><a href="#comment-2567">2015-06-23 23:04</a></small><p>求教回文自动机QAQ</p></div><div class="old" id="comment-2126"><strong>Tunix</strong><small><a href="#comment-2126">2015-04-28 20:36</a></small><p>求问：对于数据qbabqcfbabf，答案应该是6吧（bab*2）？而不是应该是5……？</p><div class="old" id="comment-2127"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2127">2015-04-28 21:01</a></small><p>是6啊。。。</p><div class="old" id="comment-2128"><strong>Tunix</strong><small><a href="#comment-2128">2015-04-29 09:39</a></small><p>回文自动机的做法……</p><div class="old" id="comment-2129"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2129">2015-04-29 09:47</a></small><p>是啊。。。</p><div class="old" id="comment-2130"><strong>Tunix</strong><small><a href="#comment-2130">2015-04-29 11:07</a></small><p>QAQ那应该是我写的姿势不对……我学您的写法写的回文自动机AC了……但是跑出来是5……sorry麻烦您了</p></div></div></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

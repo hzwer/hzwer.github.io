@@ -1,0 +1,148 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1089」[SCOI2003] 严格n元树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5164.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1089」[SCOI2003] 严格n元树</h1><div class="muted">2014-11-14 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/big-integer.html">高精度</a><span data-visit data-legacy-pv="6048" title="旧站浏览量，截至 2026-12-31"> · 6,048 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+如果一棵树的所有非叶节点都恰好有n个儿子，那么我们称它为严格n元树。如果该树中最底层的节点深度为d（根的深度为0），那么我们称它为一棵深度为d的严格n元树。例如，深度为２的严格２元树有三个，如下图：
+
+给出n, d，编程数出深度为d的n元树数目。
+<div class="problem-label">Input</div>
+仅包含两个整数n, d( 0   &lt;   n   &lt;   =   32,   0  &lt; =   d  &lt; = 16)
+<div class="problem-label">Output</div>
+仅包含一个数，即深度为d的n元树的数目。
+<div class="problem-label">Sample Input</div>
+「样例输入1」
+2 2
+
+「样例输入2」
+2 3
+
+「样例输入3」
+3 5
+<div class="problem-label">Sample Output</div>
+「样例输出1」
+3
+
+「样例输出2」
+21
+
+「样例输出2」
+58871587162270592645034001
+<div class="problem-label">HINT</div></div></details><p>f[i]=f[i-1]^n+1</p><p>ans=f[d]-f[d-1]</p><p>然后加个高精度。。。</p><p>话说这个数据范围是虚的吧。。。</p><p>极限数据根本不会做。。</p><details class="code"><summary>展开代码 · 95 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define rad 1000
+using namespace std;
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,d;
+struct data{int v[5005],l;}f[30];
+void print(data a)
+{
+	printf(&quot;%d&quot;,a.v[a.l]);
+	for(int i=a.l-1;i;i--)
+		printf(&quot;%03d&quot;,a.v[i]);
+	printf(&quot;\n&quot;);
+}
+data operator*(data a,data b)
+{
+	data c;
+	for(int i=1;i&lt;=a.l+b.l;i++)c.v[i]=0;
+	for(int i=1;i&lt;=a.l;i++)
+		for(int j=1;j&lt;=b.l;j++)
+			c.v[i+j-1]+=a.v[i]*b.v[j];
+	c.l=a.l+b.l;
+	for(int i=1;i&lt;=c.l;i++)
+		if(c.v[i]&gt;=rad)
+		{
+			if(i==c.l)
+			{
+				c.l++;
+				c.v[i+1]=c.v[i]/rad;
+			}
+			else c.v[i+1]+=c.v[i]/rad;
+			c.v[i]%=rad;
+		}
+	while(c.l&gt;1&amp;&amp;!c.v[c.l])c.l--;
+	return c;
+}
+data operator^(data a,int p)
+{
+	data c;
+	c.l=1;c.v[1]=1;
+	for(int i=p;i;i&gt;&gt;=1,a=a*a)
+		if(i&amp;1)c=c*a;
+	return c;
+}
+data operator+(data a,int p)
+{
+	a.v[1]+=p;
+	int now=1;
+	while(a.v[now]&gt;=rad)
+	{
+		a.l=max(now+1,a.l);
+		a.v[now+1]+=a.v[now]/rad;
+		a.v[now]%=rad;
+		now++;
+		a.l=max(a.l,now);
+	}
+	return a;
+}
+data operator-(data a,data b)
+{
+	for(int i=1;i&lt;=a.l;i++)
+	{
+		a.v[i]-=b.v[i];
+		if(a.v[i]&lt;0)
+		{
+			a.v[i]+=rad;
+			a.v[i+1]--;
+		}
+	}
+	while(a.l&gt;1&amp;&amp;!a.v[a.l])a.l--;
+	return a;
+}
+int main()
+{
+	n=read();d=read();
+	if(d==0){puts(&quot;1&quot;);return 0;}
+	f[0].l=1;f[0].v[1]=1;
+	for(int i=1;i&lt;=d;i++)
+		f[i]=(f[i-1]^n)+1;
+	print(f[d]-f[d-1]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5164" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

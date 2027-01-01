@@ -1,0 +1,182 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1081」线段树练习 2(线段树 / 树状数组) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-922.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「CODEVS1081」线段树练习 2(线段树 / 树状数组)</h1><div class="muted">2014-01-17 · 短解 · <a href="/oi/tags/segment-tree.html">线段树</a> · <a href="/oi/tags/fenwick.html">树状数组</a><span data-visit data-legacy-pv="5897" title="旧站浏览量，截至 2026-12-31"> · 5,897 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>给你N个数，有两种操作
+1：给区间[a,b]的所有数都增加X
+2：询问第i个数是什么？</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>第一行一个正整数n，接下来n行n个整数，再接下来一个正整数Q，表示操作的个数. 接下来Q行每行若干个整数。如果第一个数是1，后接3个正整数a,b,X，表示在区间[a,b]内每个数增加X,如果是2，后面跟1个整数i, 表示询问第i个位置的数是多少。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>对于每个询问输出一行一个答案</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>3
+
+1
+
+2
+
+3
+
+2
+
+1 2 3 2
+
+2 3</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>5</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>数据范围
+
+1&lt;=n&lt;=100000
+
+1&lt;=q&lt;=100000</blockquote>
+</div><div>
+</div></div></details><p>线段树</p><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,q,a[100001];
+struct data{
+   int l,r,x;
+}tr[400001];
+void build(int k,int s,int t)
+{
+	tr[k].l=s;tr[k].r=t;
+	if(s==t){tr[k].x=a[s];return;}
+	int mid=(s+t)&gt;&gt;1;
+	build(k&lt;&lt;1,s,mid);
+	build(k&lt;&lt;1|1,mid+1,t);
+}
+void update(int k,int a,int b,int x)
+{
+	int l=tr[k].l,r=tr[k].r;
+	if(l==a&amp;&amp;b==r){tr[k].x+=x;return;}
+	int mid=(l+r)&gt;&gt;1;
+	if(b&lt;=mid)update(k&lt;&lt;1,a,b,x);
+    else if(a&gt;mid)update(k&lt;&lt;1|1,a,b,x);
+    else
+    {
+	    update(k&lt;&lt;1,a,mid,x);
+    	update(k&lt;&lt;1|1,mid+1,b,x);
+    }
+}
+int ask(int k,int x)
+{
+   	int l=tr[k].l,r=tr[k].r;
+	if(l==r){return tr[k].x;}
+	int mid=(l+r)&gt;&gt;1;
+	if(x&lt;=mid)return tr[k].x+ask(k&lt;&lt;1,x);
+	else return tr[k].x+ask(k&lt;&lt;1|1,x);
+   }
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	   scanf(&quot;%d&quot;,&amp;a[i]);
+    build(1,1,n);
+    scanf(&quot;%d&quot;,&amp;q);
+    for(int i=1;i&lt;=q;i++)
+    {
+    	int t,a,b,x;
+    	scanf(&quot;%d&quot;,&amp;t);
+    	if(t==1){
+		    scanf(&quot;%d%d%d&quot;,&amp;a,&amp;b,&amp;x);
+   	    	update(1,a,b,x);
+    	}
+    	else{
+    		scanf(&quot;%d&quot;,&amp;x);
+    		printf(&quot;%d\n&quot;,ask(1,x));
+    	}
+    }
+	return 0;
+}</code></pre></details><p>树状数组</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,m,a[100001];
+int lowbit(int x){return (-x)&amp;x;}
+void update(int x,int y)
+{
+     while(x&lt;=n)
+     {
+                a[x]+=y;
+                x+=lowbit(x);
+                }
+     }
+int ask(int x)
+{
+     int s=0;
+     while(x)
+     {
+             s+=a[x];
+             x-=lowbit(x);
+             }
+     return s;
+     }
+int main()
+{
+    int t,a,b,c;
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+       {
+            scanf(&quot;%d&quot;,&amp;a);
+            update(i,a);
+            }
+    scanf(&quot;%d&quot;,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {
+            scanf(&quot;%d&quot;,&amp;t);
+            if(t==1)
+            {
+                    scanf(&quot;%d%d%d&quot;,&amp;a,&amp;b,&amp;c);
+                    for(int j=a;j&lt;=b;j++)update(j,c);
+                    }
+            else 
+            {
+                 scanf(&quot;%d&quot;,&amp;a);
+                 printf(&quot;%d\n&quot;,ask(a)-ask(a-1));
+                 }
+            }   
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-922" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

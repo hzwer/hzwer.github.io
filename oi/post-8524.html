@@ -1,0 +1,448 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 CCPC Changchun Onsite · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8524.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>2016 CCPC Changchun Onsite</h1><div class="muted">2016-11-06 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a> · <a href="/oi/tags/kmp.html">KMP</a> · <a href="/oi/tags/binary-search.html">二分法</a> · <a href="/oi/tags/chairman-tree.html">主席树</a> · <a href="/oi/tags/construction.html">构造</a><span data-visit data-legacy-pv="7660" title="旧站浏览量，截至 2026-12-31"> · 7,660 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">hdu5912.Fraction</a><a href="#section-2">hdu5914.Triangle</a><a href="#section-3">hdu5916.Harmonic Value Description</a><a href="#section-4">hdu5917.Instability</a><a href="#section-5">hdu5918.Sequence I</a><a href="#section-6">hdu5921.Binary Indexed Tree</a></div></details>
+<div class="prose"><h2 id="section-1">hdu5912.Fraction</h2><p>计算连分数的答案，直接模拟即可</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+typedef long long LL;
+int T,n;
+LL a[10],b[10],u,d;
+LL gcd(LL a,LL b)
+{
+    if(b==0) return a;
+    return gcd(b,a%b);
+}
+int main()
+{
+    cin&gt;&gt;T;
+    for(int cas=1;cas&lt;=T;cas++)
+    {
+        cin&gt;&gt;n;
+        for(int i=1;i&lt;=n;i++) cin&gt;&gt;a[i];
+        for(int i=1;i&lt;=n;i++) cin&gt;&gt;b[i];
+        u=b[n],d=a[n];
+        for(int i=n-1;i&gt;=1;i--)
+        {
+            u+=a[i]*d;
+            swap(d,u);
+            u*=b[i];
+        }
+        LL g=gcd(u,d);
+        u/=g,d/=g;
+        cout&lt;&lt;&quot;Case #&quot;&lt;&lt;cas&lt;&lt;&quot;: &quot;&lt;&lt;u&lt;&lt;&quot; &quot;&lt;&lt;d&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">hdu5914.Triangle</h2><p>问长度1到n的线段，至少要去掉多少，使得剩下的线段无法构成三角形</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>20</mn></mrow></math></p><p>斐波那契数列，手算完打表</p><details class="code"><summary>展开代码 · 17 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int T,n;
+int ans[21]={0,0,0,0,1,1,2,3,3,4,5,6,7,7,8,9,10,11,12,13,14};
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;T);
+    for(int cas=1;cas&lt;=T;cas++)
+    {
+        scanf(&quot;%d&quot;,&amp;n);
+        cout&lt;&lt;&quot;Case #&quot;&lt;&lt;cas&lt;&lt;&quot;: &quot;&lt;&lt;ans[n]&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-3">hdu5916.Harmonic Value Description</h2><p>定义全排列的权值为相邻两个数的gcd，求1到n的所有全排列中第K小的排列</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mn>2</mn><mi>k</mi><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>10000</mn></mrow></math></p><p>容易发现，第k大的全排列的权值为n-2+k</p><p>构造方式是将偶数从小到大的k个偶数依次放在数列最前面</p><details class="code"><summary>展开代码 · 23 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int T,n,k,a[10010],tot;
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;T);
+    for(int cas=1;cas&lt;=T;cas++)
+    {
+        tot=0;
+        scanf(&quot;%d%d&quot;,&amp;n,&amp;k);
+        for(int i=1;i&lt;=k;i++)
+            a[++tot]=2*i;
+        for(int i=1;i&lt;=n;i++)
+            if(i%2!=0||i/2&gt;k) a[++tot]=i;
+        printf(&quot;Case #%d: &quot;,cas);
+        for(int i=1;i&lt;n;i++) printf(&quot;%d &quot;,a[i]);
+        printf(&quot;%d\n&quot;,a[n]);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">hdu5917.Instability</h2><p>给一个n,m的无向图，求稳定子图的个数。稳定子图定义为包含三元环或三个点的独立集为子图的图。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>50</mn></mrow></math></p><p>根据ramsey定理，6个点以上的子图都是稳定子图</p><p>所以搜索5个点以下的情况即可</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;vector&gt;
+using namespace std;
+typedef long long LL;
+const LL MOD=1000000007;
+const int SIZEN=60;
+LL quickpow(LL a,LL n){
+	LL ans=1;
+	while(n){
+		if(n&amp;1) ans=(ans*a)%MOD;
+		a=(a*a)%MOD;
+		n&gt;&gt;=1;
+	}
+	return ans;
+}
+int N,M;
+bool c[SIZEN][SIZEN];
+bool check(int i,int j,int k){
+	return c[i][j]==c[i][k]&amp;&amp;c[i][k]==c[j][k];
+}
+vector&lt;int&gt; now;
+LL stable=0;
+bool able(int x){
+	for(int i=0;i&lt;now.size();i++){
+		for(int j=0;j&lt;i;j++){
+			if(check(x,now[i],now[j])) return false;
+		}
+	}
+	return true;
+}
+void DFS(int x){
+	if(x&gt;N||now.size()&gt;=5) return;
+	if(able(x)){
+		stable++;
+		now.push_back(x);
+		DFS(x+1);
+		now.pop_back();
+	}
+	DFS(x+1);
+}
+int kase=0;
+void work(void){
+	scanf(&quot;%d%d&quot;,&amp;N,&amp;M);
+	memset(c,0,sizeof(c));
+	int a,b;
+	for(int i=1;i&lt;=M;i++){
+		scanf(&quot;%d%d&quot;,&amp;a,&amp;b);
+		c[a][b]=c[b][a]=1;
+	}
+	stable=1;
+	now.clear();
+	DFS(1);
+	LL all=quickpow(2,N);
+	LL ans=(all-stable)%MOD;
+	if(ans&lt;0) ans+=MOD;
+	printf(&quot;Case #%d: &quot;,++kase);
+	cout&lt;&lt;ans&lt;&lt;endl;
+}
+int main(){
+	int T;scanf(&quot;%d&quot;,&amp;T);
+	while(T--) work();
+	return 0;
+}</code></pre></details><h2 id="section-5">hdu5918.Sequence I</h2><p>分别给出长度为n,m的正整数序列a,b,问a中有多少个起点q,满足从q开始,间隔为p，长度为m的子序列能和b匹配</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo>&#x0002C;</mo><mi>p</mi><mo>&#x02264;</mo><mn>100000</mn></mrow></math></p><p>将a拆成p个子序列，每一个和b做一次kmp</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,P,ans;
+int a[1000005],b[1000005],p[1000005];
+void solve(int x)
+{
+    for(int i=x,j=0;i&lt;=n;i+=P)
+    {
+        while(b[j+1]!=a[i]&amp;&amp;j!=0)j=p[j];
+        if(b[j+1]==a[i])j++;
+        if(j==m)j=p[j],ans++;
+    }
+}
+int main()
+{
+    T=read();
+    for(int test=1;test&lt;=T;test++)
+    {
+        n=read();m=read();P=read();ans=0;
+        for(int i=1;i&lt;=n;i++)a[i]=read();
+        for(int i=1;i&lt;=m;i++)b[i]=read();
+        for(int j=0,i=2;i&lt;=m;i++)
+        {
+            while(b[j+1]!=b[i]&amp;&amp;j!=0)j=p[j];
+            if(b[j+1]==b[i])j++;
+            p[i]=j;
+        }
+        for(int i=1;i&lt;=P;i++)
+            solve(i);
+        cout&lt;&lt;&quot;Case #&quot;&lt;&lt;test&lt;&lt;&quot;: &quot;&lt;&lt;ans&lt;&lt;endl;            
+    }
+    return 0;
+}</code></pre></details><p>HDU 5919.Sequence II</p><p>给一个长为n的数列，m次查询，每次查询一个区间中每一种数在区间中第一次出现的位置的中位数</p><p>强制在线 <math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo>&#x02264;</mo><mn>2</mn><mo>&#x0002A;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></p><p>设区间内有K个不同数字，二分一个mid，使得l到mid中恰好有K个不同数字</p><p>查询<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>l</mi><mo>&#x0002C;</mo><mi>r</mi><mo stretchy="false">]</mo></mrow></math>中不相同的数字个数可以记录一下每个数字下一次出现的位置<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mi>x</mi><msub><mi>t</mi><mi>i</mi></msub></mrow></math>，问题转化成该区间有多少个nxt大于r</p><p>用主席树实现</p><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,ans;
+int cnt,a[200005],nxt[200005],last[200005];
+int rt[200005],ls[10000005],rs[10000005],v[10000005];
+void insert(int x,int &amp;y,int l,int r,int val)
+{
+    int mid=(l+r)&gt;&gt;1;
+    y=++cnt;v[y]=v[x]+1;
+    if(l==r)return;
+    ls[y]=ls[x];rs[y]=rs[x];
+    if(val&lt;=mid)
+        insert(ls[x],ls[y],l,mid,val);
+    else insert(rs[x],rs[y],mid+1,r,val);
+}
+int query(int x,int y,int l,int r,int K)
+{
+    if(l==r)return 0;
+    int mid=(l+r)&gt;&gt;1;
+    if(K&lt;=mid)return v[rs[y]]-v[rs[x]]+query(ls[x],ls[y],l,mid,K);
+    else return query(rs[x],rs[y],mid+1,r,K);
+}
+int solve(int l,int r)
+{
+    int ans=query(rt[l-1],rt[r],1,n+1,r);
+    return ans;
+}
+int main()
+{
+    T=read();
+    for(int test=1;test&lt;=T;test++)
+    {
+        n=read();m=read();cnt=ans=0;
+        for(int i=1;i&lt;=n;i++)
+            a[i]=read();
+        for(int i=0;i&lt;=200000;i++)last[i]=n+1;
+        for(int i=n;i&gt;=1;i--)
+        {
+            nxt[i]=last[a[i]];
+            last[a[i]]=i;
+        }
+        for(int i=1;i&lt;=n;i++)
+            insert(rt[i-1],rt[i],1,n+1,nxt[i]);
+        cout&lt;&lt;&quot;Case #&quot;&lt;&lt;test&lt;&lt;&quot;:&quot;;
+        for(int i=1;i&lt;=m;i++)
+        {
+            int l=read(),r=read();
+            l=(l+ans)%n+1,r=(r+ans)%n+1;
+            if(l&gt;r)swap(l,r);
+            int t=solve(l,r);
+            t=(t+1)/2;
+            int L=l,R=r;
+            while(L&lt;=R)
+            {
+                int mid=(L+R)&gt;&gt;1;
+                if(solve(l,mid)&gt;=t)ans=mid,R=mid-1;
+                else L=mid+1;
+            }
+            cout&lt;&lt;&#x27; &#x27;&lt;&lt;ans;
+        }
+        cout&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details><p>HDU 5920.Ugly Problem</p><p>给一个数字s，要求构造n个回文数的和等于s，n不超过50</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>s</mi><mo>&#x02264;</mo><msup><mn>10</mn><mrow><mn>1000</mn></mrow></msup></mrow></math></p><p>每次构造一个不超过S的最大回文数</p><details class="code"><summary>展开代码 · 118 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;vector&gt;
+#include&lt;cassert&gt;
+using namespace std;
+const int SIZEN=1010;
+void print(int *a,int &amp;n){
+	for(int i=n-1;i&gt;=0;i--) cout&lt;&lt;a[i];
+}
+void sub_at(int *a,int &amp;n1,int *b,int &amp;n2){
+	assert(n2&lt;=n1);
+	for(int i=0;i&lt;n2;i++){
+		a[i]-=b[i];
+	}
+	for(int i=0;i&lt;n1;i++){
+		if(a[i]&lt;0){
+			a[i]+=10;
+			a[i+1]--;
+		}
+	}
+	while(n1&gt;1&amp;&amp;!a[n1-1]){
+		n1--;
+	}
+}
+bool is_zero(int *a,int &amp;n1){
+	return n1==1&amp;&amp;a[0]==0;
+}
+void half_at(int *a,int &amp;n1,int *b,int &amp;n2){
+	n2=(n1+1)/2;
+	int *p=b;
+	for(int i=n1-n2;i&lt;n1;i++) *(p++)=a[i];
+}
+bool lessequ(const int *a,const int &amp;n1,const int *b,const int &amp;n2){
+	if(n1&lt;n2) return true;
+	if(n1&gt;n2) return false;
+	for(int i=n1-1;i&gt;=0;i--){
+		if(a[i]&lt;b[i]) return true;
+		if(a[i]&gt;b[i]) return false;
+	}
+	return true;
+}
+bool tenpow(const int *a,const int &amp;n){
+	if(a[n-1]!=1) return false;
+	for(int i=0;i&lt;n-1;i++){
+		if(a[i]!=0) return false;
+	}
+	return true;
+}
+int one[]={1,0},onel=1;
+void get_half(int *a,int &amp;n1,int *b,int &amp;n2){
+	if(n1==1){
+		n2=1;
+		b[0]=a[0];
+	}
+	else if(n1==2&amp;&amp;a[1]==1){
+		n2=1;
+		b[0]=9;
+	}
+	else{
+		int h=(n1+1)/2;
+		int ofs=n1-h;
+		memcpy(b,a,n1*sizeof(int));
+		for(int i=0;i&lt;ofs;i++) b[i]=b[n1-1-i];
+		if(lessequ(b,n1,a,n1)){
+			n2=n1;
+			return;
+		}
+		if(tenpow(b+ofs,h)){
+			n2=n1-1;
+			for(int i=0;i&lt;n2;i++) b[i]=9;
+			return;
+		}
+		sub_at(b+ofs,h,one,onel);
+		for(int i=0;i&lt;ofs;i++){
+			b[i]=b[n1-1-i];
+		}
+		n2=h+ofs;
+	}
+}
+string extract(int *a,int &amp;n){
+	string ans=&quot;&quot;;
+	for(int i=0;i&lt;n;i++){
+		ans=char(a[i]+&#x27;0&#x27;)+ans;
+	}
+	return ans;
+}
+void read_at(int *a,int &amp;n){
+	static char s[SIZEN];
+	scanf(&quot;%s&quot;,s);
+	n=strlen(s);
+	for(int i=0;i&lt;n;i++){
+		a[n-1-i]=s[i]-&#x27;0&#x27;;
+	}
+}
+int A[SIZEN],N1,B[SIZEN],N2;
+vector&lt;string&gt; ans;
+int kase=0;
+void work(void){
+	ans.clear();
+	read_at(A,N1);
+	while(!is_zero(A,N1)){
+		get_half(A,N1,B,N2);
+		ans.push_back(extract(B,N2));
+		sub_at(A,N1,B,N2);
+	}
+	printf(&quot;Case #%d:\n&quot;,++kase);
+	cout&lt;&lt;ans.size()&lt;&lt;endl;
+	for(int i=0;i&lt;ans.size();i++){
+		cout&lt;&lt;ans[i]&lt;&lt;endl;
+	}
+}
+int main(){
+	int T;scanf(&quot;%d&quot;,&amp;T);
+	while(T--) work();
+	return 0;
+}</code></pre></details><h2 id="section-6">hdu5921.Binary Indexed Tree</h2><p>求[0,n]中的数组成的所有有序二元组(x,y)的cost的和，cost(x,y)定义为，把x不断减去二进制下的末尾的1，把出现过的数放到集合<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mi>x</mi></msub></mrow></math>，y做相同操作得到集合<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>S</mi><mi>y</mi></msub></mrow></math>，cost是两集合的并减去交</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>T</mi><mo>&#x02264;</mo><mn>10000</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><msup><mn>10</mn><mrow><mn>18</mn></mrow></msup></mrow></math></p><p>令f(x)为x二进制下1的个数</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><mo>&#x0003D;</mo><mo>&#x02211;</mo><mo>&#x02211;</mo><mo stretchy="false">&#x0007B;</mo><mo stretchy="false">[</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">]</mo><mo>&#x02212;</mo><mn>2</mn><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>l</mi><mi>c</mi><mi>p</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007D;</mo></mrow></math></p><p>分别在二进制下计算两部分对答案的贡献</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+typedef long long LL;
+const int MOD=1000000007;
+int T;
+LL n,ans,inv2=(MOD+1)/2,f[100],pow2[200],sum;
+int main()
+{
+    cin&gt;&gt;T;
+    pow2[0]=1;
+    for(int i=1;i&lt;=150;i++) pow2[i]=(pow2[i-1]+pow2[i-1])%MOD;
+    f[1]=0;
+    for(int i=2;i&lt;=62;i++) f[i]=(f[i-1]+f[i-1]+(pow2[i-1]*(pow2[i-1]-1+MOD)%MOD*inv2))%MOD;
+    for(int cas=1;cas&lt;=T;cas++)
+    {
+        cin&gt;&gt;n;
+        n++;
+        LL nn=n,nnn=(n-1)%MOD;
+        ans=0,sum=0;
+        for(int i=62;i&gt;=0;i--)
+            if(nn&gt;=(1LL&lt;&lt;i))
+            {
+                sum=(sum+i*pow2[i-1])%MOD;
+                nn-=(1LL&lt;&lt;i);
+                sum=(sum+nn)%MOD;
+            }
+        for(int i=62;i&gt;=0;i--)
+            if(n&gt;=(1LL&lt;&lt;i))
+            {
+                ans=(ans+f[i])%MOD;
+                n-=(1LL&lt;&lt;i);
+                LL o=n%MOD;
+                ans=(ans+o*(o-1+MOD)%MOD*inv2)%MOD;
+            }
+        sum=(sum*nnn)%MOD;
+        cout&lt;&lt;&quot;Case #&quot;&lt;&lt;cas&lt;&lt;&quot;: &quot;;
+        cout&lt;&lt;(sum-ans-ans+MOD+MOD)%MOD&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8524" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

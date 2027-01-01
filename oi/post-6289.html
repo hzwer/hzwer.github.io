@@ -1,0 +1,262 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>离大海最远点在哪里？ · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6289.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>离大海最远点在哪里？</h1><div class="muted">2015-02-03 · 题解 · <a href="/oi/tags/linked-list.html">链表</a> · <a href="/oi/tags/binary-search.html">二分法</a> · <a href="/oi/tags/stl.html">STL</a> · <a href="/oi/tags/half-plane-intersection.html">半平面交</a><span data-visit data-legacy-pv="8587" title="旧站浏览量，截至 2026-12-31"> · 8,587 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+遥远的海上有一座岛屿，这个岛屿的轮廓是一个凸多边形，把边视为岛屿的海岸线。当地的居民想要在岛屿上找一地点使其到大海的距离最远，这地点应在哪里？
+
+岛上居民们习惯地把岛上某个点到岛屿的各条海岸线（即各边）距离中最小者看成该点到大海的距离。如下图所示，点O到大海的距离为min{j,k,l,m,n}=j,其中j,k,l,m,n分别为O到AB，BC，CD，DE，EA的距离。
+
+现在，给您N个点来描述这个凸多边形海岛，岛上的居民请您帮他们计算出岛上距离大海最远的点到大海的距离。
+<div class="problem-label">输入</div>
+<strong>第一行一个正整数N(N&lt;=200000)，表示凸N边形的边数，以下N行每行两个整数(xi,yi)，表示凸N边形的每个点的坐标，坐标按逆时针方向给出，且|xi|,|yi|&lt;=10<sup>11</sup>.</strong>
+<div class="problem-label">输出</div>
+<strong>    一行一个实数d，表示所求距离。d保留6位小数。答案保证c/c++的double和pascal的extended可存。</strong>
+<div class="problem-label">样例输入</div>
+<b></b>4 1 1 0 1 0 0 1 0 <b></b>
+<div class="problem-label">样例输出</div>
+<b></b>0.500000<b></b>
+<div class="problem-label">提示</div>
+<strong>数据范围：</strong><strong>N&lt;=200000</strong>，<strong>|xi|,|yi|&lt;=10<sup>11</sup></strong></div></details><p>算法1：二分将半平面推进，判交集是否为空</p><p>但是使用半平面交做法的话，不仅答案精度不够，还有可能超时</p><p>只能通过部分数据</p><p>算法2：实际上。我们只要知道最后凸多边形面积变为0的时候，所有半平面向内平移了多少距离，那么，这个距离就是答案。</p><p>凸多边形减小的过程，实质是一条边一条边减少，而且减少的那条边对小凸多边形的控制可以由其相邻的两条边取代，即每过一段时间，就减少了一条边的约束，直到最后剩下两条边。那么，我们只要知道在什么时刻，减少了哪条边就可以了。因此，对于每一条边i，我们维护其在什么时刻被相邻的两条边取代，记为ti。</p><p>1.这条边相邻两边平行，则ti为两边距离的一半</p><p>2.这条边相邻两边不平行，ti为其相邻两角的角平分线交点到它的距离</p><p>那么，每次对于小凸多边形，在所有边中取最小的ti，将所对应的边删除，并维护相邻的两条边被删除的时间，就可以了。</p><p>实现使用堆+双向链表</p><p>半平面交</p><details class="code"><summary>展开代码 · 106 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define rad 100000000
+#define ll long long 
+#define eps 1e-12
+#define pi acos(-1)
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+struct P{
+	double x,y;
+	P(double _x=0,double _y=0){
+		x=_x;y=_y;
+	}
+	friend P operator-(P a,P b){
+		return P(a.x-b.x,a.y-b.y);
+	}
+	friend double operator*(P a,P b){
+		return a.x*b.y-a.y*b.x;
+	}
+}p[200005];
+struct L{
+	P a,b;double angle;
+	friend bool operator&lt;(L a,L b){
+		if(fabs(a.angle-b.angle)&lt;1e-8)return (a.b-a.a)*(b.b-a.a)&gt;0;
+		return a.angle&lt;b.angle;
+	}
+	friend P operator*(L a,L b){
+		double k1,k2,t;
+		k1=(a.a-b.b)*(b.a-b.b),k2=(b.a-b.b)*(a.b-b.b);
+		t=k1/(k1+k2);
+		return P(a.a.x+(a.b.x-a.a.x)*t,a.a.y+(a.b.y-a.a.y)*t);
+	}
+	friend L move(L a,double d){
+		L ans;
+		double t=a.angle+pi/2;
+		ans.a=P(a.a.x+d*cos(t),a.a.y+d*sin(t));
+		ans.b=P(a.b.x+d*cos(t),a.b.y+d*sin(t));
+		ans.angle=a.angle;
+		return ans;
+	}
+}ini[200005],l[200005],q[200005];
+bool rep(L a,L b,L now)
+{
+	P t=a*b;
+	return (t-now.a)*(now.b-now.a)&gt;0;
+}
+int hpi()
+{
+	int cnt=0;
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(fabs(l[i].angle-l[cnt].angle)&gt;eps)cnt++;
+		l[cnt]=l[i];
+	}
+	int L=1,R=0;
+	q[++R]=l[1];q[++R]=l[2];
+	for(int i=3;i&lt;=cnt;i++)
+	{
+		while(L&lt;R&amp;&amp;rep(q[R-1],q[R],l[i]))R--;
+		while(L&lt;R&amp;&amp;rep(q[L+1],q[L],l[i]))L++;
+		q[++R]=l[i];
+	}
+	while(L&lt;R&amp;&amp;rep(q[R-1],q[R],q[L]))R--;
+	while(L&lt;R&amp;&amp;rep(q[L+1],q[L],q[R]))L++;
+	return R-L+1;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+		p[i].x=read(),p[i].y=read();
+	p[n+1]=p[1];
+	for(int i=1;i&lt;=n;i++)
+	{
+		ini[i].a=p[i],ini[i].b=p[i+1];
+		ini[i].angle=atan2(p[i+1].y-p[i].y,p[i+1].x-p[i].x);
+	}
+	double L=0,R=1000000000000LL,mid;
+	for(int i=1;i&lt;=100;i++)
+	{
+		mid=(L+R)/2;
+		for(int j=1;j&lt;=n;j++)
+			l[j]=move(ini[j],mid);
+		if(hpi()&gt;=3)L=mid;
+		else R=mid;
+	}
+	printf(&quot;%.6lf&quot;,L);
+	return 0;
+}</code></pre></details><p>pq+双向链表</p><details class="code"><summary>展开代码 · 115 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define abs(x) ((x)&gt;0?(x):-(x))
+#define eps 1e-13
+#define LL long long
+#define LB long double
+#define pa pair&lt;LB,int&gt;
+#define mp(x,y) make_pair(x,y)
+using namespace std;
+LL read()
+{
+    LL x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int pre[200005],nxt[200005];
+bool del[200005];
+LB ans;
+struct P{
+    LB x,y;
+    friend LB operator*(P a,P b){
+        return a.x*b.y-a.y*b.x;
+    }
+    friend P operator+(P a,P b){
+        return (P){a.x+b.x,a.y+b.y};
+    }
+    friend P operator-(P a,P b){
+        return (P){a.x-b.x,a.y-b.y};
+    }
+    friend P operator*(P a,LB b){
+        return (P){a.x*b,a.y*b};
+    }
+    friend LB dis(P a){
+        return sqrt(a.x*a.x+a.y*a.y);
+    }
+}p[200005];
+void print(P a)
+{
+    printf(&quot;(%.3Lf,%.3Lf)&quot;,a.x,a.y);
+}
+struct L{
+    P a,b;
+    friend P cp(L a,L b){// crossover point
+        double k1,k2,t;
+		k1=(a.a-b.b)*(b.a-b.b),k2=(b.a-b.b)*(a.b-b.b);
+		t=k1/(k1+k2);
+		return (P){a.a.x+(a.b.x-a.a.x)*t,a.a.y+(a.b.y-a.a.y)*t};
+    }
+}l[200005];
+L ab(P a,P b,P c){ // angle a,b,c // angular bisector
+    LB l1=dis(a-b),l2=dis(b-c);
+    a=b+(a-b)*(l2/l1);
+    P t=a+c;t.x/=2;t.y/=2;
+    return (L){b,t};        
+}
+LB dis(L l,P a){
+    return abs((l.b-l.a)*(a-l.a))/dis(l.a-l.b);
+}
+priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt;pq;
+void add(int x)
+{
+    L ll=l[pre[x]],rl=l[nxt[x]];
+    LB t;
+    if(fabs((ll.b-ll.a)*(rl.b-rl.a))&lt;eps)
+        t=dis(ll,rl.b)/2;
+    else 
+    {
+        L l1=ab(ll.a,ll.b,l[x].b);
+        L l2=ab(l[x].a,rl.a,rl.b);
+        if(fabs((l1.b-l1.a)*(l2.b-l2.a))&lt;eps)t=1e20;
+        else 
+        {
+            P p=cp(l1,l2);t=dis(l[x],p);
+        }
+    }
+    pq.push(mp(t,x));
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+        p[i].x=read(),p[i].y=read();
+    p[n+1]=p[1];
+    for(int i=1;i&lt;=n;i++)
+        l[i]=(L){p[i],p[i+1]};
+    for(int i=1;i&lt;=n;i++)
+        pre[i]=i-1,nxt[i]=i+1;
+    pre[1]=n;nxt[n]=1;
+    for(int i=1;i&lt;=n;i++)add(i);
+    for(int i=1;i&lt;=n-2;i++)
+    {
+        int id=pq.top().second;
+        while(del[id])
+        {
+            pq.pop();
+            id=pq.top().second;
+        }
+        int L=pre[id],R=nxt[id];del[id]=1;
+        ans=max(ans,pq.top().first);
+        pq.pop();
+        if(abs((l[L].b-l[L].a)*(l[R].b-l[R].a))&lt;eps)break;
+        P p=cp(l[L],l[R]);
+        l[L].b=l[R].a=p;
+        nxt[L]=R;pre[R]=L;
+        add(L);add(R);
+    }
+    printf(&quot;%.6lf&quot;,(double)ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6289" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

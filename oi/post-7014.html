@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作效益 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7014.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>工作效益</h1><div class="muted">2015-05-12 · 短解 · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="3699" title="旧站浏览量，截至 2026-12-31"> · 3,699 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+给定不同人做不同工作的一个效益矩阵，要求每项工作只能分配一人完成，一人也最多分配一个工作，试编程求解完成工作最大效益。
+<div class="problem-label">输入</div>
+第一行两个数分别为人数n和工作数m，n≥m且1≤n,m≤20。
+
+以下n行，每行m个数字，其中第i行第j列表示第i个人做第j项工作的效益。
+<div class="problem-label">输出</div>
+输出一个整数，表示最大的工作效益。
+<div class="problem-label">样例输入</div>
+<b></b>5 5 13 11 10 4 7 13 10 10 8 5 5 9 7 7 4 15 12 10 11 5 10 11 8 8 4<b></b>
+<div class="problem-label">样例输出</div>
+<b></b>50<b></b></div></details><p>仅仅剪枝过不了。。要加一些贪心的搜索策略QAQ</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,m,ans,Now;
+int a[25][25],sum[25],mx[25];
+int id[25][25];
+bool mark[25];
+bool cmp(int x,int y)
+{
+	return a[x][Now]&gt;a[y][Now];
+}
+void dfs(int x,int tot)
+{
+	if(tot+sum[x]&lt;=ans)
+		return;
+	if(x==m+1)
+	{
+		ans=max(ans,tot);
+		return;
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		int t=id[x][i];
+		if(!mark[t])
+		{
+			mark[t]=1;
+			dfs(x+1,tot+a[t][x]);
+			mark[t]=0;
+		}
+	}
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			scanf(&quot;%d&quot;,&amp;a[i][j]);
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			mx[j]=max(mx[j],a[i][j]);
+	for(int i=1;i&lt;=m;i++)
+	{
+		Now=i;
+		for(int j=1;j&lt;=n;j++)
+			id[i][j]=j;
+		sort(id[i]+1,id[i]+n+1,cmp);
+	}
+	for(int i=m;i;i--)
+		sum[i]=sum[i+1]+mx[i];
+	dfs(1,0);
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-7014" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

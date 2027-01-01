@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1025」[SCOI2009] 游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4397.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1025」[SCOI2009] 游戏</h1><div class="muted">2014-09-13 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/sieve.html">筛法</a><span data-visit data-legacy-pv="8839" title="旧站浏览量，截至 2026-12-31"> · 8,839 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+windy学会了一种游戏。对于1到N这N个数字，都有唯一且不同的1到N的数字与之对应。最开始windy把数字按顺序1，2，3，……，N写一排在纸上。然后再在这一排下面写上它们对应的数字。然后又在新的一排下面写上它们对应的数字。如此反复，直到序列再次变为1，2，3，……，N。 如： 1 2 3 4 5 6 对应的关系为 1-&gt;2 2-&gt;3 3-&gt;1 4-&gt;5 5-&gt;4 6-&gt;6 windy的操作如下 1 2 3 4 5 6 2 3 1 5 4 6 3 1 2 4 5 6 1 2 3 5 4 6 2 3 1 4 5 6 3 1 2 5 4 6 1 2 3 4 5 6 这时，我们就有若干排1到N的排列，上例中有7排。现在windy想知道，对于所有可能的对应关系，有多少种可能的排数。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+包含一个整数，N。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+包含一个整数，可能的排数。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>「输入样例一」
+3
+「输入样例二」
+10
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>「输出样例一」
+3
+「输出样例二」
+16</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+「数据规模和约定」
+
+100%的数据，满足 1 &lt;= N &lt;= 1000 。
+
+</div></div></details><p>wulala：</p><p>这道题可以转换一下。</p><p>试想每一个对应关系a-b为从a-&gt;b的一条边，</p><p>那么图中一定存在n条边且每个点入度出度都为1，</p><p>易证一定存在一个或几个环。</p><p>实际上排数就是这几个环大小的最小公倍数。</p><p>即求和为n的数列的最小公倍数种数。</p><p>那么可以直接DP</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,tot,pri[1005];
+ll ans,f[1005][1005];
+bool mark[1005];
+void getpri()
+{
+    for(int i=2;i&lt;=1000;i++)
+    {
+	if(!mark[i])pri[++tot]=i;
+	for(int j=1;j&lt;=tot&amp;&amp;i*pri[j]&lt;=1000;j++)
+	{
+	    mark[i*pri[j]]=1;
+	    if(i%pri[j]==0)break; 
+	}
+    }
+}
+void solve()
+{
+    f[0][0]=1;
+    for(int i=1;i&lt;=tot;i++)
+    {
+	for(int j=0;j&lt;=n;j++)f[i][j]=f[i-1][j];
+	for(int j=pri[i];j&lt;=n;j*=pri[i])
+	    for(int k=0;k&lt;=n-j;k++)
+		f[i][k+j]+=f[i-1][k];
+    }
+    for(int i=0;i&lt;=n;i++)ans+=f[tot][i];
+}
+int main()
+{
+    n=read();
+    getpri();
+    solve();
+    printf(&quot;%lld&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4397" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

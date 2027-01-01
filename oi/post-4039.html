@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1029」[JSOI2007] 建筑抢修 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4039.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1029」[JSOI2007] 建筑抢修</h1><div class="muted">2014-08-13 · 短解 · <a href="/oi/tags/greedy.html">贪心</a><span data-visit data-legacy-pv="4232" title="旧站浏览量，截至 2026-12-31"> · 4,232 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+小刚在玩JSOI提供的一个称之为“建筑抢修”的电脑游戏：经过了一场激烈的战斗，T部落消灭了所有z部落的入侵者。但是T部落的基地里已经有N个建筑设施受到了严重的损伤，如果不尽快修复的话，这些建筑设施将会完全毁坏。现在的情况是：T部落基地里只有一个修理工人，虽然他能瞬间到达任何一个建筑，但是修复每个建筑都需要一定的时间。同时，修理工人修理完一个建筑才能修理下一个建筑，不能同时修理多个建筑。如果某个建筑在一段时间之内没有完全修理完毕，这个建筑就报废了。你的任务是帮小刚合理的制订一个修理顺序，以抢修尽可能多的建筑。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行是一个整数N，接下来N行每行两个整数T1,T2描述一个建筑：修理这个建筑需要T1秒，如果在T2秒之内还没有修理完成，这个建筑就报废了。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出一个整数S，表示最多可以抢修S个建筑。 数据范围： N&lt;150000，T1
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4
+100 200
+200 1300
+1000 1250
+2000 3200
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3
+</span></div></div></details><p>为何配对堆和斐波那契堆都不如直接pq快T T</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+using namespace std;
+priority_queue&lt;int,vector&lt;int&gt;,less&lt;int&gt; &gt; q;
+int n,now,ans;
+struct data{int t,ed;}a[150005];
+inline int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+bool operator&lt;(data a,data b)
+{
+	return a.ed&lt;b.ed;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		a[i].t=read();a[i].ed=read();
+	}
+	sort(a+1,a+n+1);
+	for(int i=1;i&lt;=n;i++)
+		if(now+a[i].t&lt;=a[i].ed)
+		{
+			ans++;
+			now+=a[i].t;
+			q.push(a[i].t);
+		}
+		else 
+		{
+			int tmp=q.top();
+			if(a[i].t&lt;tmp)
+			{
+				q.pop();
+				q.push(a[i].t);
+				now=now-tmp+a[i].t;
+			}
+		}
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details><p>ndsf传授的优越的stl</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;ext/pb_ds/priority_queue.hpp&gt;
+using namespace std;
+using namespace __gnu_pbds;
+__gnu_pbds::priority_queue&lt;int,less&lt;int&gt;,thin_heap_tag &gt; q;
+int n,now,ans;
+struct data{int t,ed;}a[150005];
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool operator&lt;(data a,data b)
+{
+    return a.ed&lt;b.ed;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        a[i].t=read();a[i].ed=read();
+    }
+    sort(a+1,a+n+1);
+    for(int i=1;i&lt;=n;i++)
+        if(now+a[i].t&lt;=a[i].ed)
+        {
+            ans++;
+            now+=a[i].t;
+            q.push(a[i].t);
+        }
+        else
+        {
+            int tmp=q.top();
+            if(a[i].t&lt;tmp)
+            {
+                q.pop();
+                q.push(a[i].t);
+                now=now-tmp+a[i].t;
+            }
+        }
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4039" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3920"><strong>Fabien Normand</strong><small><a href="#comment-3920">2016-03-28 11:09</a></small><p>黄学长，为啥我直接用大根堆然后插入、弹出的时候取负的做法wa了呢……求指教</p><div class="old" id="comment-3923"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3923">2016-03-29 00:30</a></small><p>0。0 你怎么处理建筑有效时间的呢。。。</p><div class="old" id="comment-3949"><strong>Fabien Normand</strong><small><a href="#comment-3949">2016-04-02 14:52</a></small><p>我错了，我写成了小根堆……</p></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

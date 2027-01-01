@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「czy系列赛」蒟蒻czy又被D飞了 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3682.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「czy系列赛」蒟蒻czy又被D飞了</h1><div class="muted">2014-07-19 · 短解 · <a href="/oi/tags/knapsack.html">背包 DP</a><span data-visit data-legacy-pv="4703" title="旧站浏览量，截至 2026-12-31"> · 4,703 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">（本题中的图片忽略）
+
+「题目描述」
+
+机房里的各路巨神天天D蒟蒻CZY，早已是他们的日常任务了。（今天的机房也是很和平呢）
+
+这一次他们安排好了一种方式来D蒟蒻Czy。每个人每次都能把Czy D飞一个高度（让Czy的高度+a[i]），由于他们的精♂力有限（尤其是某些后宫王），要保留体力应对接下来的战♂斗，所以他们每个人只会D Czy k[i]次。由于他们每个人的D人能力不同，各有所长，所以他们每个人都在Czy到一定高度h[i]以后良心发现，任由Czy自生自灭，回去玩达尔文进化岛了。(神犇们：计划通
+
+所以Czy想知道他的速度是否能达到第二宇宙速度，离开这个可怕的地方。但是Czy太弱了，所以这个问题就交给了未来集训队的你。但是你这么吊，哪里屑解答Czy蒟蒻的问题。于是你打算只告诉他最高会飞到什么高度，让他自己算自己的速度去。（蒟蒻无人权
+
+「输入格式」 fly.in
+
+第1行：1个整数N（1&lt;=N&lt;=100）N表示机房里有多少人今天要D 蒟蒻Czy
+
+接下里N行，每行描述一个神犇的信息  a[i] h[i] k[i]
+
+「输出格式」 fly.out
+
+第1行：1个整数H，表示Czy最高会被神犇们D到哪里去
+
+「样例输入」
+
+7
+
+8 35 1
+
+5 35 1
+
+15 35 1
+
+8 35 1
+
+10 35 1
+
+4 35 1
+
+2 35 1
+
+「样例输出」
+
+35
+
+数据范围
+
+对于40%的数据  所有人的k[i]==1, n&lt;=10,h[i]&lt;=100 且所有人的h[i]相等（天地良心，不要不信
+
+对于100%的数据  1&lt;=k[i]&lt;=30，1&lt;=h[i]&lt;=10000,  1&lt;=a[i]&lt;=200
+
+不做这题的下场如下</div></details><p>本题将每个人拆成30个似乎就行了。。。</p><p>但是其实是个有限制的完全背包，看代码吧。。。</p><details class="code"><summary>展开代码 · 35 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,ans;bool f[40001];
+int use[40001];
+struct data{int h,a,c;}a[401];
+inline bool cmp(data a,data b)
+{return a.a&lt;b.a;}
+int main()
+{
+    //freopen(&quot;fly.in&quot;,&quot;r&quot;,stdin);
+    //freopen(&quot;fly.out&quot;,&quot;w&quot;,stdout);
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+		scanf(&quot;%d%d%d&quot;,&amp;a[i].h,&amp;a[i].a,&amp;a[i].c);
+    sort(a+1,a+1+n,cmp);
+    f[0]=1;
+    for(int i=1;i&lt;=n;i++)
+    {
+		memset(use,0,sizeof(use));
+		for(int j=a[i].h;j&lt;=a[i].a;j++)
+		{
+			if(!f[j]&amp;&amp;f[j-a[i].h]&amp;&amp;use[j-a[i].h]+1&lt;=a[i].c)
+			{
+				f[j]=1;
+				use[j]=use[j-a[i].h]+1;
+				ans=max(j,ans);
+			}
+		}
+    }
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3682" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-537"><strong>读者</strong><small><a href="#comment-537">2014-07-20 12:31</a></small><p>hzwer学长您这样对待蒟蒻本弱感觉本弱很危险啊。。T T</p><div class="old" id="comment-538"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-538">2014-07-20 15:22</a></small><p>这是czy自己出的题</p><div class="old" id="comment-542"><strong>读者</strong><small><a href="#comment-542">2014-07-21 15:41</a></small><p>太神了Orz...</p></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

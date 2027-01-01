@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1923」[SDOI2010] 外星千足虫 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5648.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1923」[SDOI2010] 外星千足虫</h1><div class="muted">2014-12-16 · 短解 · <a href="/oi/tags/gaussian-elimination.html">高斯消元</a><span data-visit data-legacy-pv="5997" title="旧站浏览量，截至 2026-12-31"> · 5,997 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div><span class="picture-note">〔旧稿仅存图片引用：1923.jpg〕</span></div>
+<div class="problem-label">Input</div>
+<div>第一行是两个正整数 N, M。 接下来 M行，按顺序给出 Charles 这M次使用“点足机”的统计结果。每行 包含一个“01”串和一个数字，用一个空格隔开。“01”串按位依次表示每只虫 子是否被放入机器：如果第 i 个字符是“0”则代表编号为 i 的虫子未被放入，“1” 则代表已被放入。后面跟的数字是统计的昆虫足数 mod 2 的结果。 由于 NASA的实验机器精确无误，保证前后数据不会自相矛盾。即给定数据 一定有解。</div>
+<div class="problem-label">Output</div>
+<div>在给定数据存在唯一解时有 N＋1行，第一行输出一个不 超过M的正整数K，表明在第K 次统计结束后就可以确定唯一解；接下来 N 行 依次回答每只千足虫的身份，若是奇数条足则输出“?y7M#”（火星文），偶数 条足输出“Earth”。如果输入数据存在多解，输出“Cannot Determine”。 所有输出均不含引号，输出时请注意大小写。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 5
+011 1
+110 1
+101 0
+111 1
+010 1</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>4
+Earth
+?y7M#
+Earth </span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于 20%的数据，满足 N＝M≤20；
+对于 40%的数据，满足 N＝M≤500；
+对于 70%的数据，满足 N≤500，M≤1,000；
+对于 100%的数据，满足 N≤1,000，M≤2,000。
+
+==========================================================
+请不要提交!
+
+</div></div></details><p>比较裸的高斯消元。。。</p><p>用bitset会比较优越</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#define ll long long 
+#define inf 2000000000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+typedef bitset&lt;1005&gt; M[2005];
+int n,m,ans;
+char ch[1005];
+M a;
+void gauss()
+{
+	int now=0;
+	for(int i=1;i&lt;=n;i++)
+	{
+		int j=now+1;
+		while(!a[j][i]&amp;&amp;j&lt;=m)j++;
+		if(j==m+1){ans=-1;return;}
+		else ans=max(ans,j);
+		now++;
+		swap(a[j],a[now]);
+		for(int k=1;k&lt;=m;k++)
+			if(k!=now&amp;&amp;a[k][i])a[k]^=a[now];
+	}
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		for(int j=1;j&lt;=n;j++)a[i][j]=ch[j]-&#x27;0&#x27;;
+		scanf(&quot;%s&quot;,ch+1);
+		a[i][n+1]=ch[1]-&#x27;0&#x27;;
+	}
+	gauss();
+	if(ans==-1)puts(&quot;Cannot Determine&quot;);
+	else 
+	{
+		printf(&quot;%d\n&quot;,ans);
+		for(int i=1;i&lt;=n;i++)
+			if(a[i][n+1])puts(&quot;?y7M#&quot;);
+			else puts(&quot;Earth&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5648" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

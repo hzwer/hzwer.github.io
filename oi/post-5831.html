@@ -1,0 +1,157 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「泉七培训 - 杨国烨」图 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5831.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「泉七培训 - 杨国烨」图</h1><div class="muted">2014-12-26 · 题解 · <a href="/oi/tags/min-cut.html">最小割</a><span data-visit data-legacy-pv="5984" title="旧站浏览量，截至 2026-12-31"> · 5,984 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><span>「题目描述」</span></p>
+<p><span>给一张联通无向图，定义Dist[i][j]表示点i到点j之间的最短路。当前已经有了若干条的边，再给定N个A[i]，要求添加若干条无向边，使得Σ(a[i] - Dist[1][i])^2最小。输出最小的答案。</span></p>
+<p><span>「输入格式」</span></p>
+<p><span>第一行是整数N，表示节点数。</span></p>
+<p><span>接下来是N*N的矩阵，mat[i][j] = ‘Y’表示i和j之间有一条无向边。保证mat[i][j] = mat[j][i]。</span></p>
+<p><span>接下来N个数，表示A[i]。</span></p>
+<p><span>「输出格式」</span></p>
+<p><span>求答案。</span></p>
+<p><span>「样例输入」</span></p>
+<p><span>4</span></p>
+<p><span>NYNN</span></p>
+<p><span>YNYN</span></p>
+<p><span>NYNY</span></p>
+<p><span>NNYN</span></p>
+<p><span>0 3 3 3</span></p>
+<p><span>「样例输出」</span></p>
+<p><span>5 </span></p>
+<p><span>「样例解释」</span></p>
+<p><span>不用额外建任何边了233</span></p>
+<p><span>「数据规模和约定」</span></p>
+<p><span>对于10%的数据，N&lt;=4。</span></p>
+<p><span>对于100%的数据，2&lt;=N&lt;=40。</span></p>
+<p></p></div></details><p>orz cxjyxx_me</p><p>最短路满足|Dist[i] - Dist[j]| &lt;= 1，0号节点的Dist一定是0。其他的一定&gt;=1。</p><p>因为可以任意添加边，所以任意一组满足上面的条件的dist都是合法的。←自己证明吧，不算难。所以我们现在的问题就是，我们要给每一个节点指定一个dist，满足对于原图的任意一条边，|Dist[i]-Dist[j]|&lt;=1。要求最小化Σ(Dist[i]-A[i])^2。</p><p>拆开绝对值，就是Dist[i]-Dist[j]&lt;=1，并且Dist[j]-Dist[i]&lt;=1。每一个限制都可以理解为:如果i取了Dist[i]的话，j至少得取Dist[i]-1以上。</p><p>我们用网络流模型来刻画这个东西。</p><p>因为dist的取值只有N种，我们对于每个点，拆成N个点。</p><p>(i, j) -&gt; (i, j + 1) 容量为(A[i] - j)^2，</p><p>对于原图的一条边(u, v)</p><p>对于所有的j，</p><p>连接(u, j) -&gt; (v, j - 1), (v, j) -&gt;(u, j - 1)，容量均为正无穷。</p><p>考虑这个图的割，很显然它只可能割在第一种的边上。</p><p>因为我们连接了(u, j) -&gt;(v, j - 1)，那么很显然如果u这个点割在了(u, j)-&gt;(u, j+1)的话，v至少得割一条&gt;=j-1的边才能满足没有增广路。所以构图成立，直接跑最小割即可。</p><p>注意特判0号节点的情况。</p><p>以前做过的，忘记发出来</p><details class="code"><summary>展开代码 · 108 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int sqr(int x){return x*x;}
+int n,cnt=1,T,ans,a[55];
+int last[2505],h[2505],q[2505];
+int p[55][55];
+bool mp[55][55];
+struct data{int to,next,v;}e[20005];
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=0;
+}
+bool bfs()
+{
+	int head=0,tail=1;
+	memset(h,-1,sizeof(h));
+	q[0]=0;h[0]=0;
+	while(head!=tail)
+	{
+		int now=q[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;h[e[i].to]==-1)
+			{
+				h[e[i].to]=h[now]+1;
+				q[tail++]=e[i].to;
+			}
+	}
+	return h[T]!=-1;
+}
+int dfs(int x,int f)
+{
+	if(x==T)return f;
+	int w,used=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(h[e[i].to]==h[x]+1)
+		{
+			w=dfs(e[i].to,min(f-used,e[i].v));
+			e[i].v-=w;e[i^1].v+=w;
+			used+=w;if(used==f)return f;
+		}
+	if(!used)h[x]=-1;
+	return used;
+}
+void dinic()
+{
+	while(bfs())ans+=dfs(0,inf);
+}
+void build()
+{
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(i==1)
+		{
+			insert(0,p[i][1],0);
+			for(int j=1;j&lt;=n;j++)
+	            insert(p[i][j],p[i][j+1],inf);
+	        insert(p[i][n+1],T,inf);
+	    }
+	    else 
+	    {
+	    	insert(0,p[i][1],inf);
+	        for(int j=1;j&lt;=n;j++)
+    	        insert(p[i][j],p[i][j+1],sqr(a[i]-j));
+    	    insert(p[i][n+1],T,inf);
+    	}
+	}
+	for(int i=1;i&lt;=n;i++)
+	    for(int j=i+1;j&lt;=n;j++)
+	        if(mp[i][j])
+	            for(int k=1;k&lt;=n;k++)
+	            {
+	                insert(p[j][k+1],p[i][k],inf);
+	                insert(p[i][k+1],p[j][k],inf);
+				}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	    for(int j=1;j&lt;=n+1;j++)
+	        p[i][j]=++T;
+	T++;
+	for(int i=1;i&lt;=n;i++)
+	{
+		char ch[50];
+		scanf(&quot;%s&quot;,ch);
+		for(int j=1;j&lt;=n;j++)
+		    if(ch[j-1]==&#x27;Y&#x27;)mp[i][j]=1;
+	}
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	build();
+	dinic();
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5831" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

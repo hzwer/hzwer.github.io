@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「STL练习」丑数 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8026.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「STL练习」丑数</h1><div class="muted">2016-06-15 · 题解 · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="5164" title="旧站浏览量，截至 2026-12-31"> · 5,164 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+
+丑数是指不能被2，3，5以外的其他素数整除的数。把丑数从小到大排列起来，结果如下：
+1,2,3,4,5,6,8,9,10,12,15,......
+请编写一个程序，求第k个丑数。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+一个整数k(k&lt;=1500)。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+仅有一个整数为第k大丑数。
+
+</div>
+<div class="problem-label">样例输入</div>
+<pre><span>9</span></pre>
+<div class="problem-label">样例输出</div>
+<pre><span>10</span></pre></div></details><p>STL练习，每次从数据结构中取出最小值x，加入2x，3x，5x</p><p>priority_queue</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll n;
+priority_queue&lt;ll,vector&lt;ll&gt;,greater&lt;ll&gt; &gt;q;
+int main()
+{
+	n=read();
+	q.push(1);
+	for(int i=1;i&lt;n;i++)
+	{
+		ll t=q.top();
+		while(!q.empty()&amp;&amp;q.top()==t)q.pop();
+		q.push(2*t);
+		q.push(3*t);
+		q.push(5*t);
+	}
+	cout&lt;&lt;q.top()&lt;&lt;endl;
+	return 0;
+}</code></pre></details><p>priority_queue+map</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 1000000
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll n;
+map&lt;ll,int&gt;mp;
+priority_queue&lt;ll,vector&lt;ll&gt;,greater&lt;ll&gt; &gt;q;
+void push(ll x)
+{
+	if(mp[x])return;
+	q.push(x);
+	mp[x]=1;
+}
+int main()
+{
+	n=read();
+	q.push(1);
+	for(int i=1;i&lt;n;i++)
+	{
+		ll t=q.top();q.pop();
+		push(2*t);
+		push(3*t);
+		push(5*t);
+	}
+	cout&lt;&lt;q.top()&lt;&lt;endl;
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8026" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4289"><strong>NewLinZiyu</strong><small><a href="#comment-4289">2016-06-23 13:02</a></small><p>还可以用set来记录每个丑数</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,176 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3696」「FJ2014集训」化合物 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3708.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3696」「FJ2014集训」化合物</h1><div class="muted">2015-01-04 · 题解 · <a href="/oi/tags/tree-dp.html">树形 DP</a> · <a href="/oi/tags/lca.html">最近公共祖先</a><span data-visit data-legacy-pv="5392" title="旧站浏览量，截至 2026-12-31"> · 5,392 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+    首长NOI惨跪，于是去念文化课了。现在，他面对一道化学题。
+这题的来源是因为在一个奇怪的学校两个化竞党在玩一个奇怪的博弈论游戏。这个游戏很蛋疼，我相信你们也没有兴趣听。
+由于这个游戏涉及博弈论，因此化竞的同学就要求首长求一个类似SG函数的值。
+他们手中有一种非常神奇的化合物，它的分子由N个原子组成（不要在意一个原子可能和及其多个原子成键这个细节）。这个分子构成一个树结构，1号分子为根。    若两个原子i、j到它们的最近公共祖先的距离分别是Li和Lj，定义它们的Aij值为：
+Aij=Li  xor Lj
+题目要求对于每一个k(k∈N)，求出两两A值为k的原子对个数。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span>  第一行一个整数N。
+接下来N-1行，每行一个整数p，第新亍的整数表示第i个原子的父亲为p。</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span>从K=0开始，第k+1行输出两两A值为K的原子对个数，输出到第一个不为零的数为止。
+</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3
+1
+1
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>1
+2
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+「数据规模与约定」
+用h表示树结构分子的最大深度。
+N&lt;=10^5,H&lt;=500
+
+</div></div></details><p>题意是一棵树</p><p>定义Aij = li xor lj</p><p>li，lj为i，j到它们公共祖先的距离</p><p>。。。。</p><p>70分n&lt;=3000</p><p>这么水的数据，我 分分钟就水过了 竟然爆0了</p><p>lca写错了T T</p><p>100分</p><p>枚举每个点暴力。。。？？？</p><p>复杂度，不会分析TAT</p><p>orz n+e的题解http://trinklee.blog.163.com/blog/static/238158060201462091437906/</p><p>70分</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+struct edge{
+	int to,next,v;
+}e[50001];
+int n,cnt,fa[100001][11],deep[100001],head[100001],s[1000001];
+inline void ins(int u,int v){
+	e[++cnt]=(edge){v,head[u]};head[u]=cnt;
+	e[++cnt]=(edge){u,head[v]};head[v]=cnt;
+}
+inline void dfs(int x,int father){   
+    for(int i=1;i&lt;=9;i++){  
+        if(deep[x]&lt;(1&lt;&lt;i))break;  
+        fa[x][i]=fa[fa[x][i-1]][i-1];  
+    }  
+    for(int i=head[x];i;i=e[i].next){  
+        if(e[i].to==father)continue;  
+        deep[e[i].to]=deep[x]+1;  
+        fa[e[i].to][0]=x;  
+        dfs(e[i].to,x);  
+    }  
+}  
+inline int lca(int x,int y){  
+    if(deep[x]&lt;deep[y])swap(x,y);  
+    int d=deep[x]-deep[y];  
+    for(int i=0;i&lt;=9;i++)  
+        if((1&lt;&lt;i)&amp;d)x=fa[x][i];  
+    for(int i=9;i&gt;=0;i--)  
+        if(fa[x][i]!=fa[y][i])  
+            x=fa[x][i],y=fa[y][i];  
+    if(x==y)return x;  
+    else return fa[x][0];  
+}  
+int main(){
+	//freopen(&quot;che.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;che.out&quot;,&quot;w&quot;,stdout);
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=2;i&lt;=n;++i){
+		int x;scanf(&quot;%d&quot;,&amp;x);
+		ins(x,i);
+	}
+	dfs(1,0);
+	for(int i=1;i&lt;n;++i)
+		for(int j=i+1;j&lt;=n;++j){
+			int t=lca(i,j);
+			++s[(deep[i]-deep[t])^(deep[j]-deep[t])];
+		}
+	for(int i=0;;++i){
+		if(!s[i])break;
+		printf(&quot;%d &quot;,s[i]);
+	}
+	return 0;
+}</code></pre></details><p>100分</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;iomanip&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+using namespace std;
+int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,cnt;
+int a[100005][505];
+int ans[512],last[100005],deep[100005];
+struct edge{
+	int to,next;
+}e[100005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void dfs(int x)
+{
+	a[x][0]=1;
+	for(int i=last[x];i;i=e[i].next)
+	{
+		dfs(e[i].to);
+		for(int j=0;j&lt;=deep[x];j++)
+			for(int k=0;k&lt;=deep[e[i].to];k++)
+				ans[j^(k+1)]+=a[x][j]*a[e[i].to][k];
+		deep[x]=max(deep[x],deep[e[i].to]+1);
+		for(int j=0;j&lt;=deep[e[i].to];j++)
+			a[x][j+1]+=a[e[i].to][j];
+	}
+}
+int main()
+{
+	n=read();
+	for(int i=2;i&lt;=n;i++)
+	{
+		int x=read();insert(x,i);
+	}
+	dfs(1);
+	int mx=512;
+	for(;mx;mx--)
+		if(ans[mx])break;
+	for(int i=0;i&lt;=mx;i++)
+		printf(&quot;%d\n&quot;,ans[i]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3708" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

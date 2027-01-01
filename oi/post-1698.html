@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1877」[SDOI2009] 晨跑 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1698.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1877」[SDOI2009] 晨跑</h1><div class="muted">2014-02-23 · 短解 · <a href="/oi/tags/min-cost-flow.html">费用流</a><span data-visit data-legacy-pv="6448" title="旧站浏览量，截至 2026-12-31"> · 6,448 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>Elaxia最近迷恋上了空手道，他为自己设定了一套健身计划，比如俯卧撑、仰卧起坐等 等，不过到目前为止，他坚持下来的只有晨跑。 现在给出一张学校附近的地图，这张地图中包含N个十字路口和M条街道，Elaxia只能从 一个十字路口跑向另外一个十字路口，街道之间只在十字路口处相交。Elaxia每天从寝室出发 跑到学校，保证寝室编号为1，学校编号为N。 Elaxia的晨跑计划是按周期（包含若干天）进行的，由于他不喜欢走重复的路线，所以 在一个周期内，每天的晨跑路线都不会相交（在十字路口处），寝室和学校不算十字路 口。Elaxia耐力不太好，他希望在一个周期内跑的路程尽量短，但是又希望训练周期包含的天 数尽量长。 除了练空手道，Elaxia其他时间都花在了学习和找MM上面，所有他想请你帮忙为他设计 一套满足他要求的晨跑计划。</div>
+<div class="problem-label">Input</div>
+<div>第一行：两个数N,M。表示十字路口数和街道数。 接下来M行，每行3个数a,b,c，表示路口a和路口b之间有条长度为c的街道（单向）。</div>
+<div class="problem-label">Output</div>
+<div>两个数，第一个数为最长周期的天数，第二个数为满足最长天数的条件下最短的路程长 度。</div>
+<div class="problem-label">Sample Input</div>
+<div>7 10
+1 2 1
+1 3 1
+2 4 1
+3 4 1
+4 5 1
+4 6 1
+2 5 5
+3 6 6
+5 7 1
+6 7 1</div>
+<div class="problem-label">Sample Output</div>
+<div>2 11</div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于30%的数据，N ≤ 20，M ≤ 120。
+对于100%的数据，N ≤ 200，M ≤ 20000。
+
+</div></div></details><p>拆点费用流。。。</p><details class="code"><summary>展开代码 · 78 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+using namespace std;
+int n,m,cnt=1,ans1,ans2,dis[501],from[501],head[501],q[501],S,T;
+bool inq[501];
+struct data{int from,to,next,v,c;}e[100001];
+void ins(int u,int v,int w,int c)
+{
+     cnt++;
+     e[cnt].from=u;e[cnt].to=v;
+     e[cnt].v=w;e[cnt].c=c;
+     e[cnt].next=head[u];head[u]=cnt;
+}
+void insert(int u,int v,int w,int c)
+{ins(u,v,w,c);ins(v,u,0,-c);}
+bool spfa()
+{
+     int t=0,w=1,i,now;
+     for(int i=S;i&lt;=T;i++)dis[i]=inf;
+     q[0]=S;dis[S]=0;inq[S]=1;
+     while(t!=w)
+     {
+                now=q[t];t++;if(t==500)t=0;
+                i=head[now];
+                while(i)
+                {
+                        if(e[i].v&amp;&amp;e[i].c+dis[now]&lt;dis[e[i].to])
+                        {
+                            dis[e[i].to]=dis[now]+e[i].c;
+                            from[e[i].to]=i;
+                            if(!inq[e[i].to])
+                            {inq[e[i].to]=1;q[w++]=e[i].to;if(w==500)w=0;}
+                                                                }
+                        i=e[i].next;
+                        }
+                inq[now]=0;
+                }
+     if(dis[T]==inf)return 0;
+     return 1;
+ }
+void mcf()
+{
+     int x=inf,i;
+     i=from[T];
+     while(i)
+     {
+             x=min(x,e[i].v);
+             i=from[e[i].from];
+             }
+     ans1++;
+     i=from[T];
+     while(i)
+     {
+             ans2+=x*e[i].c;
+             e[i].v-=x;
+             e[i^1].v+=x;
+             i=from[e[i].from];
+             }
+ }
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    S=1,T=n+n;
+    for(int i=1;i&lt;=m;i++)
+    {
+            int u,v,w;
+            scanf(&quot;%d%d%d&quot;,&amp;u,&amp;v,&amp;w);
+            insert(u+n,v,1,w);
+            }
+    for(int i=2;i&lt;n;i++)insert(i,i+n,1,0);
+    insert(1,S+n,inf,0);
+    insert(n,T,inf,0);
+    while(spfa())mcf();
+    printf(&quot;%d %d&quot;,ans1,ans2);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1698" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2326"><strong>HJNXAS</strong><small><a href="#comment-2326">2015-05-27 21:08</a></small><p>请问一下t==500和w==500什么意思？？</p><div class="old" id="comment-2327"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2327">2015-05-27 21:23</a></small><p>循环队列</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

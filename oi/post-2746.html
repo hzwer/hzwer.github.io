@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1874」[BJ2009 WinterCamp] 取石子游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2746.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1874」[BJ2009 WinterCamp] 取石子游戏</h1><div class="muted">2014-04-21 · 题解 · <a href="/oi/tags/game-theory.html">博弈论</a><span data-visit data-legacy-pv="5657" title="旧站浏览量，截至 2026-12-31"> · 5,657 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>小H和小Z正在玩一个取石子游戏。 取石子游戏的规则是这样的，每个人每次可以从一堆石子中取出若干个石子，每次取石子的个数有限制，谁不能取石子时就会输掉游戏。 小H先进行操作，他想问你他是否有必胜策略，如果有，第一步如何取石子。</div>
+<div class="problem-label">Input</div>
+<div>输入文件的第一行为石子的堆数N 接下来N行，每行一个数Ai，表示每堆石子的个数 接下来一行为每次取石子个数的种类数M 接下来M行，每行一个数Bi，表示每次可以取的石子个数，输入保证这M个数按照递增顺序排列。</div>
+<div class="problem-label">Output</div>
+<div>输出文件第一行为“YES”或者“NO”，表示小H是否有必胜策略。 若结果为“YES”,则第二行包含两个数，第一个数表示从哪堆石子取，第二个数表示取多少个石子，若有多种答案，取第一个数最小的答案，若仍有多种答案，取第二个数最小的答案。</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4
+7
+6
+9
+3
+2
+1
+2
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>YES
+1 1
+
+Hint
+样例中共有四堆石子，石子个数分别为7、6、9、3，每人每次可以从任何一堆石子中取出1个或者2个石子，小H有必胜策略，事实上只要从第一堆石子中取一个石子即可。
+
+数据规模和约定
+数据编号 N范围 Ai范围 数据编号 N范围 Ai范围
+1 N=2 Ai≤10 6 N≤10 Ai≤10
+2 N=2 Ai≤1000 7 N≤10 Ai≤100
+3 N=3 Ai≤100 8 N≤10 Ai≤1000
+4 N≤10 Ai≤4 9 N≤10 Ai≤1000
+5 N≤10 Ai≤7 10 N≤10 Ai≤1000
+对于全部数据，M≤10，Bi≤10
+</span></div>
+<div class="problem-label">HINT</div>
+<p></p></div></details><p>首先暴力算出1000以内的sg函数（肯定是10以内，因为最多10取石子的种方案），然后每一堆的sg函数xor起来得到最终的sg函数，若为0，就输</p><p>若不为0，就赢，然后判断</p><p>枚举每一种方案（按字典序枚举），然后计算sg：sg xor sg[a[i]] xor (sg[a[i]-k])）</p><p>还要注意一下，这个方案是否可取（在不在m种取石子的方案里）</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,m;
+int sg[1001],a[11],b[11],ans;
+bool mark[11];
+void calsg()
+{
+	for(int i=1;i&lt;=1000;i++)
+	{
+		memset(mark,0,sizeof(mark));
+		for(int j=1;j&lt;=m;j++)
+		   if(i-b[j]&gt;=0)mark[sg[i-b[j]]]=1;
+		for(int j=0;j&lt;=10;j++)
+		   if(!mark[j]){sg[i]=j;break;}
+	}	
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+	scanf(&quot;%d&quot;,&amp;m);
+	for(int i=1;i&lt;=m;i++)scanf(&quot;%d&quot;,&amp;b[i]);
+	calsg();
+	for(int i=1;i&lt;=n;i++)ans^=sg[a[i]];
+	if(!ans)printf(&quot;NO\n&quot;);
+	else printf(&quot;YES\n&quot;);
+	for(int i=1;i&lt;=n;i++)
+	   for(int j=1;j&lt;=m;j++)
+	      if(sg[a[i]-b[j]]==(ans^sg[a[i]]))
+	      {
+	      	  printf(&quot;%d %d\n&quot;,i,b[j]);
+	          return 0;	  
+		  } 
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2746" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

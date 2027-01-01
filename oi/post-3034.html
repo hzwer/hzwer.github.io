@@ -1,0 +1,494 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「贪心 / 构造」AHSOFNU 新生训练 by hzwer · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3034.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「贪心 / 构造」AHSOFNU 新生训练 by hzwer</h1><div class="muted">2016-06-11 · 训练 · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/construction.html">构造</a><span data-visit data-legacy-pv="6664" title="旧站浏览量，截至 2026-12-31"> · 6,664 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">「cf432A」Choosing Teams 组队</a><a href="#section-2">「cf508B」Anton and currency you all know 最大偶数</a><a href="#section-3">「cf401C」Team 01序列</a><a href="#section-4">「cf500C」New Year Book Reading 栈</a><a href="#section-5">「cf482A」Diverse Permutation 全排列</a><a href="#section-6">「cf235A」LCM Challenge 最大公约数</a><a href="#section-7">「cf468A」24 Game 24点</a><a href="#section-8">「cf639C」Bear and Polynomials 多项式</a><a href="#section-9">「cf508E」Arthur and Brackets</a></div></details>
+<div class="prose"><p>简单题系列</p><p>比赛地址http://acm.hust.edu.cn/vjudge/contest/view.action?cid=119385#overview</p><p>其实codeforces的题完全不需要题解吧</p><h2 id="section-1">「cf432A」Choosing Teams 组队</h2><p>总共有n个人，每个人最多参加5场比赛，现在给出每个人已经参加过的比赛次数，现在要组尽量多的队伍去继续参加比赛，每支队伍三个人，要求组成的队伍至少再参加k场比赛。</p><p>一眼题</p><details class="code"><summary>展开代码 · 15 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,k,x,tot;
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;k);
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf(&quot;%d&quot;,&amp;x);
+        if(x+k&lt;=5)tot++;
+    }
+    printf(&quot;%d&quot;,tot/3);
+    return 0;
+}</code></pre></details><h2 id="section-2">「cf508B」Anton and currency you all know 最大偶数</h2><p>交换n的某俩个数位，求其能成为的最大偶数</p><p>选择一个在最前面、比最后一个数字小的偶数交换若不存在，选择最后一个偶数，将其与最后一个数字交换</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-8
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,t;
+char a[100005];
+int b[100005];
+void print()
+{
+    for(int i=1;i&lt;=n;i++)
+        printf(&quot;%d&quot;,b[i]);
+}
+int main()
+{
+    scanf(&quot;%s&quot;,a+1);
+    n=strlen(a+1);
+    for(int i=1;i&lt;=n;i++)b[i]=a[i]-&#x27;0&#x27;;
+    t=b[n];
+    for(int i=1;i&lt;=n;i++)
+        if(b[i]%2==0&amp;&amp;b[i]&lt;t)
+        {
+            swap(b[i],b[n]);
+            print();return 0;
+        }
+    for(int i=n;i;i--)
+        if(b[i]%2==0)
+        {
+            swap(b[i],b[n]);
+            print();return 0;
+        }
+    puts(&quot;-1&quot;);
+    return 0;
+}</code></pre></details><h2 id="section-3">「cf401C」Team 01序列</h2><p>构造一个01序列，包含n个0，m个1</p><p>要求不存在连续2个0，或3个1</p><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,m;
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    if(double(m)/(n+1)&gt;2||n&gt;m+1){printf(&quot;-1&quot;);return 0;}
+    if(n&gt;m){printf(&quot;0&quot;);n--;}
+    int t=m-n-2;
+    for(int i=1;i&lt;=t;i++){printf(&quot;110&quot;);n--;m-=2;}
+    t=min(n,m);
+    for(int i=1;i&lt;=t;i++){printf(&quot;10&quot;);n--;m--;}
+    while(m--)printf(&quot;1&quot;);
+    return 0;
+}</code></pre></details><h2 id="section-4">「cf500C」New Year Book Reading 栈</h2><p>一个人m天要读n本书每本书重量wi，每天读1本，他每天把要看的书x从栈里拿出来（拿起x上面的，拿出x，再把上面的书放回去），看完x后放到栈顶，问根据他的阅读顺序怎样初始化书的排列顺序能使他搬书的总重量最小，输出总重量</p><p>结论：初始把先看的书放在最上方</p><p>第一本书放栈顶显然没问题，考虑要阅读的第二本不同的书，显然放在第一本下面。</p><p>假设已经放了要看的前i-1本书，考虑第i本，如果插在前i-1本之中，把它拿出来显然更优，于是就能归纳出结论。</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-6
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+    ll x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,ans,top;
+int a[1005],b[1005],q[1005];
+bool mark[1005];
+void Lift(int x)
+{
+	int tmp=x;
+	for(int i=1;i&lt;=top;i++)
+	{
+		if(q[i]==tmp){x=i;break;}
+	}
+	for(int i=x-1;i&gt;=1;i--)
+	{
+		ans+=a[q[i]];
+		q[i+1]=q[i];
+	}
+	q[1]=tmp;
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)a[i]=read();
+    for(int i=1;i&lt;=m;i++)b[i]=read();
+    for(int i=1;i&lt;=m;i++)
+	{
+		if(!mark[b[i]])q[++top]=b[i];
+		mark[b[i]]=1;
+	}
+	for(int i=1;i&lt;=m;i++)Lift(b[i]);
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="section-5">「cf482A」Diverse Permutation 全排列</h2><p>求n的一个全排列，使其两两之间存在K种差值</p><p>1-n最多凑出n-1种差值所以让前k+1项差值为1到k，后面的差值全为1</p><p>形如1 7 2 6 3 5 4这样差值是6 5 4 3 2 1</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define mod 1000000007
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int t1,t2;
+int n,k,now;
+int a[100005];
+int main()
+{
+    n=read();k=read();
+    for(int i=1;i&lt;=n;i++)a[i]=i;
+    k++;
+    now=0;
+    if(k&amp;1)
+    {
+		t1=t2=a[++now]=(k+1)/2;
+		t1--;t2++;
+    }
+    else t1=k/2,t2=t1+1;
+    for(int i=1;i&lt;=k/2;i++)
+		a[++now]=t1,a[++now]=t2,t1--,t2++;
+    for(int i=1;i&lt;=n;i++)printf(&quot;%d &quot;,a[i]);
+    return 0;
+}</code></pre></details><h2 id="section-6">「cf235A」LCM Challenge 最大公约数</h2><p>求三个不同的小于n的数字，使它们的lcm最大</p><p>显然是在接近n数内找三个两两互质的，由于懒得推公式所以可以小范围暴力一下</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char c=getchar();
+    while(c&lt;&#x27;0&#x27;||c&gt;&#x27;9&#x27;){if(c==&#x27;-&#x27;)f=-1;c=getchar();}
+    while(c&gt;=&#x27;0&#x27;&amp;&amp;c&lt;=&#x27;9&#x27;){x=x*10+c-&#x27;0&#x27;;c=getchar();}
+    return x*f;
+}
+int n;
+ll ans;
+ll gcd(ll a,ll b)
+{
+    return b==0?a:gcd(b,a%b);
+}
+int main()
+{
+    n=read();
+    int m=max(1,n-100);
+    ans=n;
+    for(int i=m;i&lt;=n;i++)
+        for(int j=i+1;j&lt;=n;j++)
+            if(gcd(i,j)==1)
+            for(int k=j+1;k&lt;=n;k++)
+                if(gcd(k,i)==1&amp;&amp;gcd(k,j)==1)
+                    ans=max(ans,(ll)i*j*k);
+    cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="section-7">「cf468A」24 Game 24点</h2><p>用1-n得出24点</p><p>思路就是用1-4得出24，剩下的互相抵消</p><p>发现每4个可以a+1,a+2,a+3,a+4可以消掉，加上中间俩个，减去两边两个，所以我讨论了模4后的4种情况</p><p>事实上可以分奇偶讨论。。a+1,a+2可以通过 *（a+2-(a+1)）消去。。。</p><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+void print(int x)
+{
+    int now=24;
+    for(int i=1;i&lt;=(n-x)/2;i++)
+        {
+            if(i&amp;1)
+            {   
+                printf(&quot;%d + %d = %d\n&quot;,now,i+x,now+i+x);now+=i+x;
+                printf(&quot;%d + %d = %d\n&quot;,now,n-i+1,now+n-i+1);now+=n-i+1;
+            }
+            else 
+            {
+                printf(&quot;%d - %d = %d\n&quot;,now,i+x,now-(i+x));now-=i+x;
+                printf(&quot;%d - %d = %d\n&quot;,now,n-i+1,now-(n-i+1));now-=n-i+1;
+            }
+        }
+}
+int main()
+{
+    n=read();
+    if(n&lt;=3){puts(&quot;NO&quot;);return 0;}
+    else puts(&quot;YES&quot;);
+    if(n%4==0)
+    {
+        puts(&quot;1 + 2 = 3&quot;);
+        puts(&quot;3 + 3 = 6&quot;);
+        puts(&quot;4 * 6 = 24&quot;);
+        print(4);
+    }
+    else if(n%4==1)
+    {
+        puts(&quot;5 - 2 = 3&quot;);
+        puts(&quot;3 - 1 = 2&quot;);
+        puts(&quot;3 * 4 = 12&quot;);
+        puts(&quot;12 * 2 = 24&quot;);
+        print(5);
+    }
+    else if(n%4==2)
+    {
+        puts(&quot;1 + 5 = 6&quot;);
+        puts(&quot;6 - 6 = 0&quot;);
+        puts(&quot;2 * 3 = 6&quot;);
+        puts(&quot;4 * 6 = 24&quot;);
+        puts(&quot;24 + 0 = 24&quot;);
+        print(6);
+    }
+    else 
+    {
+        puts(&quot;4 * 6 = 24&quot;);
+        puts(&quot;2 * 5 = 10&quot;);
+        puts(&quot;10 - 7 = 3&quot;);
+        puts(&quot;3 - 3 = 0&quot;);
+        puts(&quot;24 + 0 = 24&quot;);
+        puts(&quot;24 * 1 = 24&quot;);
+        print(7);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-8">「cf639C」Bear and Polynomials 多项式</h2><p>在差的绝对值为K范围内修改一个多项式Q的某一系数，使得Q(2)=0</p><p>先全部进位一下，然后找出最低位的1，不可能改动比它高位的系数</p><p>比它低位的系数依次枚举一下</p><p>注意超过2K就直接退出</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define eps 1e-13
+#define mod 10000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,K;
+int a[200005],b[200005],ans;
+int main()
+{
+    n=read();K=read();
+    for(int i=0;i&lt;=n;i++)a[i]=read();
+    b[0]=a[0];
+    for(int i=1;i&lt;=n;i++)
+    {
+        b[i]=a[i]+b[i-1]/2;
+        b[i-1]%=2;
+    }
+    int fir=0;
+    ll res=0;
+    for(int i=0;i&lt;=n;i++)
+        if(b[i])
+        {
+            fir=i;break;
+        }
+    for(int i=n;i&gt;=fir;i--)
+    {
+        res*=2;
+        res+=b[i];
+        if(abs(res)&gt;2*K){puts(&quot;0&quot;);return 0;}
+    }
+    if(fir==n&amp;&amp;a[n]==res)ans--;
+    for(int i=fir;i&gt;=0;i--)
+    {
+        if(abs(a[i]-res)&lt;=K)ans++;
+        res*=2;
+        if(abs(res)&gt;2*K)break;
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><h2 id="section-9">「cf508E」Arthur and Brackets</h2><p>给出一些括号，这个括号左括号的先后顺序确定，左右括号的距离的范围确定，构造一种合法的方案。</p><p>经过尝试构造后发现。。。</p><p>将括号的dis设小不会更劣</p><p>如（（））变成（）（）更有利于加入其它的括号</p><p>于是从后往前依次考虑每个括号，使得它尽量包含少的括号</p><p>复杂度n^2</p><p>其实知道上面的结论以后，用个栈贪心即可，具体看下面第二个代码。。。</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define eps 1e-8
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+vector&lt;int&gt; st;
+int ans[605],q[1205];
+int l[605],r[605];
+bool mark[605];
+void print()
+{
+	int now=1;
+	for(int i=1;i&lt;=n;i++)
+	{
+		while(q[now])now++;
+		q[now]=1;q[now+ans[i]]=-1;
+	}
+	for(int i=1;i&lt;=2*n;i++)
+		if(q[i]==1)printf(&quot;(&quot;);
+		else printf(&quot;)&quot;);
+}
+bool solve(int t)
+{
+	st.clear();
+	int tot=0;
+	if(l[t]==1){ans[t]=1;return 1;}
+	if(ans[t])return 1;
+	for(int j=t+1;j&lt;=n&amp;&amp;tot+1&lt;l[t];j++)
+		if(ans[j])
+		{
+			if(!mark[j]){tot+=ans[j]+1;st.push_back(j);}
+		}
+		else return 1;
+	tot++;
+	if(tot&lt;l[t]||tot&gt;r[t])return 0;
+	for(int i=0;i&lt;st.size();i++)
+		mark[st[i]]=1;
+	ans[t]=tot;
+	return 1;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		l[i]=read(),r[i]=read();
+		if(l[i]%2==0)l[i]++;
+	}
+	for(int x=n;x;x--)
+		if(!solve(x)){puts(&quot;IMPOSSIBLE&quot;);return 0;}
+	print();
+	return 0;
+}</code></pre></details><p>栈</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pi acos(-1)
+#define mod 10000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,top;
+struct data{
+    int l,r,pos;
+}a[605];
+int q[605];
+char ch[1205];int l;
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        a[i].l=read();a[i].r=read();
+        q[++top]=i;
+        a[i].pos=l;
+        ch[++l]=&#x27;(&#x27;;
+        while(top&amp;&amp;a[q[top]].pos+a[q[top]].l&lt;=l)
+        {
+            if(a[q[top]].pos+a[q[top]].r&lt;l)
+            {
+                puts(&quot;IMPOSSIBLE&quot;);
+                return 0;
+            }
+            ch[++l]=&#x27;)&#x27;;
+            top--;
+        }
+    }
+    if(top)puts(&quot;IMPOSSIBLE&quot;);
+    else printf(&quot;%s&quot;,ch+1);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3034" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4256"><strong>某弱</strong><small><a href="#comment-4256">2016-06-16 14:55</a></small><p>orz，黄学长今年高考如何？</p><div class="old" id="comment-4262"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4262">2016-06-18 11:14</a></small><p>血崩</p></div></div><div class="old" id="comment-4243"><strong>江户川柯南</strong><small><a href="#comment-4243">2016-06-11 23:12</a></small><p>Orz黄学长</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」超电磁炮 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3551.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」超电磁炮</h1><div class="muted">2014-06-27 · 短解 · <a href="/oi/tags/geometry.html">几何</a><span data-visit data-legacy-pv="3752" title="旧站浏览量，截至 2026-12-31"> · 3,752 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">「题目描述」
+
+早苗入手了最新的超电磁炮。最新款自然有着与以往不同的功能，那就是它的轨迹是条直线，厉害吧。
+
+2维平面上有n个目标，任意2个目标的坐标不会相同。超电磁炮的威力强到穿透一切，那么早苗一枪最多能击中多少目标？
+
+ 
+
+「输入格式」
+
+第1行：一个整数n，表示目标数量。
+
+第2-n+1行：每行有两个整数xi和yi(-2 000 000 000≤xi，yi≤2 000 000 000)，表示第i个教徒在地图中的行、列坐标。
+
+ 
+
+「输出格式」
+
+一个整数表示答案。
+
+ 
+
+「样例输入」
+
+5
+
+0 0
+
+1 1
+
+2 2
+
+0 3
+
+2 3
+
+「样例输出」
+
+3
+
+「数据范围」
+
+对于40%的数据 N&lt;=200;
+
+对于100%的数据 N&lt;=1500；</div></details><p>选定每个点为基点，极角排序然后扫一遍</p><p>复杂度n^2logn</p><details class="code"><summary>展开代码 · 52 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+struct point{ll x,y;}p[2005],t[2005];
+inline point sub(point a,point b)
+{point t;t.x=a.x-b.x;t.y=a.y-b.y;return t;}
+inline ll cmul(point a,point b)
+{return a.x*b.y-a.y*b.x;}
+inline ll turn(point a,point b,point c)
+{return cmul(sub(b,a),sub(c,a));}
+inline bool operator&lt;(point a,point b)
+{return turn(p[0],a,b)&lt;0;}
+int main()
+{
+	//freopen(&quot;railgun.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;railgun.out&quot;,&quot;w&quot;,stdout);
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+	    t[i].x=read();t[i].y=read();
+	    p[i].x=t[i].x;p[i].y=t[i].y;
+	}
+	for(int i=1;i&lt;=n;i++)
+	{
+		
+		p[0]=t[i];
+		sort(p+1,p+n+1);
+		int tmp=2;
+		for(int j=2;j&lt;=n;j++)
+		{
+			if(p[j].x==p[0].x&amp;&amp;p[j].y==p[0].y)continue;
+		    if(turn(p[0],p[j-1],p[j])==0)tmp++;
+		    else ans=max(tmp,ans),tmp=2;
+		}
+		ans=max(tmp,ans);
+	}
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3551" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

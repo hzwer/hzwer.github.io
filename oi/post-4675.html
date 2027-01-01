@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1119」[POI2009] SLO · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4675.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1119」[POI2009] SLO</h1><div class="muted">2014-10-12 · 短解 · <a href="/oi/tags/permutation.html">置换</a><span data-visit data-legacy-pv="4324" title="旧站浏览量，截至 2026-12-31"> · 4,324 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+对于一个1-N的排列(ai)，每次你可以交换两个数ax与ay(x&lt;&gt;y)，代价为W(ax)+W(ay) 若干次交换的代价为每次交换的代价之和。请问将(ai)变为(bi)所需的最小代价是多少。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行N。第二行N个数表示wi。第三行N个数表示ai。第四行N个数表示bi。 2&lt;=n&lt;=1000000 100&lt;=wi&lt;=6500 1&lt;=ai,bi&lt;=n ai各不相等，bi各不相等 (ai)&lt;&gt;(bi) 样例中依次交换数字(2,5)(3,4)(1,5)
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+一个数，最小代价。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>6
+2400 2000 1200 2400 1600 4000
+1 4 5 3 6 2
+5 3 2 4 6 1</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>11200</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+感谢MT大牛贡献译文.
+
+</div></div></details><p>同牛排序</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans,sum[1000005];
+int n,cnt,ovmn=inf;
+int mn[1000005],size[1000005];
+int a[1000005],pos[1000005],to[1000005],w[1000005];
+bool vis[1000005];
+void solve()
+{
+	for(int i=1;i&lt;=n;i++)ovmn=min(ovmn,w[i]);
+	for(int i=1;i&lt;=n;i++)
+		if(!vis[i])
+		{
+			cnt++;
+			mn[cnt]=w[a[i]];
+			int k=i;
+			while(1)
+			{
+				vis[k]=1;
+				mn[cnt]=min(mn[cnt],w[a[k]]);
+				sum[cnt]+=w[a[k]];
+				size[cnt]++;
+				k=to[k];
+				if(k==i)break;
+			}
+		}
+	for(int i=1;i&lt;=cnt;i++)
+	{
+		ll t1=(ll)(size[i]-2)*mn[i]+sum[i];
+		ll t2=(ll)(size[i]+1)*ovmn+sum[i]+mn[i];
+		ans+=min(t1,t2);
+	}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+		w[i]=read();
+	for(int i=1;i&lt;=n;i++)
+		a[i]=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		int x=read();
+		pos[x]=i;
+	}
+	for(int i=1;i&lt;=n;i++)
+		to[i]=pos[a[i]];
+	solve();
+	printf(&quot;%lld&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4675" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

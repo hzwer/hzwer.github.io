@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3032」七夕祭 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4133.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3032」七夕祭</h1><div class="muted">2014-08-22 · 短解 · <a href="/oi/tags/median.html">中位数</a><span data-visit data-legacy-pv="5915" title="旧站浏览量，截至 2026-12-31"> · 5,915 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div><div><div class="problem-label">背景</div><div>七夕节因牛郎织女的传说而被扣上了「情人节」的帽子。于是JoyOI今年举办了一次线下七夕祭。Vani同学今年成功邀请到了cl同学陪他来共度七夕，于是他们决定去JoyOI七夕祭游玩。</div><div class="problem-label">描述</div><div>JoyOI七夕祭和11区的夏祭的形式很像。矩形的祭典会场由N排M列共计N×M个摊点组成。虽然摊点种类繁多，不过cl只对其中的一部分摊点感兴趣，比如章鱼烧、苹果糖、棉花糖、射的屋……什么的。Vani预先联系了七夕祭的负责人zhq，希望能够通过恰当地布置会场，使得各行中cl感兴趣的摊点数一样多，并且各列中cl感兴趣的摊点数也一样多。<br/>    不过zhq告诉Vani，摊点已经随意布置完毕了，如果想满足cl的要求，唯一的调整方式就是交换两个相邻的摊点。两个摊点相邻，当且仅当他们处在同一行或者同一列的相邻位置上。由于zhq率领的JoyOI开发小组成功地扭曲了空间，每一行或每一列的第一个位置和最后一个位置也算作相邻。现在Vani想知道他的两个要求最多能满足多少个。在此前提下，至少需要交换多少次摊点。</div><div class="problem-label">输入格式</div><div>第一行包含三个整数N和M和T。T表示cl对多少个摊点感兴趣。<br/>接下来T行，每行两个整数x, y，表示cl对处在第x行第y列的摊点感兴趣。</div><div class="problem-label">输出格式</div><div>首先输出一个字符串。如果能满足Vani的全部两个要求，输出both；如果通过调整只能使得各行中cl感兴趣的摊点数一样多，输出row；如果只能使各列中cl感兴趣的摊点数一样多，输出column；如果均不能满足，输出impossible。<br/>如果输出的字符串不是impossible， 接下来输出最小交换次数，与字符串之间用一个空格隔开。</div><div class="problem-label">样例输入</div><pre>样例输入1
+2 3 4
+1 3
+2 1
+2 2
+2 3
+
+样例输入2
+3 3 3
+1 3
+2 2
+2 3  </pre><div class="problem-label">样例输出</div><pre>样例输出1
+row 1
+
+样例输出2
+both 2</pre><div class="problem-label">数据范围与约定</div><div>对于30% 的数据，N, M≤100。<br/>对于70% 的数据，N, M≤1000。<br/>对于100% 的数据，1≤N, M≤100000，0≤T≤min(NM, 100000)，1≤x≤N，1≤y≤M。</div><div> </div><div></div></div></div></div></details><p>两次环形均分纸牌，参见白书P4</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;map&gt;
+#include&lt;cstdlib&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define linf 9000000000000000000LL
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,T;
+int x[100005],y[100005];
+int a[100005],b[100005];
+ll s1[100005],s2[100005],ans;
+void solve()
+{
+	ll t;
+	if(T%n==0)
+	{
+		for(int i=1;i&lt;=n;i++)	
+			s1[i]=s1[i-1]+x[i];
+		sort(s1+1,s1+n+1);
+		t=s1[(n+1)&gt;&gt;1];
+		for(int i=1;i&lt;=n;i++)
+			ans+=abs(t-s1[i]);
+	}
+	if(T%m==0)
+	{
+		for(int i=1;i&lt;=m;i++)
+			s2[i]=s2[i-1]+y[i];
+		sort(s2+1,s2+m+1);
+		t=s2[(m+1)&gt;&gt;1];
+		for(int i=1;i&lt;=m;i++)
+			ans+=abs(t-s2[i]);
+	}
+}
+int main()
+{
+	n=read();m=read();T=read();
+	for(int i=1;i&lt;=T;i++)
+	{
+		int a=read(),b=read();
+		x[a]++;y[b]++;
+	}
+	if(T%n&amp;&amp;T%m)
+	{
+		puts(&quot;impossible&quot;);
+		return 0;
+	}
+	for(int i=1;i&lt;=n;i++)x[i]-=T/n;
+	for(int i=1;i&lt;=m;i++)y[i]-=T/m;
+	solve();
+	if(T%n==0&amp;&amp;T%m==0)printf(&quot;both &quot;);
+	else if(T%n==0)printf(&quot;row &quot;);
+	else printf(&quot;column &quot;);
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4133" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

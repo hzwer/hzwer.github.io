@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「fzyzoj1578」数列分段 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2282.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「fzyzoj1578」数列分段</h1><div class="muted">2014-03-26 · 短解 · <a href="/oi/tags/binary-search.html">二分法</a><span data-visit data-legacy-pv="5160" title="旧站浏览量，截至 2026-12-31"> · 5,160 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+对于给定的一个长度为<span><span>N</span></span>的<span><b>正整数</b></span>数列<span><span>A[i]</span></span>，现要将其分成<span><span><span><span><b>M</b></span></span></span></span><span><span><b>（</b><span><span><b>M</b></span></span></span><span><span><span><b>≤</b></span></span></span><span><span><span><b>N</b></span></span></span></span><span><span><b>）段</b></span></span>，并要求每段连续，且<b>每段</b><span><span><b>和</b></span></span><b>的</b><span><span><b>最大值</b></span></span><span><b>最小</b></span>。
+
+关于<b>最大值最小</b>：
+
+例如一数列<span><span>4 2 4 5 1</span></span>要分成<span><span>3</span></span>段
+
+将其如下分段：
+
+<span>[4 2][4 5][1]</span>
+
+第一段和为<span><span>6</span></span>，第<span><span>2</span></span>段和为<span><span>9</span></span>，第<span><span>3</span></span>段和为<span><span>1</span></span>，和最大值为<span><span>9</span></span>。
+
+将其如下分段：
+
+<span>[4][2 4][5 1]</span>
+
+第一段和为<span><span>4</span></span>，第<span><span>2</span></span>段和为<span><span>6</span></span>，第<span><span>3</span></span>段和为<span><span>6</span></span>，和最大值为<span><span>6</span></span>。
+
+并且无论如何分段，最大值不会小于<span><span>6</span></span>。
+
+所以可以得到要将数列<span><span>4 2 4 5 1</span></span>要分成<span><span>3</span></span>段，每段和的最大值最小为<span><span>6</span></span>。
+<div class="problem-label">Input Format</div>
+输入的第<span><span>1</span></span>行包含两个正整数<span><span>N</span></span>，<span><span>M</span></span>，第<span><span>2</span></span>行包含<span><span>N</span></span>个空格隔开的非负整数<span><span>A[i]</span></span>，含义如题目所述。
+<div class="problem-label">Output Format</div>
+输出仅包含一个正整数，即每段和最大值最小为多少。
+<div class="problem-label">Sample Input</div>
+<pre>5 3
+4 2 4 5 1</pre>
+<div class="problem-label">Sample Output</div>
+<pre>6</pre>
+<div class="problem-label">Hint</div>
+对于<span><span>20%</span></span>的数据，有<span><span>N≤10</span></span>；
+
+对于<span><span>40%</span></span>的数据，有<span><span>N≤1000</span></span>；
+
+对于<span><span>100%</span></span>的数据，有<span><span>N≤100000</span></span>，<span><span>M≤</span><span>N</span></span>， <span><span>A[i]</span></span>之和不超过<span><span>5.1*10</span><span>^9</span></span>。</div></details><p>裸二分</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#define ll long long
+using namespace std;
+int n,m;
+ll a[100001],ans,mx;
+bool judge(ll x)
+{
+	ll s=0;int k=1;
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(s+a[i]&lt;=x)s+=a[i];
+		else
+		{
+			s=a[i];
+			k++;
+			if(k&gt;m)return 0;
+		}
+	}
+	return 1;   
+}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%lld&quot;,&amp;a[i]);
+		mx=max(mx,a[i]);
+	}
+	ll l=mx,r=5100000000;
+	while(l&lt;=r)
+	{
+		ll mid=(l+r)&gt;&gt;1;
+		if(judge(mid)){ans=mid;r=mid-1;}
+		else l=mid+1;
+	}
+	printf(&quot;%lld&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2282" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,236 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2016 Multi - University Training Contest 5 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8392.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>2016 Multi - University Training Contest 5</h1><div class="muted">2016-08-03 · 训练 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/probability.html">概率与期望</a><span data-visit data-legacy-pv="6260" title="旧站浏览量，截至 2026-12-31"> · 6,260 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">1001 ATM Mechine</a><a href="#section-2">1005 Interesting</a><a href="#section-3">1011 Two</a></div></details>
+<div class="prose"><p>本场抱住卓神大腿最后过了7题。。。感觉把PKU的牌子砸了。。。</p><p>我做了1001 1005 1011</p><p>随便口胡几句。。。</p><p>1010看起来像后缀数组。。。但是交wa了几发不知道什么情况</p><h2 id="section-1">1001 ATM Mechine</h2><p>这题似乎0元钱也要取1次1元的来确认一下，不然没法解释样例</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math>表示有i元以内的钱，j次warning的机会</p><p>然后枚举询问点k，有t种可能warning，那么转移给<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>有i-k+1种可能取钱，转移给<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x02212;</mo><mi>t</mi><mo>&#x0002C;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>边界j为1的情况，有k元钱需要询问k+1次</p><p>发现warning次数太多也没什么用，直接将其对30取min即可</p><p>也可以用决策的单调性加速转移</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define lb long double
+#define mod 1000000007
+#define inf 9000000000000000000LL
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+double f[2005][35];
+int g[2005][35];
+double cal(int i,int j,int t)
+{
+    return (double)(i-t+1)/(i+1)*f[i-t][j]+(double)t/(i+1)*f[t-1][j-1]+1;
+}
+int main()
+{
+    for(int i=1;i&lt;=2000;i++)
+        for(int j=1;j&lt;=30;j++)
+        {
+            if(j==1)
+            {
+                double x=i;
+                f[i][j]=(3+x)*x/2/(x+1);
+            }
+            else 
+            {
+                f[i][j]=inf;
+                for(int t=1;t&lt;=i;t++)
+                    if(cal(i,j,t)&lt;f[i][j])
+                        f[i][j]=cal(i,j,t);
+            }
+    }
+    int n,m;
+    while(scanf(&quot;%d%d&quot;,&amp;n,&amp;m)!=EOF)
+    {
+        m=min(m,30);
+        printf(&quot;%.6lf\n&quot;,f[n][m]);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">1005 Interesting</h2><p>回文自动机裸题</p><p>求出以i结尾的回文串个数和回文串总长度</p><p>枚举j计算</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+#define mod 1000000007
+#define N 1000005
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+char ch[N];
+int a[N][26],fa[N];
+int l[N],ans[N],num[N];
+int id[N],tmp[N];
+int cnt,last;
+void ini()
+{
+    last=0;cnt=1;fa[0]=fa[1]=1;l[1]=-1;
+}
+void clear()
+{
+    for(int i=0;i&lt;=n;i++)fa[i]=l[i]=ans[i]=num[i]=0;
+    for(int i=0;i&lt;=n;i++)
+        for(int j=0;j&lt;26;j++)
+            a[i][j]=0;    
+}
+int extend(int c,int n)
+{
+    int p=last;
+    while(ch[n-l[p]-1]!=ch[n])p=fa[p];
+    if(!a[p][c])
+    {
+        int now=++cnt,k=fa[p];
+        l[now]=l[p]+2;
+        while(ch[n-l[k]-1]!=ch[n])k=fa[k];
+        fa[now]=a[k][c];a[p][c]=now;
+    }
+    last=a[p][c];
+    return last;
+}
+void solve()
+{
+    for(int i=1;i&lt;=cnt;i++)
+    {
+        ans[i]=l[i];
+        num[i]=1;
+        ans[i]+=ans[fa[i]];
+        num[i]+=num[fa[i]];
+        ans[i]%=mod;
+    }
+}
+bool check(int l,int r)
+{
+    for(int i=1;i&lt;=(r-l+1);i++)
+        if(ch[i+l-1]!=ch[r-i+1])
+            return 0;
+    return 1;
+}
+int main()
+{
+    while(scanf(&quot;%s&quot;,ch+1)!=EOF)
+    {
+        ini();
+        ll res=0;
+        n=strlen(ch+1);
+        for(int i=1;i&lt;=n;i++)
+            id[i]=extend(ch[i]-&#x27;a&#x27;,i);
+        solve();
+        for(int i=1;i&lt;=n;i++)
+        {
+            ll t=(ll)(i+1)*num[id[i]]-ans[id[i]];
+            tmp[i]=t%mod;
+        }
+        clear();
+
+        ini();
+        for(int i=1;i&lt;=n/2;i++)swap(ch[i],ch[n-i+1]);
+        for(int i=1;i&lt;=n;i++)
+            id[n-i+1]=extend(ch[i]-&#x27;a&#x27;,i);
+        solve();
+        
+        for(int i=1;i&lt;n;i++)
+        {
+            ll t1=(ans[id[i+1]]+(ll)i*num[id[i+1]])%mod;
+            res+=tmp[i]*t1%mod;
+            res%=mod;
+        }
+        clear();
+        cout&lt;&lt;res&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-3">1011 Two</h2><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mi>表</mi><mi>示</mi></mrow></math>第一个序列以a[i]结尾，第二个以b[j]结尾的方案数</p><p>用前缀和加速转移</p><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define lb long double
+#define mod 1000000007
+#define inf 9000000000000000000LL
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,ans;
+int a[1005],b[1005];
+ll f[1005][1005],sum[1005][1005];
+int main()
+{
+    while(scanf(&quot;%d%d&quot;,&amp;n,&amp;m)!=EOF)
+    {
+        memset(f,0,sizeof(f));
+        memset(sum,0,sizeof(sum));
+        for(int i=1;i&lt;=n;i++)a[i]=read();
+        for(int i=1;i&lt;=m;i++)b[i]=read();
+        for(int i=0;i&lt;=1000;i++)sum[i][0]=sum[0][i]=1;
+        for(int i=1;i&lt;=n;i++)
+            for(int j=1;j&lt;=m;j++)
+                {
+                    if(a[i]==b[j])f[i][j]=sum[i-1][j-1];
+                    sum[i][j]=sum[i-1][j]+sum[i][j-1]-sum[i-1][j-1]+f[i][j];
+                    sum[i][j]%=mod;
+                    if(sum[i][j]&lt;0)sum[i][j]+=mod;
+                }
+        sum[n][m]--;
+        if(sum[n][m]&lt;0)sum[n][m]+=mod;
+        cout&lt;&lt;sum[n][m]&lt;&lt;endl;
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8392" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4461"><strong>千千</strong><small><a href="#comment-4461">2016-08-05 12:21</a></small><p>学~</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

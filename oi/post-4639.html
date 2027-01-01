@@ -1,0 +1,183 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2324」[ZJOI2011] 营救皮卡丘 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4639.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ2324」[ZJOI2011] 营救皮卡丘</h1><div class="muted">2014-10-09 · 题解 · <a href="/oi/tags/floyd.html">Floyd</a> · <a href="/oi/tags/min-cost-flow.html">费用流</a><span data-visit data-legacy-pv="9528" title="旧站浏览量，截至 2026-12-31"> · 9,528 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+皮卡丘被火箭队用邪恶的计谋抢走了！这三个坏家伙还给小智留下了赤果果的挑衅！为了皮卡丘，也为了正义，小智和他的朋友们义不容辞的踏上了营救皮卡丘的道路。
+
+火箭队一共有<i>N</i>个据点，据点之间存在<i>M</i>条双向道路。据点分别从1到<i>N</i>标号。小智一行<i>K</i>人从真新镇出发，营救被困在<i>N</i>号据点的皮卡丘。为了方便起见，我们将真新镇视为0号据点，一开始<i>K</i>个人都在0号点。
+
+由于火箭队的重重布防，要想摧毁<i>K</i>号据点，必须按照顺序先摧毁1到<i>K</i>-1号据点，并且，如果<i>K</i>-1号据点没有被摧毁，由于防御的连锁性，小智一行任何一个人进入据点<i>K</i>，都会被发现，并产生严重后果。因此，在<i>K</i>-1号据点被摧毁之前，任何人是不能够经过<i>K</i>号据点的。
+
+为了简化问题，我们忽略战斗环节，小智一行任何一个人经过<i>K</i>号据点即认为<i>K</i>号据点被摧毁。被摧毁的据点依然是可以被经过的。
+
+<i>K</i>个人是可以分头行动的，只要有任何一个人在<i>K</i>-1号据点被摧毁之后，经过<i>K</i>号据点，<i>K</i>号据点就被摧毁了。显然的，只要<i>N</i>号据点被摧毁，皮卡丘就得救了。
+
+野外的道路是不安全的，因此小智一行希望在摧毁<i>N</i>号据点救出皮卡丘的同时，使得<i>K</i>个人所经过的道路的长度总和最少。
+
+请你帮助小智设计一个最佳的营救方案吧！
+<div class="problem-label">Input</div>
+第一行包含三个正整数<i>N</i>，<i>M</i>，<i>K</i>。表示一共有<i>N</i>+1个据点，分别从0到<i>N</i>编号，以及<i>M</i>条无向边。一开始小智一行共<i>K</i>个人均位于0号点。
+
+接下来<i>M</i>行，每行三个非负整数，第<i>i</i>行的整数为<i>A</i><i>i</i>，<i>B</i><i>i</i>，<i>L</i><i>i</i>。表示存在一条从<i>A</i><i>i</i>号据点到<i>B</i><i>i</i>号据点的长度为<i>L</i><i>i</i>的道路。
+<div class="problem-label">Output</div>
+仅包含一个整数<i>S</i>，为营救皮卡丘所需要经过的最小的道路总和。
+<div class="problem-label">Sample Input</div>
+3 4 2
+0 1 1
+1 2 1
+2 3 100
+0 3 1
+<div class="problem-label">Sample Output</div>
+3
+「样例说明」
+
+小智和小霞一起前去营救皮卡丘。在最优方案中，小智先从真新镇前往1号点，接着前往2号据点。当小智成功摧毁2号据点之后，小霞从真新镇出发直接前往3号据点，救出皮卡丘。
+<div class="problem-label">HINT</div>
+对于10%的数据满足 K = 1，且N = 3，小智将独自前去营救皮卡丘；
+
+对于20%的数据满足 K ≤ 3，且N ≤ 20，被小智单挑剿灭的火箭队加强了防御，增加了据点数；
+
+对于40%的数据满足 K ≤ 3，且N ≤ 100，面对加强的防御，小智拉来了好朋友小霞和小刚，一同前去营救；
+
+对于另外20%的数据满足任意一对据点之间均存在道路，并且对任意的0 ≤ X,Y,Z ≤ N，有不等式L(X,Z) ≤ L(X,Y) + L(Y,Z)成立；
+
+对于100%的数据满足N ≤ 150, M ≤ 20 000, 1 ≤ K ≤ 10, Li ≤ 10 000, 保证小智一行一定能够救出皮卡丘。
+
+至于为什么K ≤ 10，你可以认为最终在小智的号召下，小智，小霞，小刚，小建，小遥，小胜，小光，艾莉丝，天桐，还有去日本旅游的黑猫警长，一同前去大战火箭队。</div></details><p>首先，最佳的营救方案每次一定都走带限制的最短路</p><p>n&lt;=150，floyd预处理，用dis(i,k)+dis(k,j)更新dis(i,j)的时候，k号点编号不能大于i，j</p><p>图简化为拓扑图，问题转化为在拓扑图中找出至多K条路径，使得总长度最小</p><p>1.S-&gt;0 流量K费用0</p><p>2.i-&gt;j 流量1费用dis[i][j]</p><p>图中无汇，要求路径覆盖所有点，就再给每个点拆点限下界为1</p><p>即图变为</p><p>1.S-&gt;0’ 流量K费用0</p><p>2.i’-&gt;j 流量1费用dis[i][j]</p><p>3.S-&gt;i’ 流量1费用0</p><p>4.i-&gt;T 流量1费用0</p><p>最小费用可行流即为答案</p><details class="code"><summary>展开代码 · 114 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int S,T,ans;
+int n,m,K,cnt=1;
+int dis[305][305];
+int q[10005],d[305],last[305];
+bool inq[305];
+struct data{int to,next,v,c;}e[100005];
+void insert(int u,int v,int w,int c)
+{
+	e[++cnt].to=v;
+	e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;e[cnt].c=c;
+	e[++cnt].to=u;
+	e[cnt].next=last[v];last[v]=cnt;e[cnt].v=0;e[cnt].c=-c;
+}
+void floyd()
+{
+	for(int k=0;k&lt;=n;k++)
+		for(int i=0;i&lt;=n;i++)
+			for(int j=0;j&lt;=n;j++)
+				
+
+if((k&lt;=i||k&lt;=j)&amp;&amp;dis[i][j]&gt;dis[i][k]+dis[k][j])
+					dis[i][j]=dis[i][k]+dis[k][j];
+}
+bool spfa()
+{
+	memset(inq,0,sizeof(inq));
+	int head=0,tail=1;
+	for(int i=0;i&lt;=T;i++)d[i]=inf;
+	q[0]=T;d[T]=0;inq[T]=1;
+	while(head!=tail)
+	{
+		int now=q[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i^1].v&amp;&amp;d[now]-e[i].c&lt;d[e[i].to])
+			{
+				d[e[i].to]=d[now]-e[i].c;
+				if(!inq[e[i].to])
+				{
+					inq[e[i].to]=1;q[tail++]=e[i].to;
+				}
+			}
+		inq[now]=0;
+	}
+	return d[S]!=inf;
+}
+
+void build()
+{
+	for(int i=1;i&lt;=n;i++)
+	{
+		insert(S,i+n+1,1,0);
+		insert(i,T,1,0);
+	}
+	insert(S,n+1,K,0);
+	for(int i=0;i&lt;=n;i++)
+		for(int j=i+1;j&lt;=n;j++)
+			if(dis[i][j]!=inf)insert(i+n+1,j,1,dis[i][j]);}
+int dfs(int x,int f)
+{
+	inq[x]=1;if(x==T)return f;
+	int used=0,w;
+	for(int i=last[x];i;i=e[i].next)
+		if(!inq[e[i].to]&amp;&amp;e[i].v&amp;&amp;d[x]-e[i].c==d[e[i].to])
+		{
+			w=f-used;
+			w=dfs(e[i].to,min(e[i].v,w));
+			ans+=w*e[i].c;
+			e[i].v-=w;e[i^1].v+=w;
+			used+=w;if(used==f)return f;
+		}
+	return used;
+}
+void zkw()
+{
+	while(spfa())
+	{
+		inq[T]=1;
+		while(inq[T]){memset(inq,0,sizeof(inq));dfs(S,inf);}
+	}
+}
+int main()
+{
+	n=read();m=read();K=read();
+	S=2*n+2,T=S+1;
+	for(int i=0;i&lt;=n;i++)
+		for(int j=0;j&lt;=n;j++)
+			if(i!=j)dis[i][j]=inf;
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read(),w=read();
+		dis[u][v]=dis[v][u]=min(dis[u][v],w);
+	}
+	floyd();
+	build();
+	zkw();
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4639" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

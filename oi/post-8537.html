@@ -1,0 +1,315 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intel Code Challenge Final Round (Div. 1 + Div. 2, Combined) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8537.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>Intel Code Challenge Final Round (Div. 1 + Div. 2, Combined)</h1><div class="muted">2016-11-10 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/min-cut.html">最小割</a><span data-visit data-legacy-pv="7153" title="旧站浏览量，截至 2026-12-31"> · 7,153 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">A. Checking the Calendar</a><a href="#section-2">B. Batch Sort</a><a href="#section-3">C. Ray Tracing</a><a href="#section-4">D. Dense Subsequence</a><a href="#section-5">E. Goods transportation</a></div></details>
+<div class="prose"><h2 id="section-1">A. Checking the Calendar</h2><p>问有没有可能存在一年中的连续两个月，第一个月的第一天的星期是给定的第一个字符串，第二个月的第一天的星期是给定的第二个字符串</p><p>模拟即可</p><details class="code"><summary>展开代码 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int t[12]={31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+string d[7]={&quot;monday&quot;, &quot;tuesday&quot;, &quot;wednesday&quot;, &quot;thursday&quot;, &quot;friday&quot;, &quot;saturday&quot;, &quot;sunday&quot;};
+string s1,s2;
+int num(string a)
+{
+    for(int i=0;i&lt;7;i++)
+        if(a==d[i])return i;
+}
+int main()
+{
+    cin&gt;&gt;s1&gt;&gt;s2;
+    for(int i=0;i&lt;11;i++)
+        if((num(s2)-num(s1)+7)%7==t[i]%7)
+        {
+            puts(&quot;YES&quot;);
+            return 0;
+        }
+    puts(&quot;NO&quot;);
+    return 0;
+}</code></pre></details><h2 id="section-2">B. Batch Sort</h2><p>给你n行，每行都是一个1-m的排列。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>20</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mn>20</mn></mrow></math></p><p>你可以交换任意两列，并且你可以每行最多交换两个元素，问你能不能使得每行都是单增的</p><p>枚举两列交换，每行贪心</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int a[25][25];
+void swapc(int x,int y)
+{
+    for(int i=1;i&lt;=n;i++)
+        swap(a[i][x],a[i][y]);
+}
+bool check()
+{
+    for(int i=1;i&lt;=n;i++)
+    {
+        int cnt=0;
+        for(int j=1;j&lt;=m;j++)
+            if(a[i][j]!=j)cnt++;
+        if(cnt&gt;2)return 0;
+    }
+    return 1;
+}
+int main()
+{
+    n=read();m=read();
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+            a[i][j]=read();
+    for(int i=1;i&lt;=m;i++)
+        for(int j=i;j&lt;=m;j++)
+        {
+            swapc(i,j);
+            if(check())
+            {
+                puts(&quot;YES&quot;);
+                return 0;
+            }
+            swapc(i,j);
+        }
+    puts(&quot;NO&quot;);
+    return 0;
+}</code></pre></details><h2 id="section-3">C. Ray Tracing</h2><p>从(0,0)向(1,1)发射光线，在一个<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0002A;</mo><mi>m</mi></mrow></math>的矩形里面不断反射</p><p>然后k个询问，问你第一次到某个点的时间</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo>&#x0002C;</mo><mi>K</mi><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></p><p>其实可以用数论求解QAQ</p><p>考虑经过某个点的光线为<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><mi>x</mi><mo>&#x0002B;</mo><mi>b</mi></mrow></math>或<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>x</mi><mo>&#x0002B;</mo><mi>b</mi></mrow></math></p><p>比较难写的模拟。。。用两个set维护所有的点，每次删去一条光线上经过的点，并计算反射后的光线</p><details class="code"><summary>展开代码 · 88 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mp(x,y) make_pair(x,y)
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int x,y,K;
+set&lt;pair&lt;int,int&gt; &gt;st1,st2;
+ll ans[100005],a[100005],b[100005];
+set&lt;pair&lt;int,int&gt; &gt;::iterator it;
+bool check(int a,int b)
+{
+    if(a==x&amp;&amp;b==y)return 1;
+    if(a==0&amp;&amp;b==y)return 1;
+    if(a==x&amp;&amp;b==0)return 1;
+    return 0;
+}
+void solve()
+{
+    int nx=0,ny=0,dir=1,tmp;
+    ll tot=0;
+    while(1)
+    {
+        int now=nx-ny;
+        it=st1.lower_bound(mp(now,0));
+        while(it!=st1.end()&amp;&amp;it-&gt;first==now)
+        {
+            int t=(*it).second;
+            if(ans[t]==-1)ans[t]=abs(a[t]-nx)+tot;
+            st1.erase(it);
+            it=st1.lower_bound(mp(now,0));
+        }
+        if(dir==1)tmp=min(x-nx,y-ny);
+        else tmp=min(nx,ny);
+        nx+=tmp*dir;ny+=tmp*dir;tot+=tmp;
+        if(ny==y||nx==0)dir=-1;
+        else dir=1;
+        
+        if(check(nx,ny))return;
+
+        
+        now=nx+ny;
+        it=st2.lower_bound(mp(now,0));
+        while(it!=st2.end()&amp;&amp;it-&gt;first==now)
+        {
+            int t=(*it).second;
+            if(ans[t]==-1)ans[t]=abs(a[t]-nx)+tot;
+            st2.erase(it);
+            it=st2.lower_bound(mp(now,0));
+        }
+        if(dir==1)tmp=min(nx,y-ny);
+        else tmp=min(x-nx,ny);
+        nx-=tmp*dir;ny+=tmp*dir;tot+=tmp;
+        if(check(nx,ny))return;
+        
+        if(ny==0||nx==0)dir=1;
+        else dir=-1;
+    }
+}
+int main()
+{
+    x=read();y=read();K=read();
+    for(int i=1;i&lt;=K;i++)
+    {
+        a[i]=read(),b[i]=read();
+        st1.insert(mp(a[i]-b[i],i));
+        st2.insert(mp(a[i]+b[i],i));
+    }
+    memset(ans,-1,sizeof(ans));
+    solve();
+    for(int i=1;i&lt;=K;i++)
+        cout&lt;&lt;ans[i]&lt;&lt;endl;
+    return 0;
+}</code></pre></details><h2 id="section-4">D. Dense Subsequence</h2><p>给一个字符串，从中选出一串字符，使得这串字符的排序后字典序最小</p><p>若上一次选第i个字符 ，<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>i</mi><mo>&#x0002B;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>i</mi><mo>&#x0002B;</mo><mi>m</mi><mo stretchy="false">]</mo></mrow></math>中至少选一个</p><p>贪心，枚举选到某一个字母x，比x的全都选，然后选尽量少的x</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mp(x,y) make_pair(x,y)
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+string s;
+int a[100005];
+bool mark[100005];
+vector&lt;int&gt; ans;
+bool solve(int x)
+{
+    ans.clear();
+    int l=1,r=m,last=-1;
+    while(r&lt;n)
+    {
+        if(a[l]&lt;x)last=-1,r=l+m;
+        if(a[l]==x)last=l;
+        if(l==r)
+        {
+            if(last==-1)return 0;
+            r=last+m;ans.push_back(x);
+        }
+        l++;if(l&gt;r)return 0;
+    }
+    return 1;        
+}
+int main()
+{
+    m=read();
+    cin&gt;&gt;s;n=s.length();
+    if(m&gt;=n)
+    {
+        sort(s.begin(),s.end());
+        cout&lt;&lt;s[0]&lt;&lt;endl;
+        return 0;
+    }
+    for(int i=1;i&lt;=n;i++)
+        a[i]=s[i-1]-&#x27;a&#x27;+1;
+    for(int i=1;i&lt;=26;i++)
+        if(solve(i))
+        {
+            for(int j=1;j&lt;=n;j++)
+                if(a[j]&lt;i)ans.push_back(a[j]);
+            sort(ans.begin(),ans.end());
+            for(int j=0;j&lt;ans.size();j++)
+                cout&lt;&lt;char(ans[j]+&#x27;a&#x27;-1);
+            cout&lt;&lt;endl;
+            return 0;
+        }
+    return 0;
+}</code></pre></details><h2 id="section-5">E. Goods transportation</h2><p>给n个城市，每个城市可以往比它编号大的城市运输c的货物，每个城市有<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>p</mi><mi>i</mi></msub></mrow></math>的货物，最多消耗<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>i</mi></msub></mrow></math>的货物</p><p>问最多消耗多少货物</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>10000</mn></mrow></math></p><p>依据题意可以建立网络流模型，然而图太大无法套用网络流算法</p><p>考虑S到T的最小割，用<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo></mrow></math>表示前i个结点，有j个结点属于T集的最小割，考虑第i个结点是否属于T集</p><p>那么<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>p</mi><mi>i</mi></msub><mo>&#x0002B;</mo><mi>j</mi><mo>&#x0002A;</mo><mi>c</mi><mo>&#x0002C;</mo><mi>F</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>j</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math></p><details class="code"><summary>展开代码 · 41 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;ll C;
+ll p[10005],s[10005];
+ll f[2][10005];
+int main()
+{
+    memset(f,127,sizeof(f));
+    n=read();C=read();
+    for(int i=1;i&lt;=n;i++)p[i]=read();
+    for(int i=1;i&lt;=n;i++)s[i]=read();
+    f[0][0]=0;
+    for(int i=1;i&lt;=n;i++)
+    {
+        for(int j=0;j&lt;=i;j++)
+        {
+            f[i&amp;1][j]=f[(i-1)&amp;1][j]+p[i]+j*C;
+            if(j)f[i&amp;1][j]=min(f[i&amp;1][j],f[(i-1)&amp;1][j-1]+s[i]);
+        }
+    }
+    ll ans=f[n&amp;1][0];
+    for(int i=1;i&lt;=n;i++)
+        ans=min(ans,f[n&amp;1][i]);
+    cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8537" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

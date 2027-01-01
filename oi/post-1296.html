@@ -1,0 +1,189 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2002矩形覆盖 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1296.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>NOIP2002矩形覆盖</h1><div class="muted">2014-01-13 · 题解 · <a href="/oi/tags/interval-dp.html">区间 DP</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="8150" title="旧站浏览量，截至 2026-12-31"> · 8,150 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>在平面上有 n 个点（n &lt;= 50），每个点用一对整数坐标表示。例如：当 n＝4 时，4个点的坐标分另为：p1（1，1），p2（2，2），p3（3，6），P4（0，7）
+
+这些点可以用 k 个矩形（1&lt;=k&lt;4）全部覆盖，矩形的边平行于坐标轴。当 k=2 时，可用如图二的两个矩形 sl，s2 覆盖，s1，s2 面积和为 4。问题是当 n 个点坐标和 k 给出后，怎样才能使得覆盖所有点的 k 个矩形的面积之和为最小呢。约定：覆盖一个点的矩形面积为 0；覆盖平行于坐标轴直线上点的矩形面积也为0。各个矩形必须完全分开（边线与顶点也都不能重合）。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>n k
+xl y1
+
+x2 y2
+... ...
+xn yn （0&lt;=xi,yi&lt;=500)</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>一个整数，即满足条件的最小的矩形面积之和。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>4 2
+1 1
+2 2
+3 6
+0 7</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>4</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>k&lt;4
+
+官方是k&lt;=4，但是标程解法在k=4时是有反例的。官方的数据也没有出现k=4的情况</blockquote>
+</div><div>
+</div></div></details><p>乍一看好像是对的，不过是有反例的，但是由于数据太水，你懂得</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+struct data{
+	int x,y;
+}a[51];
+int n,k,l,r;
+int f[51][51][4];
+inline bool cmp(data a,data b)
+{
+	if(a.y==b.y)return a.x&lt;b.x;
+	return a.y&lt;b.y;
+}
+int main()
+{
+    memset(f,127/3,sizeof(f));
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;k);
+	for(int i=1;i&lt;=n;i++)
+	   scanf(&quot;%d%d&quot;,&amp;a[i].x,&amp;a[i].y);
+    sort(a+1,a+n+1,cmp);
+    for(int i=1;i&lt;=n;i++)
+    {
+       l=r=a[i].x;
+       for(int j=i;j&lt;=n;j++)
+       {
+         l=min(l,a[j].x);r=max(r,a[j].x);
+ 	     f[i][j][1]=(a[j].y-a[i].y)*(r-l);
+         }
+    }   for(int i=1;i&lt;=n;i++)
+        for(int j=i;j&lt;=n;j++)
+            for(int q=i;q&lt;j;q++)
+    		{
+                f[i][j][2]=min(f[i][q][1]+f[q+1][j][1],f[i][j][2]);
+   		 	}
+    for(int i=1;i&lt;=n;i++)
+        for(int j=i;j&lt;=n;j++)
+            for(int q=i;q&lt;j;q++)
+            {
+                f[i][j][3]=min(f[i][q][1]+f[q+1][j][2],f[i][j][3]);
+                f[i][j][3]=min(f[i][q][2]+f[q+1][j][1],f[i][j][3]);
+            }
+    printf(&quot;%d&quot;,f[1][n][k]);
+	return 0;
+}</code></pre></details><p>还可以按x,y进行排序后做俩次取最小值。。。。我无法证明其正确性，这算高级骗分么。。</p><p>还是搜索比较保险</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+using namespace std;
+struct data1{
+int x,y;
+}p[51];
+struct data2
+{
+	int l,r,u,d;
+	bool flag;
+}re[5];
+int n,m,ans=0x7fffffff;
+bool in(data2 a,int xx,int yy)
+{
+	if(xx&gt;=a.l&amp;&amp;xx&lt;=a.r&amp;&amp;yy&gt;=a.d&amp;&amp;yy&lt;=a.u)return 1;
+	return 0;
+}
+bool coin(data2 a,data2 b)
+{
+	if(in(b,a.l,a.d))return 1;
+	if(in(b,a.l,a.u))return 1;
+	if(in(b,a.r,a.d))return 1;
+	if(in(b,a.r,a.u))return 1;
+	return 0;
+}
+void dfs(int k)
+{
+	int i,j,s=0;data2 tmp;
+	for(i=1;i&lt;=m;i++)
+	if(re[i].flag)
+	{
+		s+=(re[i].r-re[i].l)*(re[i].u-re[i].d);
+		for(j=i+1;j&lt;=m;j++)
+		if(re[j].flag&amp;&amp;coin(re[i],re[j]))return;
+	}
+	if(s&gt;=ans)return;
+	if(k&gt;n){ans=s;return;}
+	for(i=1;i&lt;=m;i++)
+	{
+		tmp=re[i];
+		if(!re[i].flag)  
+		{
+			re[i].l=p[k].x;re[i].r=p[k].x;
+			re[i].u=p[k].y;re[i].d=p[k].y;
+			re[i].flag=1;
+		}
+		else
+		{
+			re[i].l=min(re[i].l,p[k].x);re[i].r=max(re[i].r,p[k].x);
+			re[i].d=min(re[i].d,p[k].y);re[i].u=max(re[i].u,p[k].y);
+		}
+		dfs(k+1);
+		re[i]=tmp;
+	}
+}
+int main()
+{
+	int i;
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(i=1;i&lt;=n;i++)scanf(&quot;%d%d&quot;,&amp;p[i].x,&amp;p[i].y);
+	dfs(1);
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1296" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-8363"><strong>Terrasse</strong><small><a href="#comment-8363">2019-07-16 18:11</a></small><p>博主您好，今天下午调试此题时我用您dfs版本的代码对拍时发现始终拍不上，经过仔细研究后发现您的代码中判断两个矩形是否重叠的方法有些bug，具体来讲就是当两个矩形呈十字形交叉时，两矩形重叠，而A矩形的任何一个顶点均不在B矩形内部，您的coin()函数对此反例会产生误判。hack数据如下：
+4 2
+7 4
+5 5
+3 4
+4 2
+标准输出：
+4</p></div><div class="old" id="comment-1575"><strong>Albert</strong><small><a href="#comment-1575">2015-02-07 14:21</a></small><p>如果点的数量是50，，，那么就会超时，，，博主的代码是跟点的个数相关的。。。
+本人苟蒻。。。。借博主代码一测，，结果超时。。。</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

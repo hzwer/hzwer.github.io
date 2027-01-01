@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」分火腿 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4814.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」分火腿</h1><div class="muted">2014-10-24 · 题解 · <a href="/oi/tags/math.html">数学</a><span data-visit data-legacy-pv="3391" title="旧站浏览量，截至 2026-12-31"> · 3,391 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><strong>题目描述：</strong>
+
+小月言要过四岁生日了，她的妈妈为她准备了n根火腿，她想将这些火腿均分给m位小朋友，所以她可能需要切火腿。为了省事，小月言想切最少的刀数，使这n根火腿分成均等的m份。请问最少要切几刀？
+
+<strong>输入描述：</strong>
+
+第一行一个整数T，表示有T组数据。
+
+接下来T组数据，每组共一行，有两个数字n，m。
+
+<strong>输出描述：</strong>
+
+每组数据一行，输出最少要切的刀数。
+
+<strong>样例输入：</strong>
+
+2
+
+2 6
+
+6 2
+
+<strong>样例输出：</strong>
+
+4
+
+0
+
+<strong>数据范围：</strong>
+
+100%的数据保证T&lt;=1000；n,m&lt;=2147483647。</div></details><p>原题题解</p><p>题目相当于一根长为n的火腿肠，切成m段，如果从整数部分切开则不需要代价，否则代价1</p><p>每段长度为n/m，需要切m-1次，k*lcm(n/m,1)的断点不需要代价</p><p>lcm(n/m,1)=lcm(n,m)/m=nm/(gcd(n,m)*m)=n/gcd(n,m)</p><p>k共有n/lcm(n/m,1)-1=gcd(n,m)-1个，所以最终要切m-gcd(n,m)次</p><p>我的理解</p><p>比如n根火腿切m份，每一份长n/m，我们发现对于 n/m * K 为整数的情况，就不用刀子切</p><p>答案就是</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x02212;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mfrac><mrow><mi>n</mi></mrow><mrow><mi>m</mi></mrow></mfrac><mo>&#x0002A;</mo><mi>k</mi><mo>&#x02208;</mo><mi>Z</mi><mo>&#x0003F;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></p><p>约分</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x02212;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mfrac><mrow><mi>n</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow><mrow><mi>m</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></mfrac><mo>&#x0002A;</mo><mi>k</mi><mo>&#x02208;</mo><mi>Z</mi><mo>&#x0003F;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x02212;</mo><msubsup><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></msubsup><mo stretchy="false">&#x00028;</mo><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007C;</mo><mi>k</mi><mo>&#x0003F;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x02212;</mo><mi>m</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></math></p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define mod 1000000007
+#define ll long long 
+using namespace std;
+int T;
+int n,m;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int gcd(int a,int b)
+{
+    return b==0?a:gcd(b,a%b);
+}
+int main()
+{
+    //freopen(&quot;hdogs.in&quot;,&quot;r&quot;,stdin);
+    //freopen(&quot;hdogs.out&quot;,&quot;w&quot;,stdout);
+    T=read();
+    while(T--)
+    {
+		n=read();m=read();
+		printf(&quot;%d\n&quot;,m-gcd(n,m));
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4814" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

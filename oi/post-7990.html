@@ -1,0 +1,187 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS2875」RY哥查字典 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7990.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「CODEVS2875」RY哥查字典</h1><div class="muted">2016-06-12 · 题解 · <a href="/oi/tags/hash-table.html">哈希表</a><span data-visit data-legacy-pv="4353" title="旧站浏览量，截至 2026-12-31"> · 4,353 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">题目描述 Description
+<div>
+<div>
+<div>
+<div>
+<div>
+
+RY哥最近新买了一本字典,他十分高兴,因为这上面的单词都十分的和谐,他天天查字典。
+
+</div>
+<div>输入描述 Input Description</div>
+<div>
+
+1个整数N,表示字典里面的单词数量。
+
+接下来N行,每行一个字符串,表示一个单词。
+
+然后第N+2行,一个整数M,表示要查的单词数。
+
+接下来M行,每行一个字符串,表示一个要查的单词。
+
+</div>
+<div>输出描述 Output Description</div>
+<div>
+
+对于每一个要查的单词,如果在字典里面,就输出'Yes',否则输出'No',一行一个。
+
+</div>
+<div>样例输入 Sample Input</div>
+<div>
+
+2
+
+i
+
+you
+
+1
+
+love
+
+</div>
+<div>样例输出 Sample Output</div>
+<div>
+
+No
+
+</div>
+<div>数据范围及提示 Data Size &amp; Hint</div>
+<div>
+
+1&lt;N&lt;10000
+
+1&lt;M&lt;100
+
+每个单词的长度[1..100]
+
+保证都是小写字母。
+
+</div></div></div></div></div></div></details><p>这题是将元素查找（http://hzwer.com/1591.html）从数字改成了字符串</p><p>只是需要将哈希值的计算函数修改一下，当然也可以通过排序给所有的单词一个哈希值</p><p>可以用自然溢出得到哈希值（速度比每次取模快），相当于模数为max int(long long)，然后就转成元素查找可以套用一系列做法</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 9875321
+#define pi acos(-1)
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+bool mp[10000005];
+char a[10005];
+int gethash(char a[])
+{
+    int key=0;
+    int l=strlen(a);
+    for(int i=0;i&lt;l;i++)
+        key=(key*29+a[i])%mod;
+    return key;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf(&quot;%s&quot;,a);
+        mp[gethash(a)]=1;
+    }
+    m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        scanf(&quot;%s&quot;,a);
+        if(mp[gethash(a)])puts(&quot;Yes&quot;);
+        else puts(&quot;No&quot;);
+    }
+    return 0;
+}</code></pre></details><p>自然溢出</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define mod 9875321
+#define pi acos(-1)
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+bool mp[10000005];
+char a[10005];
+int gethash(char a[])
+{
+    int key=0;
+    int l=strlen(a);
+    for(int i=0;i&lt;l;i++)
+        key=key*29+a[i];
+    return abs(key)%mod;
+}
+int main()
+{
+    n=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf(&quot;%s&quot;,a);
+        mp[gethash(a)]=1;
+    }
+    m=read();
+    for(int i=1;i&lt;=m;i++)
+    {
+        scanf(&quot;%s&quot;,a);
+        if(mp[gethash(a)])puts(&quot;Yes&quot;);
+        else puts(&quot;No&quot;);
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-7990" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,142 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1055」奶牛浴场 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-701.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「vijos1055」奶牛浴场</h1><div class="muted">2014-01-06 · 短解 · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="5230" title="旧站浏览量，截至 2026-12-31"> · 5,230 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+由于John建造了牛场围栏，激起了奶牛的愤怒，奶牛的产奶量急剧减少。为了讨好奶牛，John决定在牛场中建造一个大型浴场。但是John的奶牛有一个奇怪的习惯，每头奶牛都必须在牛场中的一个固定的位置产奶，而奶牛显然不能在浴场中产奶，于是，John希望所建造的浴场不覆盖这些产奶点。这回，他又要求助于Clevow了。你还能帮助Clevow吗？
+John的牛场和规划的浴场都是矩形。浴场要完全位于牛场之内，并且浴场的轮廓要与牛场的轮廓平行或者重合。浴场不能覆盖任何产奶点，但是产奶点可以位于浴场的轮廓上。
+
+Clevow当然希望浴场的面积尽可能大了，所以你的任务就是帮她计算浴场的最大面积。
+
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+输入文件的第一行包含两个整数L和W，分别表示牛场的长和宽。文件的第二行包含一个整数n，表示产奶点的数量。以下n行每行包含两个整数x和y，表示一个产奶点的坐标。所有产奶点都位于牛场内，即：0&lt;=x&lt;=L，0&lt;=y&lt;=W。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+输出文件仅一行，包含一个整数S，表示浴场的最大面积。
+
+</div>
+</div>
+</div>
+<div>
+<div>
+<div class="problem-label">样例输入
+</div>
+<div></div>
+<blockquote>
+<pre>10 10
+4
+1 1
+9 1
+1 9
+9 9</pre>
+</blockquote>
+<div class="problem-label">样例输出
+</div>
+<div></div>
+<blockquote>
+<pre>80</pre>
+</blockquote>
+</div>
+</div>
+<div>
+</div></div></details><p>本题可参看论文浅谈用极大化思想解决最大子矩形问题</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+struct data{
+       int x,y;
+       }p[5001];
+inline bool cp1(data a,data b){return a.x&lt;b.x;}
+inline bool cp2(data a,data b){return a.y&lt;b.y;}
+inline bool cp3(data a,data b){return a.y&gt;b.y;}
+int main()
+{
+    int l,w,ans=0;
+    scanf(&quot;%d%d&quot;,&amp;l,&amp;w);
+    int n;scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+       scanf(&quot;%d%d&quot;,&amp;p[i].x,&amp;p[i].y);
+    p[++n].x=0;p[n].y=0;
+    p[++n].x=w;p[n].y=0;
+    p[++n].x=w;p[n].y=l;
+    p[++n].x=0;p[n].y=l;
+    sort(p+1,p+n+1,cp1);
+    for(int i=2;i&lt;=n;i++)
+            ans=max(ans,(p[i].x-p[i-1].x)*l);
+    sort(p+1,p+n+1,cp2);
+    for(int i=1;i&lt;=n;i++)
+    {
+            int u=0,d=w;
+            for(int j=i+1;j&lt;=n;j++)
+            {
+                    if(p[j].x&lt;=d&amp;&amp;p[j].x&gt;=u)
+                    {
+                               ans=max(ans,(d-u)*(p[j].y-p[i].y));
+                               if(p[j].x&gt;p[i].x)d=p[j].x;
+                               else u=p[j].x;
+                    }
+                    if(u==d)break;
+                    }
+            }
+    sort(p+1,p+n+1,cp3);
+    for(int i=1;i&lt;=n;i++)
+    {
+            int u=0,d=w;
+            for(int j=i+1;j&lt;=n;j++)
+            {
+                    if(p[j].x&lt;=d&amp;&amp;p[j].x&gt;=u)
+                    {
+                                ans=max(ans,(d-u)*(p[i].y-p[j].y));
+                                if(p[j].x&gt;p[i].x)d=p[j].x;
+                                else u=p[j].x;
+                    }
+                    if(u==d)break;
+                    }
+            }
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details><p>之前的代码有误，予以修改</p></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-701" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3755"><strong>dydxh</strong><small><a href="#comment-3755">2016-03-04 21:03</a></small><p>QAQ..hack：
+4 7
+5
+0 6
+0 0
+3 2
+1 0
+0 3
+
+正解21，输出28</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

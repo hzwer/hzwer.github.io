@@ -1,0 +1,210 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1080」线段树练习1(线段树 / 树状数组 / zkw线段树) · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-913.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「CODEVS1080」线段树练习1(线段树 / 树状数组 / zkw线段树)</h1><div class="muted">2014-02-23 · 题解 · <a href="/oi/tags/segment-tree.html">线段树</a> · <a href="/oi/tags/fenwick.html">树状数组</a><span data-visit data-legacy-pv="6653" title="旧站浏览量，截至 2026-12-31"> · 6,653 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>一行N个方格，开始每个格子里都有一个整数。现在动态地提出一些问题和修改：提问的形式是求某一个特定的子区间[a,b]中所有元素的和；修改的规则是指定某一个格子x，加上或者减去一个特定的值A。现在要求你能对每个提问作出正确的回答。1≤N&lt;100000，,提问和修改的总数m&lt;10000条。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>输入文件第一行为一个整数N，接下来是n行n个整数，表示格子中原来的整数。接下一个正整数m，再接下来有m行，表示m个询问，第一个整数表示询问代号，询问代号1表示增加，后面的两个数x和A表示给位置X上的数值增加A，询问代号2表示区间求和，后面两个整数表示a和b，表示要求[a,b]之间的区间和。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>共m行，每个整数</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>6
+
+4
+
+5
+
+6
+
+2
+
+1
+
+3
+
+4
+
+1 3 5
+
+2 1 4
+
+1 1 9
+
+2 2 6</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>22
+
+22</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>1≤N≤100000， m≤10000 。</blockquote>
+</div><div></div><div></div><div>
+</div></div></details><p>树状数组</p><p>45ms</p><p>2064kb</p><p>C++</p><p>797B</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+int n, m;  
+int a[100001];  
+int lowbit(int x)  
+{  
+    return x&amp;(-x);  
+}   
+void update(int x, int num)  
+{  
+    while(x&lt;=n)
+    {  
+        a[x]+=num;  
+        x+=lowbit(x);  
+    }  
+}  
+int sum(int x)  
+{  
+    int sum=0;  
+    while(x&gt;0)  
+    {  
+        sum+=a[x];  
+        x-=lowbit(x);  
+    }  
+    return sum;  
+}  
+int main()  
+{  
+    int i,j,temp;  
+    int a,x,y;  
+    scanf(&quot;%d&quot;,&amp;n); 
+    for(i=1;i&lt;=n;i++)  
+    {  
+        scanf(&quot;%d&quot;,&amp;temp);  
+        update(i,temp);  
+    }   
+    scanf(&quot;%d&quot;,&amp;m);  
+    for(i=1;i&lt;=m;i++)  
+    {  
+        scanf(&quot;%d%d%d&quot;,&amp;a,&amp;x,&amp;y);  
+        if(a==1)update(x, y);  
+        else printf(&quot;%d\n&quot;,sum(y)-sum(x-1));  
+    }
+    return 0;  
+}</code></pre></details><p>线段树</p><p>51ms</p><p>6752kb</p><p>C++</p><p>1076B</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+struct data{
+   int l,r,sum;
+}tr[400000];
+int n,m,a[100001];
+void build(int k,int s,int t)
+{
+    tr[k].l=s;tr[k].r=t;
+    if(s==t){tr[k].sum=a[s];return;}
+    int mid=(s+t)&gt;&gt;1;
+    build(k&lt;&lt;1,s,mid);
+    build(k&lt;&lt;1|1,mid+1,t);
+    tr[k].sum=tr[k&lt;&lt;1].sum+tr[k&lt;&lt;1|1].sum;
+}
+int sum(int s,int t,int k)
+{
+	int l=tr[k].l,r=tr[k].r;
+	if(s==l&amp;&amp;r==t)return tr[k].sum;
+	int mid=(l+r)&gt;&gt;1;
+	if(t&lt;=mid)return(sum(s,t,k&lt;&lt;1));
+	if(s&gt;mid)return(sum(s,t,k&lt;&lt;1|1));
+	return (sum(s,mid,k&lt;&lt;1)+sum(mid+1,t,k&lt;&lt;1|1));
+}
+void update(int k,int x,int y)
+{
+	tr[k].sum+=y;
+	int l=tr[k].l,r=tr[k].r;
+	if(l==r)return;
+	int mid=(l+r)&gt;&gt;1;
+	if(x&lt;=mid)update(k&lt;&lt;1,x,y);
+	else update(k&lt;&lt;1|1,x,y);
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+       scanf(&quot;%d&quot;,&amp;a[i]);
+    build(1,1,n);
+    scanf(&quot;%d&quot;,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+       {
+       	   int temp,x,y;
+       	   scanf(&quot;%d%d%d&quot;,&amp;temp,&amp;x,&amp;y);
+       	   if(temp==1)update(1,x,y);
+       	   else printf(&quot;%d\n&quot;,sum(x,y,1));
+       }
+}</code></pre></details><p>zkw线段树！！！！！ 太神了！</p><p>53ms</p><p>3720kb</p><p>C++</p><p>698B</p><details class="code"><summary>展开代码 · 34 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#define M 261244
+using namespace std;
+int tr[524289];
+void query(int s,int t)
+{
+    int ans=0;
+    for(s=s+M-1,t=t+M+1;s^t^1;s&gt;&gt;=1,t&gt;&gt;=1)
+    {
+         if(~s&amp;1)ans+=tr[s^1];
+         if(t&amp;1)ans+=tr[t^1];
+         }
+    printf(&quot;%d\n&quot;,ans);
+} 
+void change(int x,int y)
+{
+    for(tr[x+=M]+=y,x&gt;&gt;=1;x;x&gt;&gt;=1)
+       tr[x]=tr[x&lt;&lt;1]+tr[x&lt;&lt;1|1];
+}
+int main()
+{
+    int n,m,f,x,y;
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++){scanf(&quot;%d&quot;,&amp;x);change(i,x);}
+    scanf(&quot;%d&quot;,&amp;m);
+    for(int i=1;i&lt;=m;i++)
+    {
+            scanf(&quot;%d%d%d&quot;,&amp;f,&amp;x,&amp;y);
+            if(f==1)change(x,y);
+            else query(x,y);
+            }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-913" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1833"><strong>JacaJava</strong><small><a href="#comment-1833">2015-03-28 10:04</a></small><p>数据太小了吧
+ZKW怎么回比朴素线段树还慢？</p><div class="old" id="comment-1834"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1834">2015-03-28 11:28</a></small><p>恩恩</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

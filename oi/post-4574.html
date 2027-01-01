@@ -1,0 +1,92 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3398」[Usaco2009 Feb] Bullcow 牡牛和牝牛 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4574.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3398」[Usaco2009 Feb] Bullcow 牡牛和牝牛</h1><div class="muted">2014-10-01 · 短解 · <a href="/oi/tags/combinatorics.html">排列组合</a> · <a href="/oi/tags/modular-inverse.html">乘法逆元</a><span data-visit data-legacy-pv="7528" title="旧站浏览量，截至 2026-12-31"> · 7,528 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>    约翰要带N(1≤N≤100000)只牛去参加集会里的展示活动，这些牛可以是牡牛，也可以是牝牛．牛们要站成一排．但是牡牛是好斗的，为了避免牡牛闹出乱子，约翰决定任意两只牡牛之间至少要有K(O≤K&lt;N)只牝牛．</div>
+<div>    请计算一共有多少种排队的方法．所有牡牛可以看成是相同的，所有牝牛也一样．</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>    一行，输入两个整数N和K.</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div></div>
+<div>    一个整数，表示排队的方法数．</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>
+4 2
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span> 6
+样例说明
+6种方法分别是：牝牝牝牝，牡牝牝牝，牝牡牝牝，牝牝牡牝，牝牝牝牡，牡牝牝牡</span></div></div></details><p>我用了逗比的排列组合。。。</p><p>意会一下。。</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#define mod 5000011
+#define ll long long
+using namespace std;
+inline int read()
+{
+	int x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x;
+}
+int n,K,ans;
+ll qpow(ll a,int b)
+{
+	ll sum=1;
+	for(int i=b;i;i&gt;&gt;=1,a=(a*a)%mod)
+		if(i&amp;1)sum=(sum*a)%mod;
+	return sum;
+}
+ll C(int n,int m)
+{
+	if(m&gt;n-m)m=n-m;
+	ll s1=1,s2=1;
+	for(int i=1;i&lt;=m;i++)s1=s1*(n-i+1)%mod;
+	for(int i=1;i&lt;=m;i++)s2=(s2*i)%mod;
+	return s1*qpow(s2,mod-2)%mod;
+}
+int main()
+{
+	n=read();K=read();
+	ans=1;
+	for(int i=1;i&lt;=n;i++)
+    {
+		int t=n-(i-1)*K;
+		if(t&lt;i)break;
+		ans=(ans+C(t,i))%mod;
+	}
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4574" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

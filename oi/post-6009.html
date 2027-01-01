@@ -1,0 +1,159 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「网络流练习」defuze · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6009.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「网络流练习」defuze</h1><div class="muted">2015-01-04 · 短解 · <a href="/oi/tags/min-cost-flow.html">费用流</a><span data-visit data-legacy-pv="5752" title="旧站浏览量，截至 2026-12-31"> · 5,752 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">连锁炸弹是恐怖分子最近开始使用的一种威力巨大的爆炸物。其复杂的结构使拆除它的难度大大增加了。
+
+一个连锁炸弹由m个引爆装置和n枚炸弹组成。每个引爆装置中有n条信号线分别与这n枚炸弹相连（1号线连接炸弹1，2号线连接炸弹2，……）。与一枚炸弹相连的m条信号线中只有一条是“安全线”——剪断后可以拆除炸弹，而剪断其它信号线则引爆炸弹。
+
+专业的技术人员将给出一个m×n的表格。其中第i行第j列显示了引爆装置i与炸弹j连接的信号线是“安全线”的可能性Pij（Pij∈(0，1)），并且已知每个引爆装置上的“安全线”数目不超过k。技术人员的分析结果是绝对值得信任的。
+
+政府的安全部门常常雇佣一些程序员去设计解决突发情况的程序。其中一项任务正是提高排除连锁炸弹的成功率。成功的拆除一个连锁炸弹，必须切断与炸弹相连所有n条“安全线”。现在，请设计一个程序，求出应剪断哪n条信号线，才能使拆除所有炸弹的可能性 ∏ Pij（即所有剪断的信号线pij的乘积）最大。
+
+输入文件
+
+输入的第一行为3个整数m,n,k（用空格分隔开）。(m≤50,k≤n≤50)
+
+接下来的m行，每行有n个实数（用空格分隔开）。这就是技术人员提供的表格，其内容已经在问题中详细说明了（pij为 (0,1) 的实数 ）。
+
+输出文件
+
+仅一个数据，最大成功拆除的可能性（保留小数点后4位）。
+
+输入样例
+
+4 5 2
+
+0.95 0.20 0.57 0.48 0.50
+
+0.56 0.88 0.42 0.80 0.90
+
+0.70 0.65 0.42 0.60 0.87
+
+0.91 0.80 0.72 0.44 0.20
+
+输出样例
+
+0.4189
+
+样例说明：
+
+对应的拆除方案是：切断引爆装置1上的1号线；切断引爆装置2上的2，4号线；切断引爆装置3上的5号线；切断引爆装置4上的3号线。）</div></details><p>乘法转对数加法后，作二分图带权最大匹配TAT</p><p>注意精度问题</p><details class="code"><summary>展开代码 · 96 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+#define eps 1e-8
+using namespace std;
+double a[55][55],ans;
+int n,m,K,cnt=1,T;
+int q[105],last[105];
+double d[105];
+bool mark[105];
+struct edge{
+	int to,next,v;double c;
+}e[100005];
+void insert(int u,int v,int w,double c)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;e[cnt].c=c;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=0;e[cnt].c=-c;
+}
+bool spfa()
+{
+	int head=0,tail=1;
+	for(int i=0;i&lt;=T;i++)d[i]=-inf;
+	memset(mark,0,sizeof(mark));
+	q[0]=T;d[T]=0;
+	while(head!=tail)
+	{
+		int now=q[head];head++;mark[now]=0;
+		if(head==105)head=0;
+		for(int i=last[now];i;i=e[i].next)
+			if(d[now]+e[i^1].c&gt;d[e[i].to]&amp;&amp;e[i^1].v)
+			{
+				d[e[i].to]=d[now]+e[i^1].c;
+				if(!mark[e[i].to])
+				{
+					mark[e[i].to]=1;
+					q[tail++]=e[i].to;
+					if(tail==105)tail=0;
+				}
+			}
+	}
+	return d[0]!=-inf;
+}
+int dfs(int x,int f)
+{
+	mark[x]=1;if(x==T)return f;
+	int w,used=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(fabs(d[x]-e[i].c-d[e[i].to])&lt;eps&amp;&amp;!mark[e[i].to]&amp;&amp;e[i].v)
+		{
+			w=dfs(e[i].to,min(f-used,e[i].v));
+			e[i].v-=w;e[i^1].v+=w;
+			ans+=e[i].c*w;
+			used+=w;if(used==f)return f;
+		}
+	return used;
+}
+void zkw()
+{
+	while(spfa())
+	{
+		mark[T]=1;
+		while(mark[T])
+		{
+			memset(mark,0,sizeof(mark));
+			dfs(0,inf);
+		}
+	}
+}
+int main()
+{
+	scanf(&quot;%d%d%d&quot;,&amp;m,&amp;n,&amp;K);T=m+n+1;
+	for(int i=1;i&lt;=m;i++)
+		for(int j=1;j&lt;=n;j++)
+			scanf(&quot;%lf&quot;,&amp;a[i][j]);
+	for(int i=1;i&lt;=m;i++)
+		insert(0,i,K,0);
+	for(int i=1;i&lt;=n;i++)
+		insert(i+m,T,1,0);
+	for(int i=1;i&lt;=m;i++)
+		for(int j=1;j&lt;=n;j++)
+			insert(i,m+j,1,log(a[i][j]));
+	zkw();
+	printf(&quot;%.4lf\n&quot;,exp(ans));
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6009" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

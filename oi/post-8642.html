@@ -1,0 +1,488 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2017 训练赛 1 by hzwer · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8642.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>2017 训练赛 1 by hzwer</h1><div class="muted">2017-03-07 · 训练 · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/topological-sort.html">拓扑排序</a> · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/fast-power.html">快速幂</a> · <a href="/oi/tags/binary-search.html">二分法</a> · <a href="/oi/tags/aho-corasick.html">AC 自动机</a> · <a href="/oi/tags/max-flow.html">最大流</a> · <a href="/oi/tags/totient.html">欧拉函数</a><span data-visit data-legacy-pv="12716" title="旧站浏览量，截至 2026-12-31"> · 12,716 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">「poj1054」The Troublesome Frog（恼人的青蛙）</a><a href="#section-2">「poj1037」decorative fence</a><a href="#section-3">「hdu2197」本原串</a><a href="#section-4">「poj2112」Optimal Milkin</a><a href="#section-5">「hdu2462」The Luckiest number</a><a href="#section-6">「poj1054」The Troublesome Frog（恼人的青蛙）</a><a href="#section-7">「poj1037」decorative fence</a><a href="#section-8">「hdu2197」本原串</a><a href="#section-9">「poj2112」Optimal Milkin</a><a href="#section-10">「hdu2462」The Luckiest number</a></div></details>
+<div class="prose"><h2 id="section-1">「poj1054」The Troublesome Frog（恼人的青蛙）</h2><h2 id="section-2">「poj1037」decorative fence</h2><h2 id="section-3">「hdu2197」本原串</h2><h2 id="section-4">「poj2112」Optimal Milkin</h2><p>「bzoj4010」[HNOI2015]菜肴制作</p><h2 id="section-5">「hdu2462」The Luckiest number</h2><p>「bzoj3172」[Tjoi2013]单词</p><h2 id="section-6">「poj1054」The Troublesome Frog（恼人的青蛙）</h2><p>首先O(n^3)的算法是显然的，即枚举两个点，check一下这条路径上所有点，由于这道题时限放的比较宽，实际上图可以直接用二维的bool数组存下来</p><p>网络上的题解大多都说是暴力剪枝水过，实际上可以证明某个简单的优化可以把复杂度降到O(n^2)</p><p>我们注意到，如果纯暴力的话，一条路径会被重复check很多次，我们可以想到，强制使得选定的两个点是开头两个，即检查前一个点是否在图外，那么这样一条路径仅会被check一次</p><p>下证复杂度</p><p>对任意三个脚印A，B，C，若AB = BC且在同一条直线上，我们把AB边，BC边抽象成新图中的点，并把新图中的这两个点连成边，这样构建一张新图</p><p>新图的点数是O(n^2)的，由于每个点度数至多是2，所以边数也是O(n^2)的，而且是一张只有链的图，那么我们可以暴力在新图上找出最长链。其实，上面给出的暴力优化，就是在新图上找一个链头，并沿着这条链得出它的长度，新图的每条边仅会被check一次，故暴力优化的复杂度是O(n^2)</p><p>由于时限卡的比较紧，需要一些常数优化</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define inf 1000000000
+using namespace std;
+int r, c, n;
+struct data{
+    int x, y;
+}p[5005];
+bool a[5005][5005];
+int gcd(int a, int b)
+{
+    return b == 0? a : gcd(b, a % b);
+}
+bool operator&lt;(data a, data b)
+{
+    if(a.x == b.x)return a.y &lt; b.y;
+    return a.x &lt; b.x;
+}
+inline bool check(int x, int y)
+{
+    if(x &lt; 1 || y &lt; 1 || x &gt; r || y &gt; c)return 0;
+    return 1;
+}
+int main()
+{
+    cin &gt;&gt; r &gt;&gt; c &gt;&gt; n;
+    for(int i = 1; i &lt;= n; i++)
+    {
+        scanf(&quot;%d%d&quot;, &amp;p[i].x, &amp;p[i].y);
+        a[p[i].x][p[i].y] = 1;
+    }
+    int ans = 0;
+    sort(p + 1, p + n + 1);
+    for(int i = 1; i &lt;= n; i++)
+        for(int j = i + 1; j &lt;= n; j++)
+        {
+            int x = p[i].x, y = p[i].y;
+            int dx = p[j].x - x, dy = p[j].y - y;
+            if(x + dx * ans &gt; r)break;
+            if(check(x - dx, y - dy))continue;
+            if(check(x + dx * ans, y + dy * ans))
+            {
+                int cnt = 0, flag = 1;
+                while(1)
+                {
+                    x += dx; y += dy;
+                    if(!check(x, y))break;
+                    else
+                    {
+                        if(a[x][y])cnt++;
+                        else
+                        {
+                            flag = 0;
+                            break;
+                        }
+                    }
+                }
+                if(flag)ans = max(ans, cnt);
+            }
+        }
+    if(ans &lt;= 2)puts(&quot;0&quot;);
+    else cout &lt;&lt; ans + 1 &lt;&lt; endl;
+    return 0;
+}</code></pre></details><h2 id="section-7">「poj1037」decorative fence</h2><p>用f(i,j)表示长度为i，开头为j，开头为上升(a0 &lt; a1)的序列</p><p>用g(i,j)表示长度为i，开头为j，开头为下降(a0 &gt; a1)的序列</p><p>从小到大dp每个数字，考虑把第i个数字放在长度为i-1的上升序列之前，变成下降序列</p><p>或放在长度为i-1的下降序列的第2位，变成上升序列</p><p>预处理完之后，类似求第K大的全排列的方法，按照排名一位一位确定每一个数字</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int T, n;
+ll C;
+ll f[25][25], g[25][25];
+int ans[25];
+bool vis[25];
+void dp()
+{
+    f[1][1] = g[1][1] = 1;
+    for(int i = 2; i &lt;= 20; i++)
+        for(int j = 1; j &lt;= i; j++)
+        {
+            for(int k = 1; k &lt;= j - 1; k++)
+                g[i][j] += f[i - 1][k];
+            for(int k = j; k &lt;= i - 1; k++)
+                f[i][j] += g[i - 1][k];
+        }
+}
+int main()
+{
+    dp();
+    cin &gt;&gt; T;
+    while(T--)
+    {
+        memset(vis, 0, sizeof(vis));
+        memset(ans, 0, sizeof(ans));
+        cin &gt;&gt; n &gt;&gt; C;
+        for(int i = 1; i &lt;= n; i++)
+        {
+            int cnt = 0;
+            for(int j = 1; j &lt;= n; j ++)
+                if(!vis[j])
+                {
+                    ll tmp = C;
+                    cnt++;
+                    if(i == 1)
+                        C -= f[n][cnt] + g[n][cnt];
+                    else if(j &gt; ans[i - 1] &amp;&amp; (i == 2 || ans[i - 2] &gt; ans[i - 1]))C -= g[n - i + 1][cnt];
+                    else if(j &lt; ans[i - 1] &amp;&amp; (i == 2 || ans[i - 2] &lt; ans[i - 1]))C -= f[n - i + 1][cnt];
+                    if(C &lt;= 0)
+                    {
+                        ans[i] = j;
+                        vis[j] = 1;
+                        C = tmp;
+                        break;
+                    }
+                }
+        }
+        for(int i = 1; i &lt;= n; i++)
+            cout &lt;&lt; ans[i] &lt;&lt; &#x27; &#x27;;
+        cout &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-8">「hdu2197」本原串</h2><p>长度为n的01串的总数为2^n，考虑非本原串可以由若干个本原串拼接而成</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>n</mi></msub><mo>&#x0003D;</mo><msup><mn>2</mn><mi>n</mi></msup><mo>&#x02212;</mo><mo>&#x02211;</mo><mrow><msub><mi>f</mi><mi>i</mi></msub></mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo stretchy="false">&#x0007C;</mo><mi>n</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mn>2</mn></mrow></math></p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define mod 2008
+using namespace std;
+int n;
+map&lt;int, int&gt; mp;
+int pow(int x)
+{
+    ll ans = 1, a = 2;
+    for(int i = x; i; i &gt;&gt;= 1, a = a * a % mod)
+        if(i &amp; 1)ans = ans * a % mod;
+    return ans;
+}
+int f(int n)
+{
+    if(n == 1)return 2;
+    if(mp[n])return mp[n] - 1;
+    ll ans = (pow(n) - 2 + mod) % mod;
+    for(int i = 2; i &lt;= sqrt(n); i++)
+        if(n % i == 0)
+        {
+            if(i * i != n)ans -= f(i) + f(n / i);
+            else ans -= f(i);
+            ans %= mod;
+            if(ans &lt; 0)ans += mod;
+        }
+    mp[n] = ans + 1;
+    return ans;
+}
+int main()
+{
+    while(cin &gt;&gt; n)
+    {
+        cout &lt;&lt; f(n) &lt;&lt; endl;
+    }
+    return 0;
+}</code></pre></details><h2 id="section-9">「poj2112」Optimal Milkin</h2><p>先用floyd处理出求出所有奶牛和挤奶器的距离</p><p>二分距离mid，将距离小于mid的奶牛和挤奶器连边，用最大流判断可行性</p><details class="code"><summary>展开代码 · 93 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+#define T (n+m+1)
+#define inf 1000000000
+using namespace std;
+int n, m, mx, cnt = 1, ans;
+int a[405][405];
+int last[405],h[405],q[405];
+struct data{
+    int to, next, v;
+}e[1000005];
+void insert(int u, int v, int w)
+{ 
+    e[++cnt] = (data){v, last[u], w};last[u]=cnt;
+    e[++cnt] = (data){u, last[v], 0};last[v]=cnt;
+}
+int bfs()
+{
+    int head = 0, tail = 1;
+    for(int i = 0; i &lt;= T; i++)h[i] = -1;
+    h[0] = 0; q[0] = 0;
+    while(head != tail)
+    {
+        int now = q[head];head++;
+        for(int i = last[now];i;i =e[i].next)
+            if(h[e[i].to] == -1 &amp;&amp; e[i].v)
+            {
+                h[e[i].to] = h[now] + 1;
+                q[tail++] = e[i].to;
+            }
+    }
+    return h[T] != -1;
+}
+int dfs(int x, int f)
+{
+    if(x == T)
+        return f;
+    int w, used = 0;
+    for(int i=last[x];i;i=e[i].next)
+        if(h[e[i].to] == h[x] + 1)
+        {
+            w = dfs(e[i].to,min(f-used,e[i].v));
+            used += w;
+            e[i].v -= w;e[i^1].v += w;
+            if(used == f)return f;
+        }
+    if(!used)h[x] = -1;
+    return used;
+}
+bool check(int x)
+{
+    memset(last,0,sizeof(last));
+    cnt = 1;
+    for(int i = 1;i&lt;=n;i++)
+        insert(0,i,mx);
+    for(int i = 1;i&lt;=m;i++)
+        insert(i + n,T,1);
+
+    for(int i = 1; i &lt;= n;i++)
+        for(int j = 1; j&lt;= m; j++)
+            if(a[i][j+n] &lt;= x)
+                insert(i, j+n, 1);
+    
+    int flow = 0;
+    while(bfs())
+    {
+        flow += dfs(0, inf);
+    }
+    return flow == m;
+}
+int main()
+{
+    cin &gt;&gt; n &gt;&gt; m &gt;&gt; mx;
+    for(int i = 1; i &lt;= n + m; i++)
+        for(int j = 1; j&lt;= n + m; j++)
+        {
+            cin &gt;&gt; a[i][j];
+            if(!a[i][j])a[i][j] = inf;
+        }
+    for(int k = 1; k &lt; T; k++)
+        for(int i = 1; i &lt; T; i++)
+            for(int j = 1; j &lt; T; j++)
+                a[i][j] = min(a[i][j], a[i][k] + a[k][j]); 
+    int l = 0, r = inf, ans = 0;
+    while(l &lt;= r)
+    {
+        int Mid = (l+r)&gt;&gt;1;
+        if(check(Mid))ans = Mid, r = Mid -1;
+        else l = Mid + 1;
+    }
+    cout &lt;&lt; ans &lt;&lt; endl;
+    return 0;
+}</code></pre></details><p>「bzoj4010」[HNOI2015]菜肴制作</p><p>反向输出反图中「最大字典序的拓扑序」</p><p>这两个东西是等价的，而且最大字典序的拓扑序不需要考虑依赖关系</p><p>具体可以用反证法证明一下：</p><p>比如反图中有点6，链 4-&gt;5-&gt;3 …-&gt;8 ，（前面都比6小，最后一个比6大，如果链都比6小，先取显然不优），两种情况列出来会发现先6较优。</p><p>拓扑图是形如这样的链的拼接，也就是不可能先取拓扑图上的一部分再回来取编号最大的点。</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define inf 1000000000 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,cnt,top;
+int last[100005],d[100005],ans[100005];
+priority_queue&lt;int,vector&lt;int&gt; &gt;q;
+struct edge{
+    int to,next;
+}e[100005];
+void insert(int u,int v)
+{
+    e[++cnt]=(edge){v,last[u]};last[u]=cnt;
+}
+void solve(int x)
+{
+    q.pop();ans[++top]=x;
+    for(int i=last[x];i;i=e[i].next)
+    {
+        d[e[i].to]--;
+        if(d[e[i].to]==0)q.push(e[i].to);
+    }
+}
+int main()
+{
+    T=read();
+    while(T--)
+    {
+        cnt=top=0;
+        memset(last,0,sizeof(last));
+        memset(d,0,sizeof(d));
+        n=read();m=read();
+        for(int i=1;i&lt;=m;i++)
+        {
+            int u=read(),v=read();
+            insert(v,u);d[u]++;
+        }
+        for(int i=1;i&lt;=n;i++)if(!d[i])q.push(i);
+        while(!q.empty())
+            solve(q.top());
+        if(top!=n)puts(&quot;Impossible!&quot;);
+        else
+        {
+            for(int i=n;i;i--)
+                printf(&quot;%d &quot;,ans[i],i==1?&#x27;\n&#x27;:&#x27; &#x27;);
+            puts(&quot;&quot;);
+        }
+    }
+    return 0;
+}</code></pre></details><h2 id="section-10">「hdu2462」The Luckiest number</h2><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;set&gt;
+#include &lt;map&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt;
+#define ll long long
+#define mod 2008
+using namespace std;
+ll L, P, Q;
+ll phi(ll x)
+{
+    ll ans = x;
+    for(ll i = 2; i &lt;= sqrt(x); i++)
+        if(x % i == 0)
+        {
+            ans = ans / i * (i - 1);
+            while(x % i == 0)x /= i;
+        }
+    if(x != 1)ans = ans / x * (x - 1);
+    return ans;
+}
+ll qmul(ll a, ll b)
+{
+    ll ans = 0;
+    for(ll i = b; i; i &gt;&gt;= 1, a = (a + a) % L)
+        if(i &amp; 1)ans = (ans + a) % L;
+    return ans;
+}
+ll qpow(ll a, ll b)
+{
+    ll ans = 1;
+    for(ll i = b; i; i &gt;&gt;= 1, a = qmul(a, a))
+        if(i &amp; 1)ans = qmul(ans, a);
+    return ans;
+}
+bool check(ll x)
+{
+    return (qpow(10, x) == 1);
+}
+int main()
+{
+    int cas = 0;
+    while(cin &gt;&gt; L)
+    {
+        if(!L)break;
+        cas++;
+        printf(&quot;Case %d: &quot;, cas);
+        ll t = __gcd(L, 8LL);
+        L = 9 * L / t;
+        P = phi(L);
+        if(__gcd(10LL, L) == 1)
+        {
+            ll ans = 0;
+            for(ll i = 1; i &lt;= sqrt(P); i++)
+                if(P % i == 0)
+                    if(check(i))
+                    {
+                        ans = i;
+                        break;
+                    }
+            if(!ans)
+                for(ll i = sqrt(P); i &gt;= 1; i--)
+                    if(P % i == 0)
+                        if(check(P / i))
+                        {
+                            ans = P / i;
+                            break;
+                        }
+            cout &lt;&lt; ans &lt;&lt; endl;
+        }
+        else puts(&quot;0&quot;);
+    }
+    return 0;
+}</code></pre></details><p>「bzoj3172」[Tjoi2013]单词</p><p>求出fail树后</p><p>对每个串的每个节点打标记</p><p>然后输出每个串终点子树的标记个数和</p><details class="code"><summary>展开代码 · 60 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long 
+#define inf 1000000000
+#define mod 1000000007
+using namespace std;
+int n,pos[1000005];
+struct acm{
+	int cnt;
+	int next[1000005][26],sum[1000005],fail[1000005],q[1000005];
+	char ch[1000005];
+	acm(){
+		cnt=1;
+		for(int i=0;i&lt;26;i++)next[0][i]=1;
+	}
+	void insert(int &amp;pos){
+		int now=1;
+		scanf(&quot;%s&quot;,ch);
+		int n=strlen(ch);
+		for(int i=0;i&lt;n;i++)
+		{
+			if(!next[now][ch[i]-&#x27;a&#x27;])next[now][ch[i]-&#x27;a&#x27;]=++cnt;
+			now=next[now][ch[i]-&#x27;a&#x27;];
+			sum[now]++;
+		}
+		pos=now;
+	}
+	void buildfail(){
+		int head=0,tail=1;
+		q[0]=1;fail[1]=0;
+		while(head!=tail)
+		{
+			int now=q[head];head++;
+			for(int i=0;i&lt;26;i++)
+			{
+				int v=next[now][i];
+				if(!v)continue;
+				int k=fail[now];
+				while(!next[k][i])k=fail[k];
+				fail[v]=next[k][i];
+				q[tail++]=v;
+			}
+		}
+		for(int i=tail-1;i&gt;=0;i--)
+			sum[fail[q[i]]]+=sum[q[i]];
+	}	
+}acm;
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+		acm.insert(pos[i]);
+	acm.buildfail();
+	for(int i=1;i&lt;=n;i++)
+		printf(&quot;%d\n&quot;,acm.sum[pos[i]]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8642" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

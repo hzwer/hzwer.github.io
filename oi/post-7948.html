@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「小奇模拟赛2」小奇的危机 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7948.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「小奇模拟赛2」小奇的危机</h1><div class="muted">2016-05-22 · 题解 · <a href="/oi/tags/dijkstra.html">Dijkstra</a> · <a href="/oi/tags/blocks.html">分块</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="7830" title="旧站浏览量，截至 2026-12-31"> · 7,830 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>「题目背景」</p>
+<p>小奇驾驶飞船来到了一个奇怪的星球，这个星球的所以城市都在地下，而且由于环境不断恶化，星球上发生了可怕的生化危机。</p>
+<p>「问题描述」</p>
+<p>星球上有n个城市，标号为1-n，用n-1条双向通道连接，保证任意两个城市能互相到达。</p>
+<p>生化危机爆发了！但由于政府安全能力有限，安全区只包括在标号l到r的城市，小奇现在在城市x，它想知道最近的安全城市的距离。</p>
+<p>「输入格式」</p>
+<p>第一行有1个整数n。</p>
+<p>接下来n-1行，每行3个整数u，v，l，表示u，v之间有一条长度为l的双向通道。</p>
+<p>接下来1个整数q，表示q次生化危机。</p>
+<p>接下来q行，每行3个整数l，r，x，描述一次生化危机。</p>
+<p>「输出格式」</p>
+<p>输出q行，对于每次生化危机输出1个整数，表示最近安全城市的距离。</p>
+<p>「样例输入」</p>
+<p>3</p>
+<p>1 2 1</p>
+<p>1 3 1</p>
+<p>3</p>
+<p>2 3 1</p>
+<p>2 3 2</p>
+<p>3 3 2</p>
+<p>「样例输出」</p>
+<p>1</p>
+<p>0</p>
+<p>2</p>
+<p>「数据范围」</p>
+<p>对于30%的数据, n，q&lt;=1000；</p>
+<p>另有20%的数据，保证第城市2-n均可<span>直接到达</span>城市1；</p>
+<p>另有10%的数据，保证城市i(1&lt;=i&lt;=n-1)可<span>直接到达</span>城市i+1；</p>
+<p>对于100%的数据, n，q&lt;=100000，li&lt;=ri，任意两个城市的距离小于10^9。</p>
+<p></p></div></details><p>本题来自吉大附中wyf</p><p>对于30%的数据，暴力模拟</p><p>对于菊花图，分类讨论一下询问点是不是1号点，用rmq维护一段区间到1号点的最短距离。</p><p>一条链维护前缀和贪心。</p><p>对于100%的数据</p><p>1.分块！？</p><p>恩解决了。？能卡过、、</p><p>预处理每个点要走多远能到达某个块内的点，对于询问整块调用预处理答案，剩下暴力。</p><p>2.线段树</p><p>每一个线段树结点维护一棵区间内的标号的点形成的虚树，对于每次询问，拆分成logn段区间，然后分别询问。</p><p>将询问离线处理，不妨将询问点都插入区间虚树中，然后对每个线段树的结点一次树形dp来计算答案。</p><p>线段树结点中虚树总点数为(n+q)logn，加上构建虚树的复杂度，总复杂度(n+q)log^2n</p><p>分块（常数大的飞起）</p><details class="code"><summary>展开代码 · 139 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define pi acos(-1)
+#define eps 1e-13
+#define mod 10000007
+#define inf 2147483647
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,Q,blo,cnt,dfn;
+int bin[20],Log[200005];
+int last[100005],bl[100005],depth[100005],dis[100005];
+int mn[18][200005],pos[100005];
+int dp[205][100005];
+struct edge{
+    int to,next,v;
+}e[200005];
+void insert(int u,int v,int w)
+{
+	e[++cnt]=(edge){v,last[u],w};last[u]=cnt;
+	e[++cnt]=(edge){u,last[v],w};last[v]=cnt;
+}
+void dfs(int x,int fa)
+{
+	mn[0][++dfn]=x;
+	pos[x]=dfn;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa)
+		{
+			depth[e[i].to]=depth[x]+1;
+            dis[e[i].to]=dis[x]+e[i].v;
+			dfs(e[i].to,x);
+			mn[0][++dfn]=x;
+		}
+}
+int rmq(int x,int y)
+{
+	x=pos[x];y=pos[y];
+	if(y&lt;x)swap(x,y);
+	int t=Log[y-x+1];
+    if(depth[mn[t][x]]&lt;depth[mn[t][y-bin[t]+1]])
+        return mn[t][x];
+    else return mn[t][y-bin[t]+1];
+}
+int getdis(int x,int y)
+{
+	return dis[x]+dis[y]-2*dis[rmq(x,y)];
+}
+priority_queue&lt;pa,vector&lt;pa&gt;,greater&lt;pa&gt; &gt;pq;
+bool vis[100005];
+void bfs(int id)
+{
+    while(!pq.empty())
+    {
+        int now=pq.top().second;pq.pop();
+        if(vis[now])continue;vis[now]=1;
+        for(int i=last[now];i;i=e[i].next)
+            if(dp[id][now]+e[i].v&lt;dp[id][e[i].to]||!dp[id][e[i].to])
+            {
+                dp[id][e[i].to]=dp[id][now]+e[i].v;
+                pq.push(make_pair(dp[id][e[i].to],e[i].to));
+            }
+    }
+}
+void pre()
+{
+    dfs(1,0);
+	for(int i=1;i&lt;=Log[dfn];i++)
+		for(int j=1;j&lt;=dfn;j++)
+			if(j+bin[i]-1&lt;=dfn)
+            {
+                if(depth[mn[i-1][j]]&lt;depth[mn[i-1][j+bin[i-1]]])             
+                    mn[i][j]=mn[i-1][j];
+                else mn[i][j]=mn[i-1][j+bin[i-1]];
+            }
+    for(int i=1;i&lt;=bl[n];i++)
+    {
+        memset(vis,0,sizeof(vis));
+        for(int j=(i-1)*blo+1;j&lt;=min(n,i*blo);j++)
+            dp[i][j]=1,pq.push(make_pair(1,j));
+        bfs(i);
+    }
+}
+void query(int l,int r,int x)
+{
+    int L=bl[l],R=bl[r],ans=inf;
+    if(L==R)
+        for(int i=l;i&lt;=r;i++)
+            ans=min(ans,getdis(x,i));
+    else 
+    {
+        for(int i=l;bl[i]==L;i++)
+            ans=min(ans,getdis(x,i));
+        for(int i=r;bl[i]==R;i--)
+            ans=min(ans,getdis(x,i));
+        for(int i=L+1;i&lt;=R-1;i++)
+            ans=min(ans,dp[i][x]-1);
+    }
+    printf(&quot;%d\n&quot;,ans);
+}
+int main()
+{
+    freopen(&quot;crisis.in&quot;,&quot;r&quot;,stdin);	
+    freopen(&quot;crisis.out&quot;,&quot;w&quot;,stdout);
+    bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	Log[0]=-1;for(int i=1;i&lt;=200000;i++)Log[i]=Log[i&gt;&gt;1]+1;
+    n=read();
+    blo=500;
+    for(int i=1;i&lt;=n;i++)bl[i]=(i-1)/blo+1;
+    for(int i=1;i&lt;=n-1;i++)
+    {
+        int u=read(),v=read(),w=read();
+        insert(u,v,w);
+    }
+	pre();
+    Q=read();
+    while(Q--)
+    {
+        int l=read(),r=read(),x=read();
+        query(l,r,x);
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-7948" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

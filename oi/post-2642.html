@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3390」[Usaco2004 Dec] Bad Cowtractors牛的报复 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2642.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3390」[Usaco2004 Dec] Bad Cowtractors牛的报复</h1><div class="muted">2014-04-15 · 短解 · <a href="/oi/tags/kruskal.html">Kruskal</a><span data-visit data-legacy-pv="4648" title="旧站浏览量，截至 2026-12-31"> · 4,648 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>    奶牛贝茜被雇去建设N(2≤N≤1000)个牛棚间的互联网．她已经勘探出M(1≤M≤</div>
+<div>20000)条可建的线路，每条线路连接两个牛棚，而且会苞费C(1≤C≤100000)．农夫约翰吝啬得很，他希望建设费用最少甚至他都不想给贝茜工钱． 贝茜得知工钱要告吹，决定报复．她打算选择建一些线路，把所有牛棚连接在一起，让约翰花费最大．但是她不能造出环来，这样约翰就会发现．</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>  第1行：N，M.</div>
+<div>  第2到M+1行：三个整数，表示一条可能线路的两个端点和费用．</div>
+<div></div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div></div>
+<div>    最大的花费．如果不能建成合理的线路，就输出-1</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div>5 8
+1 2 3
+1 3 7
+2 3 10
+2 4 4
+2 5 8
+3 4 6
+3 5 2
+4 5 17</div>
+<div class="problem-label">Sample Output</div>
+<div>42
+
+连接4和5,2和5，2和3，1和3，花费17+8+10+7=42</div></div></details><p>裸最大生成树</p><details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int n,m,tot,ans,fa[1001];
+struct edge{int x,y,v;}a[20001];
+bool cmp(edge a,edge b)
+{return a.v&gt;b.v;}
+int find(int x){return fa[x]==x?x:fa[x]=find(fa[x]);}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=n;i++)fa[i]=i;
+	for(int i=1;i&lt;=m;i++)
+	   scanf(&quot;%d%d%d&quot;,&amp;a[i].x,&amp;a[i].y,&amp;a[i].v);
+	sort(a+1,a+m+1,cmp);
+	for(int i=1;i&lt;=m;i++)
+	{
+		int p=find(a[i].x),q=find(a[i].y);
+		if(p!=q)
+		{
+		    fa[p]=q;tot++;ans+=a[i].v;
+		    if(tot==n-1){printf(&quot;%d&quot;,ans);return 0;}
+		}
+	}
+	printf(&quot;-1&quot;);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2642" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

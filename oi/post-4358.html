@@ -1,0 +1,236 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3514」Codechef MARCH14 GERALD07加强版 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4358.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3514」Codechef MARCH14 GERALD07加强版</h1><div class="muted">2014-09-11 · 题解 · <a href="/oi/tags/chairman-tree.html">主席树</a> · <a href="/oi/tags/link-cut-tree.html">Link-Cut Tree</a><span data-visit data-legacy-pv="9053" title="旧站浏览量，截至 2026-12-31"> · 9,053 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+N个点M条边的无向图，询问保留图中编号在[l,r]的边的时候图中的联通块个数。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span>第一行四个整数N、M、K、type，代表点数、边数、询问数以及询问是否加密。
+接下来M行，代表图中的每条边。
+接下来K行，每行两个整数L、R代表一组询问。对于type=0的测试点，读入的L和R即为询问的L、R；对于type=1的测试点，每组询问的L、R应为L xor lastans和R xor lastans。
+</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span> K行每行一个整数代表该组询问的联通块个数。
+</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>3 5 4 0
+1 3
+1 2
+2 1
+3 2
+2 2
+2 3
+1 5
+5 5
+1 2
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>2
+1
+3
+1
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+对于100%的数据，1≤N、M、K≤200,000。
+
+</div></div></details><p>wulala</p><p>葱娘说这是一个很巧妙的题。。</p><p>有一个比较猎奇的做法：首先把边依次加到图中，若当前这条边与图中的边形成了环，那么把这个环中最早加进来的边弹出去</p><p>并将每条边把哪条边弹了出去记录下来：ntr[i] = j，特别地，要是没有弹出边，ntr[i] = 0;</p><p>这个显然是可以用LCT来弄的对吧。</p><p>然后对于每个询问，我们的答案就是对l~r中ntr小于l的边求和，并用n减去这个值</p><p>正确性可以YY一下：</p><p>如果一条边的ntr &gt;= l,那么显然他可以与从l ~ r中的边形成环，那么它对答案没有贡献</p><p>反之如果一条边的ntr &lt; l那么它与从l ~ r中的边是不能形成环的，那么他对答案的贡献为-1</p><p>对于查询从l ~ r中有多少边的ntr小于l，我反正是用的函数式线段树</p><p>正是丧心病狂啊。。。为何一个小时能写完，蒟蒻做不到。。。</p><p>而且，我的常数不知道比wulala大到哪里去了，而且代码还很丑</p><p>还有。。。ntr这个数组名真是hentai啊</p><details class="code"><summary>展开代码 · 167 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+#define ll long long 
+#define N 400005
+#define M 200005
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool type;
+int n,m,Q,lastans,top,tot,sz;
+int s[N],st[M],root[M];
+int c[N][2],fa[N],val[N],mn[N];
+int sum[4000005],ls[4000005],rs[4000005];
+bool rev[N];
+struct edge{int u,v;}e[M];
+bool isroot(int x)
+{
+	return c[fa[x]][0]!=x&amp;&amp;c[fa[x]][1]!=x;
+}
+void update(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	mn[x]=x;
+	if(val[mn[l]]&lt;val[mn[x]])mn[x]=mn[l];
+	if(val[mn[r]]&lt;val[mn[x]])mn[x]=mn[r];	
+}
+void pushdown(int x)
+{
+	int l=c[x][0],r=c[x][1];
+	if(rev[x])
+	{
+		rev[x]^=1;rev[l]^=1;rev[r]^=1;
+		swap(c[x][0],c[x][1]);
+	}
+}
+void rotate(int x)
+{
+	int y=fa[x],z=fa[y],l,r;
+	if(c[y][0]==x)l=0;else l=1;r=l^1;
+	if(!isroot(y))
+	{
+		if(c[z][0]==y)c[z][0]=x;else c[z][1]=x;
+	}
+	fa[y]=x;fa[x]=z;fa[c[x][r]]=y;
+	c[y][l]=c[x][r];c[x][r]=y;
+	update(y);update(x);
+}
+void splay(int x)
+{
+	top=0;s[++top]=x;
+	for(int i=x;!isroot(i);i=fa[i])
+		s[++top]=fa[i];
+	for(int i=top;i;i--)
+		pushdown(s[i]);
+	while(!isroot(x))
+	{
+		int y=fa[x],z=fa[y];
+		if(!isroot(y))
+		{
+			if(c[y][0]==x^c[z][0]==y)rotate(x);
+			else rotate(y);
+		}
+		rotate(x);
+	}
+}
+void access(int x)
+{
+	for(int t=0;x;t=x,x=fa[x])
+	{
+		splay(x);c[x][1]=t;update(x);
+	}
+}
+void makeroot(int x)
+{
+	access(x);splay(x);rev[x]^=1;
+}
+void link(int x,int y)
+{
+	makeroot(x);fa[x]=y;
+}
+void cut(int x,int y)
+{
+	makeroot(x);access(y);splay(y);
+	c[y][0]=fa[x]=0;
+}
+int find(int x)
+{
+	access(x);splay(x);
+	while(c[x][0])x=c[x][0];
+	return x;
+}
+int query(int x,int y)
+{
+	makeroot(x);access(y);splay(y);
+	return mn[y];
+}
+void insert(int l,int r,int x,int &amp;y,int val)
+{
+	y=++sz;
+	sum[y]=sum[x]+1;
+	if(l==r)return;
+	ls[y]=ls[x];rs[y]=rs[x];
+	int mid=(l+r)&gt;&gt;1;
+	if(val&lt;=mid)insert(l,mid,ls[x],ls[y],val);
+	else insert(mid+1,r,rs[x],rs[y],val);
+}
+int query(int l,int r,int x,int y,int val)
+{
+	if(r==val)return sum[y]-sum[x];
+	int mid=(l+r)&gt;&gt;1;
+	if(val&lt;=mid)return query(l,mid,ls[x],ls[y],val);
+	else return sum[ls[y]]-sum[ls[x]]+query(mid+1,r,rs[x],rs[y],val);
+}
+void pre()
+{
+	tot=n;
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=e[i].u,v=e[i].v;
+		if(u==v)
+		{
+			st[i]=i;continue;
+		}
+		if(find(u)==find(v))
+		{
+			int t=query(u,v),x=val[t];
+			st[i]=x;
+			cut(e[x].u,t);cut(e[x].v,t);
+		}
+		tot++;
+		mn[tot]=tot;val[tot]=i;
+		link(u,tot);link(v,tot);
+	}
+	for(int i=1;i&lt;=m;i++)
+		insert(0,m,root[i-1],root[i],st[i]);
+}
+void solve()
+{
+	for(int i=1;i&lt;=Q;i++)
+	{
+		int l=read(),r=read();
+		if(type)l^=lastans,r^=lastans;
+		lastans=n-query(0,m,root[l-1],root[r],l-1);
+		printf(&quot;%d\n&quot;,lastans);
+	}
+}
+int main()
+{
+	n=read();m=read();Q=read();type=read();
+	val[0]=inf;
+	for(int i=1;i&lt;=n;i++)mn[i]=i,val[i]=inf;
+	for(int i=1;i&lt;=m;i++)
+		e[i].u=read(),e[i].v=read();
+	pre();
+	solve();
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4358" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3792"><strong>Flandre·Scarlet</strong><small><a href="#comment-3792">2016-03-08 18:59</a></small><p>ntr哪里hentai了。
+不就是污嘛。</p></div><div class="old" id="comment-1075"><strong>-D-Z-N-</strong><small><a href="#comment-1075">2014-11-25 14:16</a></small><p>路过这道题，也真是hentai啊……</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

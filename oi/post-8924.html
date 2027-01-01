@@ -1,0 +1,105 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>【LOJ】小奇 NOIP 练习题 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8924.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>【LOJ】小奇 NOIP 练习题</h1><div class="muted">2019-04-05 · 旧文 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/knapsack.html">背包 DP</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="8012" title="旧站浏览量，截至 2026-12-31"> · 8,012 次浏览</span></div>
+<div class="prose"><div class="legacy-body">可以在 〔历史外链〕 AC 这些题目
+
+小奇采药
+小奇取石子
+小奇的旅行计划
+小奇探险
+<h2>小奇采药</h2>
+对于 30% 的数据，\(O(2^n)\) 枚举取 or 不取
+
+对于60%的数据，\(O(nm)\)做01背包，即\(f(i,j)\)表示前i株
+
+草药，耗费 j 的时间能达到的最大代价。
+
+对于 100% 的数据，注意到 m,t,v 纯随机
+
+那么不会选太多的草药，而耗时较少的草药有很大概率存在于最优解中
+
+针对这些性质优化搜索
+
+当然也可以合理使用随机化和卡时，复杂度 O(玄学)
+<h2>小奇取石子</h2>
+<div>
+<div>
+<div>
+<div>
+
+在n个数字当中取出m个，使得总和小于k。这是一个比较显然的背包动态规划模型，复杂度是\(O(kmn)\)
+
+当然，对于n较小的数据，我们甚至可以使用\(2^n\)的算法暴力搜索每一种匹配方式，然后判断是否符合条件。
+
+同时，我们注意到B组数据的k范围比较大，如果采用背包dp算法时间复杂度太高，我们也开不出那么大的数组来记录状态。
+
+但是B组数据的n太小了，采用暴力搜索反而能过。所以，我们对于不同组的数据需要不同处理。
+
+</div>
+对于A组数据，我们注意到n和m的数据范围很小，只有10，那么直接暴力搜索或者做背包动态规划都能通过。
+
+对于B组数据，由于k的范围过大，我们只能暴力搜索。
+
+对于C组数据，由于n的范围过大，我们只能背包dp。
+<h2>小奇的旅行计划</h2>
+<div>
+<div>
+<div>
+<div>
+
+离线处理，将询问按照\(l_i\)从大到小排序，并按时间从晚到早的顺序逐渐加边。
+
+扫描过程中我们可以直接维护\(ans[i][j]\)，即当前扫描时刻从城市i出发，最早要在什么时候到城市j。
+
+添加一条边\((u,v)\)时，只有u和v两个城市出发的答案可能改变——现在它们可以直接走向对方了，而其它城市的答案都不会改变。
+
+显然，加完边后，\(u,v\)两城市到达某一其它城市\(t\)的最早时间改变为了\(min(ans[u][t],ans[v][t])\)，强行维护即可。
+
+时间复杂度\(O(nm+qlogq)\)，4s时限足以通过。
+<h2>小奇探险</h2>
+对于\(60\%\)的数据
+\(f[i][j]\)表示\([1,i]\)中取了j个数，并且强制i要取
+\(f[i][j]=\max\Big\{f[x][j-1]+k^{j-1}\cdot A[i]\ |\ \max(j-1,i-M)\le x&lt;i\Big\}\)
+复杂度：\(O(N^3)\)
+注意j只和j-1有关，因此可以把第二维滚动掉。
+运用单调队列可使得x不必枚举。
+由于统计答案时必须要查看所有的\(f[i][j]\)，因此该算法复杂度下界是\(O(N^2)\)
+
+对于\(100\%\)的数据
+\(1+2k+3k^2+4k^3=\Big((4k+3)\cdot k+2\Big)\cdot k+1\)
+从后往前考虑，在某次乘了k以后，后面的结果也都会乘上k，和后面取了多少个数无关。
+我们用f[i]表示[i,N]的答案，则有
+\(f[i]=\max\Big\{f[j]\cdot k+A[i]\ |\ i&lt;j\le i+M\Big\}\)
+直接用单调队列维护即可。正难则反。
+
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8924" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-8376"><strong>yybyyb</strong><small><a href="#comment-8376">2019-07-22 20:01</a></small><p>%%%hzwer</p></div><div class="old" id="comment-8301"><strong>Lucky_Dog</strong><small><a href="#comment-8301">2019-04-14 18:55</a></small><p>wow黄学长又更新了</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

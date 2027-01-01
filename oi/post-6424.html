@@ -1,0 +1,138 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「topcoder」Kodifica - Pratice Round 1 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6424.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「topcoder」Kodifica - Pratice Round 1</h1><div class="muted">2015-03-11 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/combinatorics.html">排列组合</a><span data-visit data-legacy-pv="8000" title="旧站浏览量，截至 2026-12-31"> · 8,000 次浏览</span></div>
+<div class="prose"><p>打了场莫名其妙的比赛</p><p>150</p><p>You need to update the balance in your checkbook. You know your starting balance, the total amount spent using your debit card, and the total value of checks that have been written. Return your ending balance.</p><p>a-b-c。。。</p><details class="code"><summary>展开代码 · 18 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define eps 1e-8
+#define ll long long
+using namespace std;
+class CheckbookRegister{
+public:
+	int updateBalance(int startingBalance, int debits, int checks){
+		return startingBalance-debits-checks;
+	}
+};</code></pre></details><p>500</p><p>Preparing a national budget involves sums of large numbers. These numbers should be formatted in a nice way. Your task is, given some nicely formatted costs (in US dollars and cents), add up the costs and return the nicely formatted total cost.  The nice format is: Numbers are decimal (base ten). Always display the cents as two digits to the right of the decimal point, even if this gives trailing zeros. Always display at least one digit to the left of the decimal point. Unless the absolute value of the number is less than one dollar, use no leading zeros. If the absolute value of the number is less than one dollar there should be one zero to the left of the decimal point. If the number of digits to the left of the decimal point is five or more, then insert commas between groups of three digits from right to left from the decimal point. (see examples) If the number is positive (greater than or equal to zero) the first character is &quot;$&quot;. If the number is negative (strictly less than zero) then the first two characters are &quot;-$&quot;.</p><p>计算一堆money的和。。。FST了TAT</p><p>改了竟然 没 地 方 交 ！！！</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define eps 1e-8
+#define ll long long
+using namespace std;
+double a[55],s1,s2;
+string b;
+void getnum(string a)
+{
+	s1=0,s2=0;
+	int f=1;
+	for(int i=0;a[i]!=&#x27;.&#x27;;i++)
+		if(a[i]==&#x27;-&#x27;)f=-1;
+	else if(a[i]!=&#x27;$&#x27;&amp;&amp;a[i]!=&#x27;,&#x27;)
+		s1=s1*10+(a[i]-&#x27;0&#x27;);
+	for(int i=a.length()-1;a[i]!=&#x27;.&#x27;;i--)
+		s2=s2/10+(a[i]-&#x27;0&#x27;)*0.1;
+	if(f==-1)s1=-s1,s2=-s2;
+}
+class NationalBudget{
+public:
+	string tally(vector &lt;string&gt; costs)
+		{
+			b=&quot;&quot;;
+			int n=costs.size();
+			ll ans=0,tmp=0;
+			for(int i=0;i&lt;n;i++)
+			{
+				getnum(costs[i]);
+				ans+=(s1+s2)*100;
+				tmp+=s2*100;
+			}
+			if(ans&lt;0){b.push_back(&#x27;-&#x27;);tmp=-tmp;ans=-ans;}
+			if(tmp&lt;0)tmp=100+tmp;
+			b.push_back(&#x27;$&#x27;);
+			ans/=100;
+			ll k=1,t=1;
+			while(k*10&lt;=ans)k*=10;
+			while(t*1000&lt;=ans)t*=1000;
+			while(k)
+			{
+				b.push_back(ans/k%10+&#x27;0&#x27;);k/=10;
+				if(k==t/10&amp;&amp;t!=1&amp;&amp;ans&gt;=10000)b.push_back(&#x27;,&#x27;),t/=1000;
+			}
+			b.push_back(&#x27;.&#x27;);
+			b.push_back(tmp/10%10+&#x27;0&#x27;);
+			b.push_back(tmp%10+&#x27;0&#x27;);
+			return b;
+		}
+}c;</code></pre></details><p>Cat Taro likes lucky strings. The digits 4 and 7 are considered lucky. A lucky string is a string such that each of its characters is a lucky digit (i.e., either &#x27;4&#x27; or &#x27;7&#x27;). Consider some lucky string S. In one turn Taro can swap any two (not necessarily consecutive) characters of that string. He considers the string S very lucky if its characters can be sorted into non-decreasing order using at most K turns. You are given two ints N and K. Let X be the number of different very lucky strings of length N. Return the value (X modulo 1,000,000,007).</p><p>枚举放了i个4，再枚举前i个中有j个4，则交换次数为j，方案数排列组合算一算</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define eps 1e-8
+#define mod 1000000007
+#define ll long long
+using namespace std;
+ll c[1005][1005];
+void C()
+{
+	c[0][0]=1;
+	for(int i=1;i&lt;=1000;i++)
+	{
+		c[i][0]=1;
+		for(int j=1;j&lt;=1000;j++)
+			c[i][j]=(c[i-1][j]+c[i-1][j-1])%mod;
+	}
+}
+class TaroLuckyStrings{
+public:
+	int getNumber(int N, int K)
+		{
+			ll ans=0;
+			C();
+			for(int i=0;i&lt;=N;i++)
+				for(int j=0;j&lt;=i;j++)
+				{
+					if(i-j&lt;=K)ans=(ans+c[i][j]*c[N-i][i-j])%mod;
+				}
+			return ans;
+		}
+};</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6424" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,141 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3299」[USACO2011 Open] Corn Maze玉米迷宫 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4197.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3299」[USACO2011 Open] Corn Maze玉米迷宫</h1><div class="muted">2014-08-30 · 短解 · <a href="/oi/tags/bfs.html">广度优先搜索</a><span data-visit data-legacy-pv="4839" title="旧站浏览量，截至 2026-12-31"> · 4,839 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<span>今年秋天，约翰带着奶牛们去玩玉米迷宫。迷宫可分成NxM个格子，有些格子种了玉 米，种宥玉米的格子无法通行。
+迷宫的四条边界上都是种了玉米的格子，其屮只有一个格子 没种，那就是出口。
+在这个迷宫里，有一些神奇的传送点6每个传送点由一对点组成，一旦 走入传送点的某个结点，
+机器就会强制把你送到传送点的另一头去。所有的传送点都是双向 的，如果你定到了另一头，机器也会把你送回来。
+
+奶牛在一个单位的时间内只能向相邻的四个方向移动一格，不过传送机传送是瞬间完成 的。
+现在W西在迷宫里迷路了，她只知道目前的位罝在哪里，请你帮助她用最短的时间走出 迷宫吧。</span>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span>第一行：两个用空格分开的整数：N和M,2
+第二行到N+1行：第i+1行有M个连续的字符，描述了迷宫第i行的信息。其中"#"代 表不能通行的玉米地，
+"."代表可以通行的草地，"@"代表贝西的起始位罝，"="代表迷宫出口，
+大写字母“A”到“Z”总是成对出现的，代表一对传送点
+</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span>第一行：一个整数，表示贝西走出迷宫的最短时间，保证逃离迷宮的路线一定存在</span>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span> 5 6
+###=##
+#.W.##
+#.####
+#.@W##
+######
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+从起点向右走，通过w传送，再从另一端 走出迷宫
+
+</div></div></details><p>裸的bfs</p><details class="code"><summary>展开代码 · 76 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+const double pi=acos(-1.0);
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+int n,m,bx,by,ex,ey;
+int a[26][4];
+char mp[1005][1005];
+bool vis[1005][1005];
+struct data{int x,y,step;}q[1000005];
+void next(int &amp;x,int &amp;y,char ch)
+{
+	int t=ch-&#x27;A&#x27;;
+	if(a[t][0]==x&amp;&amp;a[t][1]==y)
+		x=a[t][2],y=a[t][3];
+	else x=a[t][0],y=a[t][1];
+}
+void bfs()
+{
+	int head=0,tail=1;
+	q[head].x=bx;q[head].y=by;vis[bx][by]=1;
+	while(head!=tail)
+	{
+		int x=q[head].x,y=q[head].y,step=q[head].step;head++;
+		for(int i=0;i&lt;4;i++)
+		{
+			int nowx=x+xx[i],nowy=y+yy[i];
+			if(mp[nowx][nowy]==&#x27;#&#x27;||vis[nowx][nowy]||nowx&lt;1||nowy&lt;1||nowx&gt;n||nowy&gt;m)
+				continue;
+			vis[nowx][nowy]=1;
+			if(mp[nowx][nowy]&gt;=&#x27;A&#x27;&amp;&amp;mp[nowx][nowy]&lt;=&#x27;Z&#x27;)
+				next(nowx,nowy,mp[nowx][nowy]);
+			if(nowx==ex&amp;&amp;nowy==ey){printf(&quot;%d\n&quot;,step+1);return;}
+			q[tail].x=nowx;q[tail].y=nowy;q[tail].step=step+1;tail++;
+		}
+	}
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%s&quot;,mp[i]+1);
+		for(int j=1;j&lt;=m;j++)
+		{
+			char t=mp[i][j];
+			if(t&gt;=&#x27;A&#x27;&amp;&amp;t&lt;=&#x27;Z&#x27;)
+			{
+				if(!a[t-&#x27;A&#x27;][0])
+					a[t-&#x27;A&#x27;][0]=i,a[t-&#x27;A&#x27;][1]=j;
+				else a[t-&#x27;A&#x27;][2]=i,a[t-&#x27;A&#x27;][3]=j;
+			}
+			else if(t==&#x27;@&#x27;)bx=i,by=j;
+			else if(t==&#x27;=&#x27;)ex=i,ey=j;
+		}
+	}
+	bfs();
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4197" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

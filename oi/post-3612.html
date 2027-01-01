@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」笨笨当粉刷匠 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3612.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」笨笨当粉刷匠</h1><div class="muted">2014-07-08 · 短解 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/knapsack.html">背包 DP</a><span data-visit data-legacy-pv="4861" title="旧站浏览量，截至 2026-12-31"> · 4,861 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">笨笨太好玩了，农田荒芜了，彩奖用光了，笨笨只好到处找工作，笨笨找到了一份粉刷匠的工作。笨笨有n条木板需要被粉刷。每条木板被分成m个格子，每个格子要被刷成红色或蓝色。笨笨每次粉刷，只能选择一条木板上一段连续的格子，然后涂上一种颜色，已知每个格子最多只能被粉刷一次。
+
+如果笨笨只能粉刷t次，他最多能正确粉刷多少格子。
+
+一个格子如果未被粉刷或被粉刷成错误颜色，就算粉刷错误。
+
+「输入格式」
+
+第一行三个数n，m，t；
+
+接下来n行，每行一个长度为m的字符“0”表示红色，"1"表示蓝色。
+
+「输出格式」
+
+一个整数，最多能正确粉刷的格子数。
+
+Sample input
+
+3 6 3
+
+111111
+
+000000
+
+001100
+
+Sample output
+
+16
+
+100％数据范围满足1≤n，m≤50；0≤t≤2500。</div></details><p>bzoj粉刷匠。。。</p><p>但是发现bzoj数据水了。。。有可能某些木板一次也不粉刷</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,t,ans;
+int sum[55];
+int f[55][55],dp[55][2505];
+char s[60];
+void pre()
+{
+	//freopen(&quot;draw.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;draw.out&quot;,&quot;w&quot;,stdout);
+	scanf(&quot;%s&quot;,s+1);
+	for(int i=1;i&lt;=m;i++)
+	    sum[i]=sum[i-1]+(s[i]==&#x27;1&#x27;);
+	for(int i=1;i&lt;=m;i++)
+	    for(int x=1;x&lt;=m;x++)
+	    {
+	    	f[x][i]=0;
+	    	for(int y=0;y&lt;x;y++)
+	    	{
+	    		int tmp=sum[x]-sum[y];
+	    		f[x][i]=max(f[x][i],f[y][i-1]+max(tmp,x-y-tmp));
+	    	}
+	    }
+}
+int main()
+{
+    n=read(),m=read(),t=read();
+    for(int i=1;i&lt;=n;i++)
+    {
+    	pre();
+    	for(int j=1;j&lt;=t;j++)
+        {
+            int tmp=min(m,j);
+            for(int k=0;k&lt;=tmp;k++)
+                dp[i][j]=max(dp[i][j],dp[i-1][j-k]+f[m][k]);
+        }
+    }
+    for(int i=1;i&lt;=t;i++)
+        ans=max(dp[n][i],ans);
+    printf(&quot;%d&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3612" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

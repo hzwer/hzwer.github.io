@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2396」神奇的矩阵 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2846.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ2396」神奇的矩阵</h1><div class="muted">2014-04-29 · 题解 · <a href="/oi/tags/randomized.html">随机化</a><span data-visit data-legacy-pv="4561" title="旧站浏览量，截至 2026-12-31"> · 4,561 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+    给出三个行数和列数均为N的矩阵A、B、C，判断A*B=C是否成立。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+    题目可能包含若干组数据。
+对于每组数据，第一行一个数N，接下来给出三个N*N的矩阵，依次为A、B、C三个矩阵。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+    对于每组数据，若A*B=C成立，则输出Yes，否则No。每个答案占一行。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>1
+2
+2
+100
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>No
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+    对于90%的数据，N不超过100；
+对于100%的数据，N不超过1000，矩阵中的数字大于等于0小于1000，数据组数不超过5组。
+
+</div>
+<div class="problem-label">Source</div>
+<p></p></div></details><p>随机生成一个N乘1的矩阵R</p><p>然后判断A*B*R是否等于C*R，而前者相当于A*(B*R)</p><p>与后者一样都可以在O(N2)的时间里算出来</p><p>如果算出来的结果相等</p><p>A*B和C几乎也相等。</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+using namespace std;
+int n;
+int a[1001][1001],b[1001][1001],c[1001][1001];
+int rnd[1001],ans1[1001],ans2[1001]; 
+void mmul(int a[1001],int b[1001][1001],int s[1001])
+{
+	int tmp[1001];
+	for(int j=1;j&lt;=n;j++)
+    {
+    	tmp[j]=0;
+    	for(int k=1;k&lt;=n;k++)
+    	   tmp[j]+=a[k]*b[k][j];
+    }
+    for(int i=1;i&lt;=n;i++)s[i]=tmp[i];
+}
+bool jud()
+{
+	for(int i=1;i&lt;=n;i++)
+	    if(ans1[i]!=ans2[i])return 0;
+	return 1;
+}
+int main()
+{
+	for(int i=1;i&lt;=1000;i++)rnd[i]=rand();
+	while(scanf(&quot;%d&quot;,&amp;n)!=EOF)
+	{
+		for(int i=1;i&lt;=n;i++)
+		    for(int j=1;j&lt;=n;j++)
+		        scanf(&quot;%d&quot;,&amp;a[i][j]);
+		for(int i=1;i&lt;=n;i++)
+		    for(int j=1;j&lt;=n;j++)
+		        scanf(&quot;%d&quot;,&amp;b[i][j]);
+		for(int i=1;i&lt;=n;i++)
+		    for(int j=1;j&lt;=n;j++)
+		        scanf(&quot;%d&quot;,&amp;c[i][j]);
+		mmul(rnd,a,ans1);
+		mmul(ans1,b,ans1);
+		mmul(rnd,c,ans2);
+		if(jud())printf(&quot;Yes\n&quot;);
+		else printf(&quot;No\n&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2846" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-7479"><strong>huatian</strong><small><a href="#comment-7479">2017-06-07 23:03</a></small><p>请问为什么mul函数里面要用tmp中转一下啊，不用的话就错？</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

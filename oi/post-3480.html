@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3632」外太空旅行 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3480.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3632」外太空旅行</h1><div class="muted">2014-06-16 · 短解 · <a href="/oi/tags/randomized.html">随机化</a><span data-visit data-legacy-pv="4947" title="旧站浏览量，截至 2026-12-31"> · 4,947 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>在人类的触角伸向银河系的边缘之际，普通人上太空旅行已经变得稀松平常了。某理科试验班有n个人，现在班主任要从中选出尽量多的人去参加一次太空旅行活动。</div>
+<div>可是n名同学并不是和平相处的。有的人，比如小A和小B整天狼狈为奸，是好朋友；但还有的人，比如杜鲁门和赫鲁晓夫就水火不相容。这n名同学，由于是理科生，都非常的理性，所以“朋友的朋友就是朋友”和“敌人的朋友就是敌人”这两句话对这些同学无效。换句话说，有可能小A和小B是朋友，小B和小C是朋友，但是小A和小C两人势如水火。</div>
+<div>任意两个人之间要不就是敌人，要不就是朋友。</div>
+<div>因为在太空船上发生人员斗殴事件是很恶劣也很危险的，因此选出来参加旅行活动的同学必须互相之间都是朋友。你的任务就是确定最多可以选多少人参加旅行。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行一个整数n(1&lt;=n&lt;=50)。所有的同学按照1~n编号。</div>
+<div>接下来若干行，每行两个用空格隔开的整数a, b(1&lt;=a,b&lt;=n)，表示a和b是朋友。</div>
+<div>注意：如果一个数对(x,y)（或者(y,x)）没有在文件中出现，那么编号为x和y的两个同学就是敌人。</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>仅仅一个数，即最多可以选多少人参加活动。</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4
+1 2
+2 3
+3 1
+1 4
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>3
+说明：选编号为1,2,3的同学参加，他们互相都是朋友。</span></div></div></details><p>wulala说这是蒙特卡罗。。。</p><p>好像很有道理</p><details class="code"><summary>展开代码 · 50 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstring&gt;
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+inline ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,b[55],ans;
+bool a[55][55],del[55];
+void getans()
+{
+	memset(del,0,sizeof(del));
+	int t=0;
+	for(int i=1;i&lt;=n;i++)
+	    if(!del[i])
+	    {
+		    t++;
+	        for(int j=i+1;j&lt;=n;j++)
+	            if(!a[b[i]][b[j]])del[j]=1;
+	    }
+	ans=max(t,ans);
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	int x,y;
+	while(1)
+	{
+		x=read();y=read();
+		break;
+	    a[x][y]=a[y][x]=1;
+	}
+	for(int i=1;i&lt;=n;i++)b[i]=i;
+	for(int i=1;i&lt;=10000;i++)
+	{
+		for(int j=1;j&lt;=n;j++)
+		    swap(b[j],b[rand()%j+1]);
+		getans();
+	}
+	printf(&quot;%d&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3480" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">9</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-8277"><strong>Steaunk</strong><small><a href="#comment-8277">2018-01-23 21:20</a></small><p>我偷偷用您的代码交了一发，WA了呀。</p></div><div class="old" id="comment-4217"><strong>习</strong><small><a href="#comment-4217">2016-06-02 08:10</a></small><p>随机化的正确概率是怎么算的QAQ</p><div class="old" id="comment-4222"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4222">2016-06-04 19:32</a></small><p>经验0。0</p><div class="old" id="comment-4223"><strong>Loading</strong><small><a href="#comment-4223">2016-06-05 12:32</a></small><p>耶耶黄学长换歌单了WW</p></div></div></div><div class="old" id="comment-3549"><strong>Wuvin</strong><small><a href="#comment-3549">2016-01-20 21:25</a></small><p>最小割做怎么样</p><div class="old" id="comment-3561"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3561">2016-01-21 18:27</a></small><p>没法做吧</p><div class="old" id="comment-3562"><strong>Wuvin</strong><small><a href="#comment-3562">2016-01-21 20:33</a></small><p>最大团和二分图最大独立集有什么差别？</p></div></div></div><div class="old" id="comment-363"><strong>SkyDec</strong><small><a href="#comment-363">2014-06-17 11:04</a></small><p>求神犇科普这是什么做法。。。
+我是爆搜的..</p><div class="old" id="comment-364"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-364">2014-06-17 14:11</a></small><p>说白了就是随机+贪心</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

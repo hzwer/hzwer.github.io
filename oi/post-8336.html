@@ -1,0 +1,270 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BestCoder Round #84 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8336.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>BestCoder Round #84</h1><div class="muted">2016-07-24 · 训练 · <a href="/oi/tags/binary-search.html">二分法</a><span data-visit data-legacy-pv="5523" title="旧站浏览量，截至 2026-12-31"> · 5,523 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">1001 Aaronson</a><a href="#section-2">1002 Bellovin</a><a href="#section-3">1003 Colmerauer</a><a href="#section-4">1004 Dertouzos</a></div></details>
+<div class="prose"><h2 id="section-1">1001 Aaronson</h2><p>对n做二进制拆分，注意m对30取min</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define lb long double
+#define mod 1000000007
+#define inf 9000000000000000000LL
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m;
+int bin[35];
+int main()
+{
+    bin[0]=1;for(int i=1;i&lt;=30;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    T=read();
+    while(T--)
+    {
+        n=read();m=read();
+        int ans=0;
+        for(int i=min(30,m);i&gt;=0;i--)
+        {
+            ans+=n/bin[i];
+            n%=bin[i];
+        }
+        printf(&quot;%d\n&quot;,ans);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-2">1002 Bellovin</h2><p>直接输出F，显然是字典序最小的方案</p><details class="code"><summary>展开代码 · 49 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define lb long double
+#define mod 1000000007
+#define inf 9000000000000000000LL
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n;
+int a[100005],b[100005];
+int ans[100005];
+int main()
+{
+    T=read();
+    while(T--)
+    {
+        memset(ans,127,sizeof(ans));
+        ans[0]=0;
+        n=read();
+        for(int i=1;i&lt;=n;i++)a[i]=read();
+        for(int i=1;i&lt;=n;i++)
+        {
+            int t=lower_bound(ans,ans+n+1,a[i])-ans-1;
+            b[i]=t+1;
+            ans[t+1]=min(ans[t+1],a[i]);
+        }
+        for(int i=1;i&lt;=n;i++)
+            if(i!=n)printf(&quot;%d &quot;,b[i]);
+            else printf(&quot;%d&quot;,b[i]);
+        puts(&quot;&quot;);
+    }
+    return 0;
+}</code></pre></details><h2 id="section-3">1003 Colmerauer</h2><p>用单调栈预处理下每个点向左/右第一个小等于它的元素，向上/下第一个大等于它的元素（一开始我用set预处理结果TLE）。</p><p>然后计算每个元素对答案的贡献，若设四个方向第一个使得其不能成为鞍点的数与其的距离分别为L,R,U,D</p><p>则其对答案的贡献为L*R*U*D*(L+R+1)*(U+D+1)/4</p><details class="code"><summary>展开代码 · 91 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define lb long double
+#define UI unsigned int
+#define mod (1LL&lt;&lt;32)
+#define inf 1000000000
+#define N 100000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m;
+int a[1005][1005],L[1005][1005],R[1005][1005],U[1005][1005],D[1005][1005];
+pair&lt;int,int&gt;t[1005];
+void getans()
+{
+    UI ans=0;
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+        {
+            ll l=j-L[i][j],r=R[i][j]-j,u=i-U[i][j],d=D[i][j]-i;
+            ll t=l*r*u*d*(l+r)*(u+d)/4;
+            ans+=a[i][j]*t%mod;       
+        }
+    cout&lt;&lt;ans&lt;&lt;endl;
+}
+int main()
+{
+    T=read();
+    while(T--)
+    {
+        n=read();m=read();
+        for(int i=1;i&lt;=n;i++)
+            for(int j=1;j&lt;=m;j++)
+                a[i][j]=read();
+        stack&lt;int&gt;st;
+        for(int i=1;i&lt;=n;i++)
+        {            
+            a[i][0]=a[i][m+1]=-inf;
+            while(!st.empty())st.pop();st.push(0);
+            for(int j=1;j&lt;=m;j++)
+            {
+                while(!st.empty()&amp;&amp;a[i][st.top()]&gt;a[i][j])st.pop();
+                L[i][j]=st.top();
+                st.push(j);
+            }
+            while(!st.empty())st.pop();st.push(m+1);
+            for(int j=m;j&gt;=1;j--)
+            {
+                while(!st.empty()&amp;&amp;a[i][st.top()]&gt;a[i][j])st.pop();
+                R[i][j]=st.top();
+                st.push(j);
+            }
+        }
+        for(int i=1;i&lt;=m;i++)
+        {
+            a[0][i]=a[n+1][i]=inf;
+            while(!st.empty())st.pop();st.push(0);
+            for(int j=1;j&lt;=n;j++)
+            {
+                while(!st.empty()&amp;&amp;a[st.top()][i]&lt;a[j][i])st.pop();
+                U[j][i]=st.top();
+                st.push(j);
+            }
+            while(!st.empty())st.pop();st.push(n+1);
+            for(int j=n;j&gt;=1;j--)
+            {
+                while(!st.empty()&amp;&amp;a[st.top()][i]&lt;a[j][i])st.pop();
+                D[j][i]=st.top();
+                st.push(j);
+            }            
+        }
+        getans();
+    }
+    return 0;
+}</code></pre></details><h2 id="section-4">1004 Dertouzos</h2><p>注意到满足题设条件的数一定是d的倍数kd，且k不大于d的最小因子，k*d小于n，且k是素数，预处理素数表后在其中二分即可</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;stack&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+#define lb long double
+#define mod 1000000007
+#define inf 9000000000000000000LL
+#define N 100000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+bool a[N+5];
+int p[N+5];
+void primelist()
+{
+    a[0]=a[1]=1;
+    for(int i=2;i&lt;N;i++)
+        if(!a[i])
+        {
+            p[++p[0]]=i;
+            for(int j=i*2;j&lt;N;j+=i)
+                a[j]=1;
+        }
+}
+int T,n,d;
+int solve(int d,int x)
+{
+    for(int i=1;p[i]&lt;=x;i++)
+        if(d%p[i]==0)return p[i];
+    return x;
+}
+int main()
+{
+    primelist();
+    T=read();
+    while(T--)
+    {
+        n=read();d=read();
+        int t=solve(d,n/d);
+        if(t*d==n)t--;
+        int ans=upper_bound(p+1,p+p[0]+1,t)-p-1;
+        printf(&quot;%d\n&quot;,ans);
+    }
+    return 0;   
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8336" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4418"><strong>就是张威</strong><small><a href="#comment-4418">2016-07-24 15:19</a></small><p>黄学长 03的贡献为什么是L*R*U*D*(L+R+1)*(U+D+1)/4</p><div class="old" id="comment-4432"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4432">2016-07-27 19:27</a></small><p>其实就是求包含一个点的子矩形面积和对吧
+可以行列分开，算完乘起来
+对于左侧的L个格子，右端点可以是R个格子中的一个
+那么右侧的贡献就是(1+2+...+R)*L = (R+1)*L/2
+左侧类似，算一下加起来就行咯</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

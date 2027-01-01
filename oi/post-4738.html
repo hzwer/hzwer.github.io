@@ -1,0 +1,138 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1102」[POI2007] 山峰和山谷Grz · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4738.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1102」[POI2007] 山峰和山谷Grz</h1><div class="muted">2014-10-18 · 短解 · <a href="/oi/tags/bfs.html">广度优先搜索</a><span data-visit data-legacy-pv="5498" title="旧站浏览量，截至 2026-12-31"> · 5,498 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+FGD小朋友特别喜欢爬山，在爬山的时候他就在研究山峰和山谷。为了能够让他对他的旅程有一个安排，他想知道山峰和山谷的数量。
+给定一个地图，为FGD想要旅行的区域，地图被分为n*n的网格，每个格子(i,j) 的高度w(i,j)是给定的。
+若两个格子有公共顶点，那么他们就是相邻的格子。（所以与(i,j)相邻的格子有(i−1, j−1),(i−1,j),(i−1,j+1),(i,j−1),(i,j+1),(i+1,j−1),(i+1,j),(i+1,j+1)）。
+我们定义一个格子的集合S为山峰（山谷）当且仅当：
+1.S的所有格子都有相同的高度。
+2.S的所有格子都联通
+3.对于s属于S，与s相邻的s’不属于S。都有ws &gt; ws’（山峰），或者ws &lt; ws’（山谷）。
+你的任务是，对于给定的地图，求出山峰和山谷的数量，如果所有格子都有相同的高度，那么整个地图即是山峰，又是山谷。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含一个正整数n，表示地图的大小（1&lt;=n&lt;=1000）。接下来一个n*n的矩阵，表示地图上每个格子的高度。(0&lt;=w&lt;=1000000000)
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+应包含两个数，分别表示山峰和山谷的数量。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>输入样例1
+5
+8 8 8 7 7
+7 7 8 8 7
+7 7 7 7 7
+7 8 8 7 8
+7 8 8 8 8
+输入样例2
+5
+5 7 8 3 1
+5 5 7 6 6
+6 6 6 2 8
+5 7 2 5 8
+7 1 0 1 7</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>输出样例1
+2 1
+输出样例2
+3 3
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：1102.jpg〕</span>
+</div></div></details><p>水-搜索</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;set&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int ans1,ans2;
+int n,now,mn,mx;
+int a[1005][1005];
+int qx[1000005],qy[1000005];
+int xx[8]={1,1,1,-1,-1,-1,0,0},yy[8]={1,0,-1,1,0,-1,1,-1};
+bool vis[1005][1005];
+void dfs(int x,int y)
+{
+	int head=0,tail=1;
+	qx[0]=x;qy[0]=y;
+	while(head!=tail)
+	{
+		int x=qx[head],y=qy[head];head++;
+		for(int i=0;i&lt;8;i++)
+		{
+			int nowx=x+xx[i],nowy=y+yy[i];
+			if(nowx&lt;1||nowy&lt;1||nowx&gt;n||nowy&gt;n)continue;
+			mx=max(mx,a[nowx][nowy]);
+			mn=min(mn,a[nowx][nowy]);
+			if(a[nowx][nowy]==now&amp;&amp;!vis[nowx][nowy])
+			{
+				vis[nowx][nowy]=1;
+				qx[tail]=nowx;qy[tail]=nowy;tail++;
+			}
+		}
+	}
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+			a[i][j]=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+			if(!vis[i][j])
+			{
+				now=a[i][j];mn=now;mx=now;
+				dfs(i,j);
+				if(mn&lt;=now&amp;&amp;mx&lt;=now)ans1++;
+				if(mn&gt;=now&amp;&amp;mx&gt;=now)ans2++;
+			}
+	printf(&quot;%d %d\n&quot;,ans1,ans2);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4738" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3952"><strong>will7101</strong><small><a href="#comment-3952">2016-04-03 14:24</a></small><p>学长，这个应该是bfs吧...</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

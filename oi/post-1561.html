@@ -1,0 +1,91 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1076」[SCOI2008] 奖励关 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1561.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1076」[SCOI2008] 奖励关</h1><div class="muted">2014-02-07 · 题解 · <a href="/oi/tags/bitmask-dp.html">状压 DP</a> · <a href="/oi/tags/probability.html">概率与期望</a><span data-visit data-legacy-pv="9119" title="旧站浏览量，截至 2026-12-31"> · 9,119 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+你正在玩你最喜欢的电子游戏，并且刚刚进入一个奖励关。在这个奖励关里，系统将依次随机抛出k次宝物，每次你都可以选择吃或者不吃（必须在抛出下一个宝物之前做出选择，且现在决定不吃的宝物以后也不能再吃）。 宝物一共有n种，系统每次抛出这n种宝物的概率都相同且相互独立。也就是说，即使前k-1次系统都抛出宝物1（这种情况是有可能出现的，尽管概率非常小），第k次抛出各个宝物的概率依然均为1/n。 获取第i种宝物将得到Pi分，但并不是每种宝物都是可以随意获取的。第i种宝物有一个前提宝物集合Si。只有当Si中所有宝物都至少吃过一次，才能吃第i种宝物（如果系统抛出了一个目前不能吃的宝物，相当于白白的损失了一次机会）。注意，Pi可以是负数，但如果它是很多高分宝物的前提，损失短期利益而吃掉这个负分宝物将获得更大的长期利益。 假设你采取最优策略，平均情况你一共能在奖励关得到多少分值？
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行为两个正整数k和n，即宝物的数量和种类。以下n行分别描述一种宝物，其中第一个整数代表分值，随后的整数依次代表该宝物的各个前提宝物（各宝物编号为1到n），以0结尾。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出一个实数，保留六位小数，即在最优策略下平均情况的得分。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>1 2
+1 0
+2 0</div>
+<div class="problem-label">Sample Output</div>
+<div>1.500000</div>
+<div class="problem-label">HINT</div>
+<div>
+
+ 
+
+「样例2」 Input 6 6 12 2 3 4 5 0 15 5 0 -2 2 4 5 0 -11 2 5 0 5 0 1 2 4 5 0 Output 10.023470 「数据规模」 1&lt;=k&lt;=100,1&lt;=n&lt;=15，分值为[-10^6,10^6]内的整数。
+
+ 
+
+</div></div></details><p>状压dp</p><p>1，这一步的期望=(上一步的期望+这一步的得分)/K</p><p>2，倒推会好做很多，因为最后的答案就是F[1][0]。顺推不好判断当前状态是否有效。（倒推是有效从有效推来，无效随便，因为答案就是一个有效状态；而顺推则可能从无效推到有效）</p><details class="code"><summary>展开代码 · 31 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+using namespace std;
+double F[101][65536];
+int N,K,t;
+int v[20],d[20],p[20];
+int main()
+{
+	for(int i=1;i&lt;=16;i++)p[i]=1&lt;&lt;(i-1);
+	scanf(&quot;%d%d&quot;,&amp;N,&amp;K);
+	for(int i=1;i&lt;=K;i++)
+	{
+		scanf(&quot;%d%d&quot;,&amp;v[i],&amp;t);
+		while(t)
+		{
+			d[i]+=p[t];
+			scanf(&quot;%d&quot;,&amp;t);
+		}
+	}
+	for(int i=N;i;i--)
+		for(int j=0;j&lt;=p[K+1]-1;j++)
+		{
+			for(int k=1;k&lt;=K;k++)
+				if((d[k]&amp;j)==d[k])
+				   F[i][j]+=max(F[i+1][j],F[i+1][j|p[k]]+v[k]);
+				else F[i][j]+=F[i+1][j];
+			F[i][j]/=K;
+		}
+	printf(&quot;%.6lf&quot;,F[1][0]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1561" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

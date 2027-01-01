@@ -1,0 +1,187 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「点分治练习」不虚就是要AK · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6101.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「点分治练习」不虚就是要AK</h1><div class="muted">2015-01-10 · 题解 · <a href="/oi/tags/centroid-decomposition.html">点分治</a><span data-visit data-legacy-pv="7070" title="旧站浏览量，截至 2026-12-31"> · 7,070 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div>
+
+「问题描述」
+
+</div>
+</div>
+<div>
+<div>
+
+czy 很火，因为又有人说他虚了
+
+为了证明他不虚,他决定要在这次比赛 AK
+
+现在他正在和别人玩一个游戏:在一棵树上随机取两个点(两个点可以相同)
+
+如果这两个点的距离是 4 的倍数,那么算 czy 赢,否则对方赢
+
+现在 czy 想知道他能获胜的概率 以即约分数形式输出这个概率
+
+(即”a/b” 的形式,其中 a 和 b 必须互质。如果概率为 1,输出”1/1”)
+
+「输入格式」
+
+多组数据,对于每组数据
+第一行一个数 n,表示树上的节点个数
+接下来 n-1 条边 a,b,c
+
+描述 a 到 b 有一条长度为 c 的路径 当 n=0 时表示读入结束
+数据组数不超过 10
+
+「输出格式」
+
+对于每组数据,输出一行,表示答案
+
+「样例输入」
+
+5
+
+1 2 1
+
+1 3 2
+
+1 4 1
+
+2 5 3
+
+0
+
+「样例输出」
+
+7/25
+</div></div></div></div></details><p>考虑过根的路径</p><p>记 f[x] 为前 S-1 棵子树长 (mod 4) 为 x 的路径数量 g[x] 为子树 S 长 (mod 4) 为 x 的路径数量</p><p>则 ans = 2∗∑t[d]∗t[(4−d)mod4]</p><p>复杂度 O(nlogn)</p><details class="code"><summary>展开代码 · 107 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;set&gt;
+#include&lt;cstring&gt;
+#include&lt;vector&gt;
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,cnt,rt,sum;
+int f[20005],size[20005],dis[20005];
+int last[20005];
+int now[4],tmp[4];
+ll ans;
+bool vis[20005];
+struct edge{
+	int to,next,v;
+}e[40005];
+ll gcd(ll a,ll b)
+{
+	return b==0?a:gcd(b,a%b);
+}
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void getrt(int x,int fa)
+{
+	f[x]=0;size[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to]&amp;&amp;e[i].to!=fa)
+		{
+			getrt(e[i].to,x);
+			size[x]+=size[e[i].to];
+			f[x]=max(f[x],size[e[i].to]);
+		}
+	f[x]=max(f[x],sum-size[x]);
+	if(f[x]&lt;f[rt])rt=x;
+}
+void dfs(int x,int fa)
+{
+	tmp[dis[x]]++;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to]&amp;&amp;e[i].to!=fa)
+		{
+			dis[e[i].to]=(dis[x]+e[i].v)%4;
+			dfs(e[i].to,x);
+		}
+}
+void getans()
+{
+	for(int i=0;i&lt;4;i++)
+		ans+=tmp[i]*now[(4-i)%4];
+	for(int i=0;i&lt;4;i++)
+		now[i]+=tmp[i],tmp[i]=0;
+}
+void solve(int x)
+{
+	memset(now,0,sizeof(now));
+	vis[x]=1;now[0]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			dis[e[i].to]=e[i].v%4;
+			dfs(e[i].to,x);
+		    getans();
+		} 
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			rt=0;sum=size[e[i].to];
+			getrt(e[i].to,0);
+			solve(rt);
+		}
+}
+int main()
+{
+//	freopen(&quot;czyak.in&quot;,&quot;r&quot;,stdin);
+//	freopen(&quot;czyak.out&quot;,&quot;w&quot;,stdout);
+	while(1)
+	{
+		n=read();if(n==0)return 0;
+		cnt=ans=0;
+		memset(last,0,sizeof(last));
+		memset(vis,0,sizeof(vis));
+		for(int i=1;i&lt;n;i++)
+		{
+			int u=read(),v=read(),w=read();
+			insert(u,v,w);
+		}
+		rt=0;sum=n;f[0]=n+1;
+		getrt(1,0);
+		solve(rt);
+		ans=ans*2+n;
+		ll tot=(ll)n*n,t=gcd(tot,ans);
+		printf(&quot;%I64d/%I64d\n&quot;,ans/t,tot/t);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6101" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">5</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3845"><strong>谢嘉东</strong><small><a href="#comment-3845">2016-03-20 21:32</a></small><p>这部分题目有哪里可以评测么？</p><div class="old" id="comment-4006"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4006">2016-04-11 20:49</a></small><p>暂时只有在模拟赛整理的包里有</p><div class="old" id="comment-4529"><strong>谢嘉东</strong><small><a href="#comment-4529">2016-08-20 12:23</a></small><p>弱弱的问一句。。。。整理包在哪里。求链接</p><div class="old" id="comment-4582"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4582">2016-08-26 10:40</a></small><p>http://hzwer.com/7602.html</p><div class="old" id="comment-4619"><strong>谢嘉东</strong><small><a href="#comment-4619">2016-08-31 20:50</a></small><p>谢谢</p></div></div></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

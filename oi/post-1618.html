@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1191」数轴染色 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1618.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「CODEVS1191」数轴染色</h1><div class="muted">2014-02-15 · 短解 · <a href="/oi/tags/segment-tree.html">线段树</a><span data-visit data-legacy-pv="4102" title="旧站浏览量，截至 2026-12-31"> · 4,102 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>在一条数轴上有N个点，分别是1～N。一开始所有的点都被染成黑色。接着
+我们进行M次操作，第i次操作将[Li,Ri]这些点染成白色。请输出每个操作执行后
+剩余黑色点的个数。</blockquote>
+<div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>输入一行为N和M。下面M行每行两个数Li、Ri</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>输出M行，为每次操作后剩余黑色点的个数。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>10 3
+3 3
+5 7
+2 8</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>9
+6
+3</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>数据限制
+对30%的数据有1&lt;=N&lt;=2000,1&lt;=M&lt;=2000
+对100%数据有1&lt;=Li&lt;=Ri&lt;=N&lt;=200000,1&lt;=M&lt;=200000</blockquote>
+</div>&lt;:SECTION id=statistics&gt;
+<div>
+</div></div></details><p>既然只会染成一种颜色。。。lazy标记都不要了</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,m;
+struct datt{
+   int l,r,v,lazy;
+}t[800001];
+void build(int k,int x,int y)
+{
+	t[k].l=x;t[k].r=y;
+	if(x==y){t[k].v=1;return;}
+	int mid=(x+y)&gt;&gt;1;
+	build(k&lt;&lt;1,x,mid);
+	build(k&lt;&lt;1|1,mid+1,y);
+	t[k].v=t[k&lt;&lt;1].v+t[k&lt;&lt;1|1].v;
+}
+void change(int k,int x,int y)
+{
+	if(t[k].v==0)return;
+	int l=t[k].l,r=t[k].r;
+	if(l==x&amp;&amp;r==y){t[k].v=0;return;}
+	int mid=(l+r)&gt;&gt;1;
+	if(mid&gt;=y)change(k&lt;&lt;1,x,y);
+	else if(mid&lt;x)change(k&lt;&lt;1|1,x,y);
+	else {
+	    change(k&lt;&lt;1,x,mid);
+	    change(k&lt;&lt;1|1,mid+1,y);
+	}
+	t[k].v=t[k&lt;&lt;1].v+t[k&lt;&lt;1|1].v;
+}
+int main()
+{
+	int x,y;
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	build(1,1,n);
+	for(int i=1;i&lt;=m;i++)
+	{
+		scanf(&quot;%d%d&quot;,&amp;x,&amp;y);
+		change(1,x,y);
+		printf(&quot;%d\n&quot;,t[1].v);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1618" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">7</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2855"><strong>霍夏玉</strong><small><a href="#comment-2855">2015-08-20 09:22</a></small><p>if(t [图片] .v==0)return;没有这句话会WA请问为什么</p></div><div class="old" id="comment-2627"><strong>ｃｙｙ</strong><small><a href="#comment-2627">2015-07-11 14:16</a></small><p>图包的密码是多少呀
+图包度娘盘(340*240)(9M) [提取码已隐藏] （连这都要下载真是hentai啊）
+= =
+ ^</p></div><div class="old" id="comment-2623"><strong>qwer</strong><small><a href="#comment-2623">2015-07-11 11:38</a></small><p>大神，请问lazy是做什么用的？</p><div class="old" id="comment-2624"><strong>__Shi</strong><small><a href="#comment-2624">2015-07-11 11:58</a></small><p>zcc大爷又来卖萌了吗</p></div><div class="old" id="comment-2626"><strong>yu990601</strong><small><a href="#comment-2626">2015-07-11 14:11</a></small><p>Zcc大爷又来卖萌了嘛</p></div><div class="old" id="comment-2644"><strong>lyd</strong><small><a href="#comment-2644">2015-07-14 16:37</a></small><p>zcc大爷又来卖萌了吗</p></div><div class="old" id="comment-2646"><strong>Starzxy</strong><small><a href="#comment-2646">2015-07-14 18:10</a></small><p>zcc大爷又来卖萌了吗</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

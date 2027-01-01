@@ -1,0 +1,384 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dancing link · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6519.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>dancing link</h1><div class="muted">2015-04-01 · 题解 · <a href="/oi/tags/dfs.html">深度优先搜索</a> · <a href="/oi/tags/linked-list.html">链表</a><span data-visit data-legacy-pv="5212" title="旧站浏览量，截至 2026-12-31"> · 5,212 次浏览</span></div>
+<div class="prose"><p>其实感觉就是个搜索的优化</p><p>我们只要知道一件事情</p><p>就是双向链表中删除一个元素x</p><p>l[r[x]]=l[x],r[l[x]]=r[x]</p><p>这时候实际上x元素的左右指针没有被改变</p><p>所以可以很容易地恢复回来</p><p>然后看看代码应该就不难理解了</p><p>贴一波代码 hust1017 fzu1686 hdu2295</p><p>hust1017 精确覆盖</p><p>应该没有更裸的了</p><details class="code"><summary>展开代码 · 104 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define ll long long 
+#define inf 1000000000
+#define N 2005
+#define M 2000005
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,size;
+int h[N],s[N],q[N];
+int u[M],d[M],L[M],R[M],C[M],X[M];
+void del(int c)
+{
+	L[R[c]]=L[c];R[L[c]]=R[c];
+	for(int i=d[c];i!=c;i=d[i])
+		for(int j=R[i];j!=i;j=R[j])
+			u[d[j]]=u[j],d[u[j]]=d[j],s[C[j]]--;
+}
+void add(int c)
+{
+	L[R[c]]=R[L[c]]=c;
+	for(int i=u[c];i!=c;i=u[i])
+		for(int j=L[i];j!=i;j=L[j])
+			u[d[j]]=d[u[j]]=j,s[C[j]]++;
+}
+void link(int r,int c)
+{
+	size++;
+	X[size]=r;C[size]=c;
+	s[c]++;
+	d[size]=d[c];u[size]=c;
+	u[d[size]]=size;d[u[size]]=size;
+	if(h[r]==-1)
+		h[r]=L[size]=R[size]=size;
+	else 
+	{
+		R[size]=R[h[r]];L[size]=h[r];
+		L[R[size]]=size;R[L[size]]=size;
+	}
+}
+bool dance(int k)
+{
+	if(R[0]==0)
+	{
+		printf(&quot;%d&quot;,k);
+		for(int i=1;i&lt;=k;i++)
+			printf(&quot; %d&quot;,X[q[i]]);
+		puts(&quot;&quot;);
+		return 1;
+	}
+	int mn=inf,c;
+	for(int i=R[0];i;i=R[i])
+		if(s[i]&lt;mn)mn=s[i],c=i;
+	del(c);
+	for(int i=d[c];i!=c;i=d[i])
+	{
+		q[k+1]=i;
+		for(int j=R[i];j!=i;j=R[j])del(C[j]);
+		if(dance(k+1))return 1;
+		for(int j=L[i];j!=i;j=L[j])add(C[j]);
+	}
+	add(c);
+	return 0;
+}
+int main()
+{
+	while(scanf(&quot;%d%d&quot;,&amp;n,&amp;m)!=EOF)
+	{
+		for(int i=0;i&lt;=m;i++)
+		{
+			d[i]=u[i]=i;
+			L[i+1]=i;R[i]=i+1;
+			s[i]=0;
+		}
+		R[m]=0;size=m;
+		int x,y;
+		for(int i=1;i&lt;=n;i++)
+		{
+			h[i]=-1;
+			x=read();
+			while(x--)
+			{
+				y=read();
+				link(i,y);
+			}
+		}
+	    if(!dance(0))puts(&quot;NO&quot;);
+	}
+	return 0;
+}</code></pre></details><p>fzu1686 裸重复覆盖</p><p>实际上重复覆盖仅仅是在精确覆盖基础上略微改动一些</p><p>主要是加入一个估价函数，即当前状态至少还需要的步数</p><p>从左往右扫每一列，若该列没有元素被选，由于我们不知道选哪个是较优的，于是就同时选取所有元素，代价记为1，显然最后会得出代价的下界</p><details class="code"><summary>展开代码 · 127 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define ll long long 
+#define inf 1000000000
+#define N 505
+#define M 500005
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,n1,m1,re,size,ans;
+int a[25][25];
+int u[M],d[M],L[M],R[M],C[M],X[M];
+int s[N],h[N];
+bool vis[N];
+void link(int r,int c)
+{
+	size++;
+	C[size]=c;X[size]=r;
+	s[c]++;
+	u[size]=c;d[size]=d[c];
+	u[d[size]]=size;d[u[size]]=size;
+	if(h[r]==-1)
+	{
+		h[r]=R[size]=L[size]=size;
+	}
+	else 
+	{
+		L[size]=h[r];R[size]=R[h[r]];
+		L[R[size]]=size;R[L[size]]=size;
+	}
+}
+void build()
+{
+	for(int i=0;i&lt;=size;i++)
+	{
+		R[i]=i+1,L[i]=i-1;
+		u[i]=d[i]=i;
+		s[i]=0;
+	}
+    memset(h,-1,sizeof(h));
+	L[0]=size;R[size]=0;
+	for(int i=1;i+n1-1&lt;=n;i++)
+		for(int j=1;j+m1-1&lt;=m;j++)
+		{
+			re++;
+			for(int x=i;x&lt;=i+n1-1;x++)
+				for(int y=j;y&lt;=j+m1-1;y++)
+					if(a[x][y])
+						link(re,a[x][y]);
+		}
+}
+void del(int x)
+{
+	for(int i=d[x];i!=x;i=d[i])
+		R[L[i]]=R[i],L[R[i]]=L[i];
+}
+void add(int x)
+{
+	for(int i=u[x];i!=x;i=u[i])
+		R[L[i]]=L[R[i]]=i;
+}
+int f()
+{
+	int ans=0;
+	for(int i=R[0];i;i=R[i])
+		vis[i]=1;
+	for(int i=R[0];i;i=R[i])
+		if(vis[i])
+		{
+			vis[i]=0;ans++;
+			for(int j=d[i];j!=i;j=d[j])
+				for(int k=R[j];k!=j;k=R[k])
+					vis[C[k]]=0;
+		}
+	return ans;
+}
+void dance(int k)
+{
+	if(k+f()&gt;=ans)return;
+	if(R[0]==0)
+	{
+		ans=k;return;
+	}
+	int c=R[0];
+	for(int i=R[0];i;i=R[i])
+		if(s[i]&lt;s[c])c=i;
+	for(int i=d[c];i!=c;i=d[i])
+	{
+		del(i);
+		for(int j=R[i];j!=i;j=R[j])del(j);
+		dance(k+1);
+		for(int j=L[i];j!=i;j=L[j])add(j);
+		add(i);
+	}
+}
+int main()
+{
+	while(scanf(&quot;%d%d&quot;,&amp;n,&amp;m)!=EOF)
+	{
+		memset(a,0,sizeof(a));size=re=0;
+		for(int i=1;i&lt;=n;i++)
+			for(int j=1;j&lt;=m;j++)
+			{
+				int x=read();
+				if(x==1)a[i][j]=++size;
+			}
+		n1=read();m1=read();
+		ans=size;
+		build();
+		dance(0);
+		printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><p>hdu2295</p><p>二分以后就是喜闻乐见的重复覆盖</p><details class="code"><summary>展开代码 · 128 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;queue&gt;
+#define ll long long 
+#define inf 1000000000
+#define N 3005
+#define M 2000005
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,K,size;
+int xa[55],ya[55],xb[55],yb[55];
+int h[N],s[N];
+int u[M],d[M],L[M],R[M],C[M],X[M];
+bool vis[N];
+double sqr(double x)
+{
+	return x*x;
+}
+double dis(int i,int j)
+{
+	return sqrt(sqr(xa[i]-xb[j])+sqr(ya[i]-yb[j]));
+}
+void del(int c)
+{
+	for(int i=d[c];i!=c;i=d[i])
+		L[R[i]]=L[i],R[L[i]]=R[i];
+}
+void add(int c)
+{
+	for(int i=u[c];i!=c;i=u[i])
+		L[R[i]]=R[L[i]]=i;
+}
+int f()
+{
+	int ans=0;
+	for(int i=R[0];i;i=R[i])vis[i]=1;
+	for(int i=R[0];i;i=R[i])
+		if(vis[i])
+		{
+			ans++;vis[i]=0;
+			for(int j=d[i];j!=i;j=d[j])
+				for(int k=R[j];k!=j;k=R[k])
+					vis[C[k]]=0;
+		}
+	return ans;
+}
+void link(int r,int c)
+{
+	size++;
+	X[size]=r;C[size]=c;s[c]++;
+	d[size]=d[c];u[size]=c;
+	u[d[size]]=size;d[u[size]]=size;
+	if(h[r]==-1)
+		h[r]=L[size]=R[size]=size;
+	else 
+	{
+		R[size]=R[h[r]];L[size]=h[r];
+		L[R[size]]=size;R[L[size]]=size;
+	}
+}
+bool dance(int k)
+{
+	if(R[0]==0)
+		return 1;
+	if(k+f()&gt;K)return 0;
+	int c=R[0];
+	for(int i=c;i;i=R[i])
+		if(s[i]&lt;s[c])c=i;
+	for(int i=d[c];i!=c;i=d[i])
+	{
+		del(i);
+		for(int j=R[i];j!=i;j=R[j])del(j);
+		if(dance(k+1))return 1;
+		for(int j=L[i];j!=i;j=L[j])add(j);
+		add(i);
+	}
+	return 0;
+}
+void build(double mid)
+{
+	for(int i=0;i&lt;=n;i++)
+	{
+		L[i+1]=i;R[i]=i+1;
+		u[i]=d[i]=i;
+		s[i]=0;
+	}
+	R[n]=0;L[0]=n;
+	size=n;
+	for(int i=1;i&lt;=m;i++)h[i]=-1;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=m;j++)
+			if(dis(i,j)&lt;=mid)link(j,i);
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();m=read();K=read();
+		for(int i=1;i&lt;=n;i++)
+			xa[i]=read(),ya[i]=read();
+		for(int i=1;i&lt;=m;i++)
+			xb[i]=read(),yb[i]=read();
+		double l=0,r=1e8;
+		for(int i=1;i&lt;=60;i++)
+		{
+			double mid=(l+r)/2;
+			build(mid);
+			if(dance(0))r=mid;
+			else l=mid;
+		}
+		printf(&quot;%.6lf\n&quot;,l);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6519" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1880"><strong>吴钰晗</strong><small><a href="#comment-1880">2015-04-01 16:33</a></small><p>黄学长您在发博文的时候我们是不是进不了网站？</p><div class="old" id="comment-1881"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1881">2015-04-01 18:17</a></small><p>不是吧。。可能是我服务器太烂了</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

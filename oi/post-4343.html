@@ -1,0 +1,126 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」琪露诺 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4343.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」琪露诺</h1><div class="muted">2014-09-10 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="3594" title="旧站浏览量，截至 2026-12-31"> · 3,594 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><table>
+<tbody>
+<tr>
+<td><strong>题目描述</strong></td>
+<td>在幻想乡，琪露诺是以笨蛋闻名的冰之妖精。某一天，琪露诺又在玩速冻青蛙，就是用冰把青蛙瞬间冻起来。但是这只青蛙比以往的要聪明许多，在琪露诺来之前就已经跑到了河的对岸。于是琪露诺决定到河岸去追青蛙。小河可以看作一列格子依次编号为0到N，琪露诺只能从编号小的格子移动到编号大的格子。而且琪露诺按照一种特殊的方式进行移动，当她在格子i时，她只会移动到i+L到i+R中的一格。你问为什么她这么移动，这还不简单，因为她是笨蛋啊。每一个格子都有一个冰冻指数A[i]，编号为0的格子冰冻指数为0。当琪露诺停留在那一格时就可以得到那一格的冰冻指数A[i]。琪露诺希望能够在到达对岸时，获取最大的冰冻指数，这样她才能狠狠地教训那只青蛙。但是由于她实在是太笨了，所以她决定拜托你帮它决定怎样前进。开始时，琪露诺在编号0的格子上，只要她下一步的位置编号大于N就算到达对岸。</td>
+</tr>
+<tr>
+<td><strong>输入格式</strong></td>
+<td>第1行：3个正整数N, L, R
+
+第2行：N+1个整数，第i个数表示编号为i-1的格子的冰冻指数A[i-1]</td>
+</tr>
+<tr>
+<td><strong>输出格式</strong></td>
+<td>第1行：一个整数，表示最大冰冻指数。保证不超过2^31-1
+
+第2行：空格分开的若干个整数，表示琪露诺前进的路线，最后输出-1表示到达对岸</td>
+</tr>
+<tr>
+<td><strong>输入样例</strong></td>
+<td>5 2 3
+
+0 12 3 11 7 -2</td>
+</tr>
+<tr>
+<td><strong>输出样例</strong></td>
+<td>11
+
+0 3 -1</td>
+</tr>
+<tr>
+<td><strong>数据范围</strong></td>
+<td>对于60%的数据：N &lt;= 10,000
+
+对于100%的数据：N &lt;= 200,000
+
+对于所有数据 -1,000 &lt;= A[i] &lt;= 1,000且1 &lt;= L &lt;= R &lt;= N</td>
+</tr>
+<tr>
+<td><strong>注意</strong></td>
+<td>此题采用Special Judge</td>
+</tr>
+</tbody>
+</table></div></details><p>f[i] = Max{f[j]} + A[i]; (i – R &lt;= j &lt;= i - L)</p><p>最后取从f[N – R + 1]到f[N]中的最大值。</p><p>然后用个堆维护最大值。。。</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int n,l,r,head,tail=1,top;
+int a[200005],f[200005],from[200005];
+int pos[200005],v[200005],arr[200005];
+int ans,mx=-inf;
+priority_queue&lt;pa,vector&lt;pa&gt; &gt; q;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int main()
+{
+	//freopen(&quot;iceroad.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;iceroad.out&quot;,&quot;w&quot;,stdout);
+	n=read();l=read();r=read();
+	for(int i=0;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(i&lt;l)f[i]=-inf;
+		else 
+		{
+			int now=q.top().second;
+			while(now&lt;i-r)
+			{
+				q.pop();now=q.top().second;
+			}
+			from[i]=now;f[i]=f[now]+a[i];
+		}
+		if(i-l+1&gt;=0&amp;&amp;f[i-l+1]!=-inf)q.push(make_pair(f[i-l+1],i-l+1));
+	}
+	for(int i=n-r+1;i&lt;=n;i++)
+	{
+		if(f[i]&gt;mx){mx=f[i];ans=i;}
+	}
+	printf(&quot;%d\n&quot;,mx);
+	for(int i=ans;i;i=from[i])
+		arr[++top]=i;
+	printf(&quot;0 &quot;);
+	for(int i=top;i;i--)
+		printf(&quot;%d &quot;,arr[i]);
+	printf(&quot;-1&quot;);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4343" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-658"><strong>smkx</strong><small><a href="#comment-658">2014-09-10 15:24</a></small><p>难道不是用单调队列吗？</p><div class="old" id="comment-659"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-659">2014-09-10 19:04</a></small><p>无所谓</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

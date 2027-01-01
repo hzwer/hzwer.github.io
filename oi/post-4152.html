@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2982」combination · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4152.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ2982」combination</h1><div class="muted">2014-08-25 · 短解 · <a href="/oi/tags/combinatorics.html">排列组合</a><span data-visit data-legacy-pv="4445" title="旧站浏览量，截至 2026-12-31"> · 4,445 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div><b>LMZ</b><b>有</b><b>n</b><b>个不同的基友，他每天晚上要选</b><b>m</b><b>个进行</b><b>[</b><b>河蟹</b><b>]</b><b>，而且要求每天晚上的选择都不一样。那么</b><b>LMZ</b><b>能够持续多少个这样的夜晚呢？当然，</b><b>LMZ</b><b>的一年有</b><b>10007</b><b>天，所以他想知道答案</b><b>mod 10007</b><b>的值。</b><b>(1&lt;=m&lt;=n&lt;=200,000,000)</b></div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div><b>  </b><b>第一行一个整数</b><b>t</b><b>，表示有</b><b>t</b><b>组数据。</b><b>(t&lt;=200)</b></div>
+<div><b>  </b><b>接下来</b><b>t</b><b>行每行两个整数</b><b>n, m</b><b>，如题意。</b></div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div><b>T</b><b>行，每行一个数，为</b><b>C(n, m) mod 10007</b><b>的答案。</b></div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4
+5 1
+5 2
+7 3
+4 2
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>5
+10
+35
+6</span></div></div></details><p>lucas定理裸题</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m;
+const int p=10007;
+int qpow(int a,int b)
+{
+	int ans;
+	for(ans=1;b;b&gt;&gt;=1,a=a*a%p)
+		if(b&amp;1)ans=ans*a%p;
+	return ans;
+}
+int getc(int n,int m)
+{
+	if(n&lt;m)return 0;
+	if(m&gt;n-m)m=n-m;
+	ll s1=1,s2=1;
+	for(int i=0;i&lt;m;i++)
+	{
+		s1=s1*(n-i)%p;
+		s2=s2*(i+1)%p;
+	}
+	return s1*qpow(s2,p-2)%p;
+}
+int lucas(int n,int m)
+{
+	if(m==0)return 1;
+	return getc(n%p,m%p)*lucas(n/p,m/p)%p;
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();m=read();
+		printf(&quot;%d\n&quot;,lucas(n,m));
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4152" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

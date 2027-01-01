@@ -1,0 +1,191 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ2391」Cirno的忧郁 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3413.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ2391」Cirno的忧郁</h1><div class="muted">2014-06-13 · 短解 · <a href="/oi/tags/treap.html">Treap</a> · <a href="/oi/tags/geometry.html">几何</a><span data-visit data-legacy-pv="7441" title="旧站浏览量，截至 2026-12-31"> · 7,441 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>Cirno闲着无事的时候喜欢冰冻青蛙。</div>
+<div>Cirno每次从雾之湖中固定的n个结点中选出一些点构成一个简单多边形，Cirno运用自己的能力能将此多边形内所有青蛙冰冻。</div>
+<div>雾之湖生活着m只青蛙,青蛙有大有小，所以每只青蛙的价值为一个不大于10000的正整数。</div>
+<div>Cirno很想知道每次冻住的青蛙的价值总和。因为智商有限，Cirno将这个问题交给完美算术教室里的你。</div>
+<div>因为爱护动物，所以每次冻结的青蛙会被放生。也就是说一只青蛙可以被多次统计。</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>第一行2个正整数 n,m。</div>
+<div>以下n行，每行2个整数xi,yi,表示第i个结点的坐标。</div>
+<div>再以下m行，每行3个整数xj,yj,vj，表示第j个青蛙的坐标和价值。</div>
+<div>第n+m+1行一个整数q，表示有q组询问。</div>
+<div>每组询问有2行，第一行一个整数s（3&lt;=s&lt;=n），表示简单多边形的结点数。第二行s个正整数，顺时针或逆时针给出多边形的结点的编号(1--n)</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>q行。</div>
+<div>对于每个询问，每行输出一个整数表示冻结的青蛙的价值之和</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>4 3
+2 2
+3 5
+7 4
+5 1
+3 4 2
+4 3 7
+6 3 90
+2
+3
+1 2 3
+4
+1 4 3 2
+
+</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>9
+99
+</span></div>
+<div class="problem-label">HINT</div>
+<div>
+
+「数据范围」
+
+对于30%的数据，n,m&lt;=100; q&lt;=100
+
+对于60%的数据，n,m&lt;=100; q&lt;=10000
+
+对于100%的数据，n,m&lt;=1000; q&lt;=10000
+
+-10000&lt;=x,y&lt;=10000; 0&lt;v&lt;=10000
+
+</div></div></details><p>参照JoyOI1360...</p><p>才刚刚知道这货叫三角剖分。。。</p><details class="code"><summary>展开代码 · 110 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstdlib&gt;
+#include&lt;ctime&gt;
+using namespace std;
+//=========================================
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+//========================================= 快速读入 
+int n,m,q,x,y,cnt;
+int root,sz,tmp,ans;
+int ls[2005],rs[2005],c[2005],sum[2005],num[2005],rnd[2005];
+int b[2005],mark[2005];
+int f[2005][2005];
+struct point{int x,y,num,c;}p[2005];
+//=========================================
+inline point sub(point a,point b)
+{point t;t.x=a.x-b.x;t.y=a.y-b.y;return t;}
+inline int cmul(point a,point b)
+{return a.x*b.y-a.y*b.x;}
+inline int turn(point a,point b,point c)
+{return cmul(sub(c,a),sub(b,a));}
+inline int sqr(int x){return x*x;}
+inline int dis(point a,point b)
+{return sqr(a.x-b.x)+sqr(a.y-b.y);}
+inline bool cmp(point a,point b)
+{return turn(p[0],a,b)==0?dis(a,p[0])&lt;dis(b,p[0]):turn(a,p[0],b)&gt;0;}
+//========================================= 计算几何 
+void update(int k)
+{sum[k]=sum[ls[k]]+sum[rs[k]]+c[k];}
+void rturn(int &amp;k)
+{int t=ls[k];ls[k]=rs[t];rs[t]=k;sum[t]=sum[k];update(k);k=t;}
+void lturn(int &amp;k)
+{int t=rs[k];rs[k]=ls[t];ls[t]=k;sum[t]=sum[k];update(k);k=t;}
+void insert(int &amp;k,int id)
+{
+     if(!k)
+     {
+         k=++sz;
+         ls[k]=rs[k]=0;
+         num[k]=id;rnd[k]=rand();
+         sum[k]=c[k]=p[id].c;
+         return;
+     }
+     sum[k]+=p[id].c;
+     if(turn(p[x],p[num[k]],p[id])&gt;0)
+     {
+         insert(ls[k],id);
+         if(rnd[ls[k]]&lt;rnd[k])rturn(k);
+     }
+     else 
+     {
+         insert(rs[k],id);
+         tmp+=sum[ls[k]]+c[k];
+         if(rnd[rs[k]]&lt;rnd[k])lturn(k);
+     }
+}
+//========================================= 平衡树
+void pre()
+{
+     sort(p+1,p+cnt+1,cmp);
+     for(int i=1;i&lt;=cnt;i++)
+         mark[p[i].num]=i;
+     for(x=1;x&lt;cnt;x++)
+     {
+         root=sz=0;
+         for(y=x+1;y&lt;=cnt;y++)
+         {
+             tmp=0;
+             insert(root,y);
+             f[x][y]=tmp;
+             f[y][x]=tmp;
+         }
+     }
+}
+void getans()
+{
+    int e=read();
+    for(int i=1;i&lt;=e;i++)
+        b[i]=read(),b[i]=mark[b[i]];
+    b[e+1]=b[1];
+    ans=0;
+    for(int i=1;i&lt;=e;i++)
+        if(turn(p[0],p[b[i]],p[b[i+1]])&gt;0)
+            ans+=f[b[i]][b[i+1]];
+    else ans-=f[b[i]][b[i+1]];
+    if(ans&lt;0)ans=-ans;
+    printf(&quot;%d\n&quot;,ans);
+}
+int main()
+{
+    n=read();m=read();
+    p[0].x=-12345;p[0].y=-15432;
+    for(int i=1;i&lt;=n;i++)
+        p[++cnt].x=read(),p[cnt].y=read(),p[cnt].num=cnt;
+    for(int i=1;i&lt;=m;i++)
+        p[++cnt].x=read(),p[cnt].y=read(),p[cnt].num=cnt,p[cnt].c=read();
+    pre();
+    q=read();
+    for(int i=1;i&lt;=q;i++)
+        getans();
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3413" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

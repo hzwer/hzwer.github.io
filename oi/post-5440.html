@@ -1,0 +1,417 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「小奇模拟赛2」[BZOJ3784] 小奇的树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5440.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「小奇模拟赛2」[BZOJ3784] 小奇的树</h1><div class="muted">2016-05-22 · 题解 · <a href="/oi/tags/sparse-table.html">ST 表</a> · <a href="/oi/tags/centroid-decomposition.html">点分治</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="9593" title="旧站浏览量，截至 2026-12-31"> · 9,593 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>「题目背景」</p>
+<p>小奇在研究树时，遇到了一个难题。</p>
+<p>「问题描述」</p>
+<p>给定一棵n个节点的树，求前m条最长路径的长度。</p>
+<p>「输入格式」</p>
+<p>第1行2个整数n，m。</p>
+<p>接下来n-1行，每行3个整数u，v，l，表示u，v之间有一条长度为l的边。</p>
+<p>「输出格式」</p>
+<p>m行如题，从大到小输出。</p>
+<p>「样例输入」</p>
+<p>4 2</p>
+<p>1 2 1</p>
+<p>1 3 2</p>
+<p>1 4 3</p>
+<p>「样例输出」</p>
+<p>5</p>
+<p>4</p>
+<p>「数据范围」</p>
+<table>
+<tbody>
+<tr>
+<td>
+<p>序号</p>
+</td>
+<td>
+<p>n</p>
+</td>
+<td>
+<p>m</p>
+</td>
+<td>
+<p>数据类型</p>
+</td>
+</tr>
+<tr>
+<td>
+<p>1</p>
+</td>
+<td>
+<p>10</p>
+</td>
+<td>
+<p>3</p>
+</td>
+<td>
+<p>暴力</p>
+</td>
+</tr>
+<tr>
+<td>
+<p>2</p>
+</td>
+<td>
+<p>233</p>
+</td>
+<td>
+<p>23333</p>
+</td>
+<td>
+<p>暴力</p>
+</td>
+</tr>
+<tr>
+<td>
+<p>3</p>
+</td>
+<td>
+<p>2000</p>
+</td>
+<td>
+<p>300000</p>
+</td>
+<td>
+<p>暴力</p>
+</td>
+</tr>
+<tr>
+<td>
+<p>4</p>
+</td>
+<td>
+<p>2000</p>
+</td>
+<td>
+<p>300000</p>
+</td>
+<td>
+<p>暴力</p>
+</td>
+</tr>
+<tr>
+<td>
+<p>5</p>
+</td>
+<td>
+<p>50000</p>
+</td>
+<td>
+<p>1</p>
+</td>
+<td>
+<p>随机生成</p>
+</td>
+</tr>
+<tr>
+<td>
+<p>6</p>
+</td>
+<td>
+<p>7798</p>
+</td>
+<td>
+<p>17798</p>
+</td>
+<td>
+<p>随机生成</p>
+</td>
+</tr>
+<tr>
+<td>
+<p>7</p>
+</td>
+<td>
+<p>7798</p>
+</td>
+<td>
+<p>27798</p>
+</td>
+<td>
+<p>随机生成</p>
+</td>
+</tr>
+<tr>
+<td>
+<p>8</p>
+</td>
+<td>
+<p>7798</p>
+</td>
+<td>
+<p>37798</p>
+</td>
+<td>
+<p>随机生成</p>
+</td>
+</tr>
+<tr>
+<td>
+<p>9</p>
+</td>
+<td>
+<p>50000</p>
+</td>
+<td>
+<p>300000</p>
+</td>
+<td>
+<p>1-n顺序输入的链</p>
+</td>
+</tr>
+<tr>
+<td>
+<p>10</p>
+</td>
+<td>
+<p>50000</p>
+</td>
+<td>
+<p>300000</p>
+</td>
+<td>
+<p>以1为根的菊花图</p>
+</td>
+</tr>
+</tbody>
+</table>
+<p>所有的数据及答案均为不超过int范围的正整数</p>
+<p></p></div></details><p>这题是bzoj3784的弱化版</p><p>原题是给定一棵n个点的树(n &lt;= 50000)，求出树上距离前m大的路径长度(m &lt;= 300000)。</p><p>对于40%的数据，bfs加堆或者排序咯。。。</p><p>随机生成的数据，可以用点分治加上一些优先队列的奇技淫巧，然而这不是重点</p><p>还是来说说原题吧QAQ</p><p>1.二分+点分治</p><p>二分m大的路径长度，得到下界以后显然是一个nlog^2的经典点分治，加上二分的log，显然比较虚。但是点分治中有一个log是sort需要的，我们就可以先一次点分治把sort的结果用vector存下来，这样的话就能把总复杂度降为nlog^2，得到m大的路径最后一次点分治暴力统计路径。</p><p>2.点分治+堆</p><p>考虑超级钢琴的做法，点分治时依次扫每棵子树，若将当前子树内的点作为路径的一个端点，另一个端点可以落在一个点分治序列的区间内（之前扫过的子树），这样得出一个长度为nlogn的点分治序列，加上每个点所对应的区间，然后就完全转为超级钢琴的问题了</p><p>暴力40</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define pa pair&lt;int,int&gt;
+#define pi acos(-1)
+#define eps 1e-13
+#define mod 10000007
+#define inf 2147483647
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,cnt;
+int dis[5005][5005];
+int q[5005],last[50005];
+struct data{
+    int to,next,v;
+}e[100005];
+void insert(int u,int v,int w)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];e[cnt].v=w;last[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=last[v];e[cnt].v=w;last[v]=cnt;    
+} 
+void getdis(int x)
+{
+    int head=0,tail=1;
+    q[0]=x;
+    for(int i=1;i&lt;=n;i++)
+        if(i!=x)dis[x][i]=inf;
+    while(head!=tail)
+    {
+        int now=q[head++];
+        for(int i=last[now];i;i=e[i].next)
+            if(dis[x][e[i].to]==inf)
+            {            
+                dis[x][e[i].to]=dis[x][now]+e[i].v;
+                q[tail++]=e[i].to;
+            }
+    }
+}
+priority_queue&lt;int,vector&lt;int&gt; &gt;pq;
+void solve1()
+{
+    for(int i=1;i&lt;=n;i++)
+        getdis(i);
+    for(int i=1;i&lt;=n;i++)
+        for(int j=i+1;j&lt;=n;j++)
+            pq.push(dis[i][j]);
+    for(int i=1;i&lt;=m;i++)
+    {
+        printf(&quot;%d\n&quot;,pq.top());
+        pq.pop();
+    }
+}
+int main()
+{
+    freopen(&quot;tree.in&quot;,&quot;r&quot;,stdin);
+    freopen(&quot;tree.out&quot;,&quot;w&quot;,stdout);
+    n=read();m=read();
+    for(int i=1;i&lt;=n-1;i++)
+    {
+        int u=read(),v=read(),w=read();
+        insert(u,v,w);
+    }
+    if(n&lt;=2000)solve1();
+    return 0;
+}</code></pre></details><p>解法2</p><details class="code"><summary>展开代码 · 134 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+using namespace std;
+int read()
+{
+	int x=0;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x;
+}
+int l,r;
+int bin[20],Log[50005];
+int n,m,cnt,ind;
+int root,tot;
+int f[50005],dis[50005],size[50005];
+int val[2000005],mx[2000005][20];
+pair&lt;int,int&gt; p[2000005];
+bool vis[50005];
+struct edge{
+	int to,next,v;
+}e[100005];int last[50005];
+struct node{
+	int l,r,x,mx;
+};
+priority_queue&lt;node,vector&lt;node&gt; &gt;q;
+bool operator&lt;(node a,node b)
+{
+	return val[a.mx]+val[a.x]&lt;val[b.mx]+val[b.x];
+}
+void insert(int u,int v,int w)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=w;
+}
+void getroot(int x,int fa)
+{
+	size[x]=1;f[x]=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa&amp;&amp;!vis[e[i].to])
+		{
+			getroot(e[i].to,x);
+			f[x]=max(f[x],size[e[i].to]);
+			size[x]+=size[e[i].to];
+		}
+	f[x]=max(f[x],tot-size[x]);
+	if(f[x]&lt;f[root])root=x;
+}
+void getdis(int x,int fa)
+{
+	val[++ind]=dis[x];p[ind]=make_pair(l,r);
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa&amp;&amp;!vis[e[i].to])
+		{
+			dis[e[i].to]=dis[x]+e[i].v;
+			getdis(e[i].to,x);
+		}
+}
+void solve(int x)
+{
+    val[++ind]=0;p[ind]=make_pair(0,0);
+	vis[x]=1;l=r=ind;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			dis[e[i].to]=e[i].v;
+			getdis(e[i].to,x);
+			r=ind;
+		}
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			tot=size[e[i].to];root=0;
+			getroot(e[i].to,x);
+			solve(root);
+		}
+}
+void pre()
+{
+	bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	Log[0]=-1;for(int i=1;i&lt;=n;i++)Log[i]=Log[i&gt;&gt;1]+1;
+	for(int i=1;i&lt;=ind;i++)mx[i][0]=i;
+	for(int i=1;i&lt;=Log[n];i++)
+		for(int j=1;j&lt;=ind;j++)
+			if(j+bin[i]&lt;=ind)
+			{
+				int t1=mx[j][i-1],t2=mx[j+bin[i-1]][i-1];
+				if(val[t1]&gt;val[t2])mx[j][i]=t1;
+				else mx[j][i]=t2;
+			}
+}
+int query(int x,int y)
+{
+	if(x==y)return x;
+	int t=Log[y-x+1];
+	int t1=mx[x][t],t2=mx[y-bin[t]+1][t];
+	if(val[t1]&gt;val[t2])return t1;
+	return t2;
+}
+inline void push(int l,int r,int x)
+{
+	q.push((node){l,r,x,query(l,r)});
+}
+int main()
+{
+    freopen(&quot;tree.in&quot;,&quot;r&quot;,stdin);
+    freopen(&quot;tree.out&quot;,&quot;w&quot;,stdout);
+	n=read();m=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read(),w=read();
+		insert(u,v,w);
+	}
+	tot=n;f[0]=n;
+	getroot(1,0);
+	solve(root);
+	pre();
+	for(int i=1;i&lt;=ind;i++)
+	{
+		int l=p[i].first,r=p[i].second;
+		if(l)push(l,r,i);
+	}
+	while(m--)
+	{
+		node t=q.top();q.pop();
+		printf(&quot;%d\n&quot;,val[t.mx]+val[t.x]);
+		if(t.mx+1&lt;=t.r)push(t.mx+1,t.r,t.x);
+		if(t.mx-1&gt;=t.l)push(t.l,t.mx-1,t.x);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5440" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3425"><strong>hzy</strong><small><a href="#comment-3425">2015-12-28 22:27</a></small><p>黄学长,链接404了</p><div class="old" id="comment-3426"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3426">2015-12-28 22:33</a></small><p>不存在了QAQ</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

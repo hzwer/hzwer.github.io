@@ -1,0 +1,393 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOI2004郁闷的出纳员 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-896.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>NOI2004郁闷的出纳员</h1><div class="muted">2013-12-26 · 短解 · <a href="/oi/tags/segment-tree.html">线段树</a> · <a href="/oi/tags/treap.html">Treap</a> · <a href="/oi/tags/splay.html">Splay</a><span data-visit data-legacy-pv="15154" title="旧站浏览量，截至 2026-12-31"> · 15,154 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>第一行有两个非负整数n和min。n表示下面有多少条命令，min表示工资下界。
+
+接下来的n行，每行表示一条命令。命令可以是以下四种之一：
+<table>
+<tbody>
+<tr>
+<td>名称</td>
+<td>格式</td>
+<td>作用</td>
+</tr>
+<tr>
+<td>I命令</td>
+<td>I_k</td>
+<td>新建一个工资档案，初始工资为k。如果某员工的初始工资低于工资下界，他将立刻离开公司。</td>
+</tr>
+<tr>
+<td>A命令</td>
+<td>A_k</td>
+<td>把每位员工的工资加上k</td>
+</tr>
+<tr>
+<td>S命令</td>
+<td>S_k</td>
+<td>把每位员工的工资扣除k</td>
+</tr>
+<tr>
+<td>F命令</td>
+<td>F_k</td>
+<td>查询第k多的工资</td>
+</tr>
+</tbody>
+</table>
+_（下划线）表示一个空格，I命令、A命令、S命令中的k是一个非负整数，F命令中的k是一个正整数。
+
+在初始时，可以认为公司里一个员工也没有。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>输出文件的行数为F命令的条数加一。
+
+对于每条F命令，你的程序要输出一行，仅包含一个整数，为当前工资第k多的员工所拿的工资数，如果k大于目前员工的数目，则输出-1。
+
+输出文件的最后一行包含一个整数，为离开公司的员工的总数。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>9 10
+
+I 60
+
+I 70
+
+S 50
+
+F 2
+
+I 30
+
+S 15
+
+A 5
+
+F 1
+
+F 2</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>10
+
+20
+
+-1
+
+2</blockquote>
+</div><div>
+</div></div></details><p>treap</p><details class="code"><summary>展开代码 · 86 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;ctime&gt;
+using namespace std;
+struct data{
+       int l,r,num,rnd,s;
+       }tr[100001];
+int n,mn;
+int root,size,leave,delta;
+void update(int k){tr[k].s=tr[tr[k].l].s+tr[tr[k].r].s+1;}
+void rturn(int &amp;k)
+{
+     int t=tr[k].l;
+     tr[k].l=tr[t].r;
+     tr[t].r=k;
+     tr[t].s=tr[k].s;
+     update(k);
+     k=t;
+ }
+void lturn(int &amp;k)
+{
+     int t=tr[k].r;
+     tr[k].r=tr[t].l;
+     tr[t].l=k;
+     tr[t].s=tr[k].s;
+     update(k);
+     k=t;
+ }
+void insert(int &amp;k,int x)
+{
+     if(k==0)
+     {
+             size++;k=size;
+             tr[k].rnd=rand();
+             tr[k].num=x;
+             tr[k].s=1;
+             return;
+             }
+     tr[k].s++;
+     if(x&lt;tr[k].num)
+     {
+                    insert(tr[k].l,x);
+                    if(tr[tr[k].l].rnd&lt;tr[k].rnd)rturn(k);
+                    }
+     else 
+     {
+          insert(tr[k].r,x);
+          if(tr[tr[k].r].rnd&lt;tr[k].rnd)lturn(k);
+      }
+ }
+int del(int &amp;k,int x)
+{
+    int t;
+    if(k==0)return 0;
+    if(tr[k].num&lt;x)
+    {t=tr[tr[k].l].s+1;k=tr[k].r;return t+del(k,x);}
+    else {t=del(tr[k].l,x);tr[k].s-=t;return t;}
+}
+int find(int k,int x)
+{
+    if(tr[tr[k].l].s+1==x)return tr[k].num+delta;
+    else if(tr[tr[k].l].s+1&lt;x)return find(tr[k].r,x-tr[tr[k].l].s-1);
+    else return find(tr[k].l,x);
+}
+int main()
+{
+	srand(time(0));
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;mn);
+	char ch[1];int x;
+	while(n--)
+	{
+        scanf(&quot;%s%d&quot;,ch,&amp;x);
+		if(ch[0]==&#x27;I&#x27;)if(x&gt;=mn)insert(root,x-delta);
+	    if(ch[0]==&#x27;A&#x27;)delta+=x;
+	    if(ch[0]==&#x27;S&#x27;){delta-=x;leave+=del(root,mn-delta);}
+	    if(ch[0]==&#x27;F&#x27;)
+        {
+    	if(x&gt;tr[root].s)printf(&quot;-1&quot;);
+		else printf(&quot;%d&quot;,find(root,tr[root].s-x+1));
+		printf(&quot;\n&quot;);
+        }
+}
+    printf(&quot;%d&quot;,leave);
+	return 0;
+}</code></pre></details><p>splay</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+struct data{
+       int l,r,f,s,v,num;
+       }tr[100001];
+int n,m,l,tot,root,delta;
+void pushup(int x){tr[x].s=tr[tr[x].l].s+tr[tr[x].r].s+1;}
+void zig(int &amp;x)
+{
+    int y=tr[x].f;
+	int z=tr[y].f;
+	if(y==tr[z].l)tr[z].l=x;
+	else tr[z].r=x;
+	tr[x].f=z;
+	tr[y].l=tr[x].r;
+	tr[tr[x].r].f=y;
+	tr[x].r=y;
+	tr[y].f=x;
+	pushup(y); pushup(x);
+	if(y==root)root=x;
+}
+void zag(int &amp;x)
+{
+    int y=tr[x].f;
+	int z=tr[y].f;
+	if(y==tr[z].l)tr[z].l=x;
+	else tr[z].r=x;
+	tr[x].f=z;
+	tr[y].r=tr[x].l;
+	tr[tr[x].l].f=y;
+	tr[y].f=x;
+	tr[x].l=y;
+	pushup(y); pushup(x);
+    if(y==root)root=x;	
+}
+void splay(int &amp;x,int d)
+{
+     while(tr[x].f!=d)
+     {
+        if(tr[tr[x].f].l==x)zig(x);
+		else zag(x);
+    }
+ }
+void insert(int k)
+{
+     if(!root)
+     {
+         root=++tot;
+         tr[tot].num=k;
+         tr[tot].s=1;
+         return;
+              }
+     int p=root,z;
+     while(p)
+     {
+             z=p;
+             ++tr[p].s;
+             if(k&lt;tr[p].num)p=tr[p].l;
+             else p=tr[p].r;
+             }
+     if(tr[z].num&gt;k)tr[z].l=++tot;
+     else tr[z].r=++tot;
+     tr[tot].num=k;tr[tot].s=1;tr[tot].f=z;
+     splay(tot,0);
+ }
+int find(int x,int k)
+{
+    if(k&lt;=tr[tr[x].r].s)return find(tr[x].r,k);
+    if(k==tr[tr[x].r].s+1)return tr[x].num;
+    return find(tr[x].l,k-tr[tr[x].r].s-1);
+}
+int dec(int &amp;x,int f)
+{
+    if(!x)return 0;
+    int k;
+    if(tr[x].num+delta&lt;m)
+    {
+          k=dec(tr[x].r,x)+tr[tr[x].l].s+1;
+          tr[tr[x].r].s=tr[x].s-k;
+          x=tr[x].r;tr[x].f=f;
+                         }
+    else 
+    {
+         k=dec(tr[x].l,x);
+         tr[x].s-=k;
+     }
+    return k;
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    while(n--)
+    {
+              char c[1];
+              int k;
+              scanf(&quot;%s%d&quot;,&amp;c,&amp;k);
+              if(c[0]==&#x27;I&#x27;&amp;&amp;k&gt;=m)insert(k-delta);
+              if(c[0]==&#x27;F&#x27;)printf(&quot;%d\n&quot;,k&lt;=tr[root].s?find(root,k)+delta:-1);
+              if(c[0]==&#x27;A&#x27;)delta+=k;
+              if(c[0]==&#x27;S&#x27;){delta-=k;l+=dec(root,0);}
+              }
+    printf(&quot;%d\n&quot;,l);
+    return 0;
+}</code></pre></details><p>线段树 感谢hjz提供的思路</p><p>下面的代码比较丑的部分是我写的</p><details class="code"><summary>展开代码 · 94 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include &lt;iostream&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstring&gt;
+#define I 100000
+using namespace std;
+struct data
+{
+    int l,r,num;
+    bool cuted;
+}t[1200001];
+int n,gz,change=0,ans=0,fans,gain;
+void build_tree(int x,int L,int R)
+{
+    t[x].l=L;t[x].r=R;
+    if(L==R)return;
+    int mid=(L+R)&gt;&gt;1;
+    build_tree(x&lt;&lt;1,L,mid);
+    build_tree(x&lt;&lt;1|1,mid+1,R);
+}
+void add_tree(int x,int y)
+{
+    int l=t[x].l,r=t[x].r;
+    if(l==r){t[x].num++;return;}
+    int mid=(l+r)&gt;&gt;1;
+    if(y&lt;=mid)add_tree(x&lt;&lt;1,y);
+    else add_tree(x&lt;&lt;1|1,y);
+    t[x].num=t[x&lt;&lt;1].num+t[x&lt;&lt;1|1].num;
+}
+void pushup(int k,int x){while(k&gt;1){k&gt;&gt;=1;t[k].num-=x;}}
+void pushdown(int k)
+{
+     int l=t[k].l,r=t[k].r;
+     t[k].num=0;
+     t[k].cuted=1;
+     if(l!=r){pushdown(k&lt;&lt;1);pushdown(k&lt;&lt;1|1);}
+ }
+void cut_tree(int x,int R)
+{
+    if(R&gt;=t[x].r)
+    {
+        ans+=t[x].num;
+        pushup(x,t[x].num);
+        pushdown(x);
+        return;
+    }
+    if(R&gt;=t[x&lt;&lt;1|1].l)cut_tree(x&lt;&lt;1|1,R);
+    cut_tree(x&lt;&lt;1,R);
+}
+void inquiry_tree(int x)
+{
+    if(!t[x].num)return;
+    if(t[x].num&lt;gain){gain-=t[x].num;return;}
+    if(t[x].l==t[x].r)
+    {
+        if(gain&lt;=t[x].num)
+        {
+            fans=t[x].l;
+            gain=0;
+        }
+        return;
+    }
+    inquiry_tree(x&lt;&lt;1|1);
+    if(gain)inquiry_tree(x&lt;&lt;1);
+}
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;gz);
+    char ch[1];int x;
+    build_tree(1,gz-I,I&lt;&lt;1);
+    while(n--)
+    {
+        scanf(&quot;%s%d&quot;,ch,&amp;x);
+        if(ch[0]==&#x27;I&#x27;)
+        {
+            if(x&gt;=gz)
+            add_tree(1,x-change);
+        }
+        else if(ch[0]==&#x27;F&#x27;)
+        {
+            gain=x;
+            fans=-1;
+            inquiry_tree(1);
+            if(fans!=-1)fans+=change;
+            printf(&quot;%d\n&quot;,fans);
+        }
+        else if(ch[0]==&#x27;S&#x27;)
+        {
+            change-=x;
+            cut_tree(1,gz-change-1);
+        }
+        else change+=x;
+    }
+    printf(&quot;%d\n&quot;,ans);
+    return 0;</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-896" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">8</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-5394"><strong>老蒋</strong><small><a href="#comment-5394">2016-11-01 19:55</a></small><p>您的treap貌似也写错了……也没处理相同的情况</p><div class="old" id="comment-5415"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-5415">2016-11-03 21:27</a></small><p>好像是有问题</p></div></div><div class="old" id="comment-1172"><strong>Crazyxx</strong><small><a href="#comment-1172">2014-12-14 17:06</a></small><p>关于splay。。相同的n个值会开出n个节点，这样不会出现一些奇葩错误么0.0，不是应该开mul变量来记录当前值的出现次数么TAT</p><div class="old" id="comment-1173"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1173">2014-12-14 17:13</a></small><p>这个splay还是别看了，我不知道从哪抄来的，去年这个时候我就一傻逼（虽然现在好不了多少）</p><div class="old" id="comment-1174"><strong>恋。紫花地丁</strong><small><a href="#comment-1174">2014-12-14 17:39</a></small><p>唔 才不说splay第一个姿势就是从您营业额统计里学来的呢</p><div class="old" id="comment-1175"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1175">2014-12-14 20:17</a></small><p>千万别学zig，zag就好了</p></div></div></div></div><div class="old" id="comment-77"><strong>hjz</strong><small><a href="#comment-77">2014-02-17 18:55</a></small><p>treap中的srand（）用time（0）在BZOJ上会RE的！！！随便用个数即可</p></div><div class="old" id="comment-76"><strong>hjz</strong><small><a href="#comment-76">2014-02-16 08:24</a></small><p>treap把左右子树换成大小为二的数组记录 旋转操作可以少写一个 于是就可以使代码更短</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

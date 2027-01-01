@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「SPOJ8222」Substrings · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4420.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「SPOJ8222」Substrings</h1><div class="muted">2014-09-17 · 题解 · <a href="/oi/tags/suffix-automaton.html">后缀自动机</a><span data-visit data-legacy-pv="7132" title="旧站浏览量，截至 2026-12-31"> · 7,132 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面</summary><div class="problem-body">You are given a string S which consists of 250000 lowercase latin letters at most. We define F(x) as the maximal number of times that some string with length x appears in S. For example for string 'ababa' F(3) will be 2 because there is a string 'aba' that occurs twice. Your task is to output F(i) for every i so that 1&lt;=i&lt;=|S|.
+<div class="problem-label">Input</div>
+String S consists of at most 250000 lowercase latin letters.
+<div class="problem-label">Output</div>
+Output |S| lines. On the i-th line output F(i).
+<div class="problem-label">Example</div>
+<pre><strong>Input:</strong>
+ababa
+
+<strong>Output:</strong>
+3
+2
+2
+1
+1</pre></div></details><p>给一个字符串S，令F(x)表示S的所有长度为x的子串中，出现次数的最大值。</p><p>求F(1)..F(Length(S)) Length(S) &lt;= 250000</p><p>我们构造S的后缀自动机(SAM)，那么对于一个节点s，它的长度范围是</p><p>[Min(s),Max(s)]，同时他的出现次数是|Right(s)|。</p><p>那么我们用 |Right(s)|去更新F(Max(s))的值。</p><p>同时最后从大到小依次用F(i)去更新F(i-1)即可。</p><p>对于SAM，我口胡几句吧</p><p>自动机每个结点信息是一个right集合</p><p>比如串aaabbaaabd</p><p>aaab在其中1-4 6-9出现</p><p>则自动机在读入aaab到达的结点是{4,9}</p><p>aab和ab也应该到达这个结点，因为他们出现的结尾也是{4,9}</p><p>而b是{4,5,9}不到达这个结点</p><p>显然，对于一个状态s，若长度l&lt;=r所对应的al，ar满足</p><p>ST(al)=ST(ar)=s那么对于任意的l&lt;=x&lt;=r，ST(ax)=s</p><p>不妨设s所有合法集合为[Min(s),Max(s)]</p><p>al指的是串a的前l个</p><p>显然节点信息是集合包含关系</p><p>随着串长增加就是集合元素减少</p><p>构建自动机的目标就是让所有包含关系变为一棵树</p><p>构建实际上很简单。。。</p><p>推荐 http://hi.baidu.com/myidea/item/142c5cd45901a51820e25039</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define N 500005
+#define ll long long
+using namespace std;
+char s[N];
+int S,cnt,last;
+int a[N],b[N],f[N],t[N],fa[N],l[N],r[N],ch[N][26];
+void add(int x)
+{
+	int c=a[x];
+	int p=last,np=++cnt;last=np;
+	l[np]=x;
+	for(;p&amp;&amp;!ch[p][c];p=fa[p])ch[p][c]=np;
+	if(!p)fa[np]=S;
+	else 
+	{
+		int q=ch[p][c];
+		if(l[p]+1==l[q])fa[np]=q;
+		else 
+		{
+			int nq=++cnt;l[nq]=l[p]+1;
+			memcpy(ch[nq],ch[q],sizeof ch[q]);
+			fa[nq]=fa[q];
+			fa[np]=fa[q]=nq;
+			for(;ch[p][c]==q;p=fa[p])ch[p][c]=nq;
+		}
+	}
+}
+int main()
+{
+	scanf(&quot;%s&quot;,s+1);
+	last=S=++cnt;
+	int len=strlen(s+1);
+	for(int i=1;i&lt;=len;i++)a[i]=s[i]-&#x27;a&#x27;;
+	for(int i=1;i&lt;=len;i++)add(i);
+	for(int i=1,p=S;i&lt;=len;i++)
+	{
+		p=ch[p][a[i]];r[p]++;
+	}
+	for(int i=1;i&lt;=cnt;i++)b[l[i]]++;
+	for(int i=1;i&lt;=len;i++)b[i]+=b[i-1];
+	for(int i=1;i&lt;=cnt;i++)t[b[l[i]]--]=i;
+	for(int i=cnt;i;i--)r[fa[t[i]]]+=r[t[i]];
+	for(int i=1;i&lt;=cnt;i++)f[l[i]]=max(f[l[i]],r[i]);
+	for(int i=len;i;i--)f[i]=max(f[i+1],f[i]);
+	for(int i=1;i&lt;=len;i++)printf(&quot;%d\n&quot;,f[i]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4420" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">7</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3382"><strong>两吉Sama丶</strong><small><a href="#comment-3382">2015-12-17 16:04</a></small><p>万能的黄学长 请告诉我为什么只把主链上的值赋为1而其他的不用管</p><div class="old" id="comment-3383"><strong>hzwer</strong><small><a href="#comment-3383">2015-12-17 21:22</a></small><p>主链的每个结点识别一个后缀</p><div class="old" id="comment-3386"><strong>两吉Sama丶</strong><small><a href="#comment-3386">2015-12-17 22:58</a></small><p>您的意思是他们可以到达自动机的最终状态吗？(・_・ヾ</p></div></div></div><div class="old" id="comment-3381"><strong>黄励新</strong><small><a href="#comment-3381">2015-12-17 10:19</a></small><p>黄学长能不能讲讲后缀自动机 ， 感觉网上资料好少......</p><div class="old" id="comment-3384"><strong>hzwer</strong><small><a href="#comment-3384">2015-12-17 21:22</a></small><p>上面其实就是我的理解。。。估计要弄懂得找几个ppt看看</p></div></div><div class="old" id="comment-2427"><strong>郭天成</strong><small><a href="#comment-2427">2015-06-06 15:25</a></small><p>传送门已无效～～</p><div class="old" id="comment-2429"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2429">2015-06-06 18:07</a></small><p>baidu都无效了。。没办法</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,290 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1927」[SDOI2010] 星际竞速 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4456.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1927」[SDOI2010] 星际竞速</h1><div class="muted">2015-02-05 · 短解 · <a href="/oi/tags/min-cost-flow.html">费用流</a><span data-visit data-legacy-pv="7354" title="旧站浏览量，截至 2026-12-31"> · 7,354 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>题目描述 Description</div>
+<div>
+
+10 年一度的银河系赛车大赛又要开始了。作为全银河最盛大的活动之一，夺得这个项目的冠军无疑是很多人的梦想，来自杰森座 α星的悠悠也是其中之一。
+
+赛车大赛的赛场由 N 颗行星和M条双向星际航路构成，其中每颗行星都有一个不同的引力值。大赛要求车手们从一颗与这 N 颗行星之间没有任何航路的天体出发，访问这 N 颗行星每颗恰好一次，首先完成这一目标的人获得胜利。
+由于赛制非常开放，很多人驾驶着千奇百怪的自制赛车来参赛。这次悠悠驾驶的赛车名为超能电驴，这是一部凝聚了全银河最尖端科技结晶的梦幻赛车。作为最高科技的产物，超能电驴有两种移动模式：高速航行模式和能力爆发模式。在高速航行模式下，超能电驴会展开反物质引擎，以数倍于光速的速度沿星际航路高速航行。在能力爆发模式下，超能电驴脱离时空的束缚，使用超能力进行空间跳跃——在经过一段时间的定位之后，它能瞬间移动到任意一个行星。
+天不遂人愿，在比赛的前一天，超能电驴在一场离子风暴中不幸受损，机能出现了一些障碍：在使用高速航行模式的时候，只能由每个星球飞往引力比它大的星球，否则赛车就会发生爆炸。
+尽管心爱的赛车出了问题，但是悠悠仍然坚信自己可以取得胜利。他找到了全银河最聪明的贤者——你，请你为他安排一条比赛的方案，使得他能够用最少的时间完成比赛。
+
+</div>
+</div>
+<div>
+<div>输入描述 Input Description</div>
+<div>
+
+第一行是两个正整数 N, M。
+第二行 N 个数 A1~AN， 其中Ai表示使用能力爆发模式到达行星 i 所需的定位
+时间。
+接下来 M行，每行 3个正整数ui, vi, wi，表示在编号为 ui和vi的行星之间存在一条需要航行wi时间的星际航路。
+输入数据已经按引力值排序，也就是编号小的行星引力值一定小，且不会有两颗行星引力值相同。
+
+</div>
+</div>
+<div>
+<div>输出描述 Output Description</div>
+<div>
+
+仅包含一个正整数，表示完成比赛所需的最少时间。
+
+</div>
+</div>
+<div>
+<div>样例输入 Sample Input</div>
+<div>
+
+3 3
+1 100 100
+2 1 10
+1 3 1
+2 3 1
+
+</div>
+</div>
+<div>
+<div>样例输出 Sample Output</div>
+<div>
+
+12
+
+</div>
+</div>
+<div>
+<div>数据范围及提示 Data Size &amp; Hint</div>
+<div>
+
+对于 30%的数据 N≤20，M≤50；
+对于 70%的数据 N≤200，M≤4000；
+对于100%的数据N≤800， M≤15000。输入数据中的任何数都不会超过106
+。
+输入数据保证任意两颗行星之间至多存在一条航道，且不会存在某颗行星到
+自己的航道。
+
+</div></div></div></details><p>拆点+费用流 类似最小路径覆盖</p><p>2014.9.21</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define inf 1000000000
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,T,cnt=1,ans;
+int a[1605],last[1605],q[1605],dis[1605],from[1605];
+bool inq[1605];
+struct data{int to,next,from,v,c;}e[3000005];
+void ins(int u,int v,int w,int c)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];e[cnt].from=u;last[u]=cnt;e[cnt].v=w;e[cnt].c=c;
+}
+void insert(int u,int v,int w,int c)
+{
+	ins(u,v,w,c);
+	ins(v,u,0,-c);
+}
+bool spfa()
+{
+	for(int i=0;i&lt;=T;i++)dis[i]=inf;
+	int head=0,tail=1;
+	dis[0]=0;q[0]=0;inq[0]=1;
+	while(head!=tail)
+	{
+		int now=q[head++];if(head==1601)head=0;
+		for(int i=last[now];i;i=e[i].next)
+			if(e[i].v&amp;&amp;e[i].c+dis[now]&lt;dis[e[i].to])
+			{
+				dis[e[i].to]=e[i].c+dis[now];
+				from[e[i].to]=i;
+				if(!inq[e[i].to])
+				{
+					inq[e[i].to]=1;
+					if(dis[e[i].to]&lt;dis[q[head]])
+					{
+						head--;if(head==-1)head=1600;
+						q[head]=e[i].to;
+					}
+					else
+					{
+						q[tail++]=e[i].to;
+						if(tail==1601)tail=0;
+					}
+				}
+			}
+		inq[now]=0;
+	}
+	if(dis[T]==inf)return 0;
+	return 1;
+}
+void mcf()
+{
+	int x=inf;
+	for(int i=from[T];i;i=from[e[i].from])
+		x=min(e[i].v,x);
+	for(int i=from[T];i;i=from[e[i].from])
+	{
+		ans+=x*e[i].c;
+		e[i].v-=x;e[i^1].v+=x;
+	}
+}
+int main()
+{
+	n=read();m=read();T=2*n+1;
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=n;i++)
+	{
+		insert(0,i,1,0);
+		insert(i+n,T,1,0);
+		insert(0,i+n,1,a[i]);
+	}
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read(),w=read();
+		if(u&gt;v)swap(u,v);
+	    insert(u,v+n,1,w);
+	}		
+	while(spfa())mcf();
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><p>2015.2.5 zkw费用流</p><details class="code"><summary>展开代码 · 106 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;stack&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,cnt=1,ans;
+int last[2005],dis[2005],q[2005];
+bool mark[2005],inq[2005];
+struct edge{
+    int to,next,v,c;       
+}e[2000005];
+void insert(int u,int v,int w,int c)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;e[cnt].v=w;e[cnt].c=c;
+    e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;e[cnt].v=0;e[cnt].c=-c;
+}
+bool spfa()
+{
+    int head=0,tail=1;
+    for(int i=0;i&lt;=T;i++)dis[i]=inf;
+    memset(inq,0,sizeof(inq));
+    dis[T]=0;q[0]=T;inq[T]=1;
+    while(head!=tail)
+    {
+        int now=q[head];head++;inq[now]=0;
+        if(head==2005)head=0;
+        for(int i=last[now];i;i=e[i].next)
+            if(dis[now]-e[i].c&lt;dis[e[i].to]&amp;&amp;e[i^1].v)
+            {
+                dis[e[i].to]=dis[now]-e[i].c;
+                if(!inq[e[i].to])
+                {
+                    inq[e[i].to]=1;
+                    q[tail++]=e[i].to;
+                    if(tail==2005)tail=0;
+                }
+            }
+    }
+    return dis[0]!=inf;
+}
+int dfs(int x,int f)
+{
+    mark[x]=1;
+    if(x==T)return f;
+    int w,used=0;
+    for(int i=last[x];i;i=e[i].next)
+    {
+        if(e[i].v&amp;&amp;!mark[e[i].to]&amp;&amp;dis[x]-e[i].c==dis[e[i].to])
+        {
+            w=dfs(e[i].to,min(e[i].v,f-used));
+            e[i].v-=w;e[i^1].v+=w;
+            ans+=e[i].c*w;
+            used+=w;if(used==f)return f;
+        }
+    }
+    return used;
+}
+int zkw()
+{
+    int tmp=0;
+    while(spfa())
+    {
+        mark[T]=1;
+        while(mark[T])
+        {
+            memset(mark,0,sizeof(mark));
+            tmp+=dfs(0,inf);
+        }
+    }
+    return tmp;
+}
+int main()
+{ 
+    n=read();m=read();T=2*n+1;
+    for(int i=1;i&lt;=n;i++)
+    {
+        int t=read();
+        insert(0,i,1,0);
+        insert(i+n,T,1,0);
+        insert(0,i+n,1,t);
+    }
+    for(int i=1;i&lt;=m;i++)
+    {
+        int u=read(),v=read(),c=read();
+        if(u&gt;v)swap(u,v);
+        insert(u,v+n,1,c);
+    }
+    zkw();
+    printf(&quot;%d&quot;,ans);
+    return 0; 
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4456" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">7</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-5996"><strong>地蚕包子</strong><small><a href="#comment-5996">2017-02-08 11:24</a></small><p>请问黄学长为何不要点两两之间连一条i-&gt;j+n的费用为a [图片] 的边</p><div class="old" id="comment-6018"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-6018">2017-02-09 21:49</a></small><p>最终的解肯定是若干次高速航行，然后能力爆发跳回某个点，然后再高速航行
+可以看做每次能力爆发都从S开始；
+而且显然你加入这样的边不会使得流的结果发生变化</p><div class="old" id="comment-6025"><strong>地蚕包子</strong><small><a href="#comment-6025">2017-02-10 10:24</a></small><p>可是您这么建图不应该源点向每个点连一条流量为INF，费用为a [图片] 的边吗，因为它可以回到这个点很多次啊……</p><div class="old" id="comment-6026"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-6026">2017-02-10 13:56</a></small><p>题目要求 恰好一次</p><div class="old" id="comment-6027"><strong>地蚕包子</strong><small><a href="#comment-6027">2017-02-10 14:34</a></small><p>soga……谢谢黄学长了……</p></div></div></div></div></div><div class="old" id="comment-3971"><strong>ct</strong><small><a href="#comment-3971">2016-04-06 15:31</a></small><p>请问黄学长，if(dis[e[i].to]&lt;dis[q[head]])这句是什么优化？</p><div class="old" id="comment-4588"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-4588">2016-08-26 14:23</a></small><p>SLF优化</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,205 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1108」方块游戏 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1534.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「CODEVS1108」方块游戏</h1><div class="muted">2014-02-04 · 短解 · <a href="/oi/tags/simulation.html">模拟</a><span data-visit data-legacy-pv="2958" title="旧站浏览量，截至 2026-12-31"> · 2,958 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>    有红（R）、绿（G）、蓝（B）、黑（A）、白（W）五种颜色的方块放在一个M*N（M，N&lt;=50）的方框中。现要求消去同色相连大于3的所有方块。消去过程为：一次同时消去同一直线上（横、竖、斜线）同色相连大于、等于3的块。在消去过程中，同一方块可在不同方向上重复使用。方块消去后，上面的块自动下落，重复消去过程，直至不能消去为止。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>输入文件game.in格式：第一行为M N，以下是M*N的字母矩阵。
+
+举例：设有5*5的方框，其方块的分布如下所示：
+
+
+<table>
+<tbody>
+<tr>
+<td>R</td>
+<td>R</td>
+<td>R</td>
+<td>A</td>
+<td>A</td>
+<td rowspan="5"></td>
+</tr>
+<tr>
+<td>W</td>
+<td>R</td>
+<td>A</td>
+<td>A</td>
+<td>W</td>
+</tr>
+<tr>
+<td>A</td>
+<td>W</td>
+<td>B</td>
+<td>A</td>
+<td>B</td>
+</tr>
+<tr>
+<td>W</td>
+<td>R</td>
+<td>B</td>
+<td>W</td>
+<td>W</td>
+</tr>
+<tr>
+<td>B</td>
+<td>B</td>
+<td>W</td>
+<td>W</td>
+<td>A</td>
+</tr>
+</tbody>
+</table>
+</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>输出文件game.out须输出消去所有可消去的方块后，剩余在方框中的方块信息。</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>game.in:
+
+5 5
+
+RRRAA
+
+WRAAW
+
+AWBAB
+
+WRBWW
+
+BBWWA
+
+ </blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>Game.out:
+
+A
+
+WRA   W
+
+AWB    B
+
+WRBWW
+
+BBWWA
+
+ </blockquote>
+</div><div>
+</div></div></details><p>纯模拟就好</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,m;
+int xx[4]={1,1,0,-1},
+    yy[4]={0,1,1,1};
+char mp[51][51];
+bool mark[51][51],flag;
+bool cmp(char a,char b,char c)
+{
+     if(a==b&amp;&amp;b==c&amp;&amp;a==c&amp;&amp;a!=&#x27; &#x27;)return 1;
+     return 0;
+     }
+void goon(int k,int x,int y,char ch)
+{
+     x+=xx[k],y+=yy[k];
+     while(mp[x][y]==ch&amp;&amp;x&lt;=n&amp;&amp;y&lt;=m&amp;&amp;x&gt;=1&amp;&amp;y&gt;=1)
+     {
+         mark[x][y]=1;
+         x+=xx[k],y+=yy[k];      
+         }
+     }
+void doit(int x,int y)
+{
+     for(int i=0;i&lt;4;i++)
+     {
+             int x1=x+xx[i],y1=y+yy[i];
+             int x2=x1+xx[i],y2=y1+yy[i];
+             if(x2&gt;n||x2&lt;1||y2&gt;m||y2&lt;1)continue;
+             if(cmp(mp[x][y],mp[x1][y1],mp[x2][y2]))
+             {
+                   goon(i,x2,y2,mp[x][y]);
+                   mark[x][y]=mark[x1][y1]=mark[x2][y2]=1;
+                   flag=1;
+                 }
+             }
+     }
+void del()
+{
+     memset(mark,0,sizeof(mark));
+     for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+           doit(i,j);
+     if(flag)
+     for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=m;j++)
+           if(mark[i][j])mp[i][j]=&#x27; &#x27;;
+     }
+void fall()
+{
+     int k;
+     for(int i=1;i&lt;=m;i++)
+     {
+             k=n;
+             for(int j=n;j&gt;0;j--)
+             {
+                     if(mp[j][i]!=&#x27; &#x27;){mp[k][i]=mp[j][i];k--;}
+                     }     
+             while(k&gt;0){mp[k][i]=&#x27; &#x27;;k--;}
+             }
+     }
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%s&quot;,mp[i]+1);
+    while(1){
+       flag=0;
+       del();
+       fall();
+       if(!flag)break;
+       }
+    for(int i=1;i&lt;=n;i++)
+    {
+       for(int j=1;j&lt;=m;j++)
+           printf(&quot;%c&quot;,mp[i][j]);
+       printf(&quot;\n&quot;);
+       }
+    return 0;
+    }</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1534" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

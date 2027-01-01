@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「fjWC2014」生成树 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1641.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「fjWC2014」生成树</h1><div class="muted">2014-02-16 · 短解 · <a href="/oi/tags/kruskal.html">Kruskal</a><span data-visit data-legacy-pv="15388" title="旧站浏览量，截至 2026-12-31"> · 15,388 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+
+给定一个无向图，要求图中一个生成树，这个生成树中的最大边和最小边相差最小，输出这个差值
+
+ 
+
+Input
+
+每组测试数据一组样例
+
+每组样例首先输入两个整数n, m (3 ≤ n ≤ 300, 0 &lt; m ≤ n*(n-1)/2)，表示该组样例中点和边的个数，之后每行三个整数x, y, s (0 ≤ x ≤ n-1, 0 ≤ y ≤ n-1, 1 ≤ s ≤ 10000)，表示编号为x和编号为y的点之间有一条长度为s的边相连，保证给定的图联通，任意两点之间只有一条边相连
+
+ 
+
+Output
+
+对于每组样例，首先输出样例编号，之后输出最小差值，具体格式见sample output
+
+ 
+
+Sample Input
+<p>3 3</p>
+<p>0 1 220</p>
+<p>1 2 120</p>
+<p>2 0 160</p>
+<p>4 5</p>
+<p>2 3 80</p>
+<p>1 3 80</p>
+<p>0 1 180</p>
+<p>2 1 200</p>
+<p>3 0 140</p>
+ 
+
+ 
+
+Sample Output
+<p>40</p>
+<p>60</p>
+ 
+
+ 
+
+注意：样例虽然给出三组输入数据，但是测试数据中每组输入只会有一组测试数据
+
+ 
+
+ 
+
+数据范围              n                          m
+
+1                          ≤10                       ≤45
+
+2                          ≤10                       ≤45
+
+3                          ≤100                     ≤4950
+
+4                          ≤100                     ≤4950
+
+5                          ≤300                     ≤20000
+
+6                          ≤300                     ≤20000
+
+7                          ≤300                     ≤44850
+
+8                          ≤300                     ≤44850
+
+9                          ≤300                     ≤44850
+
+10                         ≤300                     ≤44850</div></details><p>本题与舒适的路线几乎相同</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#include&lt;cstdio&gt;
+using namespace std;
+int n,m,ft[301],ans=0x7fffffff;
+struct data{int x,y,v;}e[45001];
+bool cmp(data a,data b){return a.v&lt;b.v;}
+int find(int x){return x==ft[x]?x:ft[x]=find(ft[x]);}
+int main()
+{
+	scanf(&quot;%d%d&quot;,&amp;n,&amp;m);
+	for(int i=1;i&lt;=m;i++)scanf(&quot;%d%d%d&quot;,&amp;e[i].x,&amp;e[i].y,&amp;e[i].v);
+	sort(e+1,e+m+1,cmp);
+	int start=1;
+	while(start&lt;=m)
+	{
+		int mx=-1,mn=-1;
+		int t=0,i;
+		for(int k=0;k&lt;n;k++)ft[k]=k;
+	    for(i=start;i&lt;=m;i++)
+	    {
+			int p=find(e[i].x),q=find(e[i].y);
+		    if(p!=q){
+				ft[p]=q;t++;
+			    if(t==n-1){mx=e[i].v;break;}
+			}
+	    }
+	    if(mx==-1)break;
+	    t=0;
+	    for(int k=0;k&lt;n;k++)ft[k]=k;
+	    for(;i&gt;0;i--)
+	    {
+			int p=find(e[i].x),q=find(e[i].y);
+		    if(p!=q){
+				ft[p]=q;t++;
+			    if(t==n-1){mn=e[i].v;start=i+1;break;}
+			}
+	    }
+	    if(mn==-1)break;
+	    ans=min(ans,mx-mn);
+   }
+   printf(&quot;%d\n&quot;,ans);
+   return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1641" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

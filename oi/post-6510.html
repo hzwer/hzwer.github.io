@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BC35」DZY Loves Balls · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6510.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BC35」DZY Loves Balls</h1><div class="muted">2015-03-30 · 短解 · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="3114" title="旧站浏览量，截至 2026-12-31"> · 3,114 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>问题描述</div>
+<div>一个盒子里有<span><span><span><span>n</span></span></span></span>个黑球和<span><span><span><span>m</span></span></span></span>个白球。现在DZY每次随机从盒子里取走一个球，取了<span><span><span><span>n</span><span>+</span><span>m</span></span></span></span>次后，刚好取完。DZY用这种奇怪的方法生成了一个随机的01串<span><span><span><span>S</span><span>[</span><span>1</span><span>⋯</span><span>(</span><span>n</span><span>+</span><span>m</span><span>)</span><span>]</span></span></span></span>。如果DZY第<span><span><span><span>i</span></span></span></span>次取出的球是黑色的，那么<span><span><span><span>S</span><span>[</span><span>i</span><span>]</span><span>=</span><span>1</span></span></span></span>，如果是白色的，那么<span><span><span><span>S</span><span>[</span><span>i</span><span>]</span><span>=</span><span>0</span></span></span></span>。 DZY现在想知道，'01'在<span><span><span><span>S</span></span></span></span>串中出现的期望次数。</div>
+<div>输入描述</div>
+<div>输入有多组测试数据。 (<span><span><span><span>T</span><span>e</span><span>s</span><span>t</span><span>C</span><span>a</span><span>s</span><span>e</span><span>≤</span><span>150</span></span></span></span>) 每行两个整数, <span><span><span><span>n</span></span></span></span>, <span><span><span><span>m</span><span>(</span><span>1</span><span>≤</span><span>n</span><span>,</span><span>m</span><span>≤</span><span>12</span><span>)</span></span></span></span></div>
+<div>输出描述</div>
+<div>对于每个测试数据，输出一行答案，格式为<span><span><span><span>p</span><span><span><span>/</span></span></span><span>q</span></span></span></span>(<span><span><span><span>p</span><span>,</span><span>q</span></span></span></span>互质)。</div>
+<div>输入样例</div>
+<div>1 1</div>
+<div>2 3</div>
+<div>输出样例</div>
+<div>1/2</div>
+<div>6/5</div>
+<div>Hint</div>
+<div>Case 1: S='01' or S='10', 所以期望次数 = 1/2 Case 2: S='00011' or S='00101' or S='00110' or S='01001' or S='01010' or S='01100' or S='10001' or S='10010' or S='10100' or S='11000', 所以期望次数 = (1+2+1+2+2+1+1+1+1+0)/10 = 12/10 = 6/5</div></div></details><p>蒟蒻hzwer无脑只能爆搜</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int gcd(int a,int b)
+{
+    return b==0?a:gcd(b,a%b);
+}
+int n,m,tot,ans;
+int a[30];
+int a1[15][15],a2[15][15];
+void dfs(int x,int y,int now)
+{
+    if(x==n&amp;&amp;y==m)
+    {
+        tot++;
+        ans+=now;
+        return;
+    }
+    if(x+1&lt;=n)
+    {
+        a[x+y+1]=1;
+        if(a[x+y]==0&amp;&amp;x+y!=0)dfs(x+1,y,now+1);
+        else dfs(x+1,y,now);
+    }
+    if(y+1&lt;=m)a[x+y+1]=0,dfs(x,y+1,now);
+}
+int main()
+{
+    memset(a1,-1,sizeof(a1));
+    while(scanf(&quot;%d%d&quot;,&amp;n,&amp;m)!=EOF)
+    {
+        if(a1[n][m]==-1)
+        {
+            ans=tot=0;
+            dfs(0,0,0);
+            int t=gcd(tot,ans);
+            a1[n][m]=ans/t;
+            a2[n][m]=tot/t;
+        }
+        printf(&quot;%d/%d\n&quot;,a1[n][m],a2[n][m]);
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6510" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1860"><strong>King</strong><small><a href="#comment-1860">2015-03-30 17:05</a></small><p>黄学长，貌似blog题面挂了……</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

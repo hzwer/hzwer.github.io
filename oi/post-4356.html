@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3403」[Usaco2009 Open] Cow Line 直线上的牛 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4356.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3403」[Usaco2009 Open] Cow Line 直线上的牛</h1><div class="muted">2014-09-10 · 短解 · <a href="/oi/tags/simulation.html">模拟</a><span data-visit data-legacy-pv="2923" title="旧站浏览量，截至 2026-12-31"> · 2,923 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<div>题目描述</div>
+<div>    约翰的N只奶牛（编为1到N号）正在直线上排队．直线上开始的时候一只牛也没有．接下来发生了S(1≤S≤100000)次事件，一次事件可能是以下四种情况之一：</div>
+<div>  ．一只奶牛加入队伍的左边（输入“AL”）．</div>
+<div>  ．一只奶牛加入队伍的右边（输入“AR”）．</div>
+<div>  ·K只队伍左边奶牛离开（输入“DLK”）．</div>
+<div>  ·K只队伍右边奶牛离开（输入“DRK”）．</div>
+<div>    请求出最后的队伍是什么样．</div>
+<div>    数据保证离开的奶牛不会超过队伍里的奶牛数，最后的队伍不空</div>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<div>    第1行输入S，之后S行每行描述一次事件，格式如题目描述所示</div>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<div>    由左到右输出队伍最后的情况．</div>
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span>10
+A L
+A L
+A R
+A L
+D R 2
+A R
+A R
+D L 1
+A L
+A R</span></div>
+<div class="problem-label">Sample Output</div>
+<div><span>7
+2
+5
+6
+8</span></div></div></details><p>用数组模拟。。。</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define inf 1000000000
+#define ll long long 
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,l,r,tot;
+int q[200005];
+char a[5],b[5];
+int main()
+{
+	n=read();l=r=100000;
+	int x;
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%s%s&quot;,a,b);
+		if(a[0]==&#x27;D&#x27;)
+		{
+			x=read();
+			while(x--)
+			{
+				if(b[0]==&#x27;L&#x27;)l++;
+				else r--;
+			}
+		}
+		else 
+		{
+			if(b[0]==&#x27;L&#x27;)q[l--]=++tot;
+			else q[++r]=++tot;
+		}
+	}
+	for(int i=l+1;i&lt;=r;i++)
+		printf(&quot;%d\n&quot;,q[i]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4356" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

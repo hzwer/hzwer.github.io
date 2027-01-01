@@ -1,0 +1,225 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「hdu4010」Query on The Trees · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5500.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「hdu4010」Query on The Trees</h1><div class="muted">2014-12-11 · 短解 · <a href="/oi/tags/link-cut-tree.html">Link-Cut Tree</a><span data-visit data-legacy-pv="6075" title="旧站浏览量，截至 2026-12-31"> · 6,075 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Problem Description</div>
+<div>We have met so many problems on the tree, so today we will have a query problem on a set of trees.
+There are N nodes, each node will have a unique weight Wi. We will have four kinds of operations on it and you should solve them efficiently. Wish you have fun!</div>
+<div></div>
+ 
+<div class="problem-label">Input</div>
+<div>There are multiple test cases in our dataset.
+For each case, the first line contains only one integer N.(1 ≤ N ≤ 300000) The next N‐1 lines each contains two integers x, y which means there is an edge between them. It also means we will give you one tree initially.
+The next line will contains N integers which means the weight Wi of each node. (0 ≤ Wi ≤ 3000)
+The next line will contains an integer Q. (1 ≤ Q ≤ 300000) The next Q lines will start with an integer 1, 2, 3 or 4 means the kind of this operation.
+1. Given two integer x, y, you should make a new edge between these two node x and y. So after this operation, two trees will be connected to a new one.
+2. Given two integer x, y, you should find the tree in the tree set who contain node x, and you should make the node x be the root of this tree, and then you should cut the edge between node y and its parent. So after this operation, a tree will be separate into two parts.
+3. Given three integer w, x, y, for the x, y and all nodes between the path from x to y, you should increase their weight by w.
+4. Given two integer x, y, you should check the node weights on the path between x and y, and you should output the maximum weight on it.</div>
+<div></div>
+<div class="problem-label">Output</div>
+<div>For each query you should output the correct answer of it. If you find this query is an illegal operation, you should output ‐1.
+You should output a blank line after each test case.</div>
+<div></div>
+<div class="problem-label">Sample Input</div>
+<div>
+<div>5 1 2 2 4 2 5 1 3 1 2 3 4 5 6 4 2 3 2 1 2 4 2 3 1 3 5 3 2 1 4 4 1 4</div>
+</div>
+<div></div>
+<div class="problem-label">Sample Output</div>
+<div>
+<div>3 -1 7
+<div>
+<div><i>Hint</i></div>
+We define the illegal situation of different operations: In first operation: if node x and y belong to a same tree, we think it's illegal. In second operation: if x = y or x and y not belong to a same tree, we think it's illegal. In third operation: if x and y not belong to a same tree, we think it's illegal. In fourth operation: if x and y not belong to a same tree, we think it's illegal.
+
+</div>
+ 
+
+</div>
+</div>
+<div></div></div></details><p>LCT裸题。。。</p><p>再不复习很多东西就白学了TAT</p><details class="code"><summary>展开代码 · 162 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long 
+#define inf 2000000000
+#define mod 1000000007
+#define N 300005
+using namespace std;
+int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,top,cnt;
+int c[N][2];
+int mx[N],fa[N],v[N],tag[N];
+int q[N],a[N],b[N],last[N];
+bool rev[N];
+struct edge{int to,next;}e[N&lt;&lt;1];
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void update(int x)
+{
+    int l=c[x][0],r=c[x][1];
+    mx[x]=max(mx[l],mx[r]);
+    mx[x]=max(mx[x],v[x]);
+}
+void pushdown(int x)
+{
+    int l=c[x][0],r=c[x][1];
+    if(rev[x])
+    {
+        rev[l]^=1;rev[r]^=1;rev[x]^=1;
+        swap(c[x][0],c[x][1]);
+    }
+    if(tag[x])
+    {
+        if(l){tag[l]+=tag[x];mx[l]+=tag[x];v[l]+=tag[x];}
+        if(r){tag[r]+=tag[x];mx[r]+=tag[x];v[r]+=tag[x];}
+        tag[x]=0;
+    }
+}
+bool isroot(int x)
+{
+    return c[fa[x]][0]!=x&amp;&amp;c[fa[x]][1]!=x;
+}
+void rotate(int x)
+{
+    int y=fa[x],z=fa[y],l,r;
+    if(c[y][0]==x)l=0;else l=1;r=l^1;
+    if(!isroot(y))
+    {
+        if(c[z][0]==y)c[z][0]=x;
+        else c[z][1]=x;
+    }
+    fa[x]=z;fa[y]=x;fa[c[x][r]]=y;
+    c[y][l]=c[x][r];c[x][r]=y;
+    update(y);update(x);
+}
+void splay(int x)
+{
+    top=0;q[++top]=x;
+    for(int i=x;!isroot(i);i=fa[i])
+        q[++top]=fa[i];
+    while(top)pushdown(q[top--]);
+    while(!isroot(x))
+    {
+        int y=fa[x],z=fa[y];
+        if(!isroot(y))
+        {
+            if(c[y][0]==x^c[z][0]==y)rotate(x);
+            else rotate(y);
+        }
+        rotate(x);
+    }
+}
+void access(int x)
+{
+    for(int t=0;x;t=x,x=fa[x])
+        splay(x),c[x][1]=t,update(x);
+}
+void makeroot(int x)
+{
+    access(x);splay(x);rev[x]^=1;
+}
+void link(int x,int y)
+{
+    makeroot(x);fa[x]=y;
+}
+void cut(int x,int y)
+{
+    makeroot(x);access(y);splay(y);
+	c[y][0]=fa[c[y][0]]=0;update(y);
+}
+int find(int x)
+{
+    access(x);splay(x);
+    while(c[x][0])x=c[x][0];
+    return x;
+}
+void add(int x,int y,int val)
+{
+    makeroot(x);access(y);splay(y);
+	tag[y]+=val;mx[y]+=val;v[y]+=val;
+}
+int main()
+{
+    while(scanf(&quot;%d&quot;,&amp;n)!=EOF)
+    {
+        for(int i=0;i&lt;=n;i++)
+            last[i]=tag[i]=rev[i]=fa[i]=c[i][0]=c[i][1]=0;
+        mx[0]=-inf;cnt=0;
+        for(int i=1;i&lt;n;i++)
+        {
+            int u=read(),v=read();
+            insert(u,v);
+        }
+        for(int i=1;i&lt;=n;i++)mx[i]=v[i]=read();
+        q[++top]=1;
+        for(int k=1;k&lt;=top;k++)
+        {
+            int now=q[k];
+            for(int i=last[now];i;i=e[i].next)
+                if(e[i].to!=fa[now])
+                {
+                    fa[e[i].to]=now;
+                    q[++top]=e[i].to;
+                }
+        }
+        m=read();
+        while(m--)
+        {
+            int opt=read(),x=read(),y=read(),w;
+            switch(opt)
+            {
+            case 1:
+                if(find(x)==find(y)){puts(&quot;-1&quot;);break;}
+                link(x,y);break;
+            case 2:
+                if(find(x)!=find(y)||x==y){puts(&quot;-1&quot;);break;}
+				cut(x,y);
+                break;
+            case 3:
+				w=x;x=y;y=read();
+				if(find(x)!=find(y)){puts(&quot;-1&quot;);break;}
+                add(x,y,w);break;
+            case 4:
+                if(find(x)!=find(y)){puts(&quot;-1&quot;);break;}
+                makeroot(x);access(y);splay(y);printf(&quot;%d\n&quot;,mx[y]);break;
+            }
+        }
+		puts(&quot;&quot;);
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5500" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">17</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3677"><strong>ssqqq</strong><small><a href="#comment-3677">2016-02-17 18:11</a></small><p>黄学长,这个rev数组是用来干嘛的？窝刚学lct..</p><div class="old" id="comment-3683"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3683">2016-02-18 00:10</a></small><p>就是把链的方向反转一下</p><div class="old" id="comment-3686"><strong>ssqqq</strong><small><a href="#comment-3686">2016-02-18 12:15</a></small><p>那么这个也是懒惰标记咯？即不访问不翻转，访问即下传翻转？</p></div></div></div><div class="old" id="comment-1974"><strong>吴钰晗</strong><small><a href="#comment-1974">2015-04-10 14:08</a></small><p>然而我看不懂splay。。怎么办</p><div class="old" id="comment-1975"><strong>TigerTang</strong><small><a href="#comment-1975">2015-04-10 14:59</a></small><p>你是不是在常州一中训练过</p><div class="old" id="comment-1979"><strong>吴钰晗</strong><small><a href="#comment-1979">2015-04-10 16:55</a></small><p>是</p></div><div class="old" id="comment-1980"><strong>吴钰晗</strong><small><a href="#comment-1980">2015-04-10 16:56</a></small><p>您是？</p></div></div></div><div class="old" id="comment-1973"><strong>吴钰晗</strong><small><a href="#comment-1973">2015-04-10 14:08</a></small><p>splay还写左旋右旋的我看完黄学长的代码觉得我弱爆了</p></div><div class="old" id="comment-1951"><strong>syk_____</strong><small><a href="#comment-1951">2015-04-08 20:56</a></small><p>cut之前为什么要makeroot一次啊 感觉可以不用的</p></div><div class="old" id="comment-1484"><strong>尹一航</strong><small><a href="#comment-1484">2015-01-30 13:42</a></small><p>为什么觉得这个link好奇怪，怎么不用维护y节点的信息呢？</p><div class="old" id="comment-1486"><strong>李雪欣</strong><small><a href="#comment-1486">2015-01-30 14:49</a></small><p>y的fa是x不代表y和x在一个链，这个fa是所谓的path_parent</p><div class="old" id="comment-1490"><strong>尹一航</strong><small><a href="#comment-1490">2015-01-30 16:36</a></small><p>orz</p><div class="old" id="comment-1954"><strong>魔法炮</strong><small><a href="#comment-1954">2015-04-09 08:20</a></small><p>李雪欣？</p><div class="old" id="comment-1956"><strong>李雪欣</strong><small><a href="#comment-1956">2015-04-09 08:22</a></small><p>哈哈哈哈哈哈哈哈</p><div class="old" id="comment-1960"><strong>吴一凡</strong><small><a href="#comment-1960">2015-04-09 16:26</a></small><p>羡慕名字有妹子给起的现充...</p><div class="old" id="comment-1961"><strong>魔法炮</strong><small><a href="#comment-1961">2015-04-09 18:33</a></small><p>233333</p></div></div></div></div><div class="old" id="comment-1955"><strong>魔法炮</strong><small><a href="#comment-1955">2015-04-09 08:22</a></small><p>一看就是GhobiruKKuribohG神犇又在卖萌</p></div></div></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

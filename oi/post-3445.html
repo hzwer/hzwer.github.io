@@ -1,0 +1,214 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「省选模拟赛」小奇分糖果 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3445.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「省选模拟赛」小奇分糖果</h1><div class="muted">2015-12-18 · 题解 · <a href="/oi/tags/iterative-deepening.html">迭代加深</a> · <a href="/oi/tags/construction.html">构造</a><span data-visit data-legacy-pv="6718" title="旧站浏览量，截至 2026-12-31"> · 6,718 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>原题：「泉七培训-黄施霖」分球</p>
+<p>「题目背景」</p>
+<p>小奇将糖果都装回了同一个口袋里，现在它想把糖果分到一些口袋中，以便送给它的小伙伴。</p>
+<p>「问题描述」</p>
+<p>小奇有n个口袋，标号从1到n。第1个口袋装着m个糖果，现在小奇要对糖果进行移动，使得第i个口袋正好有a<span>i</span>个糖果。</p>
+<p>小奇手头有一个半自动分糖机。每次它可以选择两个标号a，b（要求口袋a的糖果数为偶数），然后分糖机会将口袋a中的糖果分成相等数量的两份，然后将其中的一份取出来放入口袋b。</p>
+<p>小奇想知道，如何操作能达到它的目标呢？</p>
+<p>「输入格式」</p>
+<p>第一行包含一个正整数T，表示数据组数。
+每组数据的第一行包含两个正整数n，m。</p>
+<p>第二行有n个非负整数，a<span>1</span>,a<span>2</span>...a<span>n</span>，保证∑a<span>i</span> = m。</p>
+<p>「输出格式」</p>
+<p>对于每组数据，第一行输出一个字符串，若可以通过适当的操作达到小奇的目标，输出yes，否则输出no。</p>
+<p>第二行为一个非负整数p,表示你给出的方案的操作次数,如果上一行为no，则p为0。</p>
+<p>接下来的p行,依次给出操作方案,每行两个整数a，b，表示一次操作。</p>
+<p>（方案可能有很多种,你只需输出任意一种即可,对方案的最优性不作要求。若存在解，则最优解的p不会超过1000000，为防止输出文件过大，你的方案中p不得大于1000000。）</p>
+<p>「样例输入」</p>
+<p>3</p>
+<p>2 4</p>
+<p>1 3</p>
+<p>3 24</p>
+<p>3 6 15</p>
+<p>2 5</p>
+<p>1 4</p>
+<p>「样例输出」</p>
+<p><span>y</span>es</p>
+<p>2</p>
+<p>1 2</p>
+<p>1 2</p>
+<p>yes</p>
+<p>3</p>
+<p>1 3</p>
+<p>1 2</p>
+<p>1 2</p>
+<p>no</p>
+<p>0</p>
+<p>「数据范围」</p>
+<p>对于30%的数据，若数据有解，则最少操作步数不超过10。</p>
+<p>对于另外20%的数据，将ai排序后的序列{b<span>n</span>}，满足：</p>
+<p>b<span>1</span> = b<span>2</span> = ... = b<span>n</span></p>
+<p>或</p>
+<p>b<span>1</span> = b<span>2，</span>b<span>i</span> = 2b<span>i-1</span> (i &gt;= 3)</p>
+<p>对于100%的数据 n &lt;= 10000，1 &lt;= m &lt; 2^31。</p>
+<p>「评分标准」</p>
+<p>对于每个测试点，按照下列标准评分。</p>
+<p>若有某组数据可行性判断错误或输出格式不符合要求，得0分。</p>
+<p>所有数据可行性判断均正确，得4分。</p>
+<p>所有数据可行性判断均正确，且均给出了合法方案，得10分。</p>
+<p><span></span></p></div></details><p>30%的数据，暴力迭代深搜</p><p>对于20%的特殊情况，容易构造解。</p><p>1.b1 = b2 = ... = bn时</p><p>显然n = 2 ^ K 才有解，考虑逆操作，每次将两个大小相同的数合并，注意要将编号大的并给编号小的，这样才会最终到第一个位置。</p><p>2.b1 = b2，bi = 2bi-1 (i &gt;= 3)</p><p>考虑逆操作，将b1和b2合并，然后和b3合并，以此类推</p><p>对于100%的数据</p><p>令d = gcd(ai),可以证明若m = d * 2^k问题才有解。</p><p>令a1 = b1d , a2 = b2d ... 找出所有bi为奇数的i，两两配对进行逆操作，如此所有的bi将变为偶数，d的值将倍增，直到等于m为止，复杂度O(nlogm)</p><p>30分</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#define ll long long
+using namespace std;
+inline ll read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,deep;
+bool flag;
+int a[10005],b[10005];
+int x[10005],y[10005];
+bool jud()
+{
+	for(int i=1;i&lt;=n;i++)
+	    if(b[i]!=a[i])return 0;
+	return 1;
+}
+void dfs(int k)
+{
+	if(flag)return;
+	if(k==deep)
+	{
+	    if(jud())flag=1;
+	    return;
+	}
+	for(int i=1;i&lt;=n;i++)
+	    if((b[i]%2==0)&amp;&amp;b[i])
+	        for(int j=1;j&lt;=n;j++)
+	        {
+				if(i==j)continue;
+	            x[k+1]=i;y[k+1]=j;
+	            b[i]/=2;b[j]+=b[i];
+	            dfs(k+1);
+	            b[j]-=b[i];b[i]*=2;
+	            if(flag)return;
+			}
+}
+int main()
+{
+	freopen(&quot;candy.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;candy.out&quot;,&quot;w&quot;,stdout);
+	int test=read();
+	while(test--)
+	{
+		n=read();m=read();
+		for(int i=1;i&lt;=n;i++)
+		    a[i]=read();
+		memset(b,0,sizeof(b));
+		flag=0;b[1]=m;
+		for(deep=0;deep&lt;=10;deep++)
+		{
+			dfs(0);
+			if(flag)break;
+		}
+		if(!flag)printf(&quot;no\n0\n&quot;);
+		else 
+		{
+		    printf(&quot;yes\n%d\n&quot;,deep);
+	    	for(int i=1;i&lt;=deep;i++)
+		        printf(&quot;%d %d\n&quot;,x[i],y[i]);
+		}
+	}
+	return 0;
+}</code></pre></details><p>100分</p><details class="code"><summary>展开代码 · 69 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define LL long long
+#define inf 1000000000
+using namespace std;
+LL read()
+{
+    LL x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int gcd(int a,int b)
+{
+    return b==0?a:gcd(b,a%b);
+}
+int n,m,cnt;
+int a[100005],l[1000005],r[1000005];
+void solve(int t)
+{
+    if(t==m)return;
+    vector&lt;int&gt;q;
+    for(int i=1;i&lt;=n;i++)
+        if((a[i]/t)&amp;1)q.push_back(i);
+    for(int i=0;i&lt;q.size();i+=2)
+    {
+    	if(a[q[i]]&gt;a[q[i+1]])swap(q[i],q[i+1]);
+        a[q[i+1]]-=a[q[i]];
+        a[q[i]]*=2;
+        l[++cnt]=q[i];r[cnt]=q[i+1];
+    }
+    solve(t*2);
+}
+int main()
+{
+    freopen(&quot;candy.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;candy.out&quot;,&quot;w&quot;,stdout);
+    int T=read();
+    while(T--)
+    {
+        n=read();m=read();
+        for(int i=1;i&lt;=n;i++)
+            a[i]=read();
+        int t=0;
+        for(int i=1;i&lt;=n;i++)
+            t=gcd(t,a[i]);
+        int x=m/t;
+        while(x%2==0)x/=2;
+        if(x!=1)
+        {
+            puts(&quot;no&quot;);
+            puts(&quot;0&quot;);
+        }
+        else
+        {
+            puts(&quot;yes&quot;);
+            cnt=0;
+            solve(t);
+            printf(&quot;%d\n&quot;,cnt);
+            for(int i=cnt;i;i--)
+                printf(&quot;%d %d\n&quot;,l[i],r[i]);
+        }
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3445" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3401"><strong>sunzeyu</strong><small><a href="#comment-3401">2015-12-20 22:00</a></small><p>黄学长你今天写的那个SPJ是在Lemon下的，Cena用不了，可以给个Cena的评测包么？谢谢</p><div class="old" id="comment-3402"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3402">2015-12-20 23:48</a></small><p>你打开spj，把主函数开头注释前的部分删掉，把注释恢复回来</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

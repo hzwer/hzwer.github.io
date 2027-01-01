@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mac OS X 安装Emacs+Auctex &amp; 支持中文 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5913.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>Mac OS X 安装Emacs+Auctex &amp; 支持中文</h1><div class="muted">2014-12-30 · 旧文<span data-visit data-legacy-pv="11116" title="旧站浏览量，截至 2026-12-31"> · 11,116 次浏览</span></div>
+<div class="prose"><p class="muted">历史记录：文中软件版本和操作方法已过时，请勿直接执行旧系统命令。</p><div class="legacy-body">1.首先安装mactex 〔历史外链〕，俩个多G，下个迅雷 for mac慢慢载吧
+
+2.下个auctex的安装包 〔历史外链〕
+
+然后用终端进入其解压后的文件夹
+
+运行
+<details class="code"><summary>展开代码 · 1 行</summary><button class="copy" type="button">复制代码</button><pre><code>./configure --with-emacs=/Applications/Emacs.app/Contents/MacOS/Emacs --with-lispdir=/Applications/Emacs.app/Contents/Resources/site-lisp --with-texmf-dir=/usr/local/texlive/texmf-local</code></pre></details>
+运行
+<details class="code"><summary>展开代码 · 1 行</summary><button class="copy" type="button">复制代码</button><pre><code>make; sudo make install</code></pre></details>
+将以下内容加入.emacs
+<details class="code"><summary>展开代码 · 4 行</summary><button class="copy" type="button">复制代码</button><pre><code>(setenv "PATH" (concat "/usr/texbin:/usr/local/bin:" (getenv "PATH")))
+(setq exec-path (append '("/usr/texbin" "/usr/local/bin") exec-path))
+(load "auctex.el" nil t t)
+(load "preview-latex.el" nil t t)</code></pre></details>
+然后就完成了。。。
+
+噢对了要说下中文的问题
+
+建议进入TeXShop -&gt; Preferences -&gt; Source，找到Encoding下拉菜单栏，将编码格式选为Unicode(UTF-8)。
+
+虽然后面在LaTeX源码中会有专门命令指定这个编码，但那里是设置编译时使用的格式，而“偏好设置”中的Encoding好像是设置保存时的编码格式。这有益于各平台间良好的通用性。
+
+下面提供一种方法
+
+（原作者：成彦）
+
+此法是在TeXShop中指定使用XeLaTeX来做TypeSet。XeLaTeX似乎是集成在了TeXShop中的，至少我测试时并没有另外安装XeLaTeX。
+
+源码示例：
+<div>
+<div>
+<div>
+<details class="code"><summary>展开代码 · 27 行</summary><button class="copy" type="button">复制代码</button><pre><code>%!TEX TS-program = xelatex  
+%!TEX encoding = UTF-8 Unicode  
+  
+  
+\documentclass[12pt]{article}  
+\usepackage{geometry}  
+\geometry{letterpaper}  
+  
+  
+\usepackage{fontspec,xltxtra,xunicode}  
+\defaultfontfeatures{Mapping=tex-text}  
+\setromanfont{SimSun} %设置中文字体  
+\XeTeXlinebreaklocale “zh”  
+\XeTeXlinebreakskip = 0pt plus 1pt minus 0.1pt %文章内中文自动换行  
+  
+  
+\newfontfamily{\H}{SimHei}  
+\newfontfamily{\E}{Arial}  %设定新的字体快捷命令  
+\title{\H 算法设计}  
+\author{Donald}  
+\date{\E\today}  
+  
+  
+\begin{document}  
+\maketitle  
+这个段落中，夹杂着一个{\E word}。  
+\end{document}</code></pre></details>
+</div>
+</div>
+</div>
+使用XeLaTeX的一个不足就是，如果使用的中文和英文字体不同，则在中英文夹杂的段落中，需要不停地来指定字体，才能保证使用的是同一种英文字体。原文作者使用的方法是命名一个新的字体命令：
+\newfontfamily{\E}{Arial}
+后面要使用该字体时，只需如：
+
+{\E word}
+
+顺便提一下
+
+ 
+
+wordpress上加个latex for wordpress就能显示数学公式了
+
+唉可惜wordpress不能完全支持latex，百度盘传pdf又麻烦。。。
+
+其实感觉直接调用.mathjax比较好。。。
+
+本站footer.php加入了
+<details class="code"><summary>展开代码 · 14 行</summary><button class="copy" type="button">复制代码</button><pre><code>&lt;!--Latex开始--&gt;
+&lt;script type="text/x-mathjax-config"&gt;
+ MathJax.Hub.Config({
+        TeX: {
+		extensions: ["autobold.js"],
+		} ,
+		displayAlign: "left"
+		});
+		&lt;/script&gt;
+&lt;style type="text/css"&gt; 
+.MathJax_Display { text-align: left !important; margin: 0em 0em;} 
+&lt;/style&gt;
+&lt;script type="text/javascript" src="http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS_HTML"&gt;&lt;/script&gt;
+&lt;!--Latex结束--&gt;</code></pre></details>
+ </div></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5913" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3273"><strong>danihao123</strong><small><a href="#comment-3273">2015-11-15 20:08</a></small><p>黄学长原来也用Emacs啊……</p><div class="old" id="comment-3274"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3274">2015-11-16 19:46</a></small><p>是啊。。。</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

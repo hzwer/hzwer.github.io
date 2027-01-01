@@ -1,0 +1,268 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP1997数字方阵 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-661.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>NOIP1997数字方阵</h1><div class="muted">2013-12-05 · 短解 · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="4080" title="旧站浏览量，截至 2026-12-31"> · 4,080 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>在N*N的棋盘上（1＜N≤10）填入1,2,...N*N共N*N个数,使得任意两个相邻的数之和为素数.例如,当N=2时,有 ：</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div>1</div></td>
+<td>
+<div>2</div></td>
+</tr>
+<tr>
+<td>
+<div>4</div></td>
+<td>
+<div>3</div></td>
+</tr>
+</tbody>
+</table>
+<div>其相邻数的和为素数的有:1+2,1+4,4+3,2+3。</div>
+<div>当N=4时,一种可以填写的方案如下:</div>
+<table>
+<tbody>
+<tr>
+<td>
+<div>1</div></td>
+<td>
+<div>2</div></td>
+<td>
+<div>11</div></td>
+<td>
+<div>12</div></td>
+</tr>
+<tr>
+<td>
+<div>16</div></td>
+<td>
+<div>15</div></td>
+<td>
+<div>8</div></td>
+<td>
+<div>5</div></td>
+</tr>
+<tr>
+<td>
+<div>13</div></td>
+<td>
+<div>4</div></td>
+<td>
+<div>9</div></td>
+<td>
+<div>14</div></td>
+</tr>
+<tr>
+<td>
+<div>6</div></td>
+<td>
+<div>7</div></td>
+<td>
+<div>10</div></td>
+<td>
+<div>3</div></td>
+</tr>
+</tbody>
+</table>
+在这里我们约定:左上角的格子里必须放数字1。
+
+</div>
+<div class="problem-label">输入</div>
+<div>
+
+一个正整数N。
+
+</div>
+<div class="problem-label">输出</div>
+<div>
+
+若有多种解,则需输出第一行之和最小，若第一行和相同，则输出第一列之和最小的排列方案;若无解,则输出"No solution"。若有解，第一行为空格分割的两个正整数，分别是该排列方案的第一行、第一列各数字之和。以下n行输出该排列方案，每个数字占4个字符，不足4位的在数字前用空格补齐。
+
+</div>
+<div class="problem-label">样例输入</div>
+<div>2</div>
+<div class="problem-label">样例输出</div>
+<div>3 5 1 2 4 3</div></div></details><p>最傻逼的回溯，显然超时</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+using namespace std;
+int n;
+bool ans=0,used[101]={0};
+int a[11][11],b[11][11],h=0x7fffffff,s;
+bool pm(int x)
+{
+    if(x%2==0&amp;&amp;x!=2)return 0;
+    if(x%3==0&amp;&amp;x!=3)return 0;
+    if(x%5==0&amp;&amp;x!=5)return 0;
+    if(x%7==0&amp;&amp;x!=7)return 0;
+    if(x%11==0&amp;&amp;x!=11)return 0;
+    return 1;
+}
+bool pd(int x,int y,int i)
+{
+	if(y!=1&amp;&amp;!pm(i+a[x][y-1]))return 0;
+	if(x!=1&amp;&amp;!pm(i+a[x-1][y]))return 0;
+	return 1;
+}
+void search(int x,int y)
+{
+	if(x==n&amp;&amp;y==n)
+	{
+		ans=1;
+		int h1=0,s1=0;
+		for(int i=1;i&lt;=n;i++)
+		{
+		   h1+=a[1][i];
+		   s1+=a[i][1];
+		}
+		if((h1&lt;h)||(h1==h&amp;&amp;s1&lt;s))
+		{
+			h=h1;s=s1;
+			for(int i=1;i&lt;=n;i++)
+			   for(int j=1;j&lt;=n;j++)
+			      b[i][j]=a[i][j];
+		}
+	}
+	if(x&gt;n||y&gt;n)return;
+	if(y&lt;n)y++;
+	else{x++;y=1;}
+	for(int i=2;i&lt;=n*n;i++)
+	{
+	   if(pd(x,y,i)&amp;&amp;!used[i]){used[i]=1;a[x][y]=i;search(x,y);used[i]=0;}
+    }
+}
+int main()
+{
+	cin&gt;&gt;n;
+	a[1][1]=1;
+	search(1,1);
+	if(ans==0)cout&lt;&lt;&quot;No solution&quot;;
+	else
+	{
+		cout&lt;&lt;h&lt;&lt;&#x27; &#x27;&lt;&lt;s&lt;&lt;endl;
+		for(int i=1;i&lt;=n;i++)
+		{
+		   for(int j=1;j&lt;=n;j++)
+		      printf(&quot;%4d&quot;,b[i][j]);
+		      cout&lt;&lt;endl;
+		}
+}
+	return 0;
+}</code></pre></details><p>改进一下素数判断和增加剪枝160ms</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt; 
+#include&lt;cstring&gt; 
+#include&lt;cstdio&gt; 
+#include&lt;cmath&gt; 
+using namespace std; 
+int n,isprime[201],ansr=10000,ansc=10000,row=1,col=1,mp[11][11],ansmp[11][11]; 
+bool used[101]={0},found=0; 
+bool prime(int x)
+{
+    if(x%2==0&amp;&amp;x!=2)return 0;
+    if(x%3==0&amp;&amp;x!=3)return 0;
+    if(x%5==0&amp;&amp;x!=5)return 0;
+    if(x%7==0&amp;&amp;x!=7)return 0;
+    if(x%11==0&amp;&amp;x!=11)return 0;
+    return 1;
+}
+void trymid(int x,int y) 
+{ 
+    if(found) return; 
+    if(x&gt;n)  
+    {ansr=row;ansc=col; 
+    for(int i=1;i&lt;=10;i++) 
+    for(int j=1;j&lt;=10;j++) 
+    ansmp[i][j]=mp[i][j]; 
+    found=1;return;} 
+    else
+    for(int i=2;i&lt;=n*n;i++) 
+        if(isprime[mp[x-1][y]+i]&amp;&amp;isprime[mp[x][y-1]+i]&amp;&amp;used[i]==0) 
+        { 
+            used[i]=1; 
+            mp[x][y]=i; 
+            if(y==n) trymid(x+1,2); else trymid(x,y+1); 
+            used[i]=0; 
+        } 
+    return; 
+} 
+void trycol(int x) 
+{ 
+    if(x&gt;n) if(row&lt;ansr||row==ansr&amp;&amp;col&lt;ansc) {found=0;trymid(2,2);found=0;} else return; 
+    else
+    { 
+        for(int i=2;i&lt;=n*n;i++) 
+            if(isprime[mp[x-1][1]+i]&amp;&amp;used[i]==0) 
+            { 
+                used[i]=1; 
+                col=col+i; 
+                mp[x][1]=i; 
+                trycol(x+1); 
+                col=col-i; 
+                used[i]=0; 
+            } 
+    } 
+} 
+void tryrow(int y) 
+{ 
+    if(y&gt;n) if(row&lt;=ansr) {trycol(2);} else return; 
+    else
+    { 
+        for(int i=2;i&lt;=n*n;i++) 
+            if(isprime[mp[1][y-1]+i]&amp;&amp;used[i]==0) 
+            { 
+                used[i]=1; 
+                row=row+i; 
+                mp[1][y]=i; 
+                if(row&lt;=ansr) tryrow(y+1); 
+                row=row-i; 
+                used[i]=0; 
+            } 
+    } 
+    return; 
+} 
+int main() 
+{ 
+    cin&gt;&gt;n;  
+    for(int i=1;i&lt;=2*n*n;i++)   
+    isprime[i]=prime(i); 
+    mp[1][1]=1;used[1]=1; 
+    tryrow(2); 
+    if(ansr==10000)  
+    { 
+        cout&lt;&lt;&quot;No solution&quot;&lt;&lt;endl; 
+        return 0; 
+    } 
+    cout&lt;&lt;ansr&lt;&lt;&quot; &quot;&lt;&lt;ansc&lt;&lt;endl; 
+    for(int i=1;i&lt;=n;i++) 
+    { 
+        for(int j=1;j&lt;=n;j++) 
+            printf(&quot;%4d&quot;,ansmp[i][j]); 
+        cout&lt;&lt;endl; 
+    } 
+    return 0; 
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-661" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-257"><strong>吴桐</strong><small><a href="#comment-257">2014-05-21 18:11</a></small><p>学长解释一下啊，现在的程序就是过不了。</p><div class="old" id="comment-260"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-260">2014-05-21 19:56</a></small><p>忘了。。</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

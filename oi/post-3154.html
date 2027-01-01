@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1626」[Usaco2007 Dec] Building Roads 修建道路 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3154.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1626」[Usaco2007 Dec] Building Roads 修建道路</h1><div class="muted">2014-05-23 · 短解 · <a href="/oi/tags/kruskal.html">Kruskal</a><span data-visit data-legacy-pv="5239" title="旧站浏览量，截至 2026-12-31"> · 5,239 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Farmer John最近得到了一些新的农场，他想新修一些道路使得他的所有农场可以经过原有的或是新修的道路互达（也就是说，从任一个农场都可以经过一些首尾相连道路到达剩下的所有农场）。有些农场之间原本就有道路相连。 所有N(1 &lt;= N &lt;= 1,000)个农场（用1..N顺次编号）在地图上都表示为坐标为(X_i, Y_i)的点(0 &lt;= X_i &lt;= 1,000,000；0 &lt;= Y_i &lt;= 1,000,000)，两个农场间道路的长度自然就是代表它们的点之间的距离。现在Farmer John也告诉了你农场间原有的M(1 &lt;= M &lt;= 1,000)条路分别连接了哪两个农场，他希望你计算一下，为了使得所有农场连通，他所需建造道路的最小总长是多少。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+* 第1行: 2个用空格隔开的整数：N 和 M
+
+* 第2..N+1行: 第i+1行为2个用空格隔开的整数：X_i、Y_i * 第N+2..N+M+2行: 每行用2个以空格隔开的整数i、j描述了一条已有的道路， 这条道路连接了农场i和农场j
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+* 第1行: 输出使所有农场连通所需建设道路的最小总长，保留2位小数，不必做 任何额外的取整操作。为了避免精度误差，计算农场间距离及答案时 请使用64位实型变量
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span><span>4 1
+1 1
+3 1
+2 3
+4 3
+1 4</span></span>输入说明:
+
+FJ一共有4个坐标分别为(1,1)，(3,1)，(2,3)，(4,3)的农场。农场1和农场
+4之间原本就有道路相连。
+
+</div>
+<div class="problem-label">Sample Output</div>
+<div><span><span>4.00</span></span>输出说明:
+
+FJ选择在农场1和农场2间建一条长度为2.00的道路，在农场3和农场4间建一
+条长度为2.00的道路。这样，所建道路的总长为4.00，并且这是所有方案中道路
+总长最小的一种。
+
+</div></div></details><p>最小生成树裸题</p><details class="code"><summary>展开代码 · 53 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,tot,cnt;
+int x[1005],y[1005],fa[1005];
+double ans;
+struct edge{int x,y;double v;}e[1000005];
+int find(int x){return x==fa[x]?x:fa[x]=find(fa[x]);}
+inline ll sqr(int x){return (ll)x*x;}
+inline double dis(int a,int b)
+{return sqrt(sqr(x[a]-x[b])+sqr(y[a]-y[b]));}
+inline bool cmp(edge a,edge b)
+{return a.v&lt;b.v;}
+int main()
+{
+	n=read(),m=read();
+	for(int i=1;i&lt;=n;i++)
+	    x[i]=read(),y[i]=read(),fa[i]=i;
+	for(int i=1;i&lt;=m;i++)
+	{
+		int p=find(read()),q=find(read());
+		fa[p]=q;
+	}
+	for(int i=1;i&lt;=n;i++)
+	    for(int j=1;j&lt;=n;j++)
+	    {
+	    	e[++cnt].x=i;e[cnt].y=j;
+		    e[cnt].v=dis(i,j);
+	    }
+	sort(e+1,e+cnt+1,cmp);
+	for(int i=1;i&lt;=cnt;i++)
+	{
+		int p=find(e[i].x),q=find(e[i].y);
+		if(p!=q)
+		{
+			fa[p]=q;
+			ans+=e[i].v;
+			tot++;if(tot==n-1)break;
+		}
+	}
+	printf(&quot;%.2lf&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3154" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

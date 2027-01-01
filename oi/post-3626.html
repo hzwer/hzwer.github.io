@@ -1,0 +1,114 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」合唱队形 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3626.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」合唱队形</h1><div class="muted">2014-07-10 · 短解 · <a href="/oi/tags/extended-gcd.html">扩展欧几里得算法</a><span data-visit data-legacy-pv="4627" title="旧站浏览量，截至 2026-12-31"> · 4,627 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">「问题描述」
+
+学校要进行合唱比赛了，于是班主任小刘准备给大家排个队形。
+
+他首先尝试排成m1行，发现最后多出来a1个同学；接着他尝试排成m2行，发现最后多出来a2个同学，……，他尝试了n种排队方案，但每次都不能让同学们正好排成mi行。于是小刘寻求同事小明的帮助，以便给同学们排好队形。但小刘来去太匆忙，忘记告诉小明他们班有多少人了。没办法，现在只能根据上述信息求个满足要求的最小的数字来作为人数了。
+
+虽然小明年轻时是理科生，但是他不愿意去思考这个问题；于是他找到了善于编程的你，希望你能通过编程来解决。
+
+「输入格式」
+
+第一行为一个整数n，表示小刘尝试了n种排队方案。
+
+接下来n行，每行有两个整数mi,ai,表示小刘在第i种排队方案中，尝试让同学排成m行，最后多出来ai个同学。
+
+「输出格式」
+
+每个输出文件只有一个整数，表示最少学生数。如果找不到这样的整数，说明小刘口误了，输出-1。
+
+「输入样例」
+
+3
+
+3 1
+
+5 1
+
+7 2
+
+「输出样例」
+
+16
+
+「数据范围和约定」
+
+对于40％的测试数据，满足mi≤l00。
+
+对于l00％的测试数据，满足n≤10，0&lt;ai&lt;mi≤1000。
+
+测试数据保证结果在64位整型存储范围内。
+
+「提示」
+
+注意语句a=b％c；(a=b mod  c)，程序算出的a可能小于0。</div></details><p>线性同余方程</p><p>参见poj2891</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;iostream&gt;
+#define ll long long 
+using namespace std;
+inline ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x*=10;x+=ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int k;
+ll a1,b1,a2,b2;
+inline ll gcd(ll a,ll b){return b==0?a:gcd(b,a%b);}
+void exgcd(ll a,ll b,ll &amp;x,ll &amp;y)
+{
+	if(b==0){x=1;y=0;return;}
+	exgcd(b,a%b,x,y);
+	ll t=x;x=y;y=t-a/b*y;
+}
+int main()
+{
+	//freopen(&quot;number.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;number.out&quot;,&quot;w&quot;,stdout);
+	k=read();
+    a1=read();b1=read();
+    ll a,b,c,x,y;
+    for(int i=1;i&lt;k;i++)
+    {
+	    a2=read();b2=read();
+	    a=a1;b=a2;c=b2-b1;
+	 	ll t=gcd(a,b);
+	    if(c%t){printf(&quot;-1\n&quot;);return 0;}
+	    else 
+		{
+		    a/=t;b/=t;c/=t;
+		    exgcd(a,b,x,y);
+            x=((c*x)%b+b)%b;
+            b1=b1+a1*x;
+            a1=a1*b;
+	   	}
+    }
+	printf(&quot;%lld\n&quot;,b1);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3626" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ2451」Uyuw&#x27;s Concert · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4603.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ2451」Uyuw&#x27;s Concert</h1><div class="muted">2014-10-04 · 短解 · <a href="/oi/tags/half-plane-intersection.html">半平面交</a><span data-visit data-legacy-pv="5544" title="旧站浏览量，截至 2026-12-31"> · 5,544 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>Prince Remmarguts solved the CHESS puzzle successfully. As an award, Uyuw planned to hold a concert in a huge piazza named after its great designer Ihsnayish.
+
+The piazza in UDF - United Delta of Freedom’s downtown was a square of [0, 10000] * [0, 10000]. Some basket chairs had been standing there for years, but in a terrible mess. Look at the following graph.
+<span class="picture-note">〔旧稿仅存图片引用：2451_1.jpg〕</span>
+In this case we have three chairs, and the audiences face the direction as what arrows have pointed out. The chairs were old-aged and too heavy to be moved. Princess Remmarguts told the piazza's current owner Mr. UW, to build a large stage inside it. The stage must be as large as possible, but he should also make sure the audience in every position of every chair would be able to see the stage without turning aside (that means the stage is in the forward direction of their own).
+
+To make it simple, the stage could be set highly enough to make sure even thousands of chairs were in front of you, as long as you were facing the stage, you would be able to see the singer / pianist – Uyuw.
+
+Being a mad idolater, can you tell them the maximal size of the stage?</div>
+<div class="problem-label">Input</div>
+<div>In the first line, there's a single non-negative integer N (N &lt;= 20000), denoting the number of basket chairs. Each of the following lines contains four floating numbers x1, y1, x2, y2, which means there’s a basket chair on the line segment of (x1, y1) – (x2, y2), and facing to its LEFT (That a point (x, y) is at the LEFT side of this segment means that (x – x1) * (y – y2) – (x – x2) * (y – y1) &gt;= 0).</div>
+<div class="problem-label">Output</div>
+<div>Output a single floating number, rounded to 1 digit after the decimal point. This is the maximal area of the stage.</div>
+<div class="problem-label">Sample Input</div>
+<pre>3
+10000 10000 0 5000
+10000 5000 5000 10000
+0 5000 5000 0
+</pre>
+<div class="problem-label">Sample Output</div>
+<pre>54166666.7</pre>
+<div class="problem-label">Hint</div>
+<div>Sample input is the same as the graph above, while the correct solution for it is as below:
+<span class="picture-note">〔旧稿仅存图片引用：2451_2.jpg〕</span>
+I suggest that you use Extended in pascal and long double in C / C++ to avoid precision error. But the standard program only uses double.</div>
+<div></div>
+<div></div></div></details><p>求半平面交面积</p><p>上模板。。。</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#define eps 1e-10
+using namespace std;
+double area;
+int n,top,bot,tot;
+struct P{double x,y;}a[20005];
+struct L{P a,b;double angle;}l[20005],q[20005];
+P operator-(P a,P b)
+{
+	P t;t.x=a.x-b.x;t.y=a.y-b.y;return t;
+}
+double operator*(P a,P b)
+{
+	return a.x*b.y-a.y*b.x;
+}
+bool operator&lt;(L a,L b)
+{
+	if(a.angle==b.angle)
+		return (b.b-a.a)*(b.a-a.a)&gt;0;
+	return a.angle&lt;b.angle;
+}
+P inter(L a,L b)
+{
+	double k1,k2,t;
+	k1=(a.b-b.a)*(b.b-b.a);
+	k2=(b.b-b.a)*(a.a-b.a);
+	t=k1/(k1+k2);
+	P ans;
+	ans.x=a.b.x+(a.a.x-a.b.x)*t;
+	ans.y=a.b.y+(a.a.y-a.b.y)*t;
+	return ans;
+}
+bool jud(L a,L b,L t)
+{
+	P p=inter(a,b);
+	return (t.a-p)*(t.b-p)&lt;0;
+}
+void hpi()
+{
+	sort(l+1,l+n+1);
+	int top=1,bot=0;
+	for(int i=1;i&lt;=n;i++)
+	{
+		if(l[i].angle!=l[i-1].angle)tot++;
+		l[tot]=l[i];
+	}
+	n=tot;q[0]=l[1];q[1]=l[2];
+	for(int i=3;i&lt;=n;i++)
+	{
+		while(bot&lt;top&amp;&amp;jud(q[top],q[top-1],l[i]))top--;
+		while(bot&lt;top&amp;&amp;jud(q[bot],q[bot+1],l[i]))bot++;
+		q[++top]=l[i];
+	}
+	while(bot&lt;top&amp;&amp;jud(q[top],q[top-1],q[bot]))top--;
+	while(bot&lt;top&amp;&amp;jud(q[bot],q[bot+1],q[top]))bot++;
+	q[top+1]=q[bot];
+	tot=0;
+	for(int i=bot;i&lt;=top;i++)
+		a[++tot]=inter(q[i],q[i+1]);
+}
+void getarea()
+{
+	if(tot&lt;3)return;
+	a[++tot]=a[1];
+	for(int i=1;i&lt;=tot;i++)
+		area+=a[i]*a[i+1];
+	area=fabs(area)/2;
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%lf%lf%lf%lf&quot;,&amp;l[i].a.x,&amp;l[i].a.y,&amp;l[i].b.x,&amp;l[i].b.y);
+	}
+	l[++n].a.x=0;l[n].a.y=0;l[n].b.x=10000;l[n].b.y=0;
+	l[++n].a.x=10000;l[n].a.y=0;l[n].b.x=10000;l[n].b.y=10000;
+	l[++n].a.x=10000;l[n].a.y=10000;l[n].b.x=0;l[n].b.y=10000;
+	l[++n].a.x=0;l[n].a.y=10000;l[n].b.x=0;l[n].b.y=0;
+	for(int i=1;i&lt;=n;i++)
+		l[i].angle=atan2((l[i].b.y-l[i].a.y),(l[i].b.x-l[i].a.x));
+	hpi();
+	getarea();
+	printf(&quot;%.1lf&quot;,area);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4603" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">13</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3891"><strong>lhb</strong><small><a href="#comment-3891">2016-03-25 15:39</a></small><p>黄学长的代码在poj上wa了</p></div><div class="old" id="comment-3452"><strong>hzy9819</strong><small><a href="#comment-3452">2016-01-07 18:40</a></small><p>膜黄学长，为什么黄学长从不考虑精度却总是能过？
+l[i].angle!=l[i-1].angle等没三态函数不是很容易判错吗？</p><div class="old" id="comment-3453"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3453">2016-01-07 23:08</a></small><p>不知道为什么。。。根据我的经验，精度过不了的题，特别是模板题，把eps设成0就能莫名其妙AC QwQ</p></div><div class="old" id="comment-3456"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3456">2016-01-07 23:22</a></small><p>我基本是有处理精度的吧，这里也不太清楚是怎么回事了</p></div></div><div class="old" id="comment-2118"><strong>guihuangxuezhang</strong><small><a href="#comment-2118">2015-04-28 14:40</a></small><p>56,57行互换就会错，为啥要先弹栈顶呢？？</p><div class="old" id="comment-2119"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2119">2015-04-28 15:03</a></small><p>半平面交这是个坑点</p><div class="old" id="comment-2120"><strong>guihuangxuezhang</strong><small><a href="#comment-2120">2015-04-28 15:11</a></small><p>那为什么要先弹栈顶啊。。</p><div class="old" id="comment-2123"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2123">2015-04-28 19:38</a></small><p>不然边界会有问题。。。</p><div class="old" id="comment-2125"><strong>guihuangxuezhang</strong><small><a href="#comment-2125">2015-04-28 19:49</a></small><p>噢。。thx黄学长</p></div><div class="old" id="comment-4406"><strong>YJP</strong><small><a href="#comment-4406">2016-07-21 19:52</a></small><p>请问黄学长，边界问题是什么？</p><div class="old" id="comment-4407"><strong>dkalkdlaskl</strong><small><a href="#comment-4407">2016-07-22 11:22</a></small><p>YJP</p></div></div></div></div></div></div><div class="old" id="comment-1421"><strong>zzr</strong><small><a href="#comment-1421">2015-01-19 19:33</a></small><p>jud和inter是求什么的</p><div class="old" id="comment-1422"><strong>zzr</strong><small><a href="#comment-1422">2015-01-19 19:49</a></small><p>好吧，我是傻B，不用管我</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

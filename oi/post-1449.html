@@ -1,0 +1,180 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1085」[SCOI2005] 骑士精神 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1449.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1085」[SCOI2005] 骑士精神</h1><div class="muted">2014-01-26 · 短解 · <a href="/oi/tags/dfs.html">深度优先搜索</a> · <a href="/oi/tags/heuristic-search.html">启发式搜索</a><span data-visit data-legacy-pv="9787" title="旧站浏览量，截至 2026-12-31"> · 9,787 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+在一个5×5的棋盘上有12个白色的骑士和12个黑色的骑士， 且有一个空位。在任何时候一个骑士都能按照骑士的走法（它可以走到和它横坐标相差为1，纵坐标相差为2或者横坐标相差为2，纵坐标相差为1的格子）移动到空位上。 给定一个初始的棋盘，怎样才能经过移动变成如下目标棋盘： 为了体现出骑士精神，他们必须以最少的步数完成任务。
+
+<span class="picture-note">〔旧稿仅存图片引用：aa.jpg〕</span>
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行有一个正整数T(T&lt;=10)，表示一共有N组数据。接下来有T个5×5的矩阵，0表示白色骑士，1表示黑色骑士，*表示空位。两组数据之间没有空行。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+对于每组数据都输出一行。如果能在15步以内（包括15步）到达目标状态，则输出步数，否则输出－1。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>2
+10110
+01*11
+10111
+01001
+00000
+01011
+110*1
+01110
+01010
+00100</div>
+<div class="problem-label">Sample Output</div>
+<div>7
+-1</div></div></details><p>深搜严重超时 40分</p><details class="code"><summary>展开代码 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int T,k;
+bool ans[5][5]={{1,1,1,1,1},
+    {0,1,1,1,1},
+    {0,0,0,1,1},
+    {0,0,0,0,1},
+    {0,0,0,0,0}};
+int xx[8]={1,1,-1,-1,2,2,-2,-2};
+int yy[8]={2,-2,2,-2,1,-1,1,-1};
+bool flag=0;
+bool judge(bool a[5][5],int x,int y)
+{
+     if(x!=2||y!=2)return 0;
+     for(int i=0;i&lt;5;i++)
+        for(int j=0;j&lt;5;j++)
+           if(ans[i][j]!=a[i][j])return 0;
+     return 1;
+}
+void search(int s,bool a[5][5],int x,int y)
+{
+     if(s==k){if(judge(a,x,y))flag=1;return;}
+     if(flag==1)return;
+     for(int i=0;i&lt;8;i++)
+     {
+             int nowx=x+xx[i],nowy=y+yy[i];
+             if(nowx&lt;0||nowx&gt;4||nowy&lt;0||nowy&gt;4)continue;
+             swap(a[x][y],a[nowx][nowy]);
+             search(s+1,a,nowx,nowy);
+             swap(a[x][y],a[nowx][nowy]);
+     }
+ }
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;T);
+    while(T--)
+    {
+              bool a[5][5];int x,y;
+              memset(a,0,sizeof(a));
+              for(int i=0;i&lt;5;i++)
+              {
+                      char ch[10];scanf(&quot;%s&quot;,ch);
+                      for(int j=0;j&lt;5;j++)
+                      {
+                      if(ch[j]==&#x27;*&#x27;){x=i;y=j;}
+                      else a[i][j]=ch[j]-&#x27;0&#x27;;
+                      }
+              }
+              for(k=1;k&lt;=10;k++)
+                 {search(0,a,x,y);if(flag){printf(&quot;%d\n&quot;,k);break;}}
+              if(!flag)printf(&quot;-1\n&quot;);
+              else flag=0;
+    }
+    return 0;
+}</code></pre></details><p>加入A*</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int T,k;
+int ans[5][5]={{1,1,1,1,1},
+    {0,1,1,1,1},
+    {0,0,2,1,1},
+    {0,0,0,0,1},
+    {0,0,0,0,0}};
+int xx[8]={1,1,-1,-1,2,2,-2,-2};
+int yy[8]={2,-2,2,-2,1,-1,1,-1};
+int flag=0;
+int judge(int a[5][5])
+{
+     for(int i=0;i&lt;5;i++)
+        for(int j=0;j&lt;5;j++)
+           if(ans[i][j]!=a[i][j])return 0;
+     return 1;
+}
+int eva(int a[5][5],int s)
+{
+     int v=0;
+     for(int i=0;i&lt;5;i++)
+        for(int j=0;j&lt;5;j++)
+           if(a[i][j]!=ans[i][j]){v++;if(v+s&gt;k)return 0;}
+     return 1;
+ }
+void search(int s,int a[5][5],int x,int y)
+{
+     if(s==k){if(judge(a))flag=1;return;}
+     if(flag==1)return;
+     for(int i=0;i&lt;8;i++)
+     {
+             int nowx=x+xx[i],nowy=y+yy[i];
+             if(nowx&lt;0||nowx&gt;4||nowy&lt;0||nowy&gt;4)continue;
+             swap(a[x][y],a[nowx][nowy]);
+             if(eva(a,s))search(s+1,a,nowx,nowy);
+             swap(a[x][y],a[nowx][nowy]);
+     }
+ }
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;T);
+    while(T--)
+    {
+              int a[5][5];int x,y;
+              memset(a,0,sizeof(a));
+              for(int i=0;i&lt;5;i++)
+              {
+                      char ch[10];scanf(&quot;%s&quot;,ch);
+                      for(int j=0;j&lt;5;j++)
+                      {
+                      if(ch[j]==&#x27;*&#x27;){a[i][j]=2;x=i;y=j;}
+                      else a[i][j]=ch[j]-&#x27;0&#x27;;
+                      }
+              }
+              for(k=1;k&lt;=15;k++)
+                 {search(0,a,x,y);if(flag){printf(&quot;%d\n&quot;,k);break;}}
+              if(!flag)printf(&quot;-1\n&quot;);
+              else flag=0;
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1449" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1607"><strong>wyxoi</strong><small><a href="#comment-1607">2015-02-08 11:40</a></small><p>orz hzwer 求rp++</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

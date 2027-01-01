@@ -1,0 +1,161 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ3600」没有人的算术 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7462.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ3600」没有人的算术</h1><div class="muted">2015-07-11 · 题解 · <a href="/oi/tags/segment-tree.html">线段树</a> · <a href="/oi/tags/scapegoat-tree.html">替罪羊树</a><span data-visit data-legacy-pv="10268" title="旧站浏览量，截至 2026-12-31"> · 10,268 次浏览</span></div>
+<div class="prose"><p>vfk大大的题</p><p>好厉害QAQ</p><p>WJMZBMR在论文中也有提到平衡树的这种用法</p><p>《重量平衡树和后缀平衡树在信息学奥赛中的应用》</p><p>大概就是用平衡树维护这些数，给每个数一个实数值表示其大小</p><p>生成一个数(a,b)的时候，由于a,b都是之前出现过的数，所以我们可以直接在平衡树上插入，返回代表它的实数值</p><p>用线段树求区间最大值</p><details class="code"><summary>展开代码 · 134 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;deque&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#define ll long long
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,m,rt,R,top;
+double a[500005];
+int mx[500005],pos[100005],id[500005];
+char ch[5];
+struct data{
+	int l,r;
+	friend bool operator&gt;(data x,data y){
+		if(a[x.l]&gt;a[y.l])return 1;
+		if(a[x.l]==a[y.l]&amp;&amp;a[x.r]&gt;a[y.r])return 1;
+		return 0;
+	}
+	friend bool operator==(data x,data y){
+		if(x.l!=y.l||x.r!=y.r)return 0;
+		return 1;
+	}
+};
+struct sctree{
+	int cnt;
+	data v[500005];
+	int size[500005],ls[500005],rs[500005];
+	void dfs(int k){
+		if(!k)return;
+		dfs(ls[k]);
+		id[++top]=k;
+		dfs(rs[k]);
+	}
+	void build(int &amp;k,int l,int r,double lv,double rv){
+		if(l&gt;r){k=0;return;}
+		double mv=(lv+rv)/2.0;
+		int mid=(l+r)/2;
+		k=id[mid];a[k]=mv;
+		build(ls[k],l,mid-1,lv,mv);
+		build(rs[k],mid+1,r,mv,rv);
+		size[k]=size[ls[k]]+size[rs[k]]+1;
+	}
+	void rebuild(int &amp;k,double lv,double rv){
+	    top=0;
+		dfs(k);
+		build(k,1,top,lv,rv);
+	}
+	int insert(int &amp;k,double lv,double rv,data val){
+		double mv=(lv+rv)/2.0;
+		if(!k)
+		{
+			k=++cnt;a[k]=mv;v[k]=val;size[k]=1;
+			return k;
+		}
+		int p;
+		if(val==v[k])return k;
+		else 
+		{
+			size[k]++;	
+			if(val&gt;v[k])p=insert(rs[k],mv,rv,val);
+			else p=insert(ls[k],lv,mv,val);
+		}
+		if(size[k]*0.75&gt;max(size[ls[k]],size[rs[k]]))
+		{
+			if(R)
+			{
+				if(ls[k]==R)rebuild(ls[k],lv,mv);
+				else rebuild(rs[k],mv,rv);
+				R=0;
+			}
+		}
+		else R=k;
+		return p;
+	}
+}sc;
+void modify(int k,int l,int r,int v)
+{
+	int mid=(l+r)&gt;&gt;1;
+	if(l==r){mx[k]=l;return;}
+	if(v&lt;=mid)modify(k&lt;&lt;1,l,mid,v);
+	else modify(k&lt;&lt;1|1,mid+1,r,v);
+	int x=mx[k&lt;&lt;1],y=mx[k&lt;&lt;1|1];
+	if(a[pos[x]]&gt;=a[pos[y]])mx[k]=x;
+	else mx[k]=y;
+}
+int query(int k,int l,int r,int x,int y)
+{
+	int mid=(l+r)&gt;&gt;1;
+	if(l==x&amp;&amp;y==r)return mx[k];
+	int t=0,p=0;
+	if(x&lt;=mid)
+	{
+		p=query(k&lt;&lt;1,l,mid,x,min(mid,y));
+		if(a[pos[p]]&gt;a[pos[t]])t=p;
+	}
+	if(y&gt;mid)
+	{
+		p=query(k&lt;&lt;1|1,mid+1,r,max(x,mid+1),y);
+		if(a[pos[p]]&gt;a[pos[t]])t=p;
+	}
+	return t;
+}
+int main()
+{
+	n=read();m=read();
+	a[0]=-1;
+    sc.insert(rt,0,1,(data){0,0});
+	for(int i=1;i&lt;=n;i++)pos[i]=1;
+	for(int i=1;i&lt;=n;i++)modify(1,1,n,i);
+	int l,r,K;
+	for(int i=1;i&lt;=m;i++)
+	{
+		scanf(&quot;%s&quot;,ch+1);l=read();r=read();
+		if(ch[1]==&#x27;C&#x27;)
+		{
+			K=read();
+			pos[K]=sc.insert(rt,0,1,(data){pos[l],pos[r]});
+			if(R)sc.rebuild(rt,0,1);R=0;
+			modify(1,1,n,K);
+		}
+		else printf(&quot;%d\n&quot;,query(1,1,n,l,r));
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-7462" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">3</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-9013"><strong>Marser</strong><small><a href="#comment-9013">2020-03-11 10:05</a></small><p>黄学长，替罪羊树判断重构的那一段应该是size[k]*0.75&lt;max(size[ls[k]],size[rs[k]])吧。</p><div class="old" id="comment-9014"><strong>Marser</strong><small><a href="#comment-9014">2020-03-11 10:09</a></small><p>emm我假了，如果给您带来了困扰，实在不好意思。</p></div></div><div class="old" id="comment-2630"><strong>n+e</strong><small><a href="#comment-2630">2015-07-12 18:26</a></small><p>链接贴错了应该是这个http://pan.baidu.com/s/1B0JNo</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

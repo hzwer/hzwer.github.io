@@ -1,0 +1,173 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「vijos1876」小岛的标号 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4892.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「vijos1876」小岛的标号</h1><div class="muted">2014-10-29 · 短解 · <a href="/oi/tags/bfs.html">广度优先搜索</a><span data-visit data-legacy-pv="3254" title="旧站浏览量，截至 2026-12-31"> · 3,254 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+Xiaodao是一位喜欢参加ACM比赛的孩子.
+所谓ACM比赛, 是一种团队比赛.
+每一次比赛, 每队需要由恰好三位选手组成.
+现在, Xiaodao希望组建一支新的队伍, 在这之前, 他需要知道每一位朋友有多少可能成为自己的好队友.
+
+他计划给每一位朋友做出一个等级标号.
+Xiaodao本人的等级标号为0.
+如果一位朋友曾经和Xiaodao组队参加过比赛, 那么就标号为1.
+如果一位朋友并没有与Xiaodao组队参加过比赛, 但是曾经与一位"与Xiaodao一起参加过比赛的人"组队参加过比赛. 那么就标号为2.
+如果一位朋友无法标号为小于等于 k 的整数, 但是曾经与"标号为k的人"一起参加过比赛, 那么便可以标号为k+1.
+其余的朋友们, 便无法给出编号, 我们记为"undefined".
+
+现在, 我们给出了 n 组曾经参赛过的队伍, 每一组中给出了三位选手的名字.
+我们希望知道每一位涉及到的选手应该被给予什么样的标号.
+
+</div>
+</div>
+<div>
+<div class="problem-label">格式</div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行给出队伍的总数 n (1&lt;=n&lt;=50000).
+之后 n 行, 每一行给出了一支队伍中三位选手的名字, 用空格隔开.
+每一位选手的名字都是一个非空的英文字符串, 其长度不超过 20. 首字母大写, 其余字母小写.
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+对于输入数据涉及到的所有选手, 需要按照其名字的字典序输出每一位选手的名字与标号.
+每一行输出一位选手的信息, 首先是他(她)的名字, 其次是他(她)的标号, 如果标号无法给出, 则输出 "undefined".
+
+</div>
+</div>
+</div>
+<div>
+<div class="problem-label">样例1</div>
+<div>
+<div class="problem-label">样例输入1[复制]</div>
+<blockquote>
+<pre>7
+Xiaodao Oparin Toropov
+Ayzenshteyn Oparin Samsonov
+Ayzenshteyn Chevdar Samsonov
+Fominykh Xiaodao Oparin
+Dublennykh Fominykh Ivankov
+Burmistrov Dublennykh Kurpilyanskiy
+Cormen Leiserson Rivest</pre>
+</blockquote>
+<div class="problem-label">样例输出1[复制]</div>
+<blockquote>
+<pre>Ayzenshteyn 2
+Burmistrov 3
+Chevdar 3
+Cormen undefined
+Dublennykh 2
+Fominykh 1
+Ivankov 2
+Kurpilyanskiy 3
+Leiserson undefined
+Oparin 1
+Rivest undefined
+Samsonov 2
+Toropov 1 
+Xiaodao 0</pre>
+</blockquote>
+</div>
+</div>
+<div>
+<div class="problem-label">限制</div>
+<div>
+
+对于40%的数据: 1&lt;=n&lt;=100
+对于80%的数据: 1&lt;=n&lt;=10000
+对于100%的数据: 1&lt;=n&lt;=50000
+
+时间限制: 每个测试点2秒.
+
+</div></div></div></details><p>题解。。。map+bfs。。。</p><p>map显然不能过100的数据。。。100还是字典树吧</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+using namespace std;
+map&lt;string,int&gt; point;
+char t[30]=&quot;Xiaodao&quot;;
+int n,cnt,tot;
+int q[10005],last[10005];
+int mark[10005];
+string ch[10005];
+struct data{int to,next;}e[60005];
+void insert(int u,int v)
+{
+    e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+    e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void bfs()
+{
+    int head=0,tail=1;
+    int st=point[t];
+    q[head]=st;mark[st]=1;
+    while(head!=tail)
+    {
+		int now=q[head];head++;
+		for(int i=last[now];i;i=e[i].next)
+			if(!mark[e[i].to])
+			{
+				mark[e[i].to]=mark[now]+1;
+				q[tail++]=e[i].to;
+			}
+    }
+}
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    char a[30],b[30],c[30];
+    int t1,t2,t3;
+    for(int i=1;i&lt;=n;i++)
+    {
+        scanf(&quot;%s&quot;,a);scanf(&quot;%s&quot;,b);scanf(&quot;%s&quot;,c);
+		t1=point[a];t2=point[b];t3=point[c];
+		if(!t1)tot++,ch[tot]+=a,t1=point[a]=tot;
+		if(!t2)tot++,ch[tot]+=b,t2=point[b]=tot;
+		if(!t3)tot++,ch[tot]+=c,t3=point[c]=tot;
+		insert(t1,t2);insert(t2,t3);insert(t1,t3);
+    }
+    bfs();
+    sort(ch+1,ch+tot+1);
+    for(int i=1;i&lt;=tot;i++)
+    {
+        int l=ch[i].length();
+		for(int j=0;j&lt;l;j++)printf(&quot;%c&quot;,ch[i][j]);
+		int t=point[ch[i]];
+		if(mark[t]==0)puts(&quot; undefined&quot;);
+		else printf(&quot; %d\n&quot;,mark[t]-1);
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4892" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

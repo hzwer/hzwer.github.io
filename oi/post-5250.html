@@ -1,0 +1,355 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WC2013糖果公园 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5250.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>WC2013糖果公园</h1><div class="muted">2014-11-29 · 题解 · <a href="/oi/tags/lca.html">最近公共祖先</a> · <a href="/oi/tags/mo.html">莫队算法</a><span data-visit data-legacy-pv="9996" title="旧站浏览量，截至 2026-12-31"> · 9,996 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：1(1).jpg〕</span>
+</div>
+<div class="problem-label">Input</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：2(1).jpg〕</span>
+</div>
+<div class="problem-label">Output</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：3(1).jpg〕</span>
+
+Sample Input
+
+<span class="picture-note">〔旧稿仅存图片引用：4(1).jpg〕</span>
+</div>
+<div class="problem-label">Sample Output</div>
+<div><span>84
+131
+27
+84</span></div>
+<div class="problem-label">HINT</div>
+<div>
+<span class="picture-note">〔旧稿仅存图片引用：5(1).jpg〕</span>
+<span class="picture-note">〔旧稿仅存图片引用：6(1).jpg〕</span>
+</div></div></details><p>30分暴力。。。模拟即可</p><p>第4-5个测试点由于m较小，且在链上，所以可以用前缀和水过。。。</p><p>对于每个询问统计每种糖果的答案贡献</p><p>满分做法带修改树上莫队。。。</p><p>参见vfk的博客</p><p>http://vfleaking.blog.163.com/blog/#m=0&amp;t=1&amp;c=fks_084070093085082071086081080095085081085075084081080064080</p><p>但是vfk的这种树分块方式。。。</p><p>。。。感觉[B,3B]的话把应该把B设小点，但是这样的话链上就会。。。</p><p>不过这些都无所谓啦。。。</p><p>30</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,q,cnt;
+int tim[10005];
+ll V[10005],W[10005],C[10005];
+int last[10005],fa[10005],deep[10005];
+struct edge{int to,next;}e[20005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+void dp(int x)
+{
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa[x])
+		{
+			deep[e[i].to]=deep[x]+1;
+			fa[e[i].to]=x;
+			dp(e[i].to);
+		}
+}
+void query(int x,int y)
+{
+	ll ans=0;
+	memset(tim,0,sizeof(tim));
+	while(x!=y)
+	{
+		if(deep[x]&lt;deep[y])ans+=V[C[y]]*W[++tim[C[y]]],y=fa[y];
+		else ans+=V[C[x]]*W[++tim[C[x]]],x=fa[x];
+	}
+	ans+=V[C[x]]*W[++tim[C[x]]];
+	printf(&quot;%lld\n&quot;,ans);
+}
+int main()
+{
+	n=read();m=read();q=read();
+	for(int i=1;i&lt;=m;i++)V[i]=read();
+	for(int i=1;i&lt;=n;i++)W[i]=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	dp(1);
+	for(int i=1;i&lt;=n;i++)C[i]=read();
+	for(int i=1;i&lt;=q;i++)
+	{
+		int typ=read(),x=read(),y=read();
+		if(!typ)
+			C[x]=y;
+		else query(x,y);
+	}
+	return 0;
+}</code></pre></details><p>50</p><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,Q,tot,cnt;;
+ll V[100005],W[100005],C[100005],sum[100005];
+int q[100005],pos[100005],d[100005];
+int S[105][100005];
+int last[100005];
+struct edge{int to,next;}e[200005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+	d[u]++;d[v]++;
+}
+void dfs(int x,int f)
+{
+	pos[x]=++tot;
+	q[tot]=x;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=f)
+			dfs(e[i].to,x);
+}
+void query(int x,int y)
+{
+	if(x&gt;y)swap(x,y);
+	ll ans=0;
+	for(int i=1;i&lt;=m;i++)
+		ans+=sum[S[i][y]-S[i][x-1]]*V[i];
+	printf(&quot;%lld\n&quot;,ans);
+}
+int main()
+{
+	n=read();m=read();Q=read();
+	for(int i=1;i&lt;=m;i++)V[i]=read();
+	for(int i=1;i&lt;=n;i++)W[i]=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	for(int i=1;i&lt;=n;i++)
+		if(d[i]==1){dfs(i,0);break;}
+	for(int i=1;i&lt;=n;i++)C[i]=read();
+	for(int i=1;i&lt;=n;i++)sum[i]=sum[i-1]+W[i];
+	for(int i=1;i&lt;=n;i++)
+	{
+		for(int j=1;j&lt;=m;j++)
+			S[j][i]=S[j][i-1];
+		S[C[q[i]]][i]++;
+	}
+	for(int i=1;i&lt;=Q;i++)
+	{
+		int typ=read(),x=read(),y=read();
+	    query(pos[x],pos[y]);
+	}
+	return 0;
+}</code></pre></details><p>100</p><details class="code"><summary>展开代码 · 157 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+ll ans,res[100005];
+int bin[20];
+int n,m,Q,ind,cnt,top;
+int blo,blonum;
+ll V[100005],W[100005],C[100005],pre[100005];
+int fa[100005][17];
+int last[100005],q[100005],deep[100005],belong[100005],dfn[100005];
+int num[100005];
+bool vis[100005];
+struct edge{int to,next;}e[200005];
+struct query{int x,y,t,id;}b[100005];
+struct change{int x,y,t,pre;}c[100005];
+bool operator&lt;(query a,query b)
+{
+	if(belong[a.x]==belong[b.x]&amp;&amp;belong[a.y]==belong[b.y])return a.t&lt;b.t;
+	else if(belong[a.x]==belong[b.x])return belong[a.y]&lt;belong[b.y];
+	else return belong[a.x]&lt;belong[b.x];
+}
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;
+}
+int dfs(int x)
+{
+	int size=0;
+	dfn[x]=++ind;
+	for(int i=1;i&lt;=16;i++)
+		if(deep[x]&gt;=bin[i])
+			fa[x][i]=fa[fa[x][i-1]][i-1];
+		else break;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa[x][0])
+		{
+			deep[e[i].to]=deep[x]+1;
+			fa[e[i].to][0]=x;
+			size+=dfs(e[i].to);
+			if(size&gt;=blo)
+			{
+				blonum++;
+				for(int k=1;k&lt;=size;k++)
+					belong[q[top--]]=blonum;
+				size=0;
+			}
+		}
+	q[++top]=x;
+	return size+1;
+}
+int lca(int x,int y)
+{
+	if(deep[x]&lt;deep[y])swap(x,y);
+	int t=deep[x]-deep[y];
+	for(int i=0;bin[i]&lt;=t;i++)
+		if(bin[i]&amp;t)
+			x=fa[x][i];
+	for(int i=16;i&gt;=0;i--)
+		if(fa[x][i]!=fa[y][i])
+			x=fa[x][i],y=fa[y][i];
+	if(x==y)return x;
+	return fa[x][0];
+}
+void reverse(int x)
+{
+	if(vis[x])ans-=W[num[C[x]]]*V[C[x]],num[C[x]]--;
+	else num[C[x]]++,ans+=W[num[C[x]]]*V[C[x]];
+	vis[x]^=1;
+}
+void change(int x,int y)
+{
+	if(vis[x])
+	{
+		reverse(x);
+		C[x]=y;
+		reverse(x);
+	}
+	else C[x]=y;
+}
+void solve(int x,int y)
+{
+	while(x!=y)
+	{
+		if(deep[x]&gt;deep[y])reverse(x),x=fa[x][0];
+		else reverse(y),y=fa[y][0];
+	}
+}
+int main()
+{
+	bin[0]=1;
+	for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+	n=read();m=read();Q=read();
+	blo=pow(n,2.0/3)*0.5;
+	for(int i=1;i&lt;=m;i++)V[i]=read();
+	for(int i=1;i&lt;=n;i++)W[i]=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	for(int i=1;i&lt;=n;i++)pre[i]=C[i]=read();
+	dfs(1);
+	while(top)belong[q[top--]]=blonum;
+	int c1=0,c2=0;
+  	for(int i=1;i&lt;=Q;i++)
+	{
+		int typ=read(),x=read(),y=read();
+		if(!typ)
+		{
+			c1++;
+			c[c1].x=x;c[c1].y=y;c[c1].pre=pre[x];pre[x]=y;
+		}
+		else 
+		{
+			c2++;
+			if(dfn[x]&gt;dfn[y])swap(x,y);
+			b[c2].x=x;b[c2].y=y;b[c2].id=c2;b[c2].t=c1;
+		}
+	}
+	sort(b+1,b+c2+1);
+	for(int i=1;i&lt;=b[1].t;i++)
+		change(c[i].x,c[i].y);
+	solve(b[1].x,b[1].y);
+	int t=lca(b[1].x,b[1].y);
+	reverse(t);res[b[1].id]=ans;reverse(t);
+	for(int i=2;i&lt;=c2;i++)
+	{
+		for(int j=b[i-1].t+1;j&lt;=b[i].t;j++)
+			change(c[j].x,c[j].y);
+		for(int j=b[i-1].t;j&gt;b[i].t;j--)
+			change(c[j].x,c[j].pre);
+		solve(b[i-1].x,b[i].x);
+		solve(b[i-1].y,b[i].y);
+		int t=lca(b[i].x,b[i].y);
+		reverse(t);res[b[i].id]=ans;reverse(t);
+	}
+	for(int i=1;i&lt;=c2;i++)
+		printf(&quot;%lld\n&quot;,res[i]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5250" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">5</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3457"><strong>涨红</strong><small><a href="#comment-3457">2016-01-08 13:22</a></small><p>黄学长 请问能不能证明一下时间复杂度
+感觉加上一维时间每次修改可以到O（n）
+不太靠谱。。</p><div class="old" id="comment-3464"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3464">2016-01-08 21:24</a></small><p>vfk的博客里有，n^(5/3)的复杂度，类似一般莫队的分析</p><div class="old" id="comment-3467"><strong>逗比</strong><small><a href="#comment-3467">2016-01-08 23:37</a></small><p>吃个饭就懂了……</p></div></div></div><div class="old" id="comment-1088"><strong>SkyDec</strong><small><a href="#comment-1088">2014-11-28 17:47</a></small><p>这题要注意常数，不然会像我一样疯狂地爆OJ</p><div class="old" id="comment-1089"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-1089">2014-11-28 19:01</a></small><p>嘿嘿嘿我有数据</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

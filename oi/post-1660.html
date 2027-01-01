@@ -1,0 +1,150 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「CODEVS1227」方格取数2 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1660.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「CODEVS1227」方格取数2</h1><div class="muted">2014-02-19 · 短解 · <a href="/oi/tags/min-cost-flow.html">费用流</a><span data-visit data-legacy-pv="5876" title="旧站浏览量，截至 2026-12-31"> · 5,876 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>
+<div class="problem-label">题目描述 Description</div>
+</div>
+<blockquote>给出一个n*n的矩阵,每一格有一个非负整数Aij,(Aij &lt;= 1000)现在从(1,1)出发,可以往右或者往下走,最后到达(n,n),每达到一格,把该格子的数取出来,该格子的数就变成0,这样一共走K次,现在要求K次所达到的方格的数的和最大</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输入描述 Input Description</div>
+</div>
+<blockquote>第一行两个数n,k（1&lt;=n&lt;=50, 0&lt;=k&lt;=10）
+
+接下来n行,每行n个数,分别表示矩阵的每个格子的数</blockquote>
+</div><div>
+<div>
+<div class="problem-label">输出描述 Output Description</div>
+</div>
+<blockquote>一个数,为最大和</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输入 Sample Input</div>
+</div>
+<blockquote>3 1
+
+1 2 3
+
+0 2 1
+
+1 4 2</blockquote>
+</div><div>
+<div>
+<div class="problem-label">样例输出 Sample Output</div>
+</div>
+<blockquote>11</blockquote>
+</div><div>
+<div>
+<div class="problem-label">数据范围及提示 Data Size &amp; Hint</div>
+</div>
+<blockquote>1&lt;=n&lt;=50, 0&lt;=k&lt;=10</blockquote>
+</div><div>
+</div></div></details><p>费用流+拆点，应该算裸题吧</p><p>具体百度吧，很高兴的贴代码</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#define N 6001
+#define M 1000010
+#define INF 0x7fffffff 
+using namespace std;
+int n,k,cnt=1;
+long long ans;
+struct data{int from,to,v,c,next;}e[M];
+int dis[N],head[N],q[M],from[N];
+bool inq[N];
+void insert(int u,int v,int w,int c)
+{
+    cnt++;
+    e[cnt].from=u;e[cnt].to=v;
+    e[cnt].v=w;e[cnt].c=c;
+    e[cnt].next=head[u];head[u]=cnt;
+}
+void ins(int u,int v,int w,int c)
+{insert(u,v,w,c);insert(v,u,0,-c);}
+bool spfa()
+{
+    int t=0,w=1,i,now;
+    memset(dis,-1,sizeof(dis));
+    q[0]=0;dis[0]=0;inq[0]=1;
+    while(t&lt;w)
+    {
+        now=q[t];t++;i=head[now];
+        while(i)
+        {
+            if(e[i].v&gt;0&amp;&amp;dis[now]+e[i].c&gt;dis[e[i].to])
+            {
+                dis[e[i].to]=dis[now]+e[i].c;
+                from[e[i].to]=i;
+                if(!inq[e[i].to])
+                {q[w]=e[i].to;w++;inq[e[i].to]=1;}
+            }
+            i=e[i].next;
+        }
+        inq[now]=0; 
+    }
+    if(dis[6000]==-1)return 0;
+    return 1;
+}
+void mincf()
+{
+    int i,sum=INF;
+    i=from[6000];
+    while(i)
+    {
+        sum=min(sum,e[i].v);
+        i=from[e[i].from];
+    } 
+    i=from[6000];
+    while(i)
+    {
+        e[i].v-=sum;
+        e[i^1].v+=sum;
+        ans+=sum*e[i].c;
+        i=from[e[i].from];
+    }
+} 
+int main()
+{
+    scanf(&quot;%d%d&quot;,&amp;n,&amp;k);
+    for(int i=1;i&lt;=n;i++)
+        for(int j=1;j&lt;=n;j++)
+        {
+            int x;
+            scanf(&quot;%d&quot;,&amp;x);
+            ins((i-1)*n+j,(i-1)*n+j+n*n,1,x);
+            ins((i-1)*n+j,(i-1)*n+j+n*n,k,0);
+            if(j&lt;n)
+                ins((i-1)*n+j+n*n,(i-1)*n+j+1,k,0);
+            if(i&lt;n)
+                ins((i-1)*n+j+n*n,i*n+j,k,0); 
+        }
+    ins(0,1,k,0);
+    ins(n*n*2,6000,k,0);
+    while(spfa())mincf();
+    printf(&quot;%lld&quot;,ans);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1660" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-3636"><strong>1234</strong><small><a href="#comment-3636">2016-02-05 12:57</a></small><p>黄学长你的缩进有毒。。π_π</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

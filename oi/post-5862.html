@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「codechefTASTRMAT」String Matching · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5862.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「codechefTASTRMAT」String Matching</h1><div class="muted">2014-12-28 · 题解 · <a href="/oi/tags/segment-tree.html">线段树</a> · <a href="/oi/tags/modular-inverse.html">乘法逆元</a><span data-visit data-legacy-pv="3543" title="旧站浏览量，截至 2026-12-31"> · 3,543 次浏览</span></div>
+<div class="prose"><p>其实我没有参赛。。。在比赛时间被人拉去做了这一道。。。</p><p>你们就坑我吧</p><p>设L=n-m</p><p>对于B的第1个字符，其匹配的是A的一个区间1到1+L</p><p>若其与A[1]不同，则hash值增加100001^m</p><p>与A[1+K]不同，则hash值增加100001^(n-K)</p><p>用数据结构支持查询1到1+L对hash值的贡献</p><p>即第K位与B的第1个字符不同则hash值增加100001^(n-K)，相同增加0</p><p>用个线段树or树状数组（实际上前缀和就行）</p><p>接着考虑</p><p>对于B的第2个字符，其匹配的是A的一个区间2到2+L</p><p>若其与A[2]不同，则hash值增加100001^n</p><p>与A[2+K]不同，则hash值增加100001^(n-K)</p><p>……</p><p>我们发现，线段树每个位置的hash值每次应除以100001</p><p>于是，我们预处理100001^K在mod 1000000007意义下的逆元</p><p>唉我用个暴力找出100001^K的逆元是943660570^K（真是逗。。。）</p><p>对于B的第i个字符，将hash值乘上100001^(m-i+1)的逆元，最后累加hash值即可</p><details class="code"><summary>展开代码 · 79 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define mod 1000000007
+#define P 943660570
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+ll ans;
+int n,m,T;
+char ch[100005]; 
+int a[100005],b[100005];
+ll H[100005],ine[100005];
+struct seg{
+	int l,r;ll c[2];
+}t[400005];
+void update(int k)
+{
+	t[k].c[0]=(t[k&lt;&lt;1].c[0]+t[k&lt;&lt;1|1].c[0])%mod;
+	t[k].c[1]=(t[k&lt;&lt;1].c[1]+t[k&lt;&lt;1|1].c[1])%mod;
+}
+void build(int k,int l,int r)
+{
+	t[k].l=l;t[k].r=r;
+	if(l==r)
+	{
+		t[k].c[a[l]]=H[n-l+1];
+		t[k].c[a[l]^1]=0;
+		return;
+	}
+	int mid=(l+r)&gt;&gt;1;
+	build(k&lt;&lt;1,l,mid);
+	build(k&lt;&lt;1|1,mid+1,r);
+	update(k);
+}
+int query(int k,int x,int y,int f)
+{
+	int l=t[k].l,r=t[k].r,mid=(l+r)&gt;&gt;1;
+	if(x==l&amp;&amp;y==r)
+		return t[k].c[f];
+	if(y&lt;=mid)return query(k&lt;&lt;1,x,y,f);
+	else if(x&gt;mid)return query(k&lt;&lt;1|1,x,y,f);
+	else return (query(k&lt;&lt;1,x,mid,f)+query(k&lt;&lt;1|1,mid+1,y,f))%mod;
+}
+int main()
+{
+	H[1]=1;for(int i=2;i&lt;=100000;i++)H[i]=H[i-1]*100001%mod;
+	ine[1]=1;for(int i=2;i&lt;=100000;i++)ine[i]=ine[i-1]*P%mod;
+	scanf(&quot;%s&quot;,ch+1);n=strlen(ch+1);
+	for(int i=1;i&lt;=n;i++)
+		a[i]=ch[i]-&#x27;0&#x27;;
+	build(1,1,n);
+	T=read();
+	while(T--)
+	{
+		ans=0;
+		scanf(&quot;%s&quot;,ch+1);m=strlen(ch+1);
+		for(int i=1;i&lt;=m;i++)b[i]=ch[i]-&#x27;0&#x27;;
+		int L=n-m;
+		for(int i=1;i&lt;=m;i++)
+		{
+			ll t=query(1,i,i+L,b[i]^1);
+			t=t*ine[m-i+1]%mod;
+		   	ans=(ans+t)%mod;
+		}
+		cout&lt;&lt;ans&lt;&lt;endl;
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5862" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

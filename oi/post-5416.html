@@ -1,0 +1,185 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOI考前欢乐赛」小奇遐想 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5416.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOI考前欢乐赛」小奇遐想</h1><div class="muted">2016-06-26 · 题解 · <a href="/oi/tags/fenwick.html">树状数组</a><span data-visit data-legacy-pv="6335" title="旧站浏览量，截至 2026-12-31"> · 6,335 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>「题目背景」
+
+撷来一缕清风飘渺
+
+方知今日书信未到
+
+窗外三月天霁垂柳新长枝条
+
+风中鸟啼犹带欢笑
+
+——《清风醉梦》
+
+「问题描述」
+
+小奇望着青天中的悠悠白云，开始了无限的遐想，在它的视野中，恰好有n朵高度不同的白云排成一排，他想从左到右选出四朵白云a，b，c，d，使得h_a &lt; h_b &lt; h_d &lt; h_c，即看起来像是彩虹的形状！它想知道有多少种方案数。
+
+「输入格式」
+
+第一行包括1个整数n。
+
+第二行包括n个整数，第 i 个正数表示h_i，保证这n个整数是n的一个全排列。
+
+「输出格式」
+
+输出一个整数表示答案。（mod 16777216）
+
+「样例输入1」
+
+5
+
+1 5 3 2 4
+
+「样例输出1」
+
+0
+
+「样例输入2」
+
+4
+
+1 2 4 3
+
+「样例输出2」
+
+1
+
+「数据范围」
+
+对于10%的数据n&lt;=600；
+
+对于40%的数据n&lt;=5000；
+
+对于100%的数据n&lt;=200000。
+
+</div>
+</div>
+<p></p></div></details><p>这题是ctsc图腾弱化版。。。「数据结构练习」图腾</p><p>本来想给学弟出原题的，但是考虑原题太难</p><p>本题只需要求出1243个数</p><p>转化一下变成求12xx-1234</p><p>暴力n^3枚举2，1的个数预处理，43暴力</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+int a[200005],l[200005];
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;i;j++)
+			if(a[j]&lt;a[i])l[i]++;
+	for(int a2=1;a2&lt;=n;a2++)
+		for(int a3=a2+1;a3&lt;=n;a3++)
+			if(a[a2]&lt;a[a3]-1)
+				for(int a4=a3+1;a4&lt;=n;a4++)
+					if(a[a2]&lt;a[a4]&amp;&amp;a[a4]&lt;a[a3])
+						ans=(ans+l[a2])&amp;16777215;
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><p>正解是树状数组。。。</p><p>处理出每个数左边/右边比它小的个数</p><p>12xx就解决了</p><p>统计1234类似的再做一次树状数组，统计sigma l[j] (a[j]&lt;a[i] j&lt;i)</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+#define pa pair&lt;int,int&gt;
+#define P 16777215
+using namespace std;
+int read()
+{
+	int x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,res;
+int a[200005];
+ll l[200005],r[200005],t[200005];
+void add(int x,int val)
+{
+	for(int i=x;i&lt;=n;i+=i&amp;-i)t[i]+=val;
+}
+ll query(int x)
+{
+	ll res=0;
+	for(int i=x;i;i-=i&amp;-i)res+=t[i];
+	return res;
+}
+void pre()
+{
+	for(int i=1;i&lt;=n;i++)
+	{
+		l[i]=query(a[i]);
+		r[i]=a[i]-l[i]-1;
+		add(a[i],1);
+	}
+}
+int cal1()//12xx
+{
+	ll res=0;
+	for(int i=1;i&lt;=n;i++)
+		res=(res+l[i]*(n-i-r[i])*(n-i-r[i]-1)/2)&amp;P;
+	return res;
+}
+int cal2()//1234
+{
+	memset(t,0,sizeof(t));
+	ll res=0;
+	for(int i=1;i&lt;=n;i++)
+	{
+		res=(res+query(a[i])*(n-i-r[i]))&amp;P;
+		add(a[i],l[i]);
+	}
+	return res;
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	pre();
+	printf(&quot;%d&quot;,(cal1()-cal2())&amp;P);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5416" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

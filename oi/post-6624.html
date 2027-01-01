@@ -1,0 +1,333 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「codechef」April Challenge 2015 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6624.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「codechef」April Challenge 2015</h1><div class="muted">2015-04-12 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/union-find.html">并查集</a> · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/sparse-table.html">ST 表</a> · <a href="/oi/tags/combinatorics.html">排列组合</a> · <a href="/oi/tags/modular-inverse.html">乘法逆元</a><span data-visit data-legacy-pv="6254" title="旧站浏览量，截至 2026-12-31"> · 6,254 次浏览</span></div>
+<div class="prose"><p>BROKPHON</p><p>模拟</p><details class="code"><summary>展开代码 · 45 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+#define mod 999911657
+#define B 200191
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n;
+int a[100005];
+bool mark[100005];
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();
+		for(int i=1;i&lt;=n;i++)a[i]=read();
+		memset(mark,0,sizeof(mark));
+		int ans=0;
+		for(int i=2;i&lt;=n;i++)
+			if(a[i]!=a[i-1])
+				mark[i]=mark[i-1]=1;
+		for(int i=1;i&lt;=n;i++)
+			if(mark[i])ans++;
+		printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><p>CHEFLCM</p><p>所有约数和</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+#define mod 999911657
+#define B 200191
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n;
+ll ans;
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		n=read();ans=0;
+		int t=sqrt(n);
+		for(int i=1;i&lt;=t;i++)
+			if(n%i==0)
+			{
+				ans+=i;
+				if(i*i!=n)ans+=n/i;
+			}
+		printf(&quot;%lld\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><p>PIANO1</p><p>暴力T T</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+#define p 1000003
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,l;
+char ch[105];
+void solve()
+{
+	scanf(&quot;%s&quot;,ch+1);
+	l=strlen(ch+1);
+	int tot=0,ans=0;
+	for(int i=1;i&lt;=l;i++)
+		if(ch[i]==&#x27;T&#x27;)tot+=2;
+		else tot++;
+	n=read()*12;
+	for(int i=1;i&lt;=n;i++)
+		ans+=(n-i)/tot;
+	printf(&quot;%d\n&quot;,ans);
+}
+int main()
+{
+	T=read();
+	while(T--)solve();
+	return 0;
+}</code></pre></details><p>CSEQ</p><p>l~r之间每个数的使用次数当作一个变量。。</p><p>那么就相当于求方程组sigma(xi)(l&lt;=i&lt;=r)=n的非负整数解数。。然后就是排列组合求和</p><details class="code"><summary>展开代码 · 58 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+#define p 1000003
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,l,r,ans;
+int qpow(ll a,ll b)
+{
+	ll ans=1;
+	for(int i=b;i;i&gt;&gt;=1,a=a*a%p)
+		if(i&amp;1)ans=ans*a%p;
+	return ans;
+}
+ll C(int n,int m)
+{
+	if(m&gt;n)return 0;
+	m=min(m,n-m);
+	ll s1=1,s2=1;
+	for(int i=0;i&lt;m;i++)s1=s1*(n-i)%p;
+	for(int i=0;i&lt;m;i++)s2=s2*(i+1)%p;
+	return s1*qpow(s2,p-2)%p;
+}
+int lucas(int n,int m)
+{
+	if(m==0)return 1;
+	return C(n%p,m%p)*lucas(n/p,m/p)%p;
+}
+void solve()
+{
+	n=read();l=read();r=read();
+	int t=r-l+1;
+	printf(&quot;%d\n&quot;,(lucas(n+t,t)+p-1)%p);
+}
+int main()
+{
+	T=read();
+	while(T--)
+		solve();
+	return 0;
+}</code></pre></details><p>CARLOS</p><p>先用并查集将能够相互转化的并在一起</p><p>dp f(i,j)表示前i个末尾为j的最小改动次数</p><details class="code"><summary>展开代码 · 59 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int T,m,K,n;
+int fa[200005],a[200005],f[200005][205];
+int find(int x)
+{
+	return x==fa[x]?x:fa[x]=find(fa[x]);
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		m=read();K=read();n=read();
+		for(int i=1;i&lt;=m;i++)fa[i]=i;
+		for(int i=1;i&lt;=K;i++)
+		{
+			int x=read(),y=read();
+			fa[find(x)]=find(y);
+		}
+		for(int i=1;i&lt;=n;i++)a[i]=read();
+		for(int i=1;i&lt;=m;i++)fa[i]=find(i);
+		for(int i=1;i&lt;=n;i++)
+		{
+			int t=fa[a[i]],mn=inf;
+			for(int j=1;j&lt;=m;j++)
+			{
+				mn=min(f[i-1][j],mn);
+				if(fa[j]!=t)f[i][j]=inf;
+				else f[i][j]=mn+(j!=a[i]);
+			}
+		}
+		int ans=inf;
+		for(int i=1;i&lt;=m;i++)ans=min(ans,f[n][i]);
+		if(ans==inf)puts(&quot;-1&quot;);
+		else printf(&quot;%d\n&quot;,ans);
+	}
+	return 0;
+}</code></pre></details><p>FRMQ</p><p>除了st表还有神做法么TAT</p><p>压常数可过</p><details class="code"><summary>展开代码 · 62 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 100000000000000LL
+#define pa pair&lt;int,int&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+ll ans;
+int bin[20];
+int n,m,x,y,t;
+int Log[100005],a[100005],mx[17][100005];
+void pre()
+{
+    for(int i=0;i&lt;n;i++)mx[0][i]=a[i];
+    for(int j=1;j&lt;=Log[n];j++)
+        for(int i=n-1;i&gt;=0;i--)
+            mx[j][i]=max(mx[j-1][i],mx[j-1][i+bin[j-1]]);
+}
+int main()
+{
+    bin[0]=1;for(int i=1;i&lt;20;i++)bin[i]=bin[i-1]&lt;&lt;1;
+    n=read();
+    Log[0]=-1;for(int i=1;i&lt;=n;i++)Log[i]=Log[i&gt;&gt;1]+1;
+    for(int i=0;i&lt;n;i++)a[i]=read();
+    pre();
+    m=read();x=read();y=read();
+    while(m--)
+    {
+        t=y-x;
+        if(t&lt;0)
+        {
+            t=Log[-t+1];
+            ans+=max(mx[t][y],mx[t][x-bin[t]+1]);
+        }
+        else 
+        {
+            t=Log[t+1];
+            ans+=max(mx[t][x],mx[t][y-bin[t]+1]);
+        }
+        x=x+7;
+        y=y+11;
+        while(x&gt;=n-1)x-=n-1;
+        while(y&gt;=n)y-=n;
+    }
+    cout&lt;&lt;ans&lt;&lt;endl;
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6624" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">2</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2037"><strong>Crazyxx</strong><small><a href="#comment-2037">2015-04-16 16:49</a></small><p>有个问题：pre函数里面mx[j-1][i+bin[j-1]]，mx+bin[j-1]是会越界的吧？</p><div class="old" id="comment-2038"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-2038">2015-04-16 17:10</a></small><p>好像。。。</p></div></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

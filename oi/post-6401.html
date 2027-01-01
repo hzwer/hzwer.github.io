@@ -1,0 +1,271 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「codechef」January Lunchtime 2015 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6401.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「codechef」January Lunchtime 2015</h1><div class="muted">2015-03-01 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/fenwick.html">树状数组</a> · <a href="/oi/tags/fast-power.html">快速幂</a> · <a href="/oi/tags/bitmask-dp.html">状压 DP</a><span data-visit data-legacy-pv="5042" title="旧站浏览量，截至 2026-12-31"> · 5,042 次浏览</span></div>
+<div class="prose"><p>Piece of cake</p><p>统计每个字母出现次数，取最大值，判断其是否等于l/2</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+int num[205];
+char ch[55];
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		int l=strlen(ch+1),mx=0;
+		memset(num,0,sizeof(num));
+		for(int i=1;i&lt;=l;i++)
+		{
+			num[ch[i]]++;
+			mx=max(mx,num[ch[i]]);
+		}
+		if(mx==l/2&amp;&amp;l%2==0)puts(&quot;YES&quot;);
+		else puts(&quot;NO&quot;);
+	}
+	return 0;
+}</code></pre></details><p>Just multiply</p><p>乘法快速乘即可，但乘方由于M过大。。使用欧拉函数降幂比较麻烦。。</p><p>发现</p><p>a^(10b+c)</p><p>= (a^b)^10 * a^c</p><p>然后就能On算出表达式了</p><p>^10可以看做常数</p><details class="code"><summary>展开代码 · 80 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T;
+ll M;
+char ch[10005];
+ll mul(ll a,ll b)
+{
+	ll ans=0;a%=M;
+	for(ll i=b;i;i&gt;&gt;=1,a=(a+a)%M)
+		if(i&amp;1)ans=(ans+a)%M;
+	return ans%M;
+}
+ll qpow(ll a,ll b)
+{
+	ll ans=1;a%=M;
+	for(ll i=b;i;i&gt;&gt;=1,a=mul(a,a))
+		if(i&amp;1)ans=mul(ans,a);
+	return ans%M;
+}
+ll pow(int a,int b,int c,int d)
+{
+	ll tmp=0,ans=1;
+	for(int i=a;i&lt;=b;i++)
+		tmp=(mul(tmp,10)+ch[i]-&#x27;0&#x27;)%M;
+	for(int i=c;i&lt;=d;i++)
+	{
+		ans=mul(qpow(ans,10),qpow(tmp,ch[i]-&#x27;0&#x27;));
+	}
+	return ans;
+}
+ll solve(ll l,ll r,ll num)
+{
+	for(int i=r;i&gt;=l;i--)
+		if(ch[i]==&#x27;*&#x27;)
+		{
+			if(ch[i-1]!=&#x27;*&#x27;)return mul(solve(l,i-1,1),solve(i+1,r,num));
+			else 
+			{
+				int j=i-2;
+				while(ch[j]!=&#x27;*&#x27;&amp;&amp;j)j--;
+				ll res=pow(j+1,i-2,i+1,r);
+				if(j==0)return res;
+				if(ch[j-1]==&#x27;*&#x27;)return solve(l,j-2,res);
+				else return mul(solve(l,j-1,1),res);
+			}
+		}
+	ll tmp=0;
+	for(int i=l;i&lt;=r;i++)tmp=(mul(tmp,10)+ch[i]-&#x27;0&#x27;)%M;
+	if(num==1)return tmp;
+	else return qpow(tmp,num);
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		M=read();
+		scanf(&quot;%s&quot;,ch+1);
+		int l=strlen(ch+1);
+		printf(&quot;%lld\n&quot;,solve(1,l,1));
+	}
+	return 0;
+}</code></pre></details><p>Candidate walk</p><p>状压一下，转移显然</p><details class="code"><summary>展开代码 · 55 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,d;
+int bin[20],num[20];
+ll dp[2&lt;&lt;16];
+void solve()
+{
+	for(int i=0;i&lt;bin[n];i++)dp[i]=1e60;
+	dp[0]=0;
+	for(int i=0;i&lt;bin[n];i++)
+	{
+		int tmp=i,t1=0,t2=0;
+		for(int j=n;j;j--)
+		{
+			num[j]=tmp/bin[j-1];
+			tmp%=bin[j-1];
+			t1^=num[j];t2+=num[j];
+		}
+		for(int j=0;j&lt;=n;j++)
+			if(num[j])
+				dp[i]=min(dp[i],dp[i-bin[j-1]]);
+		dp[i]+=(ll)t1*t2;
+	}
+}
+int main()
+{
+	T=read();
+	while(T--)
+	{
+		bin[0]=1;
+		n=read();d=read();
+		for(int i=1;i&lt;=n;i++)
+			bin[i]=bin[i-1]*d;
+		solve();
+		printf(&quot;%lld\n&quot;,dp[bin[n]-1]);
+	}
+	return 0;
+}</code></pre></details><p>Many bananas</p><p>这一题比较有意思</p><p>将宗族大小分为&lt;=300 和 &gt;300</p><p>用数组统计大小为1-300的宗族个数，询问时暴力</p><p>记&gt;300的宗族数为tot，设询问数为x</p><p>若没有取模，则ans+=tot*x</p><p>若有一个&gt;300的宗族，设人数为y</p><p>则询问在0-y之间答案不变</p><p>y-2y之间答案减少y</p><p>以此类推</p><p>这部分用树状数组统计</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;algorithm&gt;
+#include&lt;vector&gt;
+#include&lt;set&gt;
+#include&lt;map&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+ll tot;
+ll t[100005],c[305];
+void add(int x,ll val)
+{
+	for(int i=x;i&lt;=100000;i+=i&amp;-i)
+		t[i]+=val;
+}
+ll query(int x)
+{
+	ll ans=0;
+	for(int i=x;i;i-=i&amp;-i)
+		ans+=t[i];
+	return ans;
+}
+void solve_add(int x,ll val)
+{
+	if(x&lt;=300)c[x]+=val;
+	else 
+	{
+		tot+=val;
+		for(int i=x;i&lt;=100000;i+=x)
+			add(i,val*(-x));
+	}
+}
+ll solve_query(ll x)
+{
+	ll ans=0;
+	for(int i=1;i&lt;=300;i++)
+		ans+=x%i*c[i];
+	ans=ans+tot*x+query(x);
+	return ans;
+}
+int main()
+{
+	n=read();
+	int x,y;char ch[2];
+	for(int i=1;i&lt;=n;i++)
+	{
+		x=read();y=read();
+		solve_add(x,y);
+	}
+	m=read();
+	while(m--)
+	{
+		scanf(&quot;%s&quot;,ch+1);
+		x=read();
+		if(ch[1]==&#x27;?&#x27;)printf(&quot;%lld\n&quot;,solve_query(x));
+		else if(ch[1]==&#x27;+&#x27;)solve_add(x,1);
+		else solve_add(x,-1);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6401" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

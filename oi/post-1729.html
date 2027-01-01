@@ -1,0 +1,150 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1040」[ZJOI2008] 骑士 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1729.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1040」[ZJOI2008] 骑士</h1><div class="muted">2014-02-26 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/tree-dp.html">树形 DP</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a><span data-visit data-legacy-pv="10980" title="旧站浏览量，截至 2026-12-31"> · 10,980 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+Z国的骑士团是一个很有势力的组织，帮会中汇聚了来自各地的精英。他们劫富济贫，惩恶扬善，受到社会各界的赞扬。最近发生了一件可怕的事情，邪恶的Y国发动了一场针对Z国的侵略战争。战火绵延五百里，在和平环境中安逸了数百年的Z国又怎能抵挡的住Y国的军队。于是人们把所有的希望都寄托在了骑士团的身上，就像期待有一个真龙天子的降生，带领正义打败邪恶。骑士团是肯定具有打败邪恶势力的能力的，但是骑士们互相之间往往有一些矛盾。每个骑士都有且仅有一个自己最厌恶的骑士（当然不是他自己），他是绝对不会与自己最厌恶的人一同出征的。战火绵延，人民生灵涂炭，组织起一个骑士军团加入战斗刻不容缓！国王交给了你一个艰巨的任务，从所有的骑士中选出一个骑士军团，使得军团内没有矛盾的两人（不存在一个骑士与他最痛恨的人一同被选入骑士军团的情况），并且，使得这支骑士军团最具有战斗力。为了描述战斗力，我们将骑士按照1至N编号，给每名骑士一个战斗力的估计，一个军团的战斗力为所有骑士的战斗力总和。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+第一行包含一个正整数N，描述骑士团的人数。接下来N行，每行两个正整数，按顺序描述每一名骑士的战斗力和他最痛恨的骑士。
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+应包含一行，包含一个整数，表示你所选出的骑士军团的战斗力。
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div>3
+10 2
+20 3
+30 1</div>
+<div class="problem-label">Sample Output</div>
+<div>30
+「数据规模」
+对于30%的测试数据，满足N ≤ 10；
+对于60%的测试数据，满足N ≤ 100；
+对于80%的测试数据，满足N ≤ 10 000。
+对于100%的测试数据，满足N ≤ 1 000 000，每名骑士的战斗力都是不大于 1 000 000的正整数。</div></div></details><p>太难了。。orz wuala</p><p>by wulala</p><p>这道题题目中貌似是有向边，实际上想一想就知道是无向的。</p><p>因为一个骑士觉得另一个骑士丑他们俩就走不到一起。</p><p>所以整个图实际上是一个无向环套树森林。</p><p>对于每一棵环套树，先dfs找环，找到环以后断环为链并将断开的两个点强制其中一个点为根且不选做一次树形DP，对另一个点做同样操作。</p><p>取两次结果最大值加入ans</p><details class="code"><summary>展开代码 · 94 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#define N 1000001
+#define ll long long 
+using namespace std;
+int n,cnt;ll ans,answer;
+int v[N],fa[N],head[N],to[N],next[N],ez[N],bh[N];
+ll dp[N][2],f[N][4];
+bool mark[N];
+void Ins(int a,int b)
+{cnt++;to[cnt]=b;next[cnt]=head[a];head[a]=cnt;}
+void init()
+{
+	int i,k;
+	scanf(&quot;%d&quot;,&amp;n);
+	for(i=1;i&lt;=n;i++)
+	{scanf(&quot;%d%d&quot;,&amp;v[i],&amp;k);Ins(k,i);fa[i]=k;}
+}
+void treedp(int x)
+{
+	dp[x][1]=v[x];dp[x][0]=0;
+	mark[x]=1;
+	int i=head[x];
+	while(i&gt;0)
+	{
+		treedp(to[i]);
+		dp[x][0]+=max(dp[to[i]][0],dp[to[i]][1]);
+		dp[x][1]+=dp[to[i]][0];
+		i=next[i];
+	}
+}
+void finaldp()
+{
+	int i,k;
+	ans=0;
+	f[1][1]=0;f[1][2]=0;
+	f[1][0]=dp[bh[1]][1];
+	f[1][3]=dp[bh[1]][0];
+	for(i=2;i&lt;=bh[0];i++)
+	{
+		k=bh[i];
+		f[i][0]=f[i-1][1]+dp[k][1];
+		f[i][1]=max(f[i-1][0],f[i-1][1])+dp[k][0];
+		f[i][2]=f[i-1][3]+dp[k][1];
+		f[i][3]=max(f[i-1][2],f[i-1][3])+dp[k][0];
+	}
+	ans=max(f[bh[0]][1],max(f[bh[0]][2],f[bh[0]][3]));
+}
+void solve()
+{
+	int i,k,j,now;
+	for(i=1;i&lt;=n;i++)
+	{
+	if(mark[i])continue;
+	bh[0]=0;
+	k=i;
+	while(!mark[k])
+	{
+		mark[k]=1;
+		k=fa[k];
+		ez[fa[k]]=k;
+	}
+	now=k;
+	while(1)
+	{
+		i=head[k];
+		dp[k][1]=v[k];
+		while(i&gt;0)
+		{
+			if(to[i]!=ez[k])
+			{treedp(to[i]);
+	    	dp[k][0]+=max(dp[to[i]][0],dp[to[i]][1]);
+	    	dp[k][1]+=dp[to[i]][0];}
+	     	i=next[i];
+		}
+		bh[0]++;bh[bh[0]]=k;
+		k=fa[k];
+		if(k==now)
+		break;
+	}
+	finaldp();
+	answer+=ans;
+    }
+	printf(&quot;%lld&quot;,answer);
+}
+int main()
+{
+	init();
+	solve();
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1729" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

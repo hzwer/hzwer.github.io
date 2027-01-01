@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ1410」Intersection · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-2616.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ1410」Intersection</h1><div class="muted">2014-04-13 · 短解 · <a href="/oi/tags/geometry.html">几何</a><span data-visit data-legacy-pv="4699" title="旧站浏览量，截至 2026-12-31"> · 4,699 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例（部分原图缺失）</summary><div class="problem-body">Description
+<div>You are to write a program that has to decide whether a given line segment intersects a given rectangle.
+
+An example:
+line: start point: (4,9)
+end point: (11,2)
+rectangle: left-top: (1,5)
+right-bottom: (7,1)
+
+<span class="picture-note">〔旧稿仅存图片引用：1410_1.jpg〕</span>
+Figure 1: Line segment does not intersect rectangle
+
+The line is said to intersect the rectangle if the line and the rectangle have at least one point in common. The rectangle consists of four straight lines and the area in between. Although all input values are integer numbers, valid intersection points do not have to lay on the integer grid.</div>
+Input
+<div>The input consists of n test cases. The first line of the input file contains the number n. Each following line contains one test case of the format:
+xstart ystart xend yend xleft ytop xright ybottom
+
+where (xstart, ystart) is the start and (xend, yend) the end point of the line and (xleft, ytop) the top left and (xright, ybottom) the bottom right corner of the rectangle. The eight numbers are separated by a blank. The terms top left and bottom right do not imply any ordering of coordinates.</div>
+Output
+<div>For each test case in the input file, the output file should contain a line consisting either of the letter "T" if the line segment intersects the rectangle or the letter "F" if the line segment does not intersect the rectangle.</div>
+Sample Input
+<pre>1
+4 9 11 2 1 5 7 1</pre>
+Sample Output
+<pre>F</pre></div></details><p>这题233333坑死人233333</p><p>请看discuss</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+using namespace std;
+int n,x1,x2,y1,y2;
+struct point{int x,y;}p[5];
+struct line{point a,b;}l[5],a;
+point sub(point a,point b)
+{point t;t.x=a.x-b.x;t.y=a.y-b.y;return t;}
+int cmul(point a,point b)
+{return a.x*b.y-a.y*b.x;}
+double dmul(int x1,int y1,int x2,int y2,int x,int y)
+{return (x1-x)*(x2-x)+(y1-y)*(y2-y);}
+int online(int x1,int y1,int x2,int y2,int x,int y)
+{  
+    if(dmul(x1,y1,x2,y2,x,y)&lt;=0)return 1;
+    return 0;
+}  
+int turn(point a,point b,point c)
+{return cmul(sub(c,a),sub(b,a));}
+bool cross(line a,line b)
+{
+	if(turn(a.a,a.b,b.a)*turn(a.a,a.b,b.b)&gt;0)return 0;
+	if(turn(b.a,b.b,a.a)*turn(b.a,b.b,a.b)&gt;0)return 0;
+	if(turn(a.a,a.b,b.a)*turn(a.a,a.b,b.b)==0)
+	{
+		if(online(a.a.x,a.a.y,a.b.x,a.b.y,b.a.x,b.a.y))return 1;
+		if(online(a.a.x,a.a.y,a.b.x,a.b.y,b.b.x,b.b.y))return 1;
+		return 0;
+	}
+	if(turn(b.a,b.b,a.a)*turn(b.a,b.b,a.b)==0)
+	{
+		if(online(b.a.x,b.a.y,b.b.x,b.b.y,a.a.x,a.a.y))return 1;
+		if(online(b.a.x,b.a.y,b.b.x,b.b.y,a.b.x,a.b.y))return 1;
+		return 0;
+	}
+	return 1;
+}
+bool jud()
+{
+	for(int i=1;i&lt;=4;i++)if(cross(l[i],a))return 1;
+    return 0;
+}
+bool inre(point a)
+{
+	if(a.x&gt;x2||a.x&lt;x1)return 0;
+	if(a.y&gt;y2||a.y&lt;y1)return 0;
+	return 1;
+}
+int main()
+{
+	scanf(&quot;%d&quot;,&amp;n);
+	for(int i=1;i&lt;=n;i++)
+	{
+		scanf(&quot;%d%d%d%d&quot;,&amp;a.a.x,&amp;a.a.y,&amp;a.b.x,&amp;a.b.y);
+		scanf(&quot;%d%d%d%d&quot;,&amp;x1,&amp;y1,&amp;x2,&amp;y2);
+		if(x1&gt;x2)swap(x1,x2);if(y1&gt;y2)swap(y1,y2);
+		p[1].x=x1;p[1].y=y1;
+		p[2].x=x2;p[2].y=y1;
+		p[3].x=x1;p[3].y=y2;
+		p[4].x=x2;p[4].y=y2;
+		l[1].a=p[1];l[1].b=p[2];
+		l[2].a=p[1];l[2].b=p[3];
+		l[3].a=p[2];l[3].b=p[4];
+		l[4].a=p[3];l[4].b=p[4];
+		if(inre(a.a)||inre(a.b)||jud())printf(&quot;T\n&quot;);
+		else printf(&quot;F\n&quot;);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-2616" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

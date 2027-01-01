@@ -1,0 +1,125 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「BZOJ1336 / 1337」[Balkan2002] Alien最小圆覆盖 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-3134.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1336 / 1337」[Balkan2002] Alien最小圆覆盖</h1><div class="muted">2014-05-22 · 短解 · <a href="/oi/tags/randomized.html">随机化</a><span data-visit data-legacy-pv="4997" title="旧站浏览量，截至 2026-12-31"> · 4,997 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div>
+
+给出N个点，让你画一个最小的包含所有点的圆。
+
+</div>
+<div class="problem-label">Input</div>
+<div>
+
+先给出点的个数N,2&lt;=N&lt;=100000，再给出坐标Xi,Yi.(-10000.0&lt;=xi,yi&lt;=10000.0)
+
+</div>
+<div class="problem-label">Output</div>
+<div>
+
+输出圆的半径，及圆心的坐标
+
+</div>
+<div class="problem-label">Sample Input</div>
+<div><span><span>6
+8.0 9.0
+4.0 7.5
+1.0 2.0
+5.1 8.7
+9.0 2.0
+4.5 1.0</span></span> 
+
+</div>
+<div class="problem-label">Sample Output</div>
+<div><span>5.00
+5.00 5.00
+</span></div>
+<div class="problem-label">HINT</div></div></details><p>用传说中的随机增量法，请自行百度</p><details class="code"><summary>展开代码 · 66 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdlib&gt;
+#define eps 1e-8
+using namespace std;
+struct point{double x,y;}p[100005],o;
+int n;
+double r;
+inline double sqr(double x){return x*x;}
+inline double dis(point a,point b)
+{return sqrt(sqr(a.x-b.x)+sqr(a.y-b.y));}
+inline bool cmp(double a,double b)
+{return fabs(a-b)&lt;eps;}
+point geto(point a,point b,point c)
+{
+      double a1,a2,b1,b2,c1,c2;
+      point ans;
+      a1=2*(b.x-a.x),b1=2*(b.y-a.y),c1=sqr(b.x)-sqr(a.x)+sqr(b.y)-sqr(a.y);
+      a2=2*(c.x-a.x),b2=2*(c.y-a.y),c2=sqr(c.x)-sqr(a.x)+sqr(c.y)-sqr(a.y);
+      if(cmp(a1,0)) 
+      { 
+           ans.y=c1/b1; 
+           ans.x=(c2-ans.y*b2)/a2; 
+      } 
+      else if(cmp(b1,0)) 
+      { 
+           ans.x=c1/a1; 
+           ans.y=(c2-ans.x*a2)/b2; 
+      } 
+      else
+      { 
+          ans.x=(c2*b1-c1*b2)/(a2*b1-a1*b2); 
+          ans.y=(c2*a1-c1*a2)/(b2*a1-b1*a2); 
+      } 
+      return ans; 
+}
+int main()
+{
+    scanf(&quot;%d&quot;,&amp;n);
+    for(int i=1;i&lt;=n;i++)
+        scanf(&quot;%lf%lf&quot;,&amp;p[i].x,&amp;p[i].y);
+    for(int i=1;i&lt;=n;i++)
+        swap(p[rand()%n+1],p[rand()%n+1]);
+    o=p[1];
+    for(int i=1;i&lt;=n;i++)
+    {
+        if(dis(o,p[i])&lt;r||cmp(dis(o,p[i]),r))continue;
+        o.x=(p[i].x+p[1].x)/2;o.y=(p[i].y+p[1].y)/2;r=dis(p[i],p[1])/2;
+        for(int j=2;j&lt;i;j++)
+        {
+            if(dis(o,p[j])&lt;r||cmp(dis(o,p[j]),r))continue;
+            o.x=(p[i].x+p[j].x)/2;o.y=(p[i].y+p[j].y)/2;r=dis(p[i],p[j])/2;
+            for(int k=1;k&lt;j;k++)
+            {
+                if(dis(o,p[k])&lt;r||cmp(dis(o,p[k]),r))continue;
+                o=geto(p[i],p[j],p[k]);
+                r=dis(o,p[i]);
+            }
+        }
+    }
+    printf(&quot;%.10lf\n%.10lf %.10lf&quot;,r,o.x,o.y);
+    //system(&quot;pause&quot;);
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-3134" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-1923"><strong>吴钰晗</strong><small><a href="#comment-1923">2015-04-06 17:32</a></small><p>我惊讶的发现我没写过随机增量</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

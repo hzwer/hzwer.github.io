@@ -1,0 +1,194 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOI联考by ysy」庆典 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8039.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOI联考by ysy」庆典</h1><div class="muted">2016-06-17 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="4227" title="旧站浏览量，截至 2026-12-31"> · 4,227 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div>「题目描述」
+
+战狂在昌和帝国的首都法法城召开了庆典，向一万名最杰出的士兵分发了用魔法猪做的猪肉饺子，士兵们吃了猪肉饺子后，战斗力大幅提高。
+
+为了保护战狂的安全以及维护现场秩序，大预言家抽调了n名普通士兵组成了m个小队完成一些不同的任务。由于一些特殊的原因，所有小队的人数都互不相同。
+
+你需要求出有多少种可能的组队方案。注意士兵是相同的，而小队是不同的。
+
+「输入数据」
+
+第一行两个个整数n，m。
+
+「输出数据」
+
+一行一个数表示答案。对998244353取模。
+
+「样例输入」
+
+16 4
+
+「样例输出」
+
+216
+
+「数据范围」
+
+对于20%的数据，n,m&lt;=20。
+
+对于50%的数据，n,m&lt;=3000。
+
+对于100%的数据，n,m&lt;=100000。
+
+</div>
+</div>
+
+<div></div></div></details><p>先分组再给组标号，即要求组的大小从小到大，分完以后将方案乘上m!</p><p>对于20%的数据，f[i][j][k]表示前i个人分j组，最后一组有k个人，n^4 递推</p><p>对于50%的数据</p><p>我们发现上一个算法的瓶颈在于，要考虑前一组分了多少个人，这样很麻烦</p><p>我们可以考虑只用f[i][j]表示前i个人分j组，之后的m-j组先分配和最后一组同样的人数，那么在考虑后面分组的时候，就不用考虑递增的问题了</p><p>这样直接递推是nm^2</p><p>其实很容易发现，m*(m+1)/2显然无解，那么m^2应当与n同级，直接特判完dp即可</p><p>对于100%的数据</p><p>上一个递推算法可以用一些技巧优化到nm，不过比较麻烦</p><p>我们可以考虑，首先给第i个小队分配i个人，接下来为了保证人数递增，每次给第i至n个小队增加1个人。</p><p>那么答案相当于将n-m*(m+1)/2做1-m的自然数拆分，这个递推比较简单。</p><p>复杂度n*m</p><p>20%</p><details class="code"><summary>展开代码 · 43 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+#define mod 998244353
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,ans;
+int f[25][25][25];
+//i队，共j人，最后一队k人
+int main()
+{
+    n=read();m=read();
+    f[0][0][0]=1;
+    for(int i=0;i&lt;=m;i++)
+        for(int j=0;j&lt;=n;j++)
+            for(int last=0;last&lt;=j;last++)
+                for(int k=last+1;j+k&lt;=n;k++)
+                    f[i+1][j+k][k]+=f[i][j][last];
+    for(int i=0;i&lt;=n;i++)
+        ans+=f[m][n][i];
+    for(int i=1;i&lt;=m;i++)
+        ans=(ans*i)%mod;
+    printf(&quot;%d\n&quot;,ans);
+    return 0;
+}</code></pre></details><p>50%</p><details class="code"><summary>展开代码 · 46 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+#define mod 998244353
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int f[3005][105];
+int main()
+{
+    n=read();m=read();
+    if(n&lt;(ll)m*(m+1)/2)
+        puts(&quot;0&quot;);
+    else 
+    {
+        f[0][0]=1;
+        for(int i=0;i&lt;=n;i++)
+            for(int j=0;j&lt;m;j++)
+                for(int k=1;i+k*(m-j)&lt;=n;k++)
+                {
+                    f[i+k*(m-j)][j+1]=(f[i+k*(m-j)][j+1]+f[i][j])%mod;
+                }
+        for(int i=1;i&lt;=m;i++)
+            f[n][m]=((ll)f[n][m]*i)%mod;
+        printf(&quot;%d\n&quot;,f[n][m]);
+    }
+    return 0;
+}</code></pre></details><p>100%</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;stack&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+using namespace std;
+#define mod 998244353
+#define pi acos(-1)
+#define inf 0x7fffffff
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m;
+int f[100005];
+int main()
+{
+    n=read();m=read();
+    if(n&lt;(ll)m*(m+1)/2)
+        puts(&quot;0&quot;);
+    else 
+    {
+        n-=m*(m+1)/2;
+        f[0]=1;
+        for(int i=1;i&lt;=m;i++)
+            for(int j=i;j&lt;=n;j++)
+                f[j]=(f[j]+f[j-i])%mod;
+        for(int i=1;i&lt;=m;i++)
+            f[n]=(ll)f[n]*i%mod;
+        printf(&quot;%d\n&quot;,f[n]);
+    }
+    return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8039" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

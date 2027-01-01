@@ -1,0 +1,153 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NOIP2002子串变换 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4779.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>NOIP2002子串变换</h1><div class="muted">2014-10-21 · 短解 · <a href="/oi/tags/bfs.html">广度优先搜索</a><span data-visit data-legacy-pv="3881" title="旧站浏览量，截至 2026-12-31"> · 3,881 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="problem-label">描述</div>
+<div>
+
+已知有两个字串 A$, B$ 及一组字串变换的规则（至多6个规则）:
+A1$ -&gt; B1$
+A2$ -&gt; B2$
+规则的含义为：在 A＄中的子串 A1$ 可以变换为 B1$、A2$ 可以变换为 B2$ …。
+
+例如：A$＝'abcd'　B$＝'xyz'
+变换规则为：
+‘abc’-&gt;‘xu’　‘ud’-&gt;‘y’　‘y’-&gt;‘yz’
+则此时，A$ 可以经过一系列的变换变为 B$，其变换的过程为：
+‘abcd’-&gt;‘xud’-&gt;‘xy’-&gt;‘xyz’
+共进行了三次变换，使得 A$ 变换为B$。
+
+</div>
+</div>
+<div>
+<div class="problem-label">格式</div>
+<div>
+<div class="problem-label">输入格式</div>
+<div>
+
+第一行为两个字符串，第二行至文件尾为变换规则
+A$ B$
+A1$ B1$ \
+A2$ B2$ |-&gt; 变换规则
+... ... /
+所有字符串长度的上限为 20。
+
+</div>
+<div class="problem-label">输出格式</div>
+<div>
+
+若在 10 步（包含 10步）以内能将 A$ 变换为 B$ ，则输出最少的变换步数；否则输出"NO ANSWER!"
+
+</div>
+</div>
+</div>
+<div>
+<div class="problem-label">样例1</div>
+<div>
+<div class="problem-label">样例输入1[复制]</div>
+<blockquote>
+<pre>abcd xyz
+abc xu
+ud y
+y yz</pre>
+</blockquote>
+<div class="problem-label">样例输出1[复制]</div>
+<blockquote>
+<pre>3</pre>
+</blockquote>
+</div>
+</div>
+<div>
+<div class="problem-label">限制</div>
+<div>
+
+每个测试点1s
+
+</div>
+</div>
+<div>
+</div></div></details><p>广搜+map</p><p>我不知道为何在vijos一直是5个T，在其它oj都好好的</p><details class="code"><summary>展开代码 · 61 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;set&gt;
+#include&lt;queue&gt;
+#include&lt;map&gt;
+#define pa pair&lt;int,int&gt;
+#define mod 1000000007
+#define inf 1000000000
+#define ll long long
+using namespace std;
+int cnt,v[10];
+string a,b,x[10],y[10];
+string q[500005];
+map&lt;string,int&gt; m;
+bool jud(string a,int now,int k)
+{
+	int l=x[k].length();
+	for(int i=0;i&lt;l;i++)
+		if(a[now+i]!=x[k][i])return 0;
+	return 1;
+}
+bool bfs()
+{
+	int head=0,tail=1;
+	q[0]=a;
+	while(head!=tail)
+	{
+		string now=q[head];head++;
+		int l=now.length(),step=m[now];
+		if(step==10)return 0;
+		for(int i=0;i&lt;l;i++)
+			for(int k=1;k&lt;=cnt;k++)
+				if(l+v[k]&gt;=0&amp;&amp;l+v[k]&lt;=20)
+					if(jud(now,i,k))
+					{
+						string t=&quot;&quot;;
+						for(int j=0;j&lt;i;j++)t+=now[j];
+						t+=y[k];
+						for(int j=i+x[k].length();j&lt;l;j++)t+=now[j];
+						if(m[t])continue;
+						m[t]=step+1;
+						q[tail]=t;tail++;
+						if(t==b){printf(&quot;%d\n&quot;,step+1);return 1;}
+					}
+	}
+	return 0;
+}
+int main()
+{
+	cin&gt;&gt;a&gt;&gt;b;
+	cnt=1;
+	while(cin&gt;&gt;x[cnt]&gt;&gt;y[cnt])cnt++;
+	cnt--;
+	for(int i=1;i&lt;=cnt;i++)v[i]=y[i].length()-x[i].length();
+	if(!bfs())puts(&quot;NO ANSWER!&quot;);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4779" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

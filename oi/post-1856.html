@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「POJ2299」Ultra - QuickSort · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-1856.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「POJ2299」Ultra - QuickSort</h1><div class="muted">2014-03-06 · 短解 · <a href="/oi/tags/inversions.html">逆序对</a><span data-visit data-legacy-pv="3438" title="旧站浏览量，截至 2026-12-31"> · 3,438 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">Description
+<div>In this problem, you have to analyze a particular sorting algorithm. The algorithm processes a sequence of n distinct integers by swapping two adjacent sequence elements until the sequence is sorted in ascending order. For the input sequence
+9 1 0 5 4 ,
+Ultra-QuickSort produces the output
+0 1 4 5 9 .
+Your task is to determine how many swap operations Ultra-QuickSort needs to perform in order to sort a given input sequence.</div>
+Input
+<div>The input contains several test cases. Every test case begins with a line that contains a single integer n &lt; 500,000 -- the length of the input sequence. Each of the the following n lines contains a single integer 0 ≤ a[i] ≤ 999,999,999, the i-th input sequence element. Input is terminated by a sequence of length n = 0. This sequence must not be processed.</div>
+Output
+<div>For every input sequence, your program prints a single line containing an integer number op, the minimum number of swap operations necessary to sort the given input sequence.</div>
+Sample Input
+<pre>5
+9
+1
+0
+5
+4
+3
+1
+2
+3
+0</pre>
+Sample Output
+<pre>6
+0</pre></div></details><p>求逆序对</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;stdio.h&gt;
+#define N 500001
+int n;long long count;
+int a[N],temp[N];
+void sort(int l,int r)
+{
+	int i,j,k;
+	if(l&lt;r)
+	{
+		k=0;
+		int mid=(r+l)&gt;&gt;1;
+		sort(l,mid);sort(mid+1,r);
+		for(i=l,j=mid+1;i&lt;=mid&amp;&amp;j&lt;=r;)
+		{
+			if(a[i]&gt;a[j])temp[k++]=a[j++];
+			else
+			{
+				count+=j-mid-1;
+				temp[k++]=a[i++];
+			}
+		}
+		while(i&lt;=mid)
+		{
+			count+=j-mid-1;
+			temp[k++]=a[i++];
+		}
+		while(j&lt;=r)temp[k++]=a[j++];
+		j=l;
+		for(i=0;i&lt;k;i++)a[j++]=temp[i];
+	}
+}
+int main()
+{
+	while(scanf(&quot;%d&quot;,&amp;n)&amp;&amp;n!=0)
+	{
+		count =0;
+		for(int i=0;i&lt;n;i++)scanf(&quot;%d&quot;,&amp;a[i]);
+		sort(0,n-1);
+		printf(&quot;%lld\n&quot;,count);
+	}
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-1856" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

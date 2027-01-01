@@ -1,0 +1,349 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FJ2016集训 day7 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-8296.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>FJ2016集训 day7</h1><div class="muted">2016-07-09 · 训练 · <a href="/oi/tags/dfs.html">深度优先搜索</a> · <a href="/oi/tags/linked-list.html">链表</a> · <a href="/oi/tags/centroid-decomposition.html">点分治</a><span data-visit data-legacy-pv="7573" title="旧站浏览量，截至 2026-12-31"> · 7,573 次浏览</span></div>
+<div class="prose"><p>题目来自coolinging （orz）</p><p>Problem 1 挑选子序列(sequence.cpp/c/pas)</p><p>题目来源：原创</p><p>考察要点：搜索与剪枝、dancing links、二分、排序</p><p>涉及要点：动态规划、随机化算法、贪心</p><p>解题报告：</p><p>题目可以理解为在串t中选取m个字母，每个字母覆盖串s1和串s2的部分位置，使串s1和串s2被完全覆盖，求满足如上条件时距离的最小值。</p><p>对于数据点1，n &lt;= 10，T &lt;= 10，可以直接枚举选取哪m个字母，简单计算即可。</p><p>由此可知，对于本题来说，判定比求解来的容易许多。又本题满足答案单调性（即距离为x时有可行解，则距离为x+1时也必有可行解），故可先二分答案，从“求解所有可行解的最小距离x”转化为“距离为x时是否有可行解”的判定问题。这一判定问题实际上就是经典的重复覆盖问题。</p><p>对于数据点2，n &lt;= 20，T &lt;= 10，二分答案后，再使用深度优先搜索解决重复覆盖问题。这里有两个优化要点，其一是对所有可能的答案排序后离散化（即ASCII差+距离差是有限的），其二是先随机几组解作为答案的上界。</p><p>对于数据点3、4， val[i] = i * 42， T &lt;= 50，因此时相邻的val[]的差42比字符集大小26来得大，由贪心思想易得，子序列中每个字母覆盖的位置必然是连续的一个区间，故可使用动态规划解决。</p><p>f[i][p][j1][j2]表示t[1..i]中已选择p个字母，覆盖s1[1..j1]与s2[1..j2]的最小距离。转移略</p><p>对于数据点5， val[i] = i * 42， T &lt;= 100；与数据点3、4做法相同，但数据组数较多，需使用前面所述的两个优化要点，或者程序的常数较小。</p><p>对于数据点6、7， val[i] = i * i；val[]的差很快就会大于26，这两组数据点给选手的随机化算法（如模拟退火）、搜索算法、启发式算法、贪心算法（如构造配合搜索）发挥空间。</p><p>对于所有数据点，n &lt;= 40, 0 &lt; m &lt;= n， 0 &lt;= val[i] &lt;= 2000， T &lt;= 100；出题人使用的是dancing links。该算法实际上仍属于深度优先搜索，包含了最优性剪枝、可能性剪枝、启发式搜索等。故只要选手的程序足够优异，也可以使用其他做法通过所有数据点（标准程序最大数据点花费了0.78s，约时间限制的50%）。</p><p>dfs（用于理解题意。。。）</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define ll long long
+#define inf 1000000000
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int T,n,m,mn;
+int val[25];
+char s[4][25];
+bool sel[25];
+int dis(int x,int pos)
+{
+    int ans=inf;
+    for(int i=1;i&lt;=n;i++)
+        if(sel[i])
+            ans=min(ans,abs(s[x][pos]-s[3][i])+val[abs(pos-i)]);
+    return ans;
+}
+int getdis(int x)
+{
+    int ans=0;
+    for(int i=1;i&lt;=n;i++)
+        ans=max(ans,dis(x,i));
+    return ans;
+}
+void dfs(int x,int k)
+{
+    if(k&gt;m)return;
+    if(x==n+1)
+    {
+        mn=min(max(getdis(1),getdis(2)),mn);
+        return;
+    }
+    sel[x]=1;
+    dfs(x+1,k+1);
+    sel[x]=0;
+    dfs(x+1,k);
+}
+int main()
+{
+	freopen(&quot;sequence.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;sequence.out&quot;,&quot;w&quot;,stdout);
+    T=read();
+    for(int test=1;test&lt;=T;test++)
+    {
+        printf(&quot;Case #%d: &quot;,test);
+        n=read();m=read();
+        for(int i=0;i&lt;n;i++)
+            val[i]=read();
+        for(int i=1;i&lt;=3;i++)
+            scanf(&quot;%s&quot;,s[i]+1);
+        mn=inf;
+        dfs(1,0);
+        printf(&quot;%d\n&quot;,mn);
+    }
+    return 0;
+}</code></pre></details><p>dancing link：</p><details class="code"><summary>展开代码 · 143 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;set&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;vector&gt;
+#include&lt;algorithm&gt;
+#include&lt;map&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int T,n,m,top,mid,size,val[105];
+char s1[105],s2[105],t[105];
+int C[10005],l[10005],r[10005],u[10005],d[10005],a[10005];
+int h[105],s[105],dis[3][55][55];
+bool vis[105];
+void link(int x,int c)
+{
+	size++;
+    C[size]=c;
+	u[size]=c;d[size]=d[c];s[c]++;
+	u[d[size]]=size;d[u[size]]=size;
+	if(h[x]==-1)
+	{
+		h[x]=l[size]=r[size]=size;
+	}
+	else 
+	{
+		l[size]=h[x];r[size]=r[h[x]];
+		l[r[size]]=size;r[l[size]]=size;
+	}
+}
+int f()
+{
+	int ans=0;
+	for(int i=r[0];i;i=r[i])vis[i]=1;
+	for(int i=r[0];i;i=r[i])
+		if(vis[i])
+		{
+			vis[i]=0;ans++;
+			for(int j=u[i];j!=i;j=u[j])
+				for(int k=r[j];k!=j;k=r[k])
+					vis[C[k]]=0;
+		}
+	return ans;
+}
+void del(int c)
+{
+	s[C[c]]--;
+	for(int i=u[c];i!=c;i=u[i])
+		l[r[i]]=l[i],r[l[i]]=r[i];
+}
+void add(int c)
+{
+	s[C[c]]++;
+	for(int i=d[c];i!=c;i=d[i])
+		l[r[i]]=r[l[i]]=i;
+}
+bool dance(int k)
+{	
+	if(r[0]==0)return 1;
+	if(k+f()&gt;m)return 0;	
+	int c=r[0];
+	for(int i=r[c];i;i=r[i])
+		if(s[i]&lt;s[c])c=i;
+	for(int i=u[c];i!=c;i=u[i])
+	{
+		del(i);
+		for(int j=r[i];j!=i;j=r[j])del(j);
+		if(dance(k+1))return 1;
+		for(int j=l[i];j!=i;j=l[j])add(j);
+		add(i);
+	}
+	return 0;
+}
+void pre()
+{
+	top=0;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+		{
+			dis[0][i][j]=val[abs(i-j)]+abs(s1[i]-t[j]);
+			dis[1][i][j]=val[abs(i-j)]+abs(s2[i]-t[j]);
+			a[++top]=dis[0][i][j];
+			a[++top]=dis[1][i][j];
+		}
+	sort(a+1,a+top+1);
+	top=unique(a+1,a+top+1)-a;
+}
+void build()
+{
+	size=2*n;
+	for(int i=0;i&lt;=2*n;i++)
+	{
+		l[i]=i-1,r[i]=i+1;
+		u[i]=d[i]=i;
+		s[i]=0;
+	}
+	r[2*n]=0;l[0]=2*n;
+	for(int i=1;i&lt;=n;i++)h[i]=-1;
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+		{
+			if(dis[0][i][j]&lt;=a[mid])link(j,i);
+			if(dis[1][i][j]&lt;=a[mid])link(j,i+n);
+		}	
+}
+int main()
+{
+	freopen(&quot;sequence.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;sequence.out&quot;,&quot;w&quot;,stdout);
+	T=read();
+	for(int tes=1;tes&lt;=T;tes++)
+	{ 
+		printf(&quot;Case #%d: &quot;,tes);
+		n=read();m=read();
+		for(int i=0;i&lt;n;i++)val[i]=read();
+		scanf(&quot;%s&quot;,s1+1);
+		scanf(&quot;%s&quot;,s2+1);
+		scanf(&quot;%s&quot;,t+1);
+		pre();
+		int l=1,r=top;
+		while(l&lt;=r)
+		{
+			mid=(l+r)&gt;&gt;1;
+			build();
+			if(dance(0))r=mid-1;
+			else l=mid+1;
+		}
+		printf(&quot;%d\n&quot;,a[l]);
+	}
+	return 0;
+}</code></pre></details><p>Problem 2 点对游戏(game.cpp/c/pas)</p><p>题目来源：原创</p><p>考察要点：树的基于点/边的分治、概率与期望</p><p>涉及要点：动态规划、广度优先搜索</p><p>解题报告：</p><p>对于某位玩家，其占据每个点的概率是相同的（因为点与点之间没有区别）。同样，其占据某对点对的概率也是固定的。不妨设这位玩家最终占据了n个点中的x个点，因为三人轮流选取的顺序固定，所以x可以简单求得。则该玩家占据某对点对的概率可以这么计算：</p><p>该玩家从n个点中选取x个点的方案数为C(n,x)。</p><p>在这些方案中，选取了某对点对的方案数为C(n-2,x-2)。</p><p>与前面分析类似，易得每个方案的概率是相等的，故该玩家占据某对点对的概率为C(n-2,x-2)/C(n,x) = x(x-1)/n/(n-1)。</p><p>故问题转换为求距离为某个幸运数的点对对数，将其乘以x(x-1)/n/(n-1)即为答案。</p><p>对于数据点1，n &lt;= 1000，bfs即可。</p><p>对于数据点2、3、4，第i个幸运数为i，因为幸运数&lt;=10，故可以使用树形动态规划求解。F[x][1..10]表示子树x中与节点x距离为1..10的点数，转移略。</p><p>如果在bfs中加入剪枝优化（距离超过最大的幸运数后就不再搜索），亦可通过这三个数据点。</p><p>对于数据点5、6、7，n为3的倍数，三人答案相同，方便选手计算。</p><p>对于所有数据点，3 &lt;= n &lt;= 50000，m &lt;= 10，幸运数大小 &lt;= n，使用树的基于点/边的分治求解。其中树的基于边的分治需要重建树以防止星形图（数据点7和数据点10）时复杂度退化。另外在不开编译优化的情况下，使用vector等STL存图的程序也容易在这两个数据点超时。</p><details class="code"><summary>展开代码 · 109 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstdlib&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#define ll long long 
+#define inf 1000000000
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+ll ans;
+int n,m,cnt,rt,sum,K[15],t[5];
+int last[100005];
+int f[100005],size[100005],deep[100005],tmp[100005];
+int q[100005],top;
+bool vis[100005];
+struct edge{
+	int to,next;	
+}e[200005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+	e[++cnt].to=u;e[cnt].next=last[v];last[v]=cnt;	
+}
+void getrt(int x,int fa)
+{
+	size[x]=1;f[x]=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa&amp;&amp;!vis[e[i].to])
+		{
+			getrt(e[i].to,x);
+			size[x]+=size[e[i].to];
+			f[x]=max(f[x],size[e[i].to]);
+		}
+	f[x]=max(f[x],sum-size[x]);
+	if(f[x]&lt;=f[rt])rt=x;
+}
+void getdeep(int x,int fa)
+{
+	q[++top]=deep[x];
+	for(int i=last[x];i;i=e[i].next)
+		if(e[i].to!=fa&amp;&amp;!vis[e[i].to])
+		{
+			deep[e[i].to]=deep[x]+1;
+			getdeep(e[i].to,x);
+		}
+}
+void solve(int x)
+{
+	vis[x]=1;
+	tmp[0]=1;
+	int mx=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			deep[e[i].to]=1;top=0;
+			getdeep(e[i].to,x);
+			for(int k=1;k&lt;=m;k++)
+				for(int j=1;j&lt;=top;j++)
+					if(q[j]&lt;=K[k])
+						ans+=tmp[K[k]-q[j]];
+			for(int j=1;j&lt;=top;j++)
+			{
+				tmp[q[j]]++;
+				mx=max(mx,q[j]);
+			}
+		}
+	for(int i=0;i&lt;=mx;i++)
+		tmp[i]=0;
+	for(int i=last[x];i;i=e[i].next)
+		if(!vis[e[i].to])
+		{
+			sum=size[e[i].to];
+			rt=0;
+			getrt(e[i].to,x);
+			solve(rt);
+		}
+}
+void print(double t)
+{
+	double res=0;
+	res=(double)ans*t/n*(t-1)/(n-1);
+	printf(&quot;%.2lf\n&quot;,res);
+}
+int main()
+{
+	freopen(&quot;game.in&quot;,&quot;r&quot;,stdin);
+	freopen(&quot;game.out&quot;,&quot;w&quot;,stdout);
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)K[i]=read();
+	for(int i=1;i&lt;n;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	f[0]=inf;sum=n;
+	getrt(1,0);
+	solve(rt);
+	t[1]=t[2]=t[3]=n/3;
+	for(int i=1;i&lt;=n%3;i++)t[i]++;
+	for(int i=1;i&lt;=3;i++)print(t[i]);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-8296" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">4</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-4370"><strong>orstwin</strong><small><a href="#comment-4370">2016-07-10 20:52</a></small><p>黄学长能不能把day1开始的全部发一下,不胜感激</p></div><div class="old" id="comment-4369"><strong>ccc</strong><small><a href="#comment-4369">2016-07-10 20:50</a></small><p>orz</p></div><div class="old" id="comment-4368"><strong>海伦凯乐</strong><small><a href="#comment-4368">2016-07-10 11:20</a></small><p>%%%%%</p></div><div class="old" id="comment-4366"><strong>喵喵</strong><small><a href="#comment-4366">2016-07-09 16:03</a></small><p>第3题呢？</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

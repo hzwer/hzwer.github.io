@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平面上的最接近点对 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-4121.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>平面上的最接近点对</h1><div class="muted">2014-08-20 · 短解 · <a href="/oi/tags/randomized.html">随机化</a><span data-visit data-legacy-pv="4242" title="旧站浏览量，截至 2026-12-31"> · 4,242 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面</summary><div class="problem-body"><div class="problem-label">题目描述</div>
+<div>
+<div>    给定平面上n个点，找出其中的一对点的距离，使得在这n个点的所有点对中，该距离为所有点对中最小的。</div>
+</div>
+<div class="problem-label">输入</div>
+<div>第一行：n；2≤n≤60000 接下来n行：每行两个实数：x y，表示一个点的行坐标和列坐标，中间用一个空格隔开。</div>
+<div class="problem-label">输出</div>
+<div>
+<div>       仅一行，一个实数，表示最短距离，精确到小数点后面4位。</div>
+</div></div></details><p>随机分块可水</p><details class="code"><summary>展开代码 · 64 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#include&lt;vector&gt;
+#include&lt;map&gt;
+#include&lt;cstdlib&gt;
+#define inf 1000000000
+#define linf 90000000000LL
+#define ll long long
+using namespace std;
+inline int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,block,cnt;
+double ans=1e60;
+struct P{double x,y;}p[60005];
+double dis(P a,P b)
+{
+	return (a.x-b.x)*(a.x-b.x)+(a.y-b.y)*(a.y-b.y);
+}
+bool operator &lt;(P a,P b)
+{
+    return a.x&lt;b.x||(a.x==b.x&amp;&amp;a.y&lt;b.y);
+}
+P rotate(P a,double x)
+{
+    return (P){a.x*cos(x)-a.y*sin(x),a.y*cos(x)+a.x*sin(x)};
+}
+void cal(int a,int b)
+{
+	for(int i=a;i&lt;=b;i++)
+		for(int j=i+1;j&lt;=b;j++)
+			ans=min(ans,dis(p[i],p[j]));
+}
+void solve()
+{
+	double t=rand()/10000;
+	for(int i=1;i&lt;=n;i++)
+		p[i]=rotate(p[i],t);
+	sort(p+1,p+n+1);
+	for(int i=1;i&lt;=cnt;i++)
+	{
+        int t1=block*(i-1)+1,t2=block*i;
+        t2=min(t2,n);
+        cal(t1,t2);
+    }
+}
+int main()
+{
+	n=read();
+    block=sqrt(n)+10;
+    cnt=n/block+(n%block!=0);
+    for(int i=1;i&lt;=n;i++)
+        p[i].x=read(),p[i].y=read();
+    solve();
+	printf(&quot;%.4lf&quot;,sqrt(ans));
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-4121" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,262 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>usaco 刷水。。。 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-7178.html">
+<link rel="stylesheet" href="/oi/course.css"><script defer src="/oi/course-reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header course-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>usaco 刷水。。。</h1><div class="muted">2015-05-26 · 训练 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a> · <a href="/oi/tags/connectivity.html">图的连通性</a><span data-visit data-legacy-pv="5198" title="旧站浏览量，截至 2026-12-31"> · 5,198 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">2017: [Usaco2009 Nov]硬币游戏</a><a href="#section-2">1661: [Usaco2006 Nov]Big Square 巨大正方形</a><a href="#section-3">1654: [Usaco2006 Jan]The Cow Prom 奶牛舞会</a></div></details>
+<div class="prose"><h2 id="section-1">2017: [Usaco2009 Nov]硬币游戏</h2><p>f(i,j)表示考虑最后i枚，前一次对手取j枚，自己的最大获益</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n;
+int c[2005],sum[2005];
+int f[2005][2005];
+int main()
+{
+	n=read();
+	for(int i=n;i;i--)c[i]=read();
+	for(int i=1;i&lt;=n;i++)sum[i]=sum[i-1]+c[i];
+	for(int i=1;i&lt;=n;i++)
+	{
+		int mn=inf;
+		for(int j=1;j&lt;=n;j++)
+		{
+			int t=2*j;
+			if(t&lt;=i)mn=min(mn,f[i-t][t]);
+			t=2*j-1;
+			if(t&lt;=i)mn=min(mn,f[i-t][t]);
+			f[i][j]=sum[i]-mn;
+		}
+	}
+	printf(&quot;%d\n&quot;,f[n][1]);
+	return 0;
+}</code></pre></details><p>[Usaco2005 Feb]Rigging the Bovine Election 竞选划区</p><p>爱怎么暴力怎么暴力</p><details class="code"><summary>展开代码 · 75 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int xx[4]={0,0,1,-1},yy[4]={1,-1,0,0};
+int n,ans;
+char mp[15][15];
+bool mark[15][15],b[15][15];
+void dfs(int x,int y)
+{
+	b[x][y]=0;
+	for(int k=0;k&lt;4;k++)
+	{
+		int nx=x+xx[k],ny=y+yy[k];
+		if(b[nx][ny])dfs(nx,ny);
+	}
+}
+bool cal()
+{
+	for(int i=1;i&lt;=5;i++)
+		for(int j=1;j&lt;=5;j++)
+			b[i][j]=mark[i][j];
+	bool flag=0;
+	for(int i=1;i&lt;=5;i++)
+		for(int j=1;j&lt;=5;j++)
+			if(b[i][j]&amp;&amp;!flag)
+			{
+				dfs(i,j);
+				flag=1;
+			}
+	for(int i=1;i&lt;=5;i++)
+		for(int j=1;j&lt;=5;j++)
+			if(b[i][j])return 0;
+	return 1;
+}
+void dfs(int x,int y,int a,int b)
+{
+	if(a+b==7)
+	{
+		if(a&gt;b)ans+=cal();
+		return;
+	}
+	if(y==6)x++,y=1;
+	if(x==6)return;
+	mark[x][y]=1;
+	if(mp[x][y]==&#x27;J&#x27;)
+		dfs(x,y+1,a+1,b);
+	else dfs(x,y+1,a,b+1);
+	mark[x][y]=0;
+	dfs(x,y+1,a,b);
+}
+int main()
+{
+	for(int i=1;i&lt;=5;i++)scanf(&quot;%s&quot;,mp[i]+1);
+	dfs(1,1,0,0);
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><h2 id="section-2">1661: [Usaco2006 Nov]Big Square 巨大正方形</h2><p>狗眼瞎了wa了n发。。。</p><p>枚举一条边暴力即可</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,ans;
+char mp[105][105];
+int a[105][105];
+void solve(int x1,int y1,int x2,int y2)
+{
+	int tx=x2-x1,ty=y2-y1;
+	if(ty&gt;=x1||y2+tx&gt;n)return;
+	if(a[x2-ty][y2+tx]==0)return;
+	if(a[x1-ty][y1+tx]==0)return;
+	int t=a[x2-ty][y2+tx]+a[x1-ty][y1+tx]+a[x1][y1]+a[x2][y2];
+	if(t&gt;=7)
+		ans=max(ans,tx*tx+ty*ty);
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)scanf(&quot;%s&quot;,mp[i]+1);
+	for(int i=1;i&lt;=n;i++)
+		for(int j=1;j&lt;=n;j++)
+		{
+			if(mp[i][j]==&#x27;J&#x27;)a[i][j]=2;
+			else if(mp[i][j]==&#x27;*&#x27;)a[i][j]=1;
+		}
+	for(int x=1;x&lt;=n;x++)
+		for(int y=1;y&lt;=n;y++)
+			if(a[x][y])
+				for(int i=x;i&lt;=n;i++)
+					for(int j=y;j&lt;=n;j++)
+						if(mp[i][j]&amp;&amp;(x!=i||y!=j))
+							solve(x,y,i,j);
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details><h2 id="section-3">1654: [Usaco2006 Jan]The Cow Prom 奶牛舞会</h2><p>有向图强连通分量。。。</p><details class="code"><summary>展开代码 · 65 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+#include&lt;set&gt;
+#include&lt;cmath&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;bitset&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 1000000000
+#define ll long long
+using namespace std;
+ll read()
+{
+    ll x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+int n,m,ind,scc,ans,cnt,top;
+int last[10005],dfn[10005],low[10005],sum[10005],q[10005];
+bool inq[10005];
+struct edge{
+	int to,next;
+}e[50005];
+void insert(int u,int v)
+{
+	e[++cnt]=(edge){v,last[u]};last[u]=cnt;
+}
+void tarjan(int x)
+{
+	dfn[x]=low[x]=++ind;
+	q[++top]=x;inq[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(!dfn[e[i].to])
+			tarjan(e[i].to),low[x]=min(low[x],low[e[i].to]);
+		else if(inq[e[i].to])
+			low[x]=min(low[x],dfn[e[i].to]);
+	if(low[x]==dfn[x])
+	{
+		int now=-1;scc++;
+		while(now!=x)
+		{
+			now=q[top--];inq[now]=0;
+			sum[scc]++;
+		}
+	}
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	for(int i=1;i&lt;=n;i++)
+		if(!dfn[i])tarjan(i);
+	for(int i=1;i&lt;=scc;i++)
+		if(sum[i]!=1)ans++;
+	printf(&quot;%d\n&quot;,ans);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-7178" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,74 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「NOIP模拟赛」字符串 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5020.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOIP模拟赛」字符串</h1><div class="muted">2014-11-04 · 短解 · <a href="/oi/tags/linked-list.html">链表</a><span data-visit data-legacy-pv="4753" title="旧站浏览量，截至 2026-12-31"> · 4,753 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p>「题目描述」</p><p>现在给一个字符串，你要做的就是当这个字符串中存在两个挨着的字符是相同的时就将这两个字符消除。需要注意的是，当把这两个字符消除后，可能又产生一对新的挨着的字符是相同的。比如，初始的字符串是abcddc，dd是两个挨着的相同的字符，当把"dd"消除后，得到的字符串是abcc，这时cc又是两个挨着的相同的字符，所以又应该把cc消除。重复以上操作直到剩下的串中不存在两个挨着的字符是相同的为止，输出最终剩下的串。另外需要注意的是，多对相同字符的消除顺序是不会对答案产生影响的，可以证明最后他们都会达到唯一的结果，比如，对于初始字符串adccdeed，无论是adccdeed-&gt;addeed-&gt;aeed-&gt;ad还是adccdeed-&gt;adccdd-&gt;adcc-&gt;ad，最终的输出结果都是ad。</p><p>「输入」</p><p>输入文件名：string.in</p><p>输入的第一行，包含一个字符串，为初始字符串，所有的字符均为小写字母。</p><p>「输出」</p><p>输出文件名：string.out</p><p>输出为一行，包含一个字符串，为执行多次消除操作后最终剩下的字符串。</p><p>「输入样例」</p><p>adccdeed</p><p>「输出样例」</p><p>ad</p><p>「数据范围」</p><p>对于100%的数据，字符串的长度在1到200000之间。</p><p></p></div></details><p>栈/链表模拟</p><details class="code"><summary>展开代码 · 47 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+#include&lt;cstdio&gt;
+#include&lt;cstring&gt;
+#include&lt;algorithm&gt;
+#include&lt;cmath&gt;
+#include&lt;queue&gt;
+#define pa pair&lt;int,int&gt;
+#define inf (1LL&lt;&lt;60)
+#define mod 1000000007
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0,f=1;char ch=getchar();
+    while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x*f;
+}
+char a[200005];
+int n;
+int l[200005],r[200005];
+void del(int x)
+{
+	int L=l[x],R=r[x];
+	r[L]=R;l[R]=L;
+}
+int main()
+{
+	//freopen(&quot;string.in&quot;,&quot;r&quot;,stdin);
+	//freopen(&quot;string.out&quot;,&quot;w&quot;,stdout);
+	scanf(&quot;%s&quot;,a+1);n=strlen(a+1);
+	for(int i=0;i&lt;n;i++)r[i]=i+1;
+	for(int i=1;i&lt;=n;i++)l[i]=i-1;
+	for(int now=r[0];now;now=r[now])
+	{
+		while(now&amp;&amp;a[now]==a[l[now]])
+		{
+			int t=r[now];
+			del(l[now]);del(now);
+			now=t;
+		}
+	}
+    for(int now=r[0];now;now=r[now])
+		printf(&quot;%c&quot;,a[now]);
+	puts(&quot;&quot;);
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5020" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

@@ -1,0 +1,151 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UOJ Round #3 · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-6754.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>UOJ Round #3</h1><div class="muted">2015-04-19 · 训练 · <a href="/oi/tags/binary-search.html">二分法</a> · <a href="/oi/tags/gcd-lcm.html">GCD 与 LCM</a><span data-visit data-legacy-pv="3427" title="旧站浏览量，截至 2026-12-31"> · 3,427 次浏览</span></div>
+<div class="prose"><p>http://vfleaking.blog.uoj.ac/blog/43</p><p>「UR #3」核聚变反应强度</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 9000000000000000000LL
+#define ll long long 
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n,top;
+int q[105];
+ll a[100005];
+ll gcd(ll a,ll b)
+{
+	return b==0?a:gcd(b,a%b);
+}
+void solve(ll x)
+{
+	for(int i=1;i&lt;=top;i++)
+		if(x%q[i]==0)
+		{
+			printf(&quot;%lld &quot;,x/q[i]);
+			return;
+		}
+	if(x!=1)printf(&quot;1 &quot;);
+	else printf(&quot;-1 &quot;);
+}
+int main()
+{
+	n=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read();
+	ll x=a[1];
+	for(int i=2;i&lt;=sqrt(x);i++)
+		if(x%i==0)
+		{
+			while(x%i==0)x/=i;
+			q[++top]=i;
+		}
+	for(int i=1;i&lt;=n;i++)
+		solve(gcd(a[1],a[i]));
+	return 0;
+}</code></pre></details><p>「UR #3」铀仓库</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+#include&lt;map&gt;
+#include&lt;ctime&gt;
+#include&lt;queue&gt;
+#include&lt;cmath&gt;
+#include&lt;cstdio&gt;
+#include&lt;vector&gt;
+#include&lt;cstring&gt;
+#include&lt;cstdlib&gt;
+#include&lt;iostream&gt;
+#include&lt;algorithm&gt;
+#define inf 9000000000000000000LL
+#define mp make_pair
+#define pa pair&lt;ll,ll&gt;
+#define ll long long 
+using namespace std;
+ll read()
+{
+	ll x=0,f=1;char ch=getchar();
+	while(ch&lt;&#x27;0&#x27;||ch&gt;&#x27;9&#x27;){if(ch==&#x27;-&#x27;)f=-1;ch=getchar();}
+	while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+	return x*f;
+}
+int n;
+int x[500005],a[500005];
+ll s[500005],t;
+ll dis(int a,int b)
+{
+	return x[b]-x[a];
+}
+ll sum(int l,int lc,int r,int rc)
+{
+	return l==r?rc-lc:s[r-1]-s[l]+a[l]-lc+rc;
+}
+bool check(ll x)
+{
+	int l=1,r=n+1,lc=0,rc=0;
+	ll val=0;
+	for(int i=1;i&lt;=n;i++)
+		if(s[i]&lt;=x)val+=dis(1,i)*a[i];
+		else {r=i;rc=x-s[i-1];val+=dis(1,i)*rc;break;}
+	if(val&lt;=t)return 1;
+	for(int i=2;i&lt;=n;i++)
+	{
+		val+=dis(i-1,i)*(sum(l,lc,i,0)-sum(i,0,r,rc));
+		while(r&lt;=n&amp;&amp;dis(l,i)&gt;dis(i,r))
+		{
+			int z=min(a[l]-lc,a[r]-rc);
+			val+=(dis(i,r)-dis(l,i))*z;
+			lc+=z;if(lc==a[l])l++,lc=0;
+			rc+=z;if(rc==a[r])r++,rc=0;
+		}
+		if(val&lt;=t)return 1;
+	}
+	return 0;
+}
+int main()
+{
+	n=read();t=read();t/=2;
+	for(int i=1;i&lt;=n;i++)x[i]=read();
+	for(int i=1;i&lt;=n;i++)a[i]=read(),s[i]=s[i-1]+a[i];
+	ll l=0,r=s[n],ans=0;
+	while(l&lt;=r)
+	{
+		ll mid=(l+r)&gt;&gt;1;
+		if(check(mid))ans=mid,l=mid+1;
+		else r=mid-1;
+	}
+	printf(&quot;%lld\n&quot;,ans);
+	return 0;
+}</code></pre></details><p>「UR #3」链式反应</p><p>题目都不敢看。。。</p></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-6754" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">0</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>

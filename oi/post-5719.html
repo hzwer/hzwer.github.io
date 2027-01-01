@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>「图论练习」easy · hzwer OI</title><link rel="canonical" href="https://hzwer.github.io/oi/post-5719.html">
+<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=archive-pv1"></script><link rel="stylesheet" href="/oi/statements.css"><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+<body id="top"><header class="blog-header">
+<a class="wordmark" href="/zh/">hzwer 的博客</a>
+<nav aria-label="主导航">
+<a href="/zh/#writing">文章</a>
+<a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/guestbook.html" lang="zh-CN">留言板</a>
+<a href="/zh/about.html">关于</a>
+<a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
+<a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
+<svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
+</nav>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「图论练习」easy</h1><div class="muted">2014-12-20 · 题解 · <a href="/oi/tags/connectivity.html">图的连通性</a><span data-visit data-legacy-pv="5675" title="旧站浏览量，截至 2026-12-31"> · 5,675 次浏览</span></div>
+<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body">hzwer蒟蒻刚刚学了点图论，现在他面对一张有向图
+
+他想问你：
+
+1：最少选择多少个点，使得从这些点出发能遍历完整个图
+
+2：最少添加多少条有向边，能使得整个图成为强连通图
+
+ 
+
+输入格式
+
+第一行n，m，n个点m条边
+
+接下来m行，每行u，v
+
+表示一条u到v的有向边
+
+输出格式
+
+两行，分别为两问答案
+
+ 
+
+样例输入
+
+5 3
+
+1 2
+
+2 3
+
+3 4
+
+样例输出
+
+2
+
+2
+
+ 
+
+数据范围
+
+20%的数据N&lt;=20, M&lt;=50
+
+40%的数据N&lt;=2000,M&lt;=20000
+
+70%的数据N&lt;=5000,M&lt;=50000
+
+100%的数据N&lt;=10000,M&lt;=50000</div></details><p>第一问显然是入度为0的连通块个数</p><p>第二问，max{入度为0的连通块个数，出度为0的连通块个数}</p><p>特判连通块为1的情况</p><p>TAT第二问我想不出严格的证明，求神犇解答</p><p>大概是每个连通块，出度0的点，向其它连通块连边，使得形成一个环，其它的随便出度0连入度0？</p><p>唉反正我找不出反例暂且认为是正确的吧</p><details class="code"><summary>展开代码 · 72 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+#include&lt;cmath&gt;
+#include&lt;cstring&gt;
+#include&lt;iostream&gt;
+#define ll long long
+using namespace std;
+int read()
+{
+    int x=0;char ch=getchar();
+    while(ch&gt;&#x27;9&#x27;||ch&lt;&#x27;0&#x27;)ch=getchar();
+    while(ch&gt;=&#x27;0&#x27;&amp;&amp;ch&lt;=&#x27;9&#x27;){x=x*10+ch-&#x27;0&#x27;;ch=getchar();}
+    return x;
+}
+int n,m,cnt,top,scc,ind;
+int last[10005],low[10005],dfn[10005],q[10005],bl[10005];
+int in[10005],out[10005];
+bool inq[10005];
+struct edge{
+	int to,next;
+}e[50005];
+void insert(int u,int v)
+{
+	e[++cnt].to=v;e[cnt].next=last[u];last[u]=cnt;
+}
+void tarjan(int x)
+{
+	low[x]=dfn[x]=++ind;
+	q[++top]=x;inq[x]=1;
+	for(int i=last[x];i;i=e[i].next)
+		if(!dfn[e[i].to])
+		{
+			tarjan(e[i].to);
+			low[x]=min(low[x],low[e[i].to]);
+		}
+		else if(inq[e[i].to])
+			low[x]=min(low[x],dfn[e[i].to]);
+	if(low[x]==dfn[x])
+	{
+		scc++;
+		int now=0;
+		while(x!=now)
+		{
+			now=q[top--];inq[now]=0;
+			bl[now]=scc;
+		}
+	}
+}
+int main()
+{
+	n=read();m=read();
+	for(int i=1;i&lt;=m;i++)
+	{
+		int u=read(),v=read();
+		insert(u,v);
+	}
+	for(int i=1;i&lt;=n;i++)
+		if(!dfn[i])tarjan(i);
+	for(int x=1;x&lt;=n;x++)
+		for(int i=last[x];i;i=e[i].next)
+			if(bl[x]!=bl[e[i].to])
+				in[bl[e[i].to]]++,out[bl[x]]++;
+	int t1=0,t2=0;
+	for(int i=1;i&lt;=scc;i++)
+	{
+		if(!in[i])t1++;
+		if(!out[i])t2++;
+	}
+	printf(&quot;%d\n&quot;,t1);
+	if(scc==1)puts(&quot;0&quot;);
+	else printf(&quot;%d&quot;,max(t1,t2));
+	return 0;
+}</code></pre></details></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<section class="discussion" id="comments" data-term="hzwer OI / post-5719" aria-label="留言">
+<div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
+<button type="button" id="thread-write" hidden>写留言</button></div>
+<div id="thread-editor" hidden>
+<div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+<div class="giscus" id="giscus"></div>
+<small>使用 GitHub 账号。留言会公开同步到本站和 GitHub，请勿填写私人联系方式。</small></div>
+<div id="thread-status" role="status"></div>
+<div id="thread-list"><div class="old" id="comment-2845"><strong>hhhhggg</strong><small><a href="#comment-2845">2015-08-17 11:05</a></small><p>其实第二问是原题。。
+LiveArchive 4287
+https://icpcarchive.ecs.baylor.edu/index.php?option=onlinejudge&amp;page=show_problem&amp;problem=2288
+刘汝佳训练指南中也出现了这道题目。
+训练指南：”证明部分留给读者完成“
+（我也想知道怎么证QAQ）</p></div></div>
+<noscript>请启用 JavaScript 查看新留言或回复。</noscript>
+</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
