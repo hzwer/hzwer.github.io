@@ -1,4 +1,13 @@
 ;(()=>{
+  const nav = document.querySelector('.blog-header nav')
+  const guestbook = nav?.querySelector('a[href="/guestbook.html"]')
+  if (guestbook && !nav.querySelector('a[href="/comment-picks.html"]')) {
+    const picks = document.createElement('a')
+    picks.href = '/comment-picks.html'
+    picks.lang = 'zh-CN'
+    picks.textContent = '评论精选'
+    guestbook.before(picks)
+  }
   const get=id=>document.getElementById(id)
   const section=get('comments')
   const list=get('thread-list')
