@@ -1,12 +1,134 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>网络流费用流总结 · hzwer OI</title><link rel="canonical" href="https://hzwer.com/oi/post-1657.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=d13d90bd0f"></script></head>
+<style data-article-style="oi/site.css">:root{--blue:#244fa6;--ink:#18283e;--muted:#596b80;--line:#dce3eb;--paper:#f5f8fc;--serif:Georgia,"Songti SC","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:24px}
+body{margin:auto;width:min(100% - 48px,940px);background:white;color:var(--ink);font:16px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+a,button{color:var(--blue);text-decoration:none}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:4px}
+button,input,select{font:inherit;background:white;border:0;padding:0}
+button,select,summary{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.mast,nav,footer,.filter,.tabs,.pager,.jump,.status,.search{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.mast,footer,.status{justify-content:space-between}
+.mast{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font:700 26px Georgia,serif;letter-spacing:-1px;color:var(--ink)}
+.brand span,.muted,.info,small,time,.status,footer{color:var(--muted)}
+.brand span{margin:0 4px;font-weight:400}
+nav,footer,.muted,.info,.filter,.pager,.status,.back,.respond{font-size:14px}
+footer{border-top:1px solid var(--line);padding:24px 0 44px;margin-top:42px}
+h1,h2,h3,.title,.featured strong{font-family:var(--serif);color:var(--ink);line-height:1.45}
+h1{font-size:clamp(27px,4vw,39px);margin:12px 0}
+.intro{padding:36px 0 28px;max-width:680px}
+.intro p{margin:0;color:var(--muted)}
+.intro .eyebrow{font:14px monospace;color:var(--blue)}
+.featured{display:grid;grid-template-columns:1fr 1.38fr 1fr;border-block:1px solid var(--line);padding:19px 0}
+.featured a{display:block;padding:0 20px;border-left:1px solid var(--line)}
+.featured a:first-child{padding-left:0;border:0}
+.featured small,.featured strong{display:block}
+.featured small{font-size:13px;margin-bottom:3px}
+.featured strong{font-size:18px}
+#browse{margin-top:32px}
+.search{padding:9px 14px;border:1px solid #aebed3;border-radius:6px;flex-wrap:nowrap;gap:10px}
+.search:focus-within{border-color:var(--blue)}
+.search label{font-size:14px;color:var(--blue)}
+input{min-width:0;flex:1;color:var(--ink);outline:none!important}
+kbd{color:var(--muted);background:var(--paper);padding:0 8px;border:1px solid var(--line);border-radius:4px}
+.filter{margin:18px 0 8px;gap:10px}
+.tabs{margin-right:auto;gap:16px}
+.tabs button{color:var(--muted);padding:4px 0}
+.tabs [aria-pressed=true]{font-weight:600;color:var(--blue);border-bottom:2px solid var(--blue)}
+select{color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:6px}
+.status{padding:10px 0}
+.records{padding:0;margin:0;list-style:none}
+.records li{display:grid;align-items:baseline;grid-template-columns:105px minmax(0,1fr) auto;gap:14px;padding:17px 0;border-top:1px solid var(--line)}
+time{font:14px monospace}
+.title{font-size:20px;font-weight:600}
+.info{margin-top:5px;font-size:13px}
+.info span{color:var(--blue);margin-right:10px}
+.jump{gap:6px;margin-top:16px}
+.records .jump{margin-top:0;max-width:240px}
+.jump a{font:600 14px monospace;background:var(--paper);border-radius:5px;padding:6px 9px}
+.jump a:hover,.jump .active{color:white;background:var(--blue);text-decoration:none}
+.pager{justify-content:center;margin:18px 0}
+button:disabled{opacity:.45;cursor:default}
+body:has(.back){max-width:780px}
+.back{display:inline-block;margin-top:28px}
+.prose{margin:32px 0;font-size:17px;line-height:1.85}
+.prose p{margin:.65em 0;white-space:pre-wrap}
+.prose img{display:block;max-width:100%;height:auto;margin:15px auto}
+math{max-width:100%;overflow-x:auto;vertical-align:middle}
+.prose h2,.prose h3{margin:1.7em 0 .5em}
+.prose h2{font-size:23px}
+.problem{font:14px system-ui,sans-serif;white-space:nowrap}
+:target{background:#fff5ce}
+summary{color:var(--blue);padding:10px 14px;font-size:15px}
+.code,.history{margin:20px 0;border:1px solid var(--line);border-radius:6px}
+.contents{margin-top:22px;background:var(--paper);border-left:3px solid var(--blue)}
+.contents div{max-height:300px;overflow:auto;padding:0 16px 14px;display:grid;gap:8px;font-size:15px}
+.code{background:var(--paper);position:relative}
+.copy{position:absolute;right:12px;top:10px;font-size:14px;background:transparent}
+pre{font:14px/1.65 ui-monospace,monospace;overflow:auto;padding:14px;tab-size:4;margin:0;border-top:1px solid var(--line)}
+.discussion{margin-top:44px;border-top:1px solid var(--line)}
+.old{margin:14px;padding:12px 0 0;border-top:1px solid var(--line);font-size:15px}
+.old small{margin-left:12px}
+.old .old{border-left:2px solid var(--line);border-top:none;padding:0 0 0 14px;margin-right:0}
+.old p{margin:5px 0;white-space:pre-wrap}
+.badge{font-size:12px;color:var(--blue)}
+@media(max-width:740px){
+body{width:calc(100% - 36px)}.mast{gap:10px}.brand{font-size:22px}nav{gap:12px}
+.featured{display:block;padding:7px 0}.featured a{padding:8px 0;border:0}.featured small{margin:0}
+.intro{padding:26px 0}.tabs{width:100%;gap:12px}.tabs small{display:none}
+.records li{display:block}.records .jump{margin-top:9px;max-width:none}.title{font-size:18px}
+.search label,kbd{display:none}.search input{width:100%;font-size:15px}.prose{font-size:16px}
+}
+</style><style data-article-style="oi/navigation.css">body#top{width:100%;max-width:none;--blue:#284fc0;--ink:#172238;--line:#dce2eb;--frame:min(100% - 88px,1000px)}
+.blog-header,body#top>main,body#top>footer{width:var(--frame);margin-inline:auto}
+body#top:has(.back)>main,body#top:has(.back)>footer{max-width:780px}
+.blog-header{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;height:88px;border-bottom:1px solid var(--line);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.blog-header .wordmark{display:flex;align-items:center;font:700 26px "Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;letter-spacing:-1px}
+.blog-header nav{display:flex;align-items:center;gap:30px;font:500 14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;flex-wrap:nowrap;padding:0;border:0}
+.blog-header a{color:var(--ink);white-space:nowrap;text-decoration:none}
+.blog-header a:is([aria-current],:hover,:focus-visible){color:var(--blue);text-decoration:none}
+.blog-header .find-oi{display:grid;place-items:center;width:32px;height:34px}
+.blog-header svg{display:block}
+.intro .eyebrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow a{font:14px/1.55 system-ui,sans-serif}
+#query:target{background:white}
+#query{scroll-margin-top:24px}
+@media(min-width:1000px){
+body#top:has(.course-header):has(article .contents)>:is(main,footer){max-width:1000px}
+}
+body#top.has-toc{padding:0 0 48px;margin:auto}
+body#top.has-toc>:is(article,footer){width:min(90%,710px);margin-inline:auto}
+@media(min-width:960px){body#top.has-toc .contents{top:108px;max-height:calc(100vh - 132px)}}
+@media(min-width:960px) and (max-width:1300px){
+body#top.has-toc>:is(article,footer){margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}
+}
+@media(max-width:959px){body#top.has-toc{padding-bottom:90px}}
+@media(max-width:860px){body#top{--frame:calc(100% - 56px)}}
+@media(max-width:660px){
+body#top{--frame:calc(100% - 40px)}
+.blog-header{height:68px}
+.blog-header .wordmark{font-size:22px}
+.blog-header nav{gap:17px;font-size:13px}
+.blog-header nav a:first-child{display:none}
+.blog-header .find-oi{width:22px}
+}
+@media(max-width:460px){
+.blog-header{height:auto;flex-wrap:wrap;padding:14px 0}
+.blog-header .wordmark{font-size:19px}
+.blog-header nav{gap:10px}
+}
+</style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
 <a href="/zh/#writing">文章</a>
 <a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/comment-picks.html" lang="zh-CN">评论精选</a>
 <a href="/guestbook.html" lang="zh-CN">留言板</a>
 <a href="/zh/about.html">关于</a>
 <a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
@@ -15,7 +137,34 @@
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>网络流费用流总结</h1><div class="muted">2014-03-26 · 教程 · <a href="/oi/tags/network-flow.html">网络流</a><span data-visit data-legacy-pv="6971" title="旧站浏览量，截至 2026-12-31"> · 6,971 次浏览</span></div>
-<div class="prose"><p>1.bzoj狼抓兔子 最大流=最小割</p><p>2.网络流24飞行员配对方案问题 二分图最大匹配</p><p>S向正驾驶员连边，容量1，副驾驶员向T连边，容量1，正驾驶员向可配合的副驾驶员连边，容量1，求最大流</p><p>3.codevs骑士共存问题 最大独立集</p><p>首先把棋盘黑白染色，使相邻格子颜色不同。把所有可用的黑色格子看做二分图X集合中顶点，可用的白色格子看做Y集合顶点。从S向X集合中每个点连接一条容量为1的有向边，从Y集合中每个点向T连接一条容量为1的有向边。从每个可用的黑色格子向骑士一步能攻击到的可用的白色格子连接一条容量为无穷大的有向边。求最小割，结果就是可用格子的数量减去最小割。</p><p>4.noi最大获利 最大获利转最小割</p><p>S与人连边，容量为获利。站点与T连边，容量为耗资，人与其需求的站点连边，容量为无穷。</p><p>找最小割，即割边上的值便为不能获取的利润值，用总值减去得出最大利润。</p><p>5.JoyOI棋盘覆盖 codevs覆盖</p><p>我们可以对棋盘进行染，黑白相间，即相临两格不同色，这样染完色，我们就可以将同种颜色的格子作为一个集合，另外一种颜色作为一个集合，然后相邻格子间存在边的关系   （当然得排除挖去的部分）。求二分图最大匹配。</p><p>6.JoyOIQQ农场 最大点权独立集</p><p>黑白染色，S到X集合中的点边容量为该点权值，Y到T同，不能同时取的两个格子连一条无穷大的边，结果是所有格子权值和减去最小割</p><p>7.codevs方格取数3 最大点权独立集</p><p>8.bzoj网络扩容</p><p>第一问很简单，按数据建图，然后一遍最大流算法即可。</p><p>第二问则需要用最小费用最大流算法，主要是建图，那么可以从第一问的残留网络上继续建图，对残留网络上的每一条边建一条容量是∞费用是w的边（反向弧容量为0，费用为-w），然后建一个S向1建一条容量为k，费用为0的边，对这个图进行最小费用最大流算法。</p><p>最小费用最大流操作：</p><p>1.首先要对于这道题的图来说，有的边需要花费费用，而有的又不用，而不用扩容的边费用为0，需要扩容的边费用为w，容量无限，这就是本题这样建图的原因。</p><p>2.对于残留网络进行费用最短路SPFA算法，不用扩容的边一定会选费用为0的边，然后记录路径，找最小容量对可行路进行增流，更新ans</p><p>9.bzoj蜥蜴</p><p>对于每根石柱，采取一分为二的想法，即把一个点分为两个点（可抽象为石柱底部到顶部），其连线容量限制为石柱高度。</p><p>S与所有有蜥蜴的点相连，容量为1。</p><p>地图内所有能跳出的点与T相连，容量为INF。</p><p>对于地图内任意两个石柱，如果间距小于d，就将其中一根石柱的顶部与另一根石柱的底部相连，其连线容量为INF。</p><p>构图完成，剩下就是跑一遍最大流，然后用蜥蜴数量减去最大流就是最终结果。</p><p>10.codevs方格取数2 费用流+拆点</p><p>把每个格子拆成两个点 a2=a1+n*n，a1向a2连一条容量1费用为点权的边，一条容量INF费用0的边</p><p>若a能到达b，则a2向b1连一条容量k，费用0的边</p><p>S向1连一条容量k，费用0的边</p><p>n*n*2向连一条容量k，费用0的边</p><p>最大费用流</p><p>11.codevs蚯蚓的游戏问题 费用流+拆点</p><p>和方格取数基本相同，S向第一层所有点连边，最后一层所有点向T连边</p><p>12.codevs数字梯形问题</p><p>将蚯蚓的游戏略加改动</p><p>1、与蚯蚓的游戏规则一完全相同</p><p>2、规则二，由于可以共点，所以就不用拆点了，源点与上层继续保持容量为1，并一将底层与汇点的容量限制改为无穷大即可，其它类似，</p><p>3、规则三，由于边和节点都可以共用，此时没有必要把原网络销毁，直接在上一个规则的前提下修改每一条边的容量即可（注意源点与顶层节点之间的容量还是1，否则就无法满足是m条路径取得的最大值，其他边的容量改成无穷大即可）</p><p>13.bzoj晨跑</p><p>费用流+拆点</p><p>14.JoyOI武器分配</p><p>每人一个机枪一个防弹衣，就像是一个二分图最大匹配，所以直接在所有机枪和所有防弹衣之间连上有向边，边的费用为(a[i]-b[j])^2，容量为1。</p><p>再加上超级源和超级汇，费用为0，容量为1。</p><p>最后再加一个第二汇点，超级汇和第二汇点相连，费用为0，容量为n，进行人数限制。</p><p>最后来一次最小费用最大流就可以了。</p><p>15.网络流24最小路径覆盖问题</p><p>将每个点都分别放入xy集合中</p><p>如果u到v有一条边,则x集合的u向y集合的v连一条权值inf的边</p><p>S向x集合的点连边，权值1，y集合的点向T连边，权值1，做一遍最大流，得出最大匹配数</p><p>ans=n-最大匹配</p><p>如果无匹配，显然要n条路径才能覆盖所有点，两个点匹配意味着将可以把它们用一条路径覆盖，路径数就可以减1</p><p>16.bzoj紧急疏散</p><p>对于每个门进行一次bfs，得出每个点到每个门的时间</p><p>然后二分时间，每次建图dinic</p><p>S到空地连一条容量1的边，每个空地到可到达的门连一条容量1的边，每个门到T连一条容量为时间的边</p><p>17.网络流24运输问题</p><p>1、从S向每个Xi连一条容量为仓库中货物数量ai，费用为0的有向边。</p><p>2、从每个Yi向T连一条容量为商店所需货物数量bi，费用为0的有向边。</p><p>3、从每个Xi向每个Yj连接一条容量为无穷大，费用为cij的有向边。</p><p>求最小费用最大流，最小费用流就是最少运费，求最大费用最大流，最大费用流就是最多运费。</p><p>17.网络流24魔术球问题</p><p>枚举答案A，在图中建立节点1..A。如果对于i&lt;j有i+j为一个完全平方数，连接一条有向边(i,j)。该图是有向无环图，求最小路径覆盖。如果刚好满足最小路径覆盖数等于N，那么A是一个可行解，在所有可行解中找到最大的A，即为最优解。</p><p>具体方法可以顺序枚举A的值，当最小路径覆盖数刚好大于N时终止，A-1就是最优解。</p><p>18.网络流24圆桌聚餐</p><p>1、从S向每个Xi顶点连接一条容量为该单位人数的有向边。</p><p>2、从每个Yi顶点向T连接一条容量为该餐桌容量的有向边。</p><p>3、X集合中每个顶点向Y集合中每个顶点连接一条容量为1的有向边。</p><p>求网络最大流，如果最大流量等于所有单位人数之和，则存在解，否则无解。对于每个单位，从X集合对应点出发的所有满流边指向的Y集合的顶点就是该单位人员的安排情况（一个可行解）。</p><p>19.bzoj跳舞</p><p>先把每个人i拆分成ix和iy两个节点，ix连向喜欢的人，iy连向不喜欢的人，容量为1（比如如果男生i与女生j互相喜欢，则由ix连向jx，如果男生i与女生j互相不喜欢，则由iy连向jy），再将每个男生男生ix连向iy，容量为k；每个女生iy连向ix，容量为k。由源点向每个男生的x节点连上一条边，再由每个女生的x节点向汇点连上一条边，容量均为a。最后从小到大枚举a，计算最大流flow，若发现a*n&gt;flow(不满流)，则停止枚举，a-1即为答案。</p><p>或者可以二分</p><p>20.网络流24餐巾计划</p><p>这个问题的主要约束条件是每天的餐巾够用，而餐巾的来源可能是最新购买，也可能是前几天送洗，今天刚刚洗好的餐巾。每天用完的餐巾可以选择送到快洗部或慢洗部，或者留到下一天再处理。</p><p>经过分析可以把每天要用的和用完的分离开处理，建模后就是二分图。二分图X集合中顶点Xi表示第i天用完的餐巾，其数量为ri，所以从S向Xi连接容量为ri的边作为限制。Y集合中每个点Yi则是第i天需要的餐巾，数量为ri，与T连接的边容量作为限制。每天用完的餐巾可以选择留到下一天（Xi-&gt;Xi+1），不需要花费，送到快洗部(Xi-&gt;Yi+m)，费用为f，送到慢洗部(Xi-&gt;Yi+n)，费用为s。每天需要的餐巾除了刚刚洗好的餐巾，还可能是新购买的(S-&gt;Yi)，费用为p。</p><p>21.bzoj善意的投票</p><p>构建源S,汇T</p><p>然后S-&gt;一开始投同意的xpy,一开始投反对票的xpy -&gt;T</p><p>流量均为1</p><p>然后对于一个朋友关系(a,b) 添加双向边，流量依然为1</p><p>最后割即为冲突数</p><p>(1) 冲突数不大于 n:</p><p>很显然，哪怕所有xpy之间都存在朋友关系，xpy可以通过改变(或不改变)原先的决定到达全“同意”或全“否定”，那么朋友之间的冲突数为0，而未被自己先前决定的冲突数不大于n</p><p>(2) “同意”集合和“否定”集合之间的边全部是朋友关系</p><p>(3) 冲突是同意与不同意之间的割</p><p>22.网络流24负载平衡问题</p><p>计算出每个仓库的盈余后，可以把问题转化为供求问题。建立供求网络，把二分图X集合中所有节点看做供应节点，Y集合所有节点看做需求节点，在能一次搬运满足供需的Xi和Yj之间连接一条费用为1的有向边，表示搬运一个单位货物费用为1。另外还要在Xi与相邻的Xj之间连接边，表示货物可以暂时搬运过去，不立即满足需求，费用也为1。最大流满足了所有的盈余和亏损供求平衡，最小费用就是最少搬运量。</p><p>23.网络流24分配问题</p><p>把所有人看做二分图中顶点Xi，所有工作看做二分图中顶点Yi，建立附加源S汇T。</p><p>1、从S向每个Xi连一条容量为1，费用为0的有向边。</p><p>2、从每个Yi向T连一条容量为1，费用为0的有向边。</p><p>3、从每个Xi向每个Yj连接一条容量为无穷大，费用为Cij的有向边。</p><p>求最小费用最大流，最小费用流值就是最少运费，求最大费用最大流，最大费用流值就是最多运费。</p><p>24.JoyOI任务分配</p><p>源点向所有管理员连d[i]的边</p><p>管理员向可解决的任务连1的边</p><p>任务向汇点连1的边</p><p>ans=m-最大流</p></div></article><link rel="stylesheet" href="/oi/discussion.css">
+<div class="prose"><p>1.bzoj狼抓兔子 最大流=最小割</p><p>2.网络流24飞行员配对方案问题 二分图最大匹配</p><p>S向正驾驶员连边，容量1，副驾驶员向T连边，容量1，正驾驶员向可配合的副驾驶员连边，容量1，求最大流</p><p>3.codevs骑士共存问题 最大独立集</p><p>首先把棋盘黑白染色，使相邻格子颜色不同。把所有可用的黑色格子看做二分图X集合中顶点，可用的白色格子看做Y集合顶点。从S向X集合中每个点连接一条容量为1的有向边，从Y集合中每个点向T连接一条容量为1的有向边。从每个可用的黑色格子向骑士一步能攻击到的可用的白色格子连接一条容量为无穷大的有向边。求最小割，结果就是可用格子的数量减去最小割。</p><p>4.noi最大获利 最大获利转最小割</p><p>S与人连边，容量为获利。站点与T连边，容量为耗资，人与其需求的站点连边，容量为无穷。</p><p>找最小割，即割边上的值便为不能获取的利润值，用总值减去得出最大利润。</p><p>5.JoyOI棋盘覆盖 codevs覆盖</p><p>我们可以对棋盘进行染，黑白相间，即相临两格不同色，这样染完色，我们就可以将同种颜色的格子作为一个集合，另外一种颜色作为一个集合，然后相邻格子间存在边的关系   （当然得排除挖去的部分）。求二分图最大匹配。</p><p>6.JoyOIQQ农场 最大点权独立集</p><p>黑白染色，S到X集合中的点边容量为该点权值，Y到T同，不能同时取的两个格子连一条无穷大的边，结果是所有格子权值和减去最小割</p><p>7.codevs方格取数3 最大点权独立集</p><p>8.bzoj网络扩容</p><p>第一问很简单，按数据建图，然后一遍最大流算法即可。</p><p>第二问则需要用最小费用最大流算法，主要是建图，那么可以从第一问的残留网络上继续建图，对残留网络上的每一条边建一条容量是∞费用是w的边（反向弧容量为0，费用为-w），然后建一个S向1建一条容量为k，费用为0的边，对这个图进行最小费用最大流算法。</p><p>最小费用最大流操作：</p><p>1.首先要对于这道题的图来说，有的边需要花费费用，而有的又不用，而不用扩容的边费用为0，需要扩容的边费用为w，容量无限，这就是本题这样建图的原因。</p><p>2.对于残留网络进行费用最短路SPFA算法，不用扩容的边一定会选费用为0的边，然后记录路径，找最小容量对可行路进行增流，更新ans</p><p>9.bzoj蜥蜴</p><p>对于每根石柱，采取一分为二的想法，即把一个点分为两个点（可抽象为石柱底部到顶部），其连线容量限制为石柱高度。</p><p>S与所有有蜥蜴的点相连，容量为1。</p><p>地图内所有能跳出的点与T相连，容量为INF。</p><p>对于地图内任意两个石柱，如果间距小于d，就将其中一根石柱的顶部与另一根石柱的底部相连，其连线容量为INF。</p><p>构图完成，剩下就是跑一遍最大流，然后用蜥蜴数量减去最大流就是最终结果。</p><p>10.codevs方格取数2 费用流+拆点</p><p>把每个格子拆成两个点 a2=a1+n*n，a1向a2连一条容量1费用为点权的边，一条容量INF费用0的边</p><p>若a能到达b，则a2向b1连一条容量k，费用0的边</p><p>S向1连一条容量k，费用0的边</p><p>n*n*2向连一条容量k，费用0的边</p><p>最大费用流</p><p>11.codevs蚯蚓的游戏问题 费用流+拆点</p><p>和方格取数基本相同，S向第一层所有点连边，最后一层所有点向T连边</p><p>12.codevs数字梯形问题</p><p>将蚯蚓的游戏略加改动</p><p>1、与蚯蚓的游戏规则一完全相同</p><p>2、规则二，由于可以共点，所以就不用拆点了，源点与上层继续保持容量为1，并一将底层与汇点的容量限制改为无穷大即可，其它类似，</p><p>3、规则三，由于边和节点都可以共用，此时没有必要把原网络销毁，直接在上一个规则的前提下修改每一条边的容量即可（注意源点与顶层节点之间的容量还是1，否则就无法满足是m条路径取得的最大值，其他边的容量改成无穷大即可）</p><p>13.bzoj晨跑</p><p>费用流+拆点</p><p>14.JoyOI武器分配</p><p>每人一个机枪一个防弹衣，就像是一个二分图最大匹配，所以直接在所有机枪和所有防弹衣之间连上有向边，边的费用为(a[i]-b[j])^2，容量为1。</p><p>再加上超级源和超级汇，费用为0，容量为1。</p><p>最后再加一个第二汇点，超级汇和第二汇点相连，费用为0，容量为n，进行人数限制。</p><p>最后来一次最小费用最大流就可以了。</p><p>15.网络流24最小路径覆盖问题</p><p>将每个点都分别放入xy集合中</p><p>如果u到v有一条边,则x集合的u向y集合的v连一条权值inf的边</p><p>S向x集合的点连边，权值1，y集合的点向T连边，权值1，做一遍最大流，得出最大匹配数</p><p>ans=n-最大匹配</p><p>如果无匹配，显然要n条路径才能覆盖所有点，两个点匹配意味着将可以把它们用一条路径覆盖，路径数就可以减1</p><p>16.bzoj紧急疏散</p><p>对于每个门进行一次bfs，得出每个点到每个门的时间</p><p>然后二分时间，每次建图dinic</p><p>S到空地连一条容量1的边，每个空地到可到达的门连一条容量1的边，每个门到T连一条容量为时间的边</p><p>17.网络流24运输问题</p><p>1、从S向每个Xi连一条容量为仓库中货物数量ai，费用为0的有向边。</p><p>2、从每个Yi向T连一条容量为商店所需货物数量bi，费用为0的有向边。</p><p>3、从每个Xi向每个Yj连接一条容量为无穷大，费用为cij的有向边。</p><p>求最小费用最大流，最小费用流就是最少运费，求最大费用最大流，最大费用流就是最多运费。</p><p>17.网络流24魔术球问题</p><p>枚举答案A，在图中建立节点1..A。如果对于i&lt;j有i+j为一个完全平方数，连接一条有向边(i,j)。该图是有向无环图，求最小路径覆盖。如果刚好满足最小路径覆盖数等于N，那么A是一个可行解，在所有可行解中找到最大的A，即为最优解。</p><p>具体方法可以顺序枚举A的值，当最小路径覆盖数刚好大于N时终止，A-1就是最优解。</p><p>18.网络流24圆桌聚餐</p><p>1、从S向每个Xi顶点连接一条容量为该单位人数的有向边。</p><p>2、从每个Yi顶点向T连接一条容量为该餐桌容量的有向边。</p><p>3、X集合中每个顶点向Y集合中每个顶点连接一条容量为1的有向边。</p><p>求网络最大流，如果最大流量等于所有单位人数之和，则存在解，否则无解。对于每个单位，从X集合对应点出发的所有满流边指向的Y集合的顶点就是该单位人员的安排情况（一个可行解）。</p><p>19.bzoj跳舞</p><p>先把每个人i拆分成ix和iy两个节点，ix连向喜欢的人，iy连向不喜欢的人，容量为1（比如如果男生i与女生j互相喜欢，则由ix连向jx，如果男生i与女生j互相不喜欢，则由iy连向jy），再将每个男生男生ix连向iy，容量为k；每个女生iy连向ix，容量为k。由源点向每个男生的x节点连上一条边，再由每个女生的x节点向汇点连上一条边，容量均为a。最后从小到大枚举a，计算最大流flow，若发现a*n&gt;flow(不满流)，则停止枚举，a-1即为答案。</p><p>或者可以二分</p><p>20.网络流24餐巾计划</p><p>这个问题的主要约束条件是每天的餐巾够用，而餐巾的来源可能是最新购买，也可能是前几天送洗，今天刚刚洗好的餐巾。每天用完的餐巾可以选择送到快洗部或慢洗部，或者留到下一天再处理。</p><p>经过分析可以把每天要用的和用完的分离开处理，建模后就是二分图。二分图X集合中顶点Xi表示第i天用完的餐巾，其数量为ri，所以从S向Xi连接容量为ri的边作为限制。Y集合中每个点Yi则是第i天需要的餐巾，数量为ri，与T连接的边容量作为限制。每天用完的餐巾可以选择留到下一天（Xi-&gt;Xi+1），不需要花费，送到快洗部(Xi-&gt;Yi+m)，费用为f，送到慢洗部(Xi-&gt;Yi+n)，费用为s。每天需要的餐巾除了刚刚洗好的餐巾，还可能是新购买的(S-&gt;Yi)，费用为p。</p><p>21.bzoj善意的投票</p><p>构建源S,汇T</p><p>然后S-&gt;一开始投同意的xpy,一开始投反对票的xpy -&gt;T</p><p>流量均为1</p><p>然后对于一个朋友关系(a,b) 添加双向边，流量依然为1</p><p>最后割即为冲突数</p><p>(1) 冲突数不大于 n:</p><p>很显然，哪怕所有xpy之间都存在朋友关系，xpy可以通过改变(或不改变)原先的决定到达全“同意”或全“否定”，那么朋友之间的冲突数为0，而未被自己先前决定的冲突数不大于n</p><p>(2) “同意”集合和“否定”集合之间的边全部是朋友关系</p><p>(3) 冲突是同意与不同意之间的割</p><p>22.网络流24负载平衡问题</p><p>计算出每个仓库的盈余后，可以把问题转化为供求问题。建立供求网络，把二分图X集合中所有节点看做供应节点，Y集合所有节点看做需求节点，在能一次搬运满足供需的Xi和Yj之间连接一条费用为1的有向边，表示搬运一个单位货物费用为1。另外还要在Xi与相邻的Xj之间连接边，表示货物可以暂时搬运过去，不立即满足需求，费用也为1。最大流满足了所有的盈余和亏损供求平衡，最小费用就是最少搬运量。</p><p>23.网络流24分配问题</p><p>把所有人看做二分图中顶点Xi，所有工作看做二分图中顶点Yi，建立附加源S汇T。</p><p>1、从S向每个Xi连一条容量为1，费用为0的有向边。</p><p>2、从每个Yi向T连一条容量为1，费用为0的有向边。</p><p>3、从每个Xi向每个Yj连接一条容量为无穷大，费用为Cij的有向边。</p><p>求最小费用最大流，最小费用流值就是最少运费，求最大费用最大流，最大费用流值就是最多运费。</p><p>24.JoyOI任务分配</p><p>源点向所有管理员连d[i]的边</p><p>管理员向可解决的任务连1的边</p><p>任务向汇点连1的边</p><p>ans=m-最大流</p></div></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
+#comments [hidden]{display:none}
+#comments .thread-head,#comments .editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+#comments h2{font:600 23px/1.5 "Songti SC",serif;margin:0}
+#comments h2 small{font:15px system-ui;color:#526075}
+#comments a,#comments button{color:#284fc0;text-decoration:none}
+#comments button{cursor:pointer;background:none;border:none;padding:4px 0;font:14px system-ui}
+#comments a:hover,#comments button:hover{text-decoration:underline;text-underline-offset:4px}
+#comments #thread-write{border:1px solid #c5d2ea;border-radius:5px;padding:7px 15px}
+#comments .old{margin:0;border-top:1px solid #e3e9f1;padding:17px 0;font-size:15px;scroll-margin-top:36px}
+#comments .old p{margin:6px 0 0;white-space:pre-wrap;tab-size:4}
+#comments .old small{margin-left:12px;font-size:13px}
+#comments .old small a,#comments .old small,#comments small,#thread-status{color:#596b80}
+#comments .badge{font-size:12px;color:#284fc0}
+#comments .old .old{border:0;border-left:2px solid #e2e9f7;margin:13px 0 0 4px;padding:1px 0 1px 16px}
+#comments .old .old .old .old .old{margin-left:0;padding-left:0;border:0}
+#comments .old:target{background:#fff7dd}
+#comments button.respond{margin-left:14px;font-size:13px}
+#comments .editor-head{font-size:14px;padding:8px 0}
+#thread-editor{margin:10px 0 20px;scroll-margin-top:50px}
+#thread-status{font-size:14px}
+#thread-status:not(:empty){margin:0 0 12px}
+#giscus iframe{display:block;width:100%;border:0}
+@media(max-width:600px){
+#comments .old .old{padding-left:10px;margin-left:0}
+#comments .old small,#comments button.respond{margin-left:8px}
+}
+</style>
 <section class="discussion" id="comments" data-term="hzwer OI / post-1657" aria-label="留言">
 <div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">1</small></h2>
 <button type="button" id="thread-write" hidden>写留言</button></div>
@@ -26,4 +175,30 @@
 <div id="thread-status" role="status"></div>
 <div id="thread-list"><div class="old" id="comment-3868"><strong>123</strong><small><a href="#comment-3868">2016-03-22 19:08</a></small><p>codevs上是不是没有special judge？</p></div></div>
 <noscript>请启用 JavaScript 查看新留言或回复。</noscript>
-</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
+</section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer><script data-article-script="oi/reader.js">for (const button of document.querySelectorAll('.copy')) {
+  button.onclick = async () => {
+    const code = button.nextElementSibling
+    try {
+      await navigator.clipboard.writeText(code.textContent)
+      button.textContent = '已复制'
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(code)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      button.textContent = '已选中，请手动复制'
+    }
+    setTimeout(() => { button.textContent = '复制代码' }, 2400)
+  }
+}
+function locate() {
+  const target = document.getElementById(location.hash.slice(1))
+  if (!target) return
+  const parent = target.closest('details')
+  if (parent) parent.open = true
+  target.scrollIntoView()
+}
+window.addEventListener('hashchange', locate)
+locate()
+</script><script async src="/views.js?v=d13d90bd0f"></script><script async src="/oi/discussion.js"></script></body></html>

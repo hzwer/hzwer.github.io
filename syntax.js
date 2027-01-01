@@ -41,12 +41,23 @@
     pre.dataset.lang=lang
     pre.tabIndex=0
     if(lang==='plaintext') return
-    load().then(engine=>{
-      if(!engine.getLanguage(lang)) return
-      const template=document.createElement('template')
-      template.innerHTML=engine.highlight(source,{language:lang,ignoreIllegals:true}).value
-      if(template.content.textContent===source) code.replaceChildren(template.content)
-    }).catch(()=>{})
+    const paint=()=>{
+      if(!code.isConnected) return
+      load().then(engine=>{
+        if(!code.isConnected || !engine.getLanguage(lang)) return
+        const template=document.createElement('template')
+        template.innerHTML=engine.highlight(source,{language:lang,ignoreIllegals:true}).value
+        if(template.content.textContent===source) code.replaceChildren(template.content)
+      }).catch(()=>{})
+    }
+    if(!('IntersectionObserver' in window)) return paint()
+    const observer=new IntersectionObserver(entries=>{
+      if(!pre.isConnected) return observer.disconnect()
+      if(!entries.some(entry=>entry.isIntersecting)) return
+      observer.disconnect()
+      paint()
+    },{rootMargin:'300px'})
+    observer.observe(pre)
   }
   function scan(root){
     if(root.matches(selector)) format(root)

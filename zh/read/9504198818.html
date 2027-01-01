@@ -1,7 +1,93 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>[大模型 24] 随机顺序解码的图像生成：RandAR 和 RAR 两篇新论文 · 黄哲威</title><link rel="canonical" href="https://hzwer.com/zh/read/9504198818.html">
-<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/e2b0041ebf.js"></script><script defer src="/views.js?v=d13d90bd0f"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
 <div class="readbar">
 <a class="reader-home" href="/zh/" aria-label="hzwer 的博客首页" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
 <button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
@@ -25,24 +111,24 @@
 <blockquote>
 <p>向单向解码器唯一模型引入随机顺序解锁了它们的关键新零样本能力。作为一个直接的优势，RandAR 天生支持并行解码，无需任何训练后调整，通过减少推理步骤数量，将采样速度提高了 2.5 倍，而不会牺牲质量。此外，随机顺序预测为解码器唯一模型提供了超过光栅顺序模型的灵活性水平，从而解锁了新的应用。除了图像修复外，RandAR 还可以进行零样本图像扩展，通过在推断的标记数量上进行一轮全序列注意力，产生高度一致的细节和模式。令人惊讶的是，我们证明了 RandAR 在仅接受 256×256 分辨率训练的情况下，可以通过利用特殊设计的生成顺序和全序列注意力来合成 512×512 图像。与传统的滑动窗口图像扩展不同，我们的高分辨率图像展示了统一的对象和更丰富的细节。最后，我们展示了 RandAR 的因果 transformer 可以直接通过处理图像标记两次来提取双向特征，而光栅顺序模型在这种泛化方面存在困难。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-e1244d8bff858e4d95e4689f04f54b2d_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-e1244d8bff858e4d95e4689f04f54b2d_r.jpg"/></p>
 <p>具体技术非常简单，在每个要预测的图像标记前插入位置指令标记，以表示其空间位置，从而实现随机顺序生成，如图2(b)所示。对于每个位置，我们使用一个共享的可学习嵌入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>e</mi></mrow></math> ，将其与下一个图像标记要预测的2D坐标进行“旋转”，遵循2D-RoPE。位于位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mo stretchy="false">(</mo><msub><mi>h</mi><mi>i</mi></msub><mo>,</mo><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></math> 的图像标记的位置指令标记为：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>=</mo><mtext>RoPE</mtext><mo stretchy="false">(</mo><mi>e</mi><mo>,</mo><msub><mi>h</mi><mi>i</mi></msub><mo>,</mo><msub><mi>w</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></math></p>
 <p>普通的RoPE是一种相对位置编码，仅在注意力算子内部有效。消融实验有一些设计讨论。</p>
 <p><strong>架构.</strong> RandAR 遵循 LLaMAGen 的架构，使用堆叠的 transformers，并在注意力模块中使用2D RoPE 作为相对位置编码。对于在ImageNet上的类到图像生成，类别ID被表示为可学习的嵌入。除了LLaMAGen 之外，仅添加了一个可训练的嵌入用于位置指令标记，以支持随机顺序的下一步标记预测。</p>
 <p><strong>训练.</strong> 在所有 N! 个可能的排列中随机采样对RandAR进行训练。使用LLaMAGen 的 tokenizer，它将256×256图像转成16×16个2D离散化标记，有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>256</mn><mo>!</mo><mo>=</mo><mn>8</mn><mi>×</mi><msup><mn>10</mn><mrow><mn>506</mn></mrow></msup></mrow></math> 个可能的顺序。尽管在ImageNet上训练300个epoch最多只能覆盖 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>3</mn><mi>×</mi><msup><mn>10</mn><mn>8</mn></msup></mrow></math> 个顺序，但RandAR学会了在随机顺序中生成图像的能力。</p>
 <p><strong>推理.</strong> 在推理过程中，给定一个任意顺序，我们首先计算相应的位置指令标记，然后迭代地使用标准的下一步标记预测来采样预测的图像标记。我们发现，使用随机序列顺序进行推理时，RandAR生成的图像质量优于使用光栅顺序。</p>
 <p>随机顺序解码的模型的新能力：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-2deafe59d53a933abd1026b14cc9daa9_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-2deafe59d53a933abd1026b14cc9daa9_r.jpg"/></p>
 <p>既然是随机顺序，在推理时自然可以一次推理并行解码多个 token，在性能可接受的情况下可以两倍多加速</p>
 <p>inpainting 和 outpainting 能力也非常原生，反正现在让图片生成哪个区域都可以</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-0674240ed0e033819fb70fbdd70a8085_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-0674240ed0e033819fb70fbdd70a8085_r.jpg"/></p>
 <p>分辨率外插是在图像的现有边界内生成更精细的细节，可以看作在频率域中的图像扩展：</p>
 <ul>
 <li>使用插值的RoPE位置编码生成位于偶数坐标的tokens</li>
 <li>**对于剩余坐标的tokens，**使用前k个高频组件在插值的RoPE中进行替换，以更好地捕捉更精细的细节（这一步骤受到NTK-RoPE的启发，它用于在语言模型中扩展上下文长度）</li>
 <li>为了增强高频细节，引入了一种新型的指导方法——空间上下文指导（SCG）。在推理过程中，以25%的概率随机丢弃新采样的token，然后结合原始序列和token丢弃序列的预测日志来锐化最终输出。</li>
 </ul>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-82092f3501a58eeb78b50e009c23b480_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-82092f3501a58eeb78b50e009c23b480_r.jpg"/></p>
 <p><strong>双向编码</strong> 是RandAR模型的一个独特能力，它允许模型在不进行额外训练的情况下，从图像中提取具有双向上下文特征的表示。这与传统的光栅顺序模型不同，后者在提取特征时只能利用单向上下文信息。</p>
 <ul>
 <li><strong>局部表示</strong>：在零样本语义对应任务上，RandAR模型通过提取第二轮的特征，显著提高了对应准确性。这表明RandAR模型能够利用双向上下文信息来更好地理解图像的局部结构。</li>
@@ -51,11 +137,11 @@
 <p>具体来说，对于一个图像标记序列 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>x</mi><mo>=</mo><mo stretchy="false">[</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>N</mi></msub><mo stretchy="false">]</mo></mrow></math> ，RandAR模型首先按光栅顺序或随机顺序排列，然后插入位置指令标记，得到一个交错序列。这个序列被传递给模型 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi class="greek" mathvariant="normal">θ</mi></msub></mrow></math> 两次：</p>
 <p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>p</mi><mi class="greek" mathvariant="normal">θ</mi></msub><mo stretchy="false">(</mo><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>P</mi><mi>N</mi></msub><mo>,</mo><msub><mi>x</mi><mi>N</mi></msub><mo>,</mo><msub><mi>P</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>P</mi><mi>N</mi></msub><mo>,</mo><msub><mi>x</mi><mi>N</mi></msub><mo stretchy="false">)</mo></mrow></math></p>
 <p>我理解一般训练的自回归模型，这样喂两遍 token 过于 OOD 了，而 RandAR 能更理解位置编码变化的含义</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-c88a195e235916f46b4361da77e02452_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-c88a195e235916f46b4361da77e02452_r.jpg"/></p>
 <p><strong>局限性和未来工作.</strong> RandAR研究了使解码器唯一变压器能够以随机顺序生成图像标记的可能性。尽管它展示了结合图像的双向上下文的优势，但随机顺序生成目前仅能实现与光栅顺序对应模型相当的性能，因为从大量顺序中学习要困难得多。因此，一个有意义的未来研究方向将是提高随机顺序模型的训练数据效率。此外，我们注意到联合视觉语言生成的趋势，使用 decoder-only transformers，这统一遵循光栅顺序设计。从这个角度来看，RandAR可以从ImageNet预训练扩展到图像-文本和图像-视频数据集。</p>
 <h2>RAR</h2>
 <p>一打眼就感觉到写作风格和目标的明显不同，RandAR 是希望探索随机顺序图像 token 的训练来解锁一些新能力，而 RAR 是研究这种训练目标能不能增强原来的模型训练方案</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-58f218644b3874722eed971415c1e453_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-58f218644b3874722eed971415c1e453_r.jpg"/></p>
 <p>发现在训练的时候以 r 的概率打乱 token，然后慢慢把 r 衰减到 0，可以增强模型双向上下文学习</p>
 <blockquote>
 <p>我们的目标是在保留核心自回归结构的同时，提高自回归图像模型的生成质量，并保持与语言建模框架的兼容性。具体而言，我们通过最大化所有可能因式分解顺序的期望似然，在自回归变换器中实现双向上下文学习。通过这种方式，所有标记都将在所有可能的上下文中进行训练和预测，从而促进双向表示的学习。<br/>
@@ -64,19 +150,94 @@
 在 ImageNet-256 基准测试上，RAR 取得了 1.48 的 FID 分数，大大超过了之前的最先进的自回归图像生成器。通过解决单向上下文建模的局限性，RAR 代表了自回归视觉生成的关键一步，并为该领域的进一步进步开辟了新的可能性。</p>
 </blockquote>
 <p>上一篇的位置指令，在这一篇叫 target-aware PE，作者有个图强调了一下为什么一定要这个 PE</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-e72126f6c8e1e075d3d53b300a9af431_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-e72126f6c8e1e075d3d53b300a9af431_r.jpg"/></p>
 <p>因为作者最后的目标要回到光栅顺序，所以实验方式会有一些不同</p>
 <blockquote>
 <p>两个问题：（1）由于可能的排列数量呈阶乘增长（T!），计算所有可能的排列在计算上是不可行的，特别是当 T 较大时（例如，对于 256×256 的图像，T=65536），这可能会压垮模型并降低训练效率。（2）虽然图像可以以任意顺序处理，但某些扫描顺序往往比其他顺序表现更好。例如，参考文献 [22] 评估了六种不同的扫描顺序（行优先、螺旋入、螺旋出、Z 曲线、子采样和交替），并发现行优先（即光栅顺序）始终表现最佳，这一结果使其成为视觉生成中最常用的顺序。<br/>
 为了解决这些问题，我们提出了随机性退火策略，旨在平衡排列的随机性与已知的光栅顺序的有效性。该方法引入了一个单一参数 r，它控制使用随机排列与光栅顺序的概率。在训练开始时，r=1，意味着模型仅使用随机排列。在训练过程中，r 线性衰减到 0，使模型在训练结束时过渡到光栅顺序。</p>
 </blockquote>
 <p>退火的时机也有一些很细致的实验：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-41df9b0a4801d8c83844b0a02b143fbc_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-41df9b0a4801d8c83844b0a02b143fbc_r.jpg"/></p>
 <p>上右表是说，RAR 可以收敛到任意一种推理顺序，最终光栅顺序会比较好一些</p>
 <p>在 ImageNet 类别生成任务上上，把不同尺寸模型都做了，这里的 XXL 是 1.5B 模型</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-9132fb9e2bc76748b379bf0fad1d765f_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-9132fb9e2bc76748b379bf0fad1d765f_r.jpg"/></p>
 </div>
 </div>
 <aside aria-label="文章目录" id="outline"></aside>
 </div>
-</div></body></html>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async src="/views.js?v=d13d90bd0f"></script></body></html>

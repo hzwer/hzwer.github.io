@@ -1731,6 +1731,20 @@ if(location.hash==='#projects') location.replace('/zh/about.html#projects')
     return
   }
   if(!reader.showModal) return
+  const recent=new Map()
+  async function article(path,signal){
+    const saved=recent.get(path)
+    if(saved && Date.now()-saved.time<300000) return saved.html
+    const response=await fetch(path,{signal})
+    if(!response.ok) throw new Error('Article unavailable')
+    const html=await response.text()
+    if(!signal.aborted && html.length<500000){
+      recent.delete(path)
+      if(recent.size>=5) recent.delete(recent.keys().next().value)
+      recent.set(path,{time:Date.now(),html})
+    }
+    return html
+  }
   function render(doc,path){
     const legacy=path==='/7492.html'
     const content=doc.querySelector(legacy?'article':'#copy-body')
@@ -1776,21 +1790,36 @@ if(location.hash==='#projects') location.replace('/zh/about.html#projects')
     request=controller
     const origin=currentUrl()
     document.body.style.cursor='progress'
+    const notice=document.createElement('div')
+    notice.setAttribute('role','status')
+    notice.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;background:white;color:#233147;box-shadow:0 2px 16px #18253c26;padding:10px 18px;border-radius:6px;font:14px system-ui;white-space:nowrap'
+    notice.textContent='正在加载正文… '
+    const cancel=document.createElement('button')
+    cancel.type='button'
+    cancel.textContent='取消'
+    cancel.onclick=()=>{
+      controller.abort()
+      if(restore && history.state?.reading===path) history.back()
+    }
+    notice.append(cancel)
+    const pending=setTimeout(()=>(reader.open?reader:document.body).append(notice),180)
     try{
-      const response=await fetch(path,{signal:controller.signal})
-      if(!response.ok) throw new Error('Article unavailable')
-      const doc=new DOMParser().parseFromString(await response.text(),'text/html')
+      const html=await article(path,controller.signal)
       if(controller.signal.aborted || currentUrl()!==origin) return
+      const doc=new DOMParser().parseFromString(html,'text/html')
       if(!restore){
         history[reader.open?'replaceState':'pushState']({reading:path},'',path)
       }
       render(doc,path)
     }catch(error){
-      if(controller.signal.aborted) return
+      if(controller.signal.aborted || currentUrl()!==origin) return
+      recent.delete(path)
       const original=listing.find(link=>link.pathname===path)?.parentNode.querySelector('.meta a[href*="zhihu.com"]')
       if(original && confirm('本站正文暂时无法载入。要打开知乎原文吗？')) location.assign(original.href)
       else if(!original) location.assign(path)
     }finally{
+      clearTimeout(pending)
+      notice.remove()
       if(request===controller) document.body.style.cursor=''
     }
   }
@@ -1862,12 +1891,23 @@ if(location.hash==='#projects') location.replace('/zh/about.html#projects')
     pre.dataset.lang=lang
     pre.tabIndex=0
     if(lang==='plaintext') return
-    load().then(engine=>{
-      if(!engine.getLanguage(lang)) return
-      const template=document.createElement('template')
-      template.innerHTML=engine.highlight(source,{language:lang,ignoreIllegals:true}).value
-      if(template.content.textContent===source) code.replaceChildren(template.content)
-    }).catch(()=>{})
+    const paint=()=>{
+      if(!code.isConnected) return
+      load().then(engine=>{
+        if(!code.isConnected || !engine.getLanguage(lang)) return
+        const template=document.createElement('template')
+        template.innerHTML=engine.highlight(source,{language:lang,ignoreIllegals:true}).value
+        if(template.content.textContent===source) code.replaceChildren(template.content)
+      }).catch(()=>{})
+    }
+    if(!('IntersectionObserver' in window)) return paint()
+    const observer=new IntersectionObserver(entries=>{
+      if(!pre.isConnected) return observer.disconnect()
+      if(!entries.some(entry=>entry.isIntersecting)) return
+      observer.disconnect()
+      paint()
+    },{rootMargin:'300px'})
+    observer.observe(pre)
   }
   function scan(root){
     if(root.matches(selector)) format(root)

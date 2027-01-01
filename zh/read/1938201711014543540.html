@@ -1,7 +1,93 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>[大模型 55] LCPO 思维链长度控制 · 黄哲威</title><link rel="canonical" href="https://hzwer.com/zh/read/1938201711014543540.html">
-<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/e2b0041ebf.js"></script><script defer src="/views.js?v=d13d90bd0f"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
 <div class="readbar">
 <a class="reader-home" href="/zh/" aria-label="hzwer 的博客首页" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
 <button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
@@ -23,7 +109,7 @@
 <p>摘要：推理语言模型在测试时通过“思考更长时间”展现出了提升性能的奇特能力，即通过生成更长的推理链（chain-of-thought sequences）来使用更多的计算资源。然而，这些模型的推理链长度是不可控的，这使得人们无法在测试时分配计算资源以达到预期的性能水平。我们提出了 Length Controlled Policy Optimization（LCPO），这是一种简单的基于强化学习的方法，能够优化模型的准确性和对用户指定长度约束的遵循程度。我们使用 LCPO 训练了 L1，这是一个能够生成符合提示中长度约束的输出的推理语言模型。L1 的长度控制功能使得在各种任务中能够灵活地在计算成本和准确率之间进行权衡，并且在长度控制方面超越了现有的最先进的 S1 方法。此外，我们还发现通过 LCPO 训练的模型具有一种意想不到的短推理链能力。例如，我们的 1.5B 参数的 L1 模型在推理长度相等的情况下超过了 GPT-4o 的性能。总体而言，LCPO 实现了对推理长度的精确控制，使得人们能够在测试时灵活地分配计算资源和准确率。</p>
 </blockquote>
 <h3>介绍</h3>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-04c235a25a46f3beed4c9b8794a093d2_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-04c235a25a46f3beed4c9b8794a093d2_r.jpg"/></p>
 <p>作者的两个主要实验：LCPO-Exact（生成长度必须等于目标长度）和 LCPO-Max（生成长度不超过目标长度）</p>
 <p>不控制推理长度时，有两种极端现象，即思维链过于冗余，或者思维链过早终止使得复杂任务推理失败</p>
 <p>一个很自然的想法：让模型根据用户指定的长度约束，自主调整推理复杂度（如简化步骤或增加细节），达到更优的性价比</p>
@@ -110,7 +196,7 @@ L1-Exact 的性能大约比 Agentica-4K 低 1%，后者是 L1 的同一底层模
 <strong>L1 在域外（OOD）任务上有效泛化。</strong> 我们评估了 L1 将长度控制能力泛化到其强化学习训练分布之外的领域的能力。我们将域外（OOD）数据集分为两类：一般推理数据集 GPQA 和 LSAT，这些数据集可能在 L1 的训练范围内，但可能不在 DeepSeek-R1-1.5B 的训练范围内；以及 MMLU，它可能完全超出了 DeepSeek-R1-1.5B 的训练分布。<br/>
 图 3 确认了 L1 在新领域的稳健泛化能力：性能随着标记预算的增加而一致地呈正向增长，对于 OOD 一般推理数据集，尽管有明确的长度控制约束，其性能接近或达到了 Agentica-4K 的基准。对于 GPQA 和 LSAT，我们观察到与主要数据集相同的线性性能缩放趋势，L1 在相似的标记预算下达到了与 Agentica-4K 相当的性能。鉴于 L1 并未在这些任务上进行明确训练，这种泛化能力尤其令人印象深刻。对于 MMLU，我们观察到线性缩放关系不太明显（<em>R</em>2=0.66），这可能是因为这些知识导向的问题从扩展推理中受益较少。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-f39af061c83a17ea118eba7978a51849_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-f39af061c83a17ea118eba7978a51849_r.jpg"/></p>
 <blockquote>
 <p><strong>L1 遵循长度约束的精度很高。</strong> 我们定量评估了 L1 在各种数学推理数据集上遵循长度约束的能力。如图 4 所示，我们的模型在所有标记预算（512、1024、2048 和 3600 标记）上保持了一致的控制，观察到的输出长度通常与请求的长度非常接近。<br/>
 此外，在图 5 中，我们展示了平均误差（ <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mfrac><mrow><msub><mi>E</mi><mrow><mi>x</mi><mi>~</mi><mi>D</mi></mrow></msub><mo stretchy="false">[</mo><msub><mi>n</mi><mrow><mtext>generated</mtext></mrow></msub><mo stretchy="false">]</mo><mo>−</mo><msub><mi>n</mi><mrow><mtext>gold</mtext></mrow></msub></mrow><mrow><msub><mi>n</mi><mrow><mtext>gold</mtext></mrow></msub></mrow></mfrac></mrow></math> ​），它捕捉了数据集上与目标长度的平均偏差。该图表明平均误差较低：在所有数学推理数据集上接近 3%。尽管 OOD 数据集的误差可预测地更高（20-40%），但这些误差仍然优于无约束的提示。进一步分析（见附录 A.2）表明，较大的误差主要出现在像 MMLU 这样的任务的高标记预算上，其中较长的推理链大多是不必要的。此外，在附录 A.1 中，我们展示了通过扩展 RL 训练可以显著降低误差。<br/>
@@ -119,7 +205,7 @@ L1-Exact 的性能大约比 Agentica-4K 低 1%，后者是 L1 的同一底层模
 <strong>L1 在不同标记预算下采用不同的推理策略。</strong> 为了了解 L1 如何根据不同的长度约束改变其推理方法，我们分析了不同长度输出中某些推理相关术语的出现频率。具体来说，我们计算了 512 标记输出与 4096 标记输出中常见推理术语的归一化出现率，展示了当模型在不同长度约束下时其推理策略如何变化。图 6 将这些关键词分为四种不同的推理模式：“自我修正与验证”“探索与替代”“上下文设置”和“结论推导”。<br/>
 图 6 显示，与 512 标记输出相比，4096 标记输出中自我修正和验证关键词的出现频率大约高出两倍。同样，随着标记预算的增加，结论推导相关术语增加了 2-10 倍，表明在更长的推理链中进行了更彻底的解决方案验证和完成。有趣的是，大多数探索相关关键词在标记数量增加时相对频率有所下降，其中“Alternatively”（“或者”）是一个显著的例外。总体而言，我们观察到较短的 CoT 具有与其较长对应物相似的推理模式，但相对频率发生了变化，较长的推理链更倾向于自我验证和结论推导。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-8aa7eb2a7194cdc7e4f2a9e402826d33_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-8aa7eb2a7194cdc7e4f2a9e402826d33_r.jpg"/></p>
 <blockquote>
 <p>此外，图 7 展示了不同生成长度下思考标记（位于 <code>&lt;think&gt;</code> 标签内的标记）与解决方案标记的比例。我们观察到该比例在不同生成长度下相对稳定。这意味着对于较短的 CoT，模型通常会提供简短的解决方案（通常只输出最终答案），从而节省标记。随着生成长度的增加，我们注意到最后两个条形图中的响应长度趋于稳定，表明模型在不使最终解决方案过于冗长的情况下扩展其思考标记。<br/>
 <strong>总结。</strong> 在本工作中，我们引入了长度控制策略优化（LCPO），这是一种简单但强大的基于强化学习的方法，能够使语言模型中的推理链长度具有自适应控制能力。我们使用 LCPO 训练了 L1，这是一种推理语言模型，经过优化以产生符合提示中长度约束的输出。与之前的测试时扩展方法相比，LCPO 实现了超过 100% 的相对性能提升和 20% 的绝对性能提升，在数学推理任务中显著优于之前的长度控制方法。<br/>
@@ -129,4 +215,79 @@ L1-Exact 的性能大约比 Agentica-4K 低 1%，后者是 L1 的同一底层模
 </div>
 <aside aria-label="文章目录" id="outline"></aside>
 </div>
-</div></body></html>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async src="/views.js?v=d13d90bd0f"></script></body></html>

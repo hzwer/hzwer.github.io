@@ -1,7 +1,93 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>[大模型 42] 后训练 SFT 的艰难探索 OpenThoughts3 · 黄哲威</title><link rel="canonical" href="https://hzwer.com/zh/read/1915795087490803461.html">
-<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/e2b0041ebf.js"></script><script defer src="/views.js?v=d13d90bd0f"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
 <div class="readbar">
 <a class="reader-home" href="/zh/" aria-label="hzwer 的博客首页" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
 <button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
@@ -29,7 +115,7 @@
 <p>摘要：推理模型在涉及数学、代码和科学的许多基准上取得了快速进展。然而，关于推理的最佳训练配方仍存在许多开放问题，因为最先进的模型往往依赖于专有数据集，几乎没有公开信息可用。为了解决这个问题，OpenThoughts项目的的目标是为训练推理模型创建开源数据集。经过初步探索，我们的OpenThoughts2-1M数据集促成了OpenThinker2-32B模型，这是第一个基于公共推理数据训练的模型，在标准推理基准如AIME和LiveCodeBench上与DeepSeek-R1-Distill-32B相匹配。随后，通过系统地调查数据生成管道的每一步，进行了1000多项控制实验，进一步改进了数据集，得到了OpenThoughts3。将管道扩展到1.2M个示例，并使用QwQ-32B作为教师模型，训练出了OpenThinker3-7B模型，该模型在多个推理基准上取得了最先进的结果：AIME 2025上53%，LiveCodeBench 06/24-01/25上51%，GPQA Diamond上54%——与DeepSeek-R1-Distill-Qwen-7B相比，分别提高了15.3、17.2和20.5个百分点。所有数据集和模型均可在openthoughts.ai上获取。</p>
 </blockquote>
 <h3>论文介绍</h3>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-a8260129f8ed2dd30b71930513a35d55_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-a8260129f8ed2dd30b71930513a35d55_r.jpg"/></p>
 <p>后训练的背景介绍省略，看论文介绍最后一段：</p>
 <blockquote>
 <p>为了进一步改进OpenThoughts2-1M，我们进行了一项实证调查，研究了数据整理技术以提升推理能力。通过对三个数据领域（数学、代码和科学）进行了超过1000项的消融实验，我们开发了一个简单、可扩展且性能高度优越的管道，如图2所示。我们扩大了这个管道以生成OpenThoughts3-1.2M，并对Qwen2.5-7B-Instruct进行了微调，得到了OpenThinker3-7B。如表1所示，得到的OpenThinker3-7B在多个推理基准上是一个最先进的开源数据模型，在7B规模上超越了R1-Distill-7B模型，在12项任务中平均超越了12.4个百分点，并且超越了下一个最佳开源数据模型（Nemotron-Nano-8B），超越了2.1个百分点。我们向社区发布了我们的模型和数据成果，并分享了我们研究中的几个关键发现。我们的一些见解包括：<br/>
@@ -39,12 +125,12 @@ b. 性能更好的模型不一定是更好的教师。QwQ-32B比DeepSeek-R1更�
 c. 从少量（前1或2）的高质量来源中选择问题，与优化多样性（例如，前8或16个来源）相比，会导致更好的下游性能。<br/>
 d. 通过LLM标记的难度或LLM响应长度过滤问题，与使用嵌入或fastText的典型预训练数据过滤相比，会产生更好的结果。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-406a4fef3bd88e6371091f936c83dec8_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-406a4fef3bd88e6371091f936c83dec8_r.jpg"/></p>
 <h3>OpenThoughts <strong>项目</strong></h3>
 <blockquote>
 <p>我们启动了OpenThoughts项目，旨在通过探索丰富的设计空间，创建最先进的开放性推理数据集，特别是关注如何识别出最佳的问题和相应的答案，以鼓励推理。从BespokeStratos-17K开始，我们已经经历了四个版本的发布，最终达到了OpenThoughts3-1.2M和OpenThinker3-7B。我们通过openthoughts.ai与社区共享开放的成果。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-d70b9696dbcb9202cbdbab449a0206e0_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-d70b9696dbcb9202cbdbab449a0206e0_r.jpg"/></p>
 <blockquote>
 <p>OpenThoughts-114K（OpenThoughts-Team，2025）展示了通过扩展强大的数据集生成策略的有效性。我们从BespokeStratos-17K开始，通过从SkyT1数据管道（NovaSky-Team，2025b）的相同问题来源中采样更多问题来扩展它：TACO（Li等人，2023b）、Apps（Hendrycks等人，2021a）、CodeContests（Li等人，2022）等。该数据集由114K个问题组成，涵盖了数学（89K）、代码（20K）、科学（4K）和谜题（1K），其中响应是从DeepSeek-R1中提取的。我们的技术利用答案匹配和单元测试来验证数学和代码响应，并过滤掉具有错误答案的推理痕迹。<br/>
 OpenThoughts2-1M（OpenThoughts-Team，2025）是我们首次尝试扩展到1M行，通过引入新的来源如AutoMathText（Zhang等人，2024）、OpenR1（Face，2025）和CodeFeedback（Chaudhary，2023）来改善问题来源的多样性。结果数据集导致了一个最先进的模型，与R1-Distill-32B竞争，甚至在AIME25（Guo等人，2025）上以6%的优势超过了它。OpenThoughts2-1M数据集利用了600K个经过验证的样本，来自OpenR1-Math（Face，2025），以及200K个未经验证的样本，来自更广泛的数学和代码问题来源。我们通过扫描26个问题来源并从表现最好的来源中采样来选择这些来源。<br/>
@@ -54,22 +140,22 @@ OpenThoughts3-1.2M是本文的重点，它是从先前的OpenThoughts数据集�
 <p><strong>数据来源</strong></p>
 <p>对于几十种数据来源，各抽32k数据来做实验比较质量</p>
 <p>这部分我觉得很有价值，完整的表在附录（论文第65页后）里，至少可以当做一个黑名单来查表用</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-b3bcefdfa19add20a2f9fbfe45e721de_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-b3bcefdfa19add20a2f9fbfe45e721de_r.jpg"/></p>
 <p>数据源精选为宜，选多了掉点：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-54b106a8b045cb0fbcc31f7bf3454648_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-54b106a8b045cb0fbcc31f7bf3454648_r.jpg"/></p>
 <blockquote>
 <p><strong>结论</strong>：我们使用OpenMath-2-Math作为唯一的数学问题来源，CodeGolf和OpenCodeReasoning作为代码问题来源，StackExchangePhysics和OrganicChemistryPDFs作为科学问题来源。</p>
 </blockquote>
 <p>选好了问题源，怎么做一些过滤呢？</p>
 <p>这里又有一些变量控制问题，挑选难度和相应长度其实会使得实验需要更大的算力，很可能现在的设定下瓶颈就是在算力上</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-6549cdcc3b08db20a9f0f2e9fe10e1b4_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-6549cdcc3b08db20a9f0f2e9fe10e1b4_r.jpg"/></p>
 <blockquote>
 <p><strong>结论</strong>：我们使用基于难度的过滤与GPT-4o-mini用于代码问题，以及基于响应长度的过滤与GPT-4.1-mini用于数学和科学问题。</p>
 </blockquote>
 <p><strong>问题去重和过滤</strong></p>
 <p>一个问题答多次是能涨点的，问题间的去重也有效果，但是去重方法之间差异不大</p>
 <p>但是这部分实验算力投入有点小，都是保持数据量不变 5epoch（如果我没理解错的话）</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-9846fc23b6da16cdb62ea6e230034e20_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-9846fc23b6da16cdb62ea6e230034e20_r.jpg"/></p>
 <blockquote>
 <p><strong>结论</strong>：我们的最终管道在所有领域中都使用了每个问题16个答案。对于数学和科学，它使用精确的重复数据删除，而对于代码，则不使用重复数据删除。</p>
 </blockquote>
@@ -79,7 +165,7 @@ OpenThoughts3-1.2M是本文的重点，它是从先前的OpenThoughts数据集�
 <blockquote>
 <p>这个结果表明，答案过滤的好处不足以证明减少数据集中的样本数量是合理的</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-de37cf23af2b6af23b72fdb881be2ab0_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-de37cf23af2b6af23b72fdb881be2ab0_r.jpg"/></p>
 <p>这组实验我觉得还有很大探索空间，更合理的可能是这样，每一题生成16个解，基准是随机挑4个解，对比对象是过滤以后再挑4个解</p>
 <p>如果多观察R1的输出，其实它有不小概率会在思考过程中说，我卡住弃疗了，甚至有时候理解不了题意开始说题目可能有问题，这些我觉得还是应该洗一洗的</p>
 <blockquote>
@@ -88,7 +174,7 @@ OpenThoughts3-1.2M是本文的重点，它是从先前的OpenThoughts数据集�
 <p><strong>教师模型选择</strong></p>
 <p>这一部分触及到蒸馏法最玄学的一个问题，教师模型是越强越好吗？</p>
 <p>还有一种解释是因为 QwQ 和本文使用的实验基座比较相近所以容易蒸馏</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-ef6b9de62698eb3ea8f43a8dc254303b_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-ef6b9de62698eb3ea8f43a8dc254303b_r.jpg"/></p>
 <blockquote>
 <p>以前的实验依赖于使用DeepSeek-R1作为教师模型，因为这是许多推理数据集的标准做法。然而，有许多可能的教师推理模型候选人，包括DeepSeek R1、Phi-4-Reasoning-Plus-14B（Abdin等人，2025）和QwQ-32B。我们的实验测量了为每个策略选择不同教师模型对下游的影响，如第4.5节所述。我们在所有研究的教师模型中保持采样超参数不变。这个实验的结果在表8中。<br/>
 在所有领域中，使用QwQ-32B作为教师模型表现优于所有其他教师模型，在代码和数学领域分别导致平均准确度提高了1.9%和2.6%，超过了使用DeepSeek-R1作为教师模型。这发生在尽管QwQ-32B在平均得分上低于DeepSeek-R1的情况下。例如，DeepSeek-R1在CodeElo、GPQA Diamond和JEEBench上分别表现优于QwQ-32B 9%、8%和23%。每个教师的实证强度比较在表29中。</p>
@@ -98,12 +184,12 @@ OpenThoughts3-1.2M是本文的重点，它是从先前的OpenThoughts数据集�
 <p>我自己的实验感觉，首先更强的教师模型有更强的上限，但是 R1 太大了，幻觉会比较多，要对答案做更严的过滤</p>
 <p>还有一个因素就是 R1 的回答非常长，蒸馏长回答见效比蒸馏短回答慢，还有实验初期模型回答停不下来的问题</p>
 <h3>Scale up!</h3>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-9236633513a437bdecfee03ab56ff842_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-9236633513a437bdecfee03ab56ff842_r.jpg"/></p>
 <blockquote>
 <p>扩展每个管道步骤中的顶级策略。在数据集规模上，由管道中连续阶段创建的数据集将扩展曲线向上移动。最大的收益来自于选择问题来源、问题过滤策略和教师模型选择。数学和代码的平均性能比科学的性能有更清晰的扩展趋势——最终的“教师模型”曲线不是科学表现最好的，这是我们设计选择的结果，我们根据所有领域中的平均性能选择获胜策略。</p>
 </blockquote>
 <p>最终的方案是对问题做强过滤到 75K，然后每题 16 解出 1.2M 数据训练</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-2b1ffeebc3ddae7376a2aed06fbce567_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-2b1ffeebc3ddae7376a2aed06fbce567_r.jpg"/></p>
 <p>这样的话，在完整的实验 5epoch 中，一个题会见 80 次，我觉得对于更大尺寸的模型这样做还是太过拟合了一些</p>
 <p>另一个系统性的问题是，选出来的题，很可能 32B 模型在其中的一大部分已经做的非常好了，在过于简单的题上蒸馏能突破能力上限吗？</p>
 <h3>结论</h3>
@@ -130,4 +216,79 @@ OpenThoughts3-1.2M是本文的重点，它是从先前的OpenThoughts数据集�
 </div>
 <aside aria-label="文章目录" id="outline"></aside>
 </div>
-</div></body></html>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async src="/views.js?v=d13d90bd0f"></script></body></html>

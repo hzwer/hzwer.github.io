@@ -1,7 +1,93 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>[WACV2024] 用于高效时空视频超分的尺度自适应特征聚合 · 黄哲威</title><link rel="canonical" href="https://hzwer.com/zh/read/668775986.html">
-<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/e2b0041ebf.js"></script><script defer src="/views.js?v=d13d90bd0f"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
 <div class="readbar">
 <a class="reader-home" href="/zh/" aria-label="hzwer 的博客首页" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
 <button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
@@ -26,11 +112,11 @@
 <p>在时空超分中，除了 I0.5{HR}, 我们还要得到 I0{HR}, I1{HR}，如果把它们看成三次类似的推理，即 t=0, 0.5, 1 的情况各推理一次，这样就和视频插帧非常像了。对于升分辨率的问题，考虑把插帧做到特征图上，即 低分辨率帧 -&gt; 编码成特征 -&gt; 特征图上插帧 -&gt; 解码得到高分辨率帧。</p>
 <p>多尺度处理：</p>
 <p>视频有不同分辨率、运动幅度等等，所以相关工作往往都包含手工设计多尺度多阶段的网络结构，我们认为这是模型越做越复杂的原因之一。我们先反思了先前工作：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-8bc820869bfa2cdf66c5699a10df904c_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-8bc820869bfa2cdf66c5699a10df904c_r.jpg"/></p>
 <p>在推理 4K 视频的时候，把视频先缩放再估计光流可能更准</p>
 <p>即使 <a href="https://github.com/megvii-research/ECCV2022-RIFE/tree/main" rel="noopener noreferrer" target="_blank">RIFE 模型</a> 中做了多尺度设计，但是我们发现每个视频都要手动指定一个光流推理尺度：即要把原始帧先缩小，推理光流，再把光流放大，光流结果才会更准。这启发我们去设计自适应的动态网络来缓解推理尺度问题。</p>
 <h3>主体结构：</h3>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-34d5fbec7a0dc85f817f69f7f1fd0930_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-34d5fbec7a0dc85f817f69f7f1fd0930_r.jpg"/></p>
 <p>主要结构</p>
 <p>(a) 是整个网络结构：用了类似 RAFT 的迭代试错方式来估计光流 Ft-&gt;0, Ft-&gt;1，用光流插帧特征图，然后解码。</p>
 <p>比较有意思的是 (b)：我们刚才提到一种做法，把视频帧缩小，在小图上估计光流，再把光流放大可能可以更准。那这里就给网络设计三条路，即 1x, 0.5x, 0,25x 的处理分辨率，具体选哪条让尺度选择器（一个计算量很小的网络来决定）。全选 1x 就是在原始分辨率上处理，0.5x 和 0.25x 在小图上处理（会更快）。</p>
@@ -38,25 +124,25 @@
 <p>(d) 强调一下，每个迭代块都会给自己选处理尺度。</p>
 <h3>实验：</h3>
 <p>论文里所有实验，在空间上做的都是四倍超分，主要实验结果：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-d305631914e580c732b3661cfb24d47d_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-d305631914e580c732b3661cfb24d47d_r.jpg"/></p>
 <p>2x时间4x空间实验</p>
 <p>以上是 2x 时间，4x 空间的实验，不同时间倍数和 VideoINR、TMNet 的对比：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-f021f480ee09bb5a8c38523678dc446d_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-f021f480ee09bb5a8c38523678dc446d_r.jpg"/></p>
 <p>不同时间倍数的时空超分实验</p>
 <p>视觉效果可以看论文里的图和<a href="https://www.bilibili.com/video/BV1X84y1R7Yw/?spm_id_from=333.999.0.0" rel="noopener noreferrer" target="_blank">演示视频</a></p>
 <p>因为比较节制地选用了简单的设计组件和简洁的结构，运行效率也会好一些：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-8000ecfa17d5e612fba463995890cedc_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-8000ecfa17d5e612fba463995890cedc_r.jpg"/></p>
 <p>随着倍数增加，推理开销比线性略低一些</p>
 <p>在消融实验中，我们讨论一些 trick。</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-63a0810080824bbce66e002300b5fd07_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-63a0810080824bbce66e002300b5fd07_r.jpg"/></p>
 <p>各种消融实验</p>
 <p>a1-a5: 特征提取器怎么选？最后选中的是 ResNet18 的 stem（最前面的卷积和池化）的输出和前两个 block 的特征层的混合。选更复杂的网络会掉点，我个人感觉是因为 BottleNeck 的设计在空间信息的保存上有负面效果。</p>
 <p>b1-b3: 这里是说生成最后的结果的时候，最好拿两部分信息，一方面是从原始的低分辨率图 + 光流得到一个中间帧打底，另一方面再用插帧出的特征图来修：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-433e609c3ce0bcbf437728b5038b3435_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-433e609c3ce0bcbf437728b5038b3435_r.jpg"/></p>
 <p>图片信息融合和特征信息融合</p>
 <p>c1-c8: 对光流组件的设计进行一些讨论，比如迭代次数 1 (c1) 的时候效果会很差，不同分支如果不共享参数 (c7)，效果差不多但增大参数量。</p>
 <p>这里插一个验证性实验，尺度选择器真的会根据处理视频的分辨率出合理的路线选择：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-f720412aa16ed7b21f56ea883f3c2e6c_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-f720412aa16ed7b21f56ea883f3c2e6c_r.jpg"/></p>
 <p>关于尺度选择的统计</p>
 <p>可以看到对于 4K 视频，模型就会选更多的 scale=1/4。</p>
 <p>d1-d3: 这里是想提一下，如果把特征提取器做的更好是能涨点的，比如换成 ImageNet 训练过的提取器或者无监督方法训练的提取器。</p>
@@ -65,16 +151,16 @@
 <p>首先因为沿用 VideoINR 的实验基准，这里没做多帧输入，像 BasicVSR 类似的作品在离线处理的时候是可以用非常多的帧来提高性能的，我们还是想探索一下这种穷人版的视频超分；做论文的时候因为都比 PSNR、SSIM，感知损失相关的探索没有做，加个 vgg loss 等肯定视觉效果会更好一些</p>
 <p>还有就是实验环境下，低分辨率图片是直接把高分辨率图片 bicubic 下采样得到的，因此它和带有复杂退化的真实视频是很不一样的，这里肯定是需要加入 Real-ESRGAN 等方法的退化模拟和更多的数据集才能真正把这项工作推向实用的。我最近也在训练这样的模型，希望不久以后能整合进我们的 <a href="https://github.com/hzwer/Practical-RIFE" rel="noopener noreferrer" target="_blank">插帧应用</a> 里。</p>
 <h3>部分附录：</h3>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-5a48bd8a2b6959bc8723e4d094757a32_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-5a48bd8a2b6959bc8723e4d094757a32_r.jpg"/></p>
 <p>特征提取的具体结构</p>
 <p>和 ZoomingSlomo、VideoINR 的对比，希望能让读者感受到 SAFA 概念上的简化：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-f9f18d796b5feedeabd74435ed5260ab_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-f9f18d796b5feedeabd74435ed5260ab_r.jpg"/></p>
 <p>和之前一些框架对比</p>
 <p>通过可视化，我们发现 zooming slomo 中求出的流并不像光流，因此认为在 VideoINR 中，部分运动预测的任务实际上被 Encoder 吸收了，导致主体网络部分只需要承担小部分的运动预测任务：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-2e8ad639dbea51cafb80e4da357553bb_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-2e8ad639dbea51cafb80e4da357553bb_r.jpg"/></p>
 <p>光流可视化，和伪标签对比</p>
 <p>不同时间下，光流和遮挡图的可视化：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-ac9529d56ed9f21e2696d25fa303cab8_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-ac9529d56ed9f21e2696d25fa303cab8_r.jpg"/></p>
 <p>光流和遮挡图的可视化</p>
 <p>最后感谢阅读，欢迎留言。</p>
 <p>推荐阅读：<a href="https://www.zhihu.com/question/585474435/answer/2946859435" rel="noopener noreferrer" target="_blank">如何评价 CVPR 2023 的论文接收结果？</a></p>
@@ -83,4 +169,79 @@
 </div>
 <aside aria-label="文章目录" id="outline"></aside>
 </div>
-</div></body></html>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async src="/views.js?v=d13d90bd0f"></script></body></html>

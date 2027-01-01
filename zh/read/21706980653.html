@@ -1,7 +1,93 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>[大模型 28] deepseek-r1 长链思维 Long CoT 的机制研究 · 黄哲威</title><link rel="canonical" href="https://hzwer.com/zh/read/21706980653.html">
-<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/e2b0041ebf.js"></script><script defer src="/views.js?v=d13d90bd0f"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
 <div class="readbar">
 <a class="reader-home" href="/zh/" aria-label="hzwer 的博客首页" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
 <button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
@@ -63,7 +149,7 @@
 <p><strong>Takeaway: SFT 与 Long CoT：SFT 使用 Long CoT 能达到更高的性能上限。</strong></p>
 <p><strong>Takeaway: SFT 使用 Long CoT 更易进一步 RL 改进。</strong></p>
 <p>Llama8B 从 QWQ-32B（长链）和 Qwen2.5-72B（短链）进行蒸馏，前者持续收益（从左到右是越来越多的 SFT tokens），后者较快饱和</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-0d731e253b832dbce61e9449c30e04f6_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-0d731e253b832dbce61e9449c30e04f6_r.jpg"/></p>
 <blockquote>
 <p>为了比较 Long CoT 和短链式思维，第一步是使模型具备相应的行为。最直接的方法是通过在链式思维数据上微调基础模型来装备模型。由于短链式思维很常见，因此通过从现有模型中拒绝采样来为它策划 SFT 数据相对简单。然而，如何获得高质量的 Long CoT 数据仍然是一个未解决的问题。<br/>
 <strong>设置</strong>：为了策划 SFT 数据，对于 Long CoT，我们从 QwQ-32B-Preview 进行蒸馏（我们在 §3.3 中讨论其他Long CoT 思维数据构建方法）。对于短链式思维，我们从 Qwen2.5-Math-72B-Instruct 进行蒸馏，这是一个在数学推理中表现出色的短链式思维模型。具体来说，我们通过首先为每个提示采样 N 个候选响应，然后过滤出具有正确答案的响应来进行拒绝采样。对于 Long CoT，我们使用 N∈{32,64,128,192,256}，而对于短链式思维，我们使用 N∈{32,64,128,256}，为了效率，跳过了一个 N。在每种情况下，SFT 符号的数量与 N 成正比。我们使用基础模型 Llama-3.1-8B。<br/>
@@ -83,7 +169,7 @@
 <p>蒸馏比学人工构造的 Long CoT 数据，更容易冷启动</p>
 <p>人工构造的数据是由多步 prompt 来诱导 Qwen-Instruct 生成的，包括 “澄清、分解、解题步骤、反思和答案”</p>
 <p>可以看到，蒸馏泛化好，而且似乎从 RL 中有更大提升</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-7cd59176a4bf2d42def8e880defc0a49_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-7cd59176a4bf2d42def8e880defc0a49_r.jpg"/></p>
 <blockquote>
 <p>为了策划 Long CoT 数据，我们比较了两种方法：</p>
 <ol>
@@ -99,7 +185,7 @@ SFT 初始化很重要：高质量的、已出现的 Long CoT 模式导致显著
 <p><strong>Takeaway: CoT 长度稳定性：CoT 长度不总是稳定扩展。</strong></p>
 <p>模型在 RL 训练下会扩展 CoT 长度但有时不稳定（比如蓝线的抖动</p>
 <p>然后模型在 CoT 发展到长度上限以后开始性能下降</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-7bcc43d16c765bfaa8dadbf32b810d6f_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-7bcc43d16c765bfaa8dadbf32b810d6f_r.jpg"/></p>
 <blockquote>
 <p>最近的关于 Long CoT 的研究（DeepSeek-AI, 2025; Kimi Team, 2025; Hou 等人, 2025）表明，通过增加思考时间，模型自然会在推理任务中表现得更好。我们的实验证实，在 RL 训练下，使用 QwQ-32B-Preview 蒸馏的 Long CoT 数据进行微调的模型往往会扩展 CoT 长度，尽管有时不稳定。这种不稳定性，也由 Kimi Team (2025) 和 Hou 等人 (2025) 指出，已经通过基于长度和重复的惩罚技术来解决，以稳定训练。<br/>
 <strong>设置</strong>：我们使用两种不同的模型，这些模型使用从 QwQ-32B-Preview 蒸馏的 Long CoT 数据在 MATH 训练集上进行微调，上下文窗口大小为 16K。这些模型是 Llama3.1-8B 和 Qwen2.5-Math-7B。我们使用基于规则的验证器和一个简单的奖励，即对正确答案奖励 1。我们将这个称为经典奖励。更多细节可以在附录 E.5.2 中找到。<br/>
@@ -111,7 +197,7 @@ SFT 初始化很重要：高质量的、已出现的 Long CoT 模式导致显著
 <p><strong>Takeaway: 主动扩展 CoT 长度：奖励塑造可稳定和控制 CoT 长度，提高准确性。</strong></p>
 <p>非常直观的奖励调整，可以用来稳定和控制 CoT 长度，同时提高准确性（这几个图画得很好）</p>
 <p>看起来是说能很大程度解决碰壁的问题</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-680d1a1cebf353b2c70d632bb9fa3f05_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-680d1a1cebf353b2c70d632bb9fa3f05_r.jpg"/></p>
 <blockquote>
 <p>我们发现，通过调整奖励函数，可以使用 CoT 长度作为额外输入，并观察几个排序约束来稳定新兴的长度扩展。首先，正确的 CoT 应该比错误的 CoT 获得更高的奖励。其次，较短的正确 CoT 应该比较长正确 CoT 获得更高的奖励，这鼓励模型高效地使用推理计算。第三，较短的错误 CoT 应该比较长错误 CoT 获得更高的惩罚。这鼓励模型在不太可能得到正确答案时延长思考时间。<br/>
 我们发现使用分段余弦函数很方便，它易于调整且平滑。我们将这个奖励函数称为余弦奖励，如图 3 所示。<br/>
@@ -137,7 +223,7 @@ SFT 初始化很重要：高质量的、已出现的 Long CoT 模式导致显著
 </blockquote>
 <p><strong>长度奖励破解</strong></p>
 <p><strong>Takeaway: 长度奖励破解：长度奖励会被破解（重复），但可被重复惩罚缓解。</strong></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-7e8566ff5d99ea9bfe246621458cdf90_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-7e8566ff5d99ea9bfe246621458cdf90_r.jpg"/></p>
 <p>激励长度是有危险的，但是可以用重复惩罚来缓解（上图的橙色）</p>
 <blockquote>
 <p>我们观察到，随着足够的训练计算，模型开始显示出奖励破解的迹象，即在困难问题上通过重复而不是学习来解决它们，从而增加其 CoT 的长度。我们还注意到模型的分支频率下降，我们通过计算 CoT 中出现关键字“alternatively”的次数来估计这一点（图 10）。<br/>
@@ -150,7 +236,7 @@ SFT 初始化很重要：高质量的、已出现的 Long CoT 模式导致显著
 <h3>扩展可验证奖励</h3>
 <p>有答案的题搞个几万题就很难了，相关扩展是很有意义的研究</p>
 <p>WebIT 对于 MMLU 这种知识类的榜就很有用</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-e6169fef34bd71f0c5cc61667f67e478_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-e6169fef34bd71f0c5cc61667f67e478_r.jpg"/></p>
 <blockquote>
 <p>基于真实答案等可验证奖励信号对于稳定 Long CoT 的 RL 至关重要，但很难扩展这样的数据，因为高质量的人类注释可验证数据对于推理任务来说有限。作为对此的回应，我们探索使用其他数据，尽管它们更嘈杂，但更可用，例如从网络语料库中提取的与推理相关的问答对。具体来说，我们尝试使用 WebInstruct 数据集（Yue 等人，2024b）。为了效率，我们构建了 WebInstruct-462k，这是通过 MinHash（Broder 等人，1998）派生的一个去重子集。</p>
 </blockquote>
@@ -166,7 +252,7 @@ SFT 初始化很重要：高质量的、已出现的 Long CoT 模式导致显著
 <p><strong>使用噪声可验证数据的 RL：过滤提示集并使用基于规则的验证器可很好地从噪声可验证数据中获取奖励信号。</strong></p>
 <p>基于模型的奖励函数更鲁棒一点，基于规则的奖励函数需要对原数据集进行有效的过滤</p>
 <p>Math-Baseline 是纯 Math 训练集训的 SFT + RL</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-c124e3db3b44eeb24f65b41fc32cc275_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-c124e3db3b44eeb24f65b41fc32cc275_r.jpg"/></p>
 <blockquote>
 <p>我们比较两种主要方法来从嘈杂可验证数据中获取奖励：1）提取短格式答案并使用基于规则的验证器；2）使用能够处理自由格式响应的基于模型的验证器。<br/>
 这里的一个关键因素是问答对是否可以有短格式答案。因此，我们还比较了数据是否通过仅保留具有短格式答案的样本进行过滤。<br/>
@@ -179,14 +265,14 @@ SFT 初始化很重要：高质量的、已出现的 Long CoT 模式导致显著
 <p><strong>基于出现行为的分析的细微差别</strong></p>
 <p>**“**从基础模型进行的 RL 并不一定激励反思模式，尽管它显著提高了性能”，有点意思，可能得再大一点的模型才能做 zero？</p>
 <p>“wait”、“recheck”、“alternatively”、“retry” 和 “however” 的概率都没有非常显著的变化</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-8e6f2dc0daabf1a1ba63886b26a442da_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-8e6f2dc0daabf1a1ba63886b26a442da_r.jpg"/></p>
 <blockquote>
 <p>自我验证行为有时被标记为模型探索中出现的“顿悟时刻”，因为这些模式在短 CoT 数据中很少见。然而，我们注意到，有时自我验证行为已经存在于基础模型中，而通过 RL 强化它们需要严格的条件，例如强大的基础模型。<br/>
 <strong>设置</strong>：我们遵循 Zeng 等人（2025）的设置，使用 PPO 和基于规则的验证器在大约 8k MATH 级别 3-5 问题上训练 Qwen2.5-Math-7B，但我们使用自己的基于规则的验证器实现。对于推理，我们采用温度 t=0（贪婪解码），因为我们的初步实验显示，对于通过直接从 Qwen2.5-Math-7B 进行 RL 获得的模型，t=0 通常显著优于 t&gt;0。我们使用最大输出长度为 4096 个符号，考虑训练上下文长度为 4096 个符号。注意，我们对基础模型使用零样本提示，以避免向输出模式引入偏差。我们从之前的工作中（OpenAI，2024；DeepSeek-AI，2025；Pan 等人，2025；Zeng 等人，2025）的 Long CoT 案例中选择五个代表性关键字，“wait”、“recheck”、“alternatively”、“retry”和“however”，并计算它们的频率，以量化模型进行自我验证的程度。有关 RL 超参数的更多详细信息，请参阅附录 E.5.9。<br/>
 <strong>结果</strong>：图 7 显示，我们的从 Qwen2.5-Math-7B 进行的 RL 有效地提高了准确性，但没有增加已经存在于基础模型输出中的“recheck”模式的频率，也没有有效地激励其他反思模式，如“retry”和“alternatively”。这表明从基础模型进行的 RL 并不一定激励反思模式，尽管它显著提高了性能。</p>
 </blockquote>
 <p><strong>基于长度扩展的分析的细微差别</strong></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-8865c1d8802409e7cd67767f9b10b369_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-8865c1d8802409e7cd67767f9b10b369_r.jpg"/></p>
 <p>“一种可能性，即长度受到 KL 惩罚的影响，只是返回到基础模型的更长输出，而不是反映获得了 Long CoT 能力？”</p>
 <blockquote>
 <p>长度扩展被识别为模型有效探索的另一个重要特征。然而，我们注意到，有时长度扩展伴随着 KL 散度下降，这提出了一种可能性，即长度受到 KL 惩罚的影响，只是返回到基础模型的更长输出，而不是反映获得了 Long CoT 能力。<br/>
@@ -200,7 +286,7 @@ Zeng 等人（2025）建议，初始下降可能是由于模型从生成长编�
 <p>我们对从 Qwen2.5-Math-7B 进行的 RL 的详细分析，如 §6.1 和 §6.2 所述，表明它未能完全复制 DeepSeek-R1 的训练行为。我们确定以下潜在原因：<strong>1）基础模型相对较小（7B 参数），可能缺乏在被激励时快速开发这种复杂能力的能力。2）模型可能在（连续）预训练和退火期间过度暴露于类似 MATH 的短指令数据，导致过拟合并阻碍 Long CoT 行为的开发。</strong></p>
 </blockquote>
 <p><strong>在基础模型上进行 RL 与在 Long CoT SFT 上进行 RL 的比较</strong></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-ea7a897cc388efff3c3364b4b29b0adb_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-ea7a897cc388efff3c3364b4b29b0adb_r.jpg"/></p>
 <blockquote>
 <p>我们比较了在基础模型上进行 RL 和在 Long CoT SFT 上进行 RL 的性能，并发现在 Long CoT SFT 上进行 RL 通常表现更好。<br/>
 <strong>设置</strong>：我们比较使用基础模型 Qwen2.5-Math-7B。在基础模型上进行 RL 的结果来自在 §6.1 中训练的模型。对于在 Long CoT SFT 上进行 RL，我们采用与 §3.2 类似的设置。具体来说，我们选择 7.5k MATH 训练集作为提示集，通过使用 QwQ-32B-Preview 进行拒绝采样来策划 SFT 数据，每个提示采样 32 个候选响应，并使用我们的余弦长度奖励调整和重复惩罚以及我们的基于规则的验证器进行 PPO，每个提示采样 8 个响应，训练 8 个周期。为了适应 Qwen2.5-Math-7B，其预训练上下文长度仅为 4096 个符号，以进行 Long CoT SFT 和 RL，我们将其 RoPE（Su 等人，2024）θ 乘以 10 倍。我们不报告在 Long CoT SFT 上使用经典奖励的 RL 结果，因为它崩溃了。对于评估，我们采用与 §2.5 中相同的默认温度采样设置，用于在 Long CoT SFT 上进行 RL，并采用与 §6.1 中相同的贪婪解码设置，用于在基础模型上进行 RL，以获得最佳性能。有关蒸馏、SFT 超参数和 RL 超参数的更多详细信息，请参阅附录 E.2、E.3 和 E.5.9。<br/>
@@ -243,4 +329,79 @@ Zeng 等人（2025）建议，初始下降可能是由于模型从生成长编�
 </div>
 <aside aria-label="文章目录" id="outline"></aside>
 </div>
-</div></body></html>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async src="/views.js?v=d13d90bd0f"></script></body></html>

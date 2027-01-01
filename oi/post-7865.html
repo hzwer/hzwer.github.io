@@ -1,12 +1,134 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>计算概论大作业——黑白棋AI设计 · hzwer OI</title><link rel="canonical" href="https://hzwer.com/oi/post-7865.html">
-<link rel="stylesheet" href="/oi/site.css"><script defer src="/oi/reader.js"></script><link rel="stylesheet" href="/oi/navigation.css"><script defer src="/views.js?v=d13d90bd0f"></script></head>
+<style data-article-style="oi/site.css">:root{--blue:#244fa6;--ink:#18283e;--muted:#596b80;--line:#dce3eb;--paper:#f5f8fc;--serif:Georgia,"Songti SC","Noto Serif CJK SC",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-top:24px}
+body{margin:auto;width:min(100% - 48px,940px);background:white;color:var(--ink);font:16px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+a,button{color:var(--blue);text-decoration:none}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:4px}
+button,input,select{font:inherit;background:white;border:0;padding:0}
+button,select,summary{cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+.mast,nav,footer,.filter,.tabs,.pager,.jump,.status,.search{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.mast,footer,.status{justify-content:space-between}
+.mast{padding:22px 0;border-bottom:1px solid var(--line)}
+.brand{font:700 26px Georgia,serif;letter-spacing:-1px;color:var(--ink)}
+.brand span,.muted,.info,small,time,.status,footer{color:var(--muted)}
+.brand span{margin:0 4px;font-weight:400}
+nav,footer,.muted,.info,.filter,.pager,.status,.back,.respond{font-size:14px}
+footer{border-top:1px solid var(--line);padding:24px 0 44px;margin-top:42px}
+h1,h2,h3,.title,.featured strong{font-family:var(--serif);color:var(--ink);line-height:1.45}
+h1{font-size:clamp(27px,4vw,39px);margin:12px 0}
+.intro{padding:36px 0 28px;max-width:680px}
+.intro p{margin:0;color:var(--muted)}
+.intro .eyebrow{font:14px monospace;color:var(--blue)}
+.featured{display:grid;grid-template-columns:1fr 1.38fr 1fr;border-block:1px solid var(--line);padding:19px 0}
+.featured a{display:block;padding:0 20px;border-left:1px solid var(--line)}
+.featured a:first-child{padding-left:0;border:0}
+.featured small,.featured strong{display:block}
+.featured small{font-size:13px;margin-bottom:3px}
+.featured strong{font-size:18px}
+#browse{margin-top:32px}
+.search{padding:9px 14px;border:1px solid #aebed3;border-radius:6px;flex-wrap:nowrap;gap:10px}
+.search:focus-within{border-color:var(--blue)}
+.search label{font-size:14px;color:var(--blue)}
+input{min-width:0;flex:1;color:var(--ink);outline:none!important}
+kbd{color:var(--muted);background:var(--paper);padding:0 8px;border:1px solid var(--line);border-radius:4px}
+.filter{margin:18px 0 8px;gap:10px}
+.tabs{margin-right:auto;gap:16px}
+.tabs button{color:var(--muted);padding:4px 0}
+.tabs [aria-pressed=true]{font-weight:600;color:var(--blue);border-bottom:2px solid var(--blue)}
+select{color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:6px}
+.status{padding:10px 0}
+.records{padding:0;margin:0;list-style:none}
+.records li{display:grid;align-items:baseline;grid-template-columns:105px minmax(0,1fr) auto;gap:14px;padding:17px 0;border-top:1px solid var(--line)}
+time{font:14px monospace}
+.title{font-size:20px;font-weight:600}
+.info{margin-top:5px;font-size:13px}
+.info span{color:var(--blue);margin-right:10px}
+.jump{gap:6px;margin-top:16px}
+.records .jump{margin-top:0;max-width:240px}
+.jump a{font:600 14px monospace;background:var(--paper);border-radius:5px;padding:6px 9px}
+.jump a:hover,.jump .active{color:white;background:var(--blue);text-decoration:none}
+.pager{justify-content:center;margin:18px 0}
+button:disabled{opacity:.45;cursor:default}
+body:has(.back){max-width:780px}
+.back{display:inline-block;margin-top:28px}
+.prose{margin:32px 0;font-size:17px;line-height:1.85}
+.prose p{margin:.65em 0;white-space:pre-wrap}
+.prose img{display:block;max-width:100%;height:auto;margin:15px auto}
+math{max-width:100%;overflow-x:auto;vertical-align:middle}
+.prose h2,.prose h3{margin:1.7em 0 .5em}
+.prose h2{font-size:23px}
+.problem{font:14px system-ui,sans-serif;white-space:nowrap}
+:target{background:#fff5ce}
+summary{color:var(--blue);padding:10px 14px;font-size:15px}
+.code,.history{margin:20px 0;border:1px solid var(--line);border-radius:6px}
+.contents{margin-top:22px;background:var(--paper);border-left:3px solid var(--blue)}
+.contents div{max-height:300px;overflow:auto;padding:0 16px 14px;display:grid;gap:8px;font-size:15px}
+.code{background:var(--paper);position:relative}
+.copy{position:absolute;right:12px;top:10px;font-size:14px;background:transparent}
+pre{font:14px/1.65 ui-monospace,monospace;overflow:auto;padding:14px;tab-size:4;margin:0;border-top:1px solid var(--line)}
+.discussion{margin-top:44px;border-top:1px solid var(--line)}
+.old{margin:14px;padding:12px 0 0;border-top:1px solid var(--line);font-size:15px}
+.old small{margin-left:12px}
+.old .old{border-left:2px solid var(--line);border-top:none;padding:0 0 0 14px;margin-right:0}
+.old p{margin:5px 0;white-space:pre-wrap}
+.badge{font-size:12px;color:var(--blue)}
+@media(max-width:740px){
+body{width:calc(100% - 36px)}.mast{gap:10px}.brand{font-size:22px}nav{gap:12px}
+.featured{display:block;padding:7px 0}.featured a{padding:8px 0;border:0}.featured small{margin:0}
+.intro{padding:26px 0}.tabs{width:100%;gap:12px}.tabs small{display:none}
+.records li{display:block}.records .jump{margin-top:9px;max-width:none}.title{font-size:18px}
+.search label,kbd{display:none}.search input{width:100%;font-size:15px}.prose{font-size:16px}
+}
+</style><style data-article-style="oi/navigation.css">body#top{width:100%;max-width:none;--blue:#284fc0;--ink:#172238;--line:#dce2eb;--frame:min(100% - 88px,1000px)}
+.blog-header,body#top>main,body#top>footer{width:var(--frame);margin-inline:auto}
+body#top:has(.back)>main,body#top:has(.back)>footer{max-width:780px}
+.blog-header{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;height:88px;border-bottom:1px solid var(--line);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.blog-header .wordmark{display:flex;align-items:center;font:700 26px "Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;letter-spacing:-1px}
+.blog-header nav{display:flex;align-items:center;gap:30px;font:500 14px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;flex-wrap:nowrap;padding:0;border:0}
+.blog-header a{color:var(--ink);white-space:nowrap;text-decoration:none}
+.blog-header a:is([aria-current],:hover,:focus-visible){color:var(--blue);text-decoration:none}
+.blog-header .find-oi{display:grid;place-items:center;width:32px;height:34px}
+.blog-header svg{display:block}
+.intro .eyebrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow a{font:14px/1.55 system-ui,sans-serif}
+#query:target{background:white}
+#query{scroll-margin-top:24px}
+@media(min-width:1000px){
+body#top:has(.course-header):has(article .contents)>:is(main,footer){max-width:1000px}
+}
+body#top.has-toc{padding:0 0 48px;margin:auto}
+body#top.has-toc>:is(article,footer){width:min(90%,710px);margin-inline:auto}
+@media(min-width:960px){body#top.has-toc .contents{top:108px;max-height:calc(100vh - 132px)}}
+@media(min-width:960px) and (max-width:1300px){
+body#top.has-toc>:is(article,footer){margin-left:max(4vw,calc(50% - 520px));width:min(710px,66vw)}
+}
+@media(max-width:959px){body#top.has-toc{padding-bottom:90px}}
+@media(max-width:860px){body#top{--frame:calc(100% - 56px)}}
+@media(max-width:660px){
+body#top{--frame:calc(100% - 40px)}
+.blog-header{height:68px}
+.blog-header .wordmark{font-size:22px}
+.blog-header nav{gap:17px;font-size:13px}
+.blog-header nav a:first-child{display:none}
+.blog-header .find-oi{width:22px}
+}
+@media(max-width:460px){
+.blog-header{height:auto;flex-wrap:wrap;padding:14px 0}
+.blog-header .wordmark{font-size:19px}
+.blog-header nav{gap:10px}
+}
+</style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
 <a href="/zh/#writing">文章</a>
 <a aria-current="location" href="/oi/" lang="zh-CN" title="算法竞赛作品集">OI</a>
+<a href="/comment-picks.html" lang="zh-CN">评论精选</a>
 <a href="/guestbook.html" lang="zh-CN">留言板</a>
 <a href="/zh/about.html">关于</a>
 <a data-language="en" href="/en/" hreflang="en" lang="en">English</a>
@@ -18,7 +140,7 @@
 <div class="prose"><p>一周前从学长那得知了北京大学计算概论的大作业黑白棋AI，正好最近从炉石脱坑，去凑了个热闹</p>
 <p><a href="http://botzone.org/games">http://botzone.org/games</a></p>
 <p>网站上有规则和交互方式，在此不再赘述</p>
-<p><img alt="" loading="lazy" src="/oi/images/4f5d994414629706.jpg"/></p>
+<p><img decoding="async" alt="" loading="lazy" src="/oi/images/4f5d994414629706.jpg"/></p>
 <p>游戏界面大概长这样，支持bot间或者人机对战</p>
 <p>每回合要求程序读入局面信息，输出落子位置</p>
 <p>1.一开始熟悉一下给出的样例程序的框架，做一些小测试。</p>
@@ -44,7 +166,7 @@
 <p>因此我们给不同的格子制定不同的权值，而不是单纯以占有格子数来评价局面</p>
 <p>(2)</p>
 <p>行动力与稳定子</p>
-<p><img alt="" loading="lazy" src="/oi/images/546dcb38cac0c90e.jpg"/></p>
+<p><img decoding="async" alt="" loading="lazy" src="/oi/images/546dcb38cac0c90e.jpg"/></p>
 <p>看了基本的黑白棋策略，发现有这两个概念</p>
 <p><strong>行动力</strong>：可选落子点总数。</p>
 <p><strong>稳定子</strong>：不可能被翻转的子。（右上角的一些黑棋是稳定子）</p>
@@ -53,7 +175,7 @@
 <p>前期对局势的判断，应当基于这两个参数</p>
 <p>(3)</p>
 <p>奇偶性</p>
-<p><img alt="" loading="lazy" src="/oi/images/03e8f3bcf6569f8d.jpg"/></p>
+<p><img decoding="async" alt="" loading="lazy" src="/oi/images/03e8f3bcf6569f8d.jpg"/></p>
 <p>一个区域指的是棋盘上一块空着的区域，通常（并非总是）包括一个角，与其它区域隔开（右上角是一个区域）。</p>
 <p>如果要填入一个偶数空的区域，通常最后下入其中要好一些。这就是说，你希望对手先下入区域，之后你跟进，试图吃回一些你的对手刚刚吃掉的棋子。</p>
 <p>这是黑白棋中一个很重要的理论，在实践中发现它很有效，一个区域大小 &lt;= 6 时我尝试将奇偶性考虑在内，如果落子的区域大小为奇数，则提高估价，否则减少这一步的估价，即我们希望在奇数区域落子。</p>
@@ -63,7 +185,7 @@
 <p>在游戏早期，一方的子越少越有利，这可能跟行动力有关</p>
 <p>失败的一方通常在边角的占领上处于劣势，强大的AI较重视边上的稳定子</p>
 <p>4.改进估价函数</p>
-<p>对一个局面的估价越准确，AI的决策就会越明智，我发现对战中常出现这样的情况<img alt="" loading="lazy" src="/oi/images/bc25ab70c4354d9a.jpg"/> <img alt="" loading="lazy" src="/oi/images/3be7bbc432f7146b.jpg"/></p>
+<p>对一个局面的估价越准确，AI的决策就会越明智，我发现对战中常出现这样的情况<img decoding="async" alt="" loading="lazy" src="/oi/images/bc25ab70c4354d9a.jpg"/> <img decoding="async" alt="" loading="lazy" src="/oi/images/3be7bbc432f7146b.jpg"/></p>
 <p>如左图，白方占领了边上中间的若干个，但是这些子不稳定，黑方占有1B和1H的可能性提高</p>
 <p>甚至如右图，边上的白子很大可能被翻</p>
 <p>——有时去占边并不能占到便宜</p>
@@ -75,7 +197,34 @@
 <p>当边上形成稳定子时，估价会明显提高，鼓励AI形成边上的优势</p>
 <p>大概思路如此，再花一些时间调整参数，花了几个晚上</p>
 <p>代码390行，目前botzone天梯已进前5名</p>
-</div></article><link rel="stylesheet" href="/oi/discussion.css">
+</div></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
+#comments [hidden]{display:none}
+#comments .thread-head,#comments .editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+#comments h2{font:600 23px/1.5 "Songti SC",serif;margin:0}
+#comments h2 small{font:15px system-ui;color:#526075}
+#comments a,#comments button{color:#284fc0;text-decoration:none}
+#comments button{cursor:pointer;background:none;border:none;padding:4px 0;font:14px system-ui}
+#comments a:hover,#comments button:hover{text-decoration:underline;text-underline-offset:4px}
+#comments #thread-write{border:1px solid #c5d2ea;border-radius:5px;padding:7px 15px}
+#comments .old{margin:0;border-top:1px solid #e3e9f1;padding:17px 0;font-size:15px;scroll-margin-top:36px}
+#comments .old p{margin:6px 0 0;white-space:pre-wrap;tab-size:4}
+#comments .old small{margin-left:12px;font-size:13px}
+#comments .old small a,#comments .old small,#comments small,#thread-status{color:#596b80}
+#comments .badge{font-size:12px;color:#284fc0}
+#comments .old .old{border:0;border-left:2px solid #e2e9f7;margin:13px 0 0 4px;padding:1px 0 1px 16px}
+#comments .old .old .old .old .old{margin-left:0;padding-left:0;border:0}
+#comments .old:target{background:#fff7dd}
+#comments button.respond{margin-left:14px;font-size:13px}
+#comments .editor-head{font-size:14px;padding:8px 0}
+#thread-editor{margin:10px 0 20px;scroll-margin-top:50px}
+#thread-status{font-size:14px}
+#thread-status:not(:empty){margin:0 0 12px}
+#giscus iframe{display:block;width:100%;border:0}
+@media(max-width:600px){
+#comments .old .old{padding-left:10px;margin-left:0}
+#comments .old small,#comments button.respond{margin-left:8px}
+}
+</style>
 <section class="discussion" id="comments" data-term="hzwer OI / post-7865" aria-label="留言">
 <div class="thread-head" id="old-comments"><h2>留言 <small id="thread-count">15</small></h2>
 <button type="button" id="thread-write" hidden>写留言</button></div>
@@ -87,4 +236,30 @@
 <div id="thread-list"><div class="old" id="comment-35455"><strong>反反复复烦烦烦</strong><small><a href="#comment-35455">2023-12-17 16:23</a></small><p>现在才看到，学长好人一生平安</p></div><div class="old" id="comment-8289"><strong>tangtao</strong><small><a href="#comment-8289">2018-01-30 10:40</a></small><p>求代码啊，学长，大一小萌新不会敲</p></div><div class="old" id="comment-5938"><strong>魏子豪</strong><small><a href="#comment-5938">2017-01-14 22:24</a></small><p>学长，这个代码那几个判断函数已经封装好了，你是怎么在极大极小搜索之后还原棋盘信息的呢？</p></div><div class="old" id="comment-4297"><strong>千千</strong><small><a href="#comment-4297">2016-06-25 10:26</a></small><p>学长不贴代码么？</p></div><div class="old" id="comment-4079"><strong>YBJaiWYX</strong><small><a href="#comment-4079">2016-04-25 20:11</a></small><p>=-=  好有意思QuQ</p></div><div class="old" id="comment-3858"><strong>wangbinbin</strong><small><a href="#comment-3858">2016-03-22 12:58</a></small><p>hehe</p></div><div class="old" id="comment-3787"><strong>Flandre·Scarlet</strong><small><a href="#comment-3787">2016-03-07 08:13</a></small><p>hzwer最新版是不是加了随机下法。
 感觉不能稳赢啊QAQ</p></div><div class="old" id="comment-3632"><strong>PlatypusPro</strong><small><a href="#comment-3632">2016-02-04 19:24</a></small><p>咦求战网ID...（不要问我为啥只看到了这个...</p></div><div class="old" id="comment-3584"><strong>cy</strong><small><a href="#comment-3584">2016-01-26 12:21</a></small><p>orz</p></div><div class="old" id="comment-3573"><strong>Flandre·Scarlet</strong><small><a href="#comment-3573">2016-01-23 15:45</a></small><p>好开心，刚才用人力艹翻了学长的bot</p><div class="old" id="comment-3574"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3574">2016-01-23 16:19</a></small><p>真的。？</p></div><div class="old" id="comment-3578"><strong>q234r</strong><small><a href="#comment-3578">2016-01-24 12:53</a></small><p>orz</p></div></div><div class="old" id="comment-3563"><strong>刘俊宇</strong><small><a href="#comment-3563">2016-01-22 18:12</a></small><p>有代码吗，黄学长？</p><div class="old" id="comment-3567"><strong>hzwer</strong> <span class="badge">博主</span><small><a href="#comment-3567">2016-01-22 19:54</a></small><p>我感觉AI代码还是不贴为好。。。</p></div></div><div class="old" id="comment-3526"><strong>Devin</strong><small><a href="#comment-3526">2016-01-17 10:26</a></small><p>orz orz orz</p></div></div>
 <noscript>请启用 JavaScript 查看新留言或回复。</noscript>
-</section><script defer src="/oi/discussion.js"></script></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer></body></html>
+</section></main><footer><a href="/oi/">算法竞赛作品集</a><a href="#top">回到顶部 ↑</a></footer><script data-article-script="oi/reader.js">for (const button of document.querySelectorAll('.copy')) {
+  button.onclick = async () => {
+    const code = button.nextElementSibling
+    try {
+      await navigator.clipboard.writeText(code.textContent)
+      button.textContent = '已复制'
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(code)
+      const selection = window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      button.textContent = '已选中，请手动复制'
+    }
+    setTimeout(() => { button.textContent = '复制代码' }, 2400)
+  }
+}
+function locate() {
+  const target = document.getElementById(location.hash.slice(1))
+  if (!target) return
+  const parent = target.closest('details')
+  if (parent) parent.open = true
+  target.scrollIntoView()
+}
+window.addEventListener('hashchange', locate)
+locate()
+</script><script async src="/views.js?v=d13d90bd0f"></script><script async src="/oi/discussion.js"></script></body></html>

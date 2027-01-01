@@ -4,7 +4,7 @@
 <meta name="author" content="Zhewei Huang">
 <title>What do you make of Yann LeCun’s view that language models fit patterns in vast amounts of text without understanding meaning? | Zhewei Huang</title>
 <link rel="canonical" href="https://hzwer.com/lecun-and-meaning.html">
-<script defer src="/views.js?v=d13d90bd0f"></script>
+
 <style>
 body{max-width:710px;margin:auto;padding:0 5% 48px;font:19px/1.65 Georgia,serif;color:#24262a;overflow-wrap:anywhere}
 a{color:#164e88;text-underline-offset:3px}
@@ -35,13 +35,136 @@ article :target{background:#fff4cb}
 body.has-toc{padding-bottom:90px}
 }
 pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
-</style><link rel="stylesheet" href="/zh/read/5bf3904547.css"><style>
+</style><style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style><style>
 #reader{--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.5 var(--sans)}
 #reader .readbar img{margin:0}
-</style><script defer src="/zh/read/e2b0041ebf.js"></script><link rel="stylesheet" href="/syntax.css"><script defer src="/syntax.js"></script>
+</style><style data-article-style="syntax.css">body pre.source-code,#copy-body pre.source-code{
+  display:flex;align-items:flex-start;position:relative;max-width:100%;min-width:0;box-sizing:border-box;
+  overflow:auto;white-space:pre;overflow-wrap:normal;word-break:normal;tab-size:4;
+  padding:0;background:#f6f8fc;color:#23324a;
+  font:14px/23px ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;
+  font-variant-ligatures:none;text-align:left;direction:ltr
+}
+body pre.source-code::before{
+  content:attr(data-lines);white-space:pre;position:sticky;left:0;z-index:1;flex:none;
+  align-self:stretch;min-width:2ch;text-align:right;font:inherit;
+  padding:14px 12px;background:#f0f4fa;color:#697a94;border-right:1px solid #dbe3ee;
+  pointer-events:none;user-select:none;-webkit-user-select:none
+}
+body pre.source-code>code,#copy-body pre.source-code>code{
+  display:block;flex:none;white-space:inherit;padding:14px 18px;background:transparent;
+  color:inherit;font:inherit;overflow:visible;max-width:none;border:0
+}
+.source-code .hljs-comment,.source-code .hljs-quote{color:#60746b;font-style:italic}
+.source-code .hljs-meta,.source-code .hljs-keyword,.source-code .hljs-selector-tag{color:#803b98}
+.source-code .hljs-type,.source-code .hljs-built_in,.source-code .hljs-attribute{color:#a03b4a}
+.source-code .hljs-string,.source-code .hljs-regexp,.source-code .hljs-addition{color:#116741}
+.source-code .hljs-number,.source-code .hljs-literal,.source-code .hljs-symbol{color:#a14809}
+.source-code .hljs-title,.source-code .hljs-section,.source-code .hljs-name{color:#224fb1}
+.source-code .hljs-variable,.source-code .hljs-attr{color:#006875}
+.code:has(>pre.source-code)>summary{padding-right:86px}
+#erratum .code:has(.source-code){padding-top:40px}
+@media(max-width:600px){
+  body pre.source-code,#copy-body pre.source-code{font-size:13px;line-height:22px}
+  body pre.source-code::before{padding-inline:8px}
+  body pre.source-code>code,#copy-body pre.source-code>code{padding-inline:11px}
+}
+</style>
 <link rel="alternate" hreflang="zh-CN" href="https://hzwer.com/zh/read/1917567048575345864.html">
 <link rel="alternate" hreflang="en" href="https://hzwer.com/lecun-and-meaning.html">
-<link rel="stylesheet" href="/legacy-thread.css"></head><body class="no-toc">
+<style data-article-style="legacy-thread.css">.legacy-thread{margin-top:36px;border-top:1px solid #dce2eb;padding-bottom:32px}
+.legacy-note{border-bottom:1px solid #dce2eb;padding:16px 0;scroll-margin-top:16px}
+.legacy-note:target{background:#fff9e6}
+.legacy-note>div{display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;font:14px/1.65 system-ui,sans-serif}
+.legacy-note .stamp{margin-left:auto;color:#526075}
+.legacy-note p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+</style></head><body class="no-toc">
 <nav><a href="/en/#writing">← hzwer’s blog</a><a href="about.html">About</a></nav>
 
 <article><h1>What do you make of Yann LeCun’s view that language models fit patterns in vast amounts of text without understanding meaning?</h1>
@@ -80,4 +203,200 @@ pre{overflow:auto;font-size:.88em;padding:12px;background:#f3f6f9}
     </div>
     <aside id="outline" aria-label="文章目录"></aside>
   </div>
-</dialog></body></html>
+</dialog><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  if(!modal){
+    setup()
+    return
+  }
+  if(!reader.showModal) return
+  const recent=new Map()
+  async function article(path,signal){
+    const saved=recent.get(path)
+    if(saved && Date.now()-saved.time<300000) return saved.html
+    const response=await fetch(path,{signal})
+    if(!response.ok) throw new Error('Article unavailable')
+    const html=await response.text()
+    if(!signal.aborted && html.length<500000){
+      recent.delete(path)
+      if(recent.size>=5) recent.delete(recent.keys().next().value)
+      recent.set(path,{time:Date.now(),html})
+    }
+    return html
+  }
+  function render(doc,path){
+    const legacy=path==='/7492.html'
+    const content=doc.querySelector(legacy?'article':'#copy-body')
+    if(!content) throw new Error('Missing article')
+    get('read-title').textContent=doc.querySelector(legacy?'article h1':'#read-title').textContent
+    get('read-meta').textContent=legacy?'黄哲威 · 2015 年发表 · 2016 年修订':doc.querySelector('#read-meta').textContent
+    if(legacy){
+      content.querySelector('h1').remove()
+      content.querySelector('.byline').remove()
+    }
+    const english=legacy?'/goodbye-oi.html':doc.querySelector('#read-en').getAttribute('href')
+    get('read-en').hidden=!english || english===originPath
+    get('read-en').href=english||'/en/'
+    get('read-source').href=legacy?path:doc.querySelector('#read-source').getAttribute('href')
+    get('read-source').textContent=legacy?'独立页 ↗':'知乎原文 ↗'
+    body.replaceChildren(...content.childNodes)
+    for(const link of body.querySelectorAll('a[data-read]')){
+      if(link.origin===location.origin && /^\/zh\/read\/\d+\.html$/.test(link.pathname)) paths.add(link.pathname)
+    }
+    paper.querySelector('.endnote')?.remove()
+    const position=listing.findIndex(link=>link.pathname===path)
+    const next=position>=0 && listing[position+1]
+    if(next){
+      const end=document.createElement('div')
+      end.className='endnote'
+      const link=document.createElement('a')
+      link.href=next.href
+      link.dataset.read=''
+      link.textContent=(next.title || next.querySelector('h2').textContent)+' →'
+      end.append('下一篇',link)
+      paper.append(end)
+    }
+    document.title=doc.title
+    if(!reader.open) reader.showModal()
+    setup()
+    const counter=doc.querySelector('[data-visit]')?.cloneNode(true) || document.createElement('span')
+    get('read-meta').append(counter)
+    counter.dispatchEvent(new CustomEvent('article-open',{bubbles:true,detail:path}))
+  }
+  async function load(path,restore=false){
+    request?.abort()
+    const controller=new AbortController()
+    request=controller
+    const origin=currentUrl()
+    document.body.style.cursor='progress'
+    const notice=document.createElement('div')
+    notice.setAttribute('role','status')
+    notice.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100;background:white;color:#233147;box-shadow:0 2px 16px #18253c26;padding:10px 18px;border-radius:6px;font:14px system-ui;white-space:nowrap'
+    notice.textContent='正在加载正文… '
+    const cancel=document.createElement('button')
+    cancel.type='button'
+    cancel.textContent='取消'
+    cancel.onclick=()=>{
+      controller.abort()
+      if(restore && history.state?.reading===path) history.back()
+    }
+    notice.append(cancel)
+    const pending=setTimeout(()=>(reader.open?reader:document.body).append(notice),180)
+    try{
+      const html=await article(path,controller.signal)
+      if(controller.signal.aborted || currentUrl()!==origin) return
+      const doc=new DOMParser().parseFromString(html,'text/html')
+      if(!restore){
+        history[reader.open?'replaceState':'pushState']({reading:path},'',path)
+      }
+      render(doc,path)
+    }catch(error){
+      if(controller.signal.aborted || currentUrl()!==origin) return
+      recent.delete(path)
+      const original=listing.find(link=>link.pathname===path)?.parentNode.querySelector('.meta a[href*="zhihu.com"]')
+      if(original && confirm('本站正文暂时无法载入。要打开知乎原文吗？')) location.assign(original.href)
+      else if(!original) location.assign(path)
+    }finally{
+      clearTimeout(pending)
+      notice.remove()
+      if(request===controller) document.body.style.cursor=''
+    }
+  }
+  function close(){
+    request?.abort()
+    if(history.state?.reading) history.back()
+    else reader.close()
+  }
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[data-read]')
+    if(!link || link.origin!==location.origin || !paths.has(link.pathname) || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    load(link.pathname)
+  })
+  reader.onkeydown=event=>event.stopPropagation()
+  reader.oncancel=event=>{event.preventDefault();close()}
+  reader.onclick=event=>{if(event.target===reader) close()}
+  get('dismiss').onclick=close
+  window.addEventListener('popstate',event=>{
+    request?.abort()
+    if(paths.has(event.state?.reading)){
+      load(event.state.reading,true)
+    }else if(reader.open){
+      reader.close()
+      document.title=title
+    }
+  })
+})()
+</script><script async src="/views.js?v=d13d90bd0f"></script><script async src="/syntax.js?v=14aedaa9ca"></script></body></html>

@@ -1,7 +1,93 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>一些视频插帧老 paper 阅读 (AdaConv, SepConv, DVF, SuperSlomo, DAIN, QVI, CAIN, SoftSplat, AdaCoF, RIFE) · 黄哲威</title><link rel="canonical" href="https://hzwer.com/zh/read/700741336.html">
-<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/e2b0041ebf.js"></script><script defer src="/views.js?v=d13d90bd0f"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
 <div class="readbar">
 <a class="reader-home" href="/zh/" aria-label="hzwer 的博客首页" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASAAAAEgCAIAAACb4TnXAAALsElEQVR4nO3dsavl5Z0G8Mk6lf9AIMXCZmFH0s0wa2MjdhZCWNhFEWyCmNIQC0EkSCKkULBUhjQDomyxBCzsgiHYmGHSBe9CXFgkjP/AdoG0ye+5zP367u855547n0/5cuecc8+dhx88fN/3/c5XZ7+79mj4p3/8l83K62++u1l55eXnLvxXE9988afNys3n/32z8vlnH1/4Xv/zv/+98O5cHv9w7A8AV5mAQZGAQZGAQZGAQdH1Y3+Almzk/vO/Pt2s3Lr5g83K4w8e26x882DbB+7lgzufbFZ++fOflt6LY/EEgyIBgyIBgyIBgyIBg6Ir2yLmFN/9P/xxs/KT5354oE9z7doTN24c7L24PDzBoEjAoEjAoEjAoEjAoOiKtIiT3co56Zf7jvfy26+3HeaTt29vVr64d2+zks2nPc6nzhMMigQMigQMigQMigQMik6yRZzsVs4TDnud4V5+f2/7CddOZeTy8ASDIgGDIgGDIgGDIgGDopNsESe7lf/j357drPROOEz5eVJOJ05+C06LJxgUCRgUCRgUCRgUCRgUnUCLeFUnD1PucebUeYJBkYBBkYBBkYBBkYBB0Qm0iCln9v719j/v8srffXKf17n19fb257XpxOSkxNPiCQZFAgZFAgZFAgZFAgZFJ9kipscfPLZZyT5w0rbllOP7d+5e+K8mN6fkz9y6uW0a873y89jjfFo8waBIwKBIwKBIwKBIwKDoJFvE3L/8f9f+sll55tkXLnydyezfl2dnm5UnbtxYeOXsDNOPX35ps5K9Yk5dTm5gMa94LJ5gUCRgUCRgUCRgUCRgUPSdr85+d+zP8HcmpyC++tobm5WXXnxxl3fPrm/yXpOGMHc057xiNpYT2Wr+5tOPLvxXesXD8ASDIgGDIgGDIgGDIgGDoiO3iJNT/p56+vmFV17rFSf3m+TEYDaEdz/8cOHdUzaEa+/++Wcfb1acr3gYnmBQJGBQJGBQJGBQJGBQdNAWcdJc/eiVn21WJvuOf/nzn/5/PthDTE5KnJyLuNb+vffO2xd+wpyWTNlG/uqDtzYresUGTzAoEjAoEjAoEjAoEjAoKraIk/P6vvf9W5uVnCHMRm6yY7dnrVdMkxtYJiaNZcrucTKveFyn2Gp6gkGRgEGRgEGRgEGRgEHRQW9Xef3Ndy/8mezEcmpuIm9XWTt18M9f3d+s5C3J2chlH9iblpx8qzn3mNamQNdMTpJcu0dm4pBtpCcYFAkYFAkYFAkYFAkYFO3WIk72w05OC8zmatIdZZO21hmmbCNzEjL3HWfT2JON3No5jZN7pSdt5EROb573M7u81TmTmZN+cq+m0RMMigQMigQMigQMigQMinbb0Zw9TDZ7a7cS5zRgyp3RPfl5snE65F7gtR3W2Svudff0msm9Nnvt+J70pdkDr/WKnmBQJGBQJGBQJGBQJGBQNJpF/P29P21WcporO5ZsZnJXbzaN2W5lS3bISb+J/H6Oe6JgtmSvvPzcZmXtFulJP7k2wbg2MbiX/H+41/8xTzAoEjAoEjAoEjAoEjAoGrWI2eekD+58slmZnASYPzNpGrPhyTm6tZYs5e3GKVuyy99z7iX7yez61vrA7KXXpgEff/DYZuW3X1/ceO/FEwyKBAyKBAyKBAyKBAyKdptFTHvt882eKnvFSWM56RWzM8xTEPP3yk942UymASdNWk4eZnv8k+d+uFl5/Nq2x/vmwcWtZv6rNd99cvt/9f4nv96s5F/QuYhwAgQMigQMigQMigQMinY7F3GtaVzrFbPhWZuEXLPWYfbkju+1swrXTkHMUwc/eusXC+++l+wM8+91yNbXEwyKBAyKBAyKBAyKBAyKzplFnOx+nTSEKTvDbMAmu19zZbIPOq2d4HfcznBir5tK1u56PqRJZ5h/5d6NzMkTDIoEDIoEDIoEDIoEDIp2m0XMacC1ia/JTONx7y7pmXRZe/3uzzz7wmYle8VJG5l+9cFbm5U8mXBNdoaTOcxsfXudYfIEgyIBgyIBgyIBgyIBg6LRuYgpu6yc+NqrV7xsvvf9W5uVP391/8J/lc1V9qV5J0u+18TkdMdcyV4x701OeWvzXrIzzO/wsnWGyRMMigQMigQMigQMigQMihZbxGxmcmIwG57JHF12a2vTd73TCz//7OOFfzU5uXGtM0xfnp1tVnJmLxvL7AyzIZz0ivn3mtylMukMJ9/hcTvD5AkGRQIGRQIGRQIGRQIGRYstYppMJ05ku7WXyZ3Rk5+ZtJrZ2h13DvPV197YrOT3nCvZIk7OjczvMG9bvqqdYfIEgyIBgyIBgyIBgyIBg6LdWsSJQ95uvHbfSp4EmDt/1xz3LMfc4zwxuYElf+acO3TuxemFn/x6s5Kd8yl2hskTDIoEDIoEDIoEDIoEDIp2u11lcv9yTsRNThQ8pMnO34m1ybrsOfe6E3nte84d1u+98/ZmJacTJzOokxtzTrEzTJ5gUCRgUCRgUCRgUCRgUFScRZzsfs0bPfaa/VuT7dba/OTa5GG+cu6Dfurp5zcrk7tUJrJBTZO7VCbfTzaEV6MzTJ5gUCRgUCRgUCRgUCRgULQ4izhpyXKSbdJ3HXLX88Ta3coTl+03zUY3dyvnbOTa/dSPDk8wKBIwKBIwKBIwKBIwKNqtRZzsX07ZQa3tBb5sJre0pOwVcxZxbcox/zo5VZidYZ4SmXc0Z4P6KHeGyRMMigQMigQMigQMigQMinZrEXOS7cuzs83K2ul82YDlXunL1itOdgdPzgbMec700osvblay/UuTm1Mmd83oDB/OEwyKBAyKBAyKBAyKBAyKRi3i2v7l3s0pk3nFvab41j5P7nrOzjBNbhjJcxFT7hzfqzNMWsSH8wSDIgGDIgGDIgGDIgGDosUW8fLfv5y7g1OvaVzrFSfvnq/8o1d+9i0/3fl0hg2eYFAkYFAkYFAkYFAkYFC0eEfz5P7l48o9zpMJxls3f3DhK0/uUsk+cDJnOJGvM7mhJq3dpMy35QkGRQIGRQIGRQIGRQIGRYuziJP7fC/bWYUTkxnCbFAn3WOavE7+TM5PTrpQd6AciycYFAkYFAkYFAkYFAkYFJ3TIq6dgpiOu6P5sllr7bIhTJOpS47FEwyKBAyKBAyKBAyKBAyKRjuaJ61U3hTM39rrxMWcRcwzKic3uaxZ+y0e5VbTEwyKBAyKBAyKBAyKBAyKFs9FTGu7evm21m5/XrM2lfreO29vVh7l/dSeYFAkYFAkYFAkYFAkYFB0fdIUPfX08wf4KEwct5HLucf0/p27m5XJfTRXlScYFAkYFAkYFAkYFAkYFJ0zizhpijiML+7dO/ZH+DvZEPJwnmBQJGBQJGBQJGBQJGBQdE6L+Oprb2xWco/qZTO5W3kyEff6m+9uVvIcwr1OOJz48uxss5KfcK/bVSa/V34eHs4TDIoEDIoEDIoEDIoEDIquTxqn7BVT3q5yyH2se50WmKc75iv3WsScAn3ixo3Nyt0PP9ysZIs4Mfktnnn2hYVXvqrW/u6eYFAkYFAkYFAkYFAkYFB0PVuyyeTh/T/8cbNy3L23+XnWOszsHvP7OaQfv/zSZiUb3eyB1/qu7AyfvH174fPkz5yi/A7ze87zQjM7nmBQJGBQJGBQJGBQJGBQdD37t5x2yznDlI3TXu3Wo2Pyt1iTU475XrlbOVdu3dy2ZDkteYp3qUz+Z0765PxWPcGgSMCgSMCgSMCgSMCg6Hru4f3i3sW7aFO2SXmiIA83+VuknIjLv0X2gedNnG674vy75+Th5599fOEnPOQt0hN7zRlOpnY9waBIwKBIwKBIwKBIwKDoeu7hff/O9oeyLcmZq+wMD3mi4FWV7V82hCnnQlPetpw7ke9GeZz/EyaN3GUzmZKdfM+T80I9waBIwKBIwKBIwKBIwKDoevYn2VxN2pK84+O4JwpeftllZaM76W/3ujc5XznnDE+xM5zI3+I3n3504b/SIsKRCRgUCRgUCRgUCRgU/RXS7WXnmhTA8wAAAABJRU5ErkJggg==" width="32"/><span>hzwer 的博客</span></strong></a>
 <button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
@@ -19,56 +105,56 @@
 <p>插帧的基础任务是输入两个视频帧 I0, I1，输出 I0.5，后续的工作会扩展 t 到 0.5 以外的值，也有很多不是输入单帧而是输入多帧的工作</p>
 <h3>2017 - AdaConv</h3>
 <p><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=zh-CN&amp;user=ySHBXyAAAAAJ&amp;sortby=pubdate&amp;citation_for_view=ySHBXyAAAAAJ:u5HHmVD_uO8C" rel="noopener noreferrer" target="_blank">Video Frame Interpolation via Adaptive Convolution</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-540324b9c317dfe8ab01d74150863bfc_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-540324b9c317dfe8ab01d74150863bfc_r.jpg"/></p>
 <p>这篇是 Simon Niklaus 的第一篇论文，受到 15 年全卷积模型席卷一切的影响，做了一个端到端优化的插帧模型</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-d3b05365bbaeba8c7c15e33806fff0a6_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-d3b05365bbaeba8c7c15e33806fff0a6_r.jpg"/></p>
 <p>为了求 I0.5 的一个像素，输入是 I0，I1 空间上邻近的两个 K*K 的补丁，很粗暴，整个网络卷完就出一个像素</p>
 <p>对标的主要是那些直接拿计算好的光流直接去取像素的方法</p>
 <h3>2017 - SepConv</h3>
 <p><a href="https://openaccess.thecvf.com/content_iccv_2017/html/Niklaus_Video_Frame_Interpolation_ICCV_2017_paper.html" rel="noopener noreferrer" target="_blank">Video Frame Interpolation via Adaptive Separable Convolution</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-3020e34c74b0ca26db8f77f6d2cb8967_r.jpg"/><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-e32e59769d4be0fb8ef02d3465c7793d_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-3020e34c74b0ca26db8f77f6d2cb8967_r.jpg"/><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-e32e59769d4be0fb8ef02d3465c7793d_r.jpg"/></p>
 <p>Simon Niklaus 在上一篇的基础上，把网络做成图进图出的 UNet，输出预测每一个像素是由原图邻近像素如何加权来的</p>
 <p>本来加权的维度是 K x K x 2，把它做一个低秩约束，类似于 <a href="https://openaccess.thecvf.com/content_cvpr_2018/html/Mildenhall_Burst_Denoising_With_CVPR_2018_paper.html" rel="noopener noreferrer" target="_blank">Kernel Prediction Networks</a>，把 K x K 的矩阵分解成 K x 1 和 1 x K，这样 K 能设置到 51</p>
 <h3>2017 - DVF</h3>
 <p><a href="https://arxiv.org/pdf/1702.02463" rel="noopener noreferrer" target="_blank">Video Frame Synthesis using Deep Voxel Flow</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-f5d61ffbe1f1e50b3ff3d17213fa3eea_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-f5d61ffbe1f1e50b3ff3d17213fa3eea_r.jpg"/></p>
 <p>这篇是 Ziwei Liu 老师的代表作之一，设计非常现代，我写 <a href="https://arxiv.org/abs/2303.09875" rel="noopener noreferrer" target="_blank">DMVFN</a> 的时候就借用了 Voxel Flow 的定义</p>
 <p>其实就是在预测 I0 和 I1 到 It 的光流（注意这里是 t-&gt;0 和 t-&gt;1 的光流，可以直接用来 backward warping）时，再预测二者融合的权重</p>
 <p>和 SepConv 相似的地方就是也用了类似 UNet 的结构</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-9f7d8f649dd9fb10539006b8a04f8658_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-9f7d8f649dd9fb10539006b8a04f8658_r.jpg"/></p>
 <p>而且这篇不仅做了 0.5 的内插，还把外插也做了</p>
 <p>我后来发现这篇的性能其实很能打，如果有 Vimeo90K 大数据集加持，性能不输 DAIN，是真的 Simple yet Efficient</p>
 <h3>2018 - SuperSlomo</h3>
 <p><a href="https://arxiv.org/abs/1712.00080" rel="noopener noreferrer" target="_blank">Super SloMo: High Quality Estimation of Multiple Intermediate Frames for Video Interpolation</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-0831fad97bcbe57e4c275c55856add05_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-0831fad97bcbe57e4c275c55856add05_r.jpg"/></p>
 <p>这篇论文比前两篇稍晚一点，做法上可以和 Deep Voxel Flow 比较：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-5d499ae96f1e5476f298fbb2f71fa2e4_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-5d499ae96f1e5476f298fbb2f71fa2e4_r.jpg"/></p>
 <p>第一是把一阶段出 Voxel Flow 变成了出光流和融合 mask 的两阶段 UNet</p>
 <p>然后光流的部分是用了一般的 0-&gt;1, 1-&gt;0 光流估计，再把它们数值合并</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-ee3723b9cfd897d0cb923489bc2e59f3_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-ee3723b9cfd897d0cb923489bc2e59f3_r.jpg"/></p>
 <p>这样最主要的好处是可以把 t 作为一个在二阶段的变量，从而实现帧率比较高的插帧（比如设置 t=1/8, 2/8... 7/8)</p>
 <h3>2019 - DAIN</h3>
 <p><a href="https://arxiv.org/pdf/1904.00830v1" rel="noopener noreferrer" target="_blank">Depth-Aware Video Frame Interpolation</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-b0cdc80de5fb0adfcaf93fb29236d1d8_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-b0cdc80de5fb0adfcaf93fb29236d1d8_r.jpg"/></p>
 <p>本文的主要创新是在用光流图插帧的时候，考虑图片的深度，即显式地建模遮挡。</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-4dae89a5467e98436d33e991858e5c4b_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-4dae89a5467e98436d33e991858e5c4b_r.jpg"/></p>
 <p>同时本文还把特征信息整合进帧合成网络来提升性能，这部分应该算借鉴了 Simon Niklaus 的 <a href="https://openaccess.thecvf.com/content_cvpr_2018/html/Niklaus_Context-Aware_Synthesis_for_CVPR_2018_paper.html" rel="noopener noreferrer" target="_blank">Context-Aware Synthesis for Video Frame Interpolation</a>，然后也用了 Kernel 估计来做更高级的前后帧融合。整体感觉是做了一个很重的系统。</p>
 <p>看一点训练细节：训练集是 Vimeo90K，训练的时候只预测 t = 0.5，测试时在任意 t 上测试，40 epoch，单卡训了 5 天，参数量是 24M，runtime 为 0.13s（GPU, 640 × 480)</p>
 <p>我觉得这篇效果好的原因是同时用了大网络 + 大数据，因此开源至今在 Github 上收了 <a href="https://github.com/baowenbo/DAIN" rel="noopener noreferrer" target="_blank">8k star</a>。</p>
 <p>往后的论文，基本上训练的 Vimeo90K 的 epoch 数在增加，很难评说是不是公平对比</p>
 <p>因为大家设计的网络越来越小了，训练的开销其实可能还比原来低</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-46a659b5b320c764f27938ef79c23a2b_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-46a659b5b320c764f27938ef79c23a2b_r.jpg"/></p>
 <p>从消融实验看，Depth 的引进涨点不算非常大，但是据说实测加 depth 对很多场景的主观感觉还是有提升的</p>
 <h3>2019 - QVI</h3>
 <p><a href="https://arxiv.org/pdf/1911.00627" rel="noopener noreferrer" target="_blank">Quadratic Video Interpolation</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-8e40c4959b255aece0aafde4a404f34c_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-8e40c4959b255aece0aafde4a404f34c_r.jpg"/></p>
 <p>我印象中最早在 NeurIPS 见到的插帧论文，作者有 Xiangyu Xu 和 Siyao Li</p>
 <p>主要贡献是 1：提出了一个光流逆转层来逆转光流 2. 在估计中间帧光流时，使用了二次模型而非以往的线性模型方法。这个方法在近一两年的插帧画质相关比赛取得了很好的结果。</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-2124ca8fbb5f7b6fde03fdc542dace34_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-2124ca8fbb5f7b6fde03fdc542dace34_r.jpg"/></p>
 <p>这篇的 motivation 十分自然，以往在两帧之间插帧的方法通常意义上只能处理线性情况，如果多用两帧信息就有望处理二次运动。</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-cc42848f7434c82f5864b699f627b0c9_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-cc42848f7434c82f5864b699f627b0c9_r.jpg"/></p>
 <p>用 PWC-Net 估计出四个光流以后，通过下式进行二次插值</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-92497d939cd00b429c3891d8c8cb7b88_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-92497d939cd00b429c3891d8c8cb7b88_r.jpg"/></p>
 <p>插值后的结果再加上光流逆转和 refine 层</p>
 <p><strong>光流逆转</strong></p>
 <p>先用前向光流做一个原图到中间帧映射，我通过代码得知映射是类似线性加权的</p>
@@ -76,62 +162,62 @@
 <p>逆转后再加一个 Unet 来修一下光流和插帧结果。</p>
 <p>这里我比较困惑的点：前向映射本身在很多区域已经有严重的 artifact，指导光流逆转感觉很怪。</p>
 <p>复杂建模和多帧输入带来更高上限：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-1f26ad475d1096ff9d6c83dac5ccaa9c_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-1f26ad475d1096ff9d6c83dac5ccaa9c_r.jpg"/></p>
 <h3>2020 - CAIN</h3>
 <p><a href="https://ojs.aaai.org/index.php/AAAI/article/view/6693" rel="noopener noreferrer" target="_blank">Channel Attention Is All You Need for Video Frame Interpolation</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-042f48c4bd691c670d58ad3f34fa151a_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-042f48c4bd691c670d58ad3f34fa151a_r.jpg"/></p>
 <p>本文提出在插帧任务中，用 pixelshift + channel attention 来替代 光流 warp，是一个有趣的思路</p>
 <p>可视化发现 attention 的区域确实是运动大的物体</p>
 <p>比起 DAIN 是快很多的</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-f44b237ccab8ff55264f5a787a0acea0_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-f44b237ccab8ff55264f5a787a0acea0_r.jpg"/></p>
 <p>但多做实验会发现，这种非映射生成像素的方法，上限非常有限，基本上 CAIN 就做到头了</p>
 <h3>2020 - SoftSplat</h3>
 <p><a href="https://arxiv.org/pdf/2003.05534" rel="noopener noreferrer" target="_blank">Softmax Splatting for Video Frame Interpolation</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-be52b5205fa5cf9cddac0fa2ad40b8da_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-be52b5205fa5cf9cddac0fa2ad40b8da_r.jpg"/></p>
 <p>Simon Niklaus 的一篇卷死同行的论文，在 vimeo-90k 和 Middlebury benchmark 数据集吊打其他 paper。主要是提出了 softmax splatting，实现一种 forward-warp。</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-07040514018939ad652ab94f9ea94969_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-07040514018939ad652ab94f9ea94969_r.jpg"/></p>
 <p>在 forward-warp 时，处理多个像素映射到一个像素点的方法，直接相加会溢出，可以让网络预测一种加权平均，文中对比发现 softmax 比较好。</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-d9c780a561b0694a70e982f883d64d4d_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-d9c780a561b0694a70e982f883d64d4d_r.jpg"/></p>
 <p>做过比较多插帧实验的话，会发现这篇各种 trick 都做的很对（多年沉淀），比如说光流用的是 finetuned PWC-Net，然后有一个多尺度的帧融合网络，loss 选的是 Laplacian L1 Loss，作者很贴心地在消融实验把这些细节都指出来了</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-77ac79df95dccd14906bb8f933fd0beb_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-77ac79df95dccd14906bb8f933fd0beb_r.jpg"/></p>
 <p>注意消融实验，大部分涨点其实来自于 warp context (用光流去映射多层特征)，把它们加入到最后帧融合的 GridNet 里（可以看成高级 UNet）</p>
 <p>但是这篇的复现在 2020-2022 年都让社区非常困扰，因为作者当时只开源了一个 warping 算子，回过头看论文性能是真的，但是确实要堆很多 trick 才能刷出来</p>
 <h3>2020 - AdaCoF</h3>
 <p><a href="https://arxiv.org/abs/1907.10244" rel="noopener noreferrer" target="_blank">AdaCoF: Adaptive Collaboration of Flows for Video Frame Interpolation</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-d11afb56136ffeba5e600f1ec1fc12b9_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-d11afb56136ffeba5e600f1ec1fc12b9_r.jpg"/></p>
 <p>这篇的名字容易和 AdaConv 搞混</p>
 <p>以往的插帧算法在帧合成时常用 flow-based 或 kernel-based 方案，也有先 kernel 后 flow 的做法，这篇再进一步把 kernel 做成 deformable kernel，这个算子称为 AdaCoF，如下图：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-271b9155c55802e9436e5129f9f18c6f_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-271b9155c55802e9436e5129f9f18c6f_r.jpg"/></p>
 <p>按照论文“光流协作”的名字，本质上可以把这个操作理解成出一组光流，加上融合权重，映射的时候把图像上的结果取加权平均</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-ceb812ce9352069f2ea4c41be7e0934a_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-ceb812ce9352069f2ea4c41be7e0934a_r.jpg"/></p>
 <p>实验特别好做，把 SepConv 的输出头替换成作者提出的算子，作者甚至不需要重新画一张图</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-7c6dbe96232778983a47862c0cb7b311_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-7c6dbe96232778983a47862c0cb7b311_r.jpg"/></p>
 <p>如果把 kernel 继续加上 dilation，消融实验略微涨点，感觉是手动把光流分散一下</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-db497e5a076cd6457062cd073a08ee63_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-db497e5a076cd6457062cd073a08ee63_r.jpg"/></p>
 <p>消融实验可以看出，kernel = 1 ，AdaCoF 退化成单个光流的时候，会显著掉点，然后核越大点越高</p>
 <p>这篇文章还塞了 perceptual，wgan 这些的实验，显得实验比较充实，而且这个算子速度还挺快</p>
 <p>CVPR21 有一个 <a href="https://github.com/tding1/CDFI" rel="noopener noreferrer" target="_blank">CDFI 插帧</a>，是基于这篇文章做的压缩，看起来性能会更好</p>
 <h3>2021 - EDSC</h3>
 <p><a href="https://arxiv.org/abs/2006.08070" rel="noopener noreferrer" target="_blank">Multiple Video Frame Interpolation via Enhanced Deformable Separable Convolution</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-6dffb8a1627f28fa76a7bcecfbe2b6d2_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-6dffb8a1627f28fa76a7bcecfbe2b6d2_r.jpg"/></p>
 <p>这篇我觉得实验和 survey 做的很扎实，毕竟 pami，但我发现我没写过 paper reading，先欠着。。。</p>
 <h3>2022 - RIFE</h3>
 <p><a href="https://arxiv.org/pdf/2011.06294" rel="noopener noreferrer" target="_blank">Real-Time Intermediate Flow Estimation for Video Frame Interpolation</a></p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-980879017d926872d6a767bc75eb8767_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-980879017d926872d6a767bc75eb8767_r.jpg"/></p>
 <p>这篇我挂 arXiv 是 20 年底，但是磨到 22 年才投中，中间加了一些新东西也大改了很多</p>
 <p>初衷是组里想做一个比较快的插帧网络，我们也感觉虽然当时 DAIN 很流行，效果好，但是实在是跑得太慢了</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-0735305edf2ff553704f0800302a428f_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-0735305edf2ff553704f0800302a428f_r.jpg"/></p>
 <p>但是光凭快又不能直接说服审稿人，于是花了很多精力说明我们性价比比较高，做了上面这张图</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-5f504e0c99c35a74d3a1e5200f04da0d_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-5f504e0c99c35a74d3a1e5200f04da0d_r.jpg"/></p>
 <p>我们是观察 SuperSlomo，DAIN，QVI 方法的时候，发现虽然有很多方法能把光流算的越来越准，但是其实 Flow Reversal 的误差和难度都被低估了，于是我们觉得 end-to-end 把时间 t 输入到网络里，让卷积自己来处理一切会更好</p>
 <p>后来写论文才发现这一部分其实是和 DVF 很像，比较不同的是我们模型结构做了流行了多尺度两阶段，然后光流这边的 t 是作为一个通道直接输入的</p>
 <p>输入 t 这个做法我感觉 16 年强化学习火热的时候人人都这么用的，所以没意识到其实放到插帧这还算个小创新，现在已经烂大街了</p>
 <p>然后早期训这个模型的时候，发现经常训挂，发现主要是从头学光流并不稳定，于是就想着用现有的光流网络生成伪标签</p>
 <p>但是光流网络生成的标签在插帧这个下游任务中又不够好用，而且光流网络都跑得很慢，打一遍标签太久了，就想着做一个自蒸馏的方法</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-dabcb1ebe884823313e1be3b79fb5806_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-dabcb1ebe884823313e1be3b79fb5806_r.jpg"/></p>
 <p>迭代来迭代去就变成了，多一个 block 能看着图片 Ground Truth 出光流，这样就变成一个特权蒸馏的形式</p>
 <p>然后性能最显著的提升点就是多帧插帧的场景，毕竟大多数不能输入 t 的算法是要迭代累计误差的</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-0b2bf1d378bcd8197f9d1b7f758bccf7_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-0b2bf1d378bcd8197f9d1b7f758bccf7_r.jpg"/></p>
 <p>这里偶然发现，对于 4k 视频，一个提升的 trick 是在小图上估计光流，在大图上用</p>
 <p>其实说明数据增广做的不够，训练的时候模型没见过如此大尺度的运动，沿着这个思路我后来还写了一篇论文来填坑：<a data-read="" href="/zh/read/668775986.html">[WACV2024] 用于高效时空视频超分的尺度自适应特征聚合</a></p>
 <p>推荐阅读：<a data-read="" href="/zh/read/541457462.html">RIFE 后记 - 光流插帧论文避坑指南</a></p>
@@ -139,4 +225,79 @@
 </div>
 <aside aria-label="文章目录" id="outline"></aside>
 </div>
-</div></body></html>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async src="/views.js?v=d13d90bd0f"></script></body></html>

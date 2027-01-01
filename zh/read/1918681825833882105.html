@@ -1,7 +1,93 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>[大模型 46] Nvidia 出品，通过 SFT 和 RL 协同作用提升数学和代码推理能力 · 黄哲威</title><link rel="canonical" href="https://hzwer.com/zh/read/1918681825833882105.html">
-<link rel="stylesheet" href="/zh/read/5bf3904547.css"><script defer src="/zh/read/e2b0041ebf.js"></script><script defer src="/views.js?v=d13d90bd0f"></script></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
+<style data-article-style="zh/read/5bf3904547.css">
+html:has(#reader[open]){overflow:hidden;scrollbar-gutter:stable}
+.try-read{color:var(--accent);font-size:13px}
+#reader{margin:auto;padding:0;border:0;border-radius:12px;background:#fff;color:var(--ink);width:min(980px,92vw);max-width:none;height:90vh;height:90dvh;max-height:none;overflow:hidden;box-shadow:0 16px 70px #10254b36}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:rgba(24,37,60,.41)}
+.readbar{display:flex;align-items:center;gap:22px;min-height:62px;padding:0 25px 0 30px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--soft);position:relative}
+.readbar strong{margin-right:auto;display:flex;align-items:center;gap:11px;font:600 18px var(--serif);color:var(--ink)}
+.readbar img{image-rendering:pixelated;border-radius:5px}
+#dismiss{display:grid;place-items:center;width:36px;height:36px;border-radius:50%}
+#dismiss:hover{background:#f1f4fa}
+#reading-progress{position:absolute;bottom:-1px;left:0;width:100%;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.read-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) 216px}
+#paper,#outline{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ced7e4 transparent}
+#paper{padding:42px clamp(30px,5vw,64px) 60px;scroll-padding-top:24px;outline:none}
+#read-title{font:650 clamp(26px,3vw,34px)/1.44 var(--serif);letter-spacing:0;text-wrap:balance}
+#read-meta{margin:14px 0 26px;font-size:14px;color:var(--soft)}
+#copy-body{font:17px/1.95 var(--sans);overflow-wrap:anywhere;color:#233147}
+#copy-body p{margin:1.05em 0}
+#copy-body p.series{font-size:14px;color:var(--soft);border-block:1px solid var(--rule);padding:12px 0;margin:0 0 26px}
+#copy-body a,#another{color:var(--accent)}
+#copy-body a:hover,#another:hover{text-decoration:underline;text-underline-offset:4px}
+#copy-body h2,#copy-body h3{font:650 24px/1.5 var(--serif);margin:1.8em 0 .65em;color:var(--ink)}
+#copy-body h3{font-size:20px}
+#copy-body img{display:block;max-width:100%;height:auto;margin:18px auto}
+#copy-body figure{margin:22px 0}
+#copy-body figcaption{text-align:center;font-size:14px;color:var(--soft)}
+#copy-body blockquote{margin:1em 0;padding:0 18px;border-left:3px solid #bdcbed;color:var(--soft)}
+#copy-body pre,#copy-body table{display:block;overflow:auto;background:#f6f8fc;padding:16px;font-size:14px;line-height:1.65}
+#copy-body math{max-width:100%;overflow-x:auto;vertical-align:middle}
+#copy-body math .greek{font-family:serif;font-style:italic;text-transform:none}
+#outline{padding:44px 12px 36px 14px;border-left:1px solid #e8edf4}
+#outline b{display:block;font-size:14px;margin:0 0 13px 10px}
+#outline button{display:block;font-size:14px;line-height:1.55;color:var(--soft);text-align:left;padding:7px 10px;width:100%;border-left:2px solid transparent}
+#outline button.sub{font-size:13px;padding-left:19px;text-wrap:balance}
+#outline button:hover,#outline button[aria-current]{color:var(--accent)}
+#outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+.endnote{border-top:1px solid var(--rule);margin-top:46px;padding-top:22px;display:grid;gap:8px;color:var(--soft);font-size:13px}
+#another{text-align:left;font-size:17px}
+#toc-toggle{display:none}
+@media(max-width:900px){
+.read-grid{display:block;position:relative}
+#paper{height:100%;padding:34px 7% 56px}
+#toc-toggle{display:block}
+#outline{display:none;position:absolute;right:0;top:0;background:white;width:min(82%,300px);max-height:85%;box-shadow:0 10px 30px #19375426;padding:18px;border-radius:0 0 0 9px}
+#outline.visible{display:block}
+}
+@media(max-width:620px){
+#reader{width:100%;height:100%;border-radius:0}
+.readbar{min-height:54px;padding:0 10px 0 16px;gap:14px;font-size:13px}
+.readbar strong{font-size:16px;gap:8px}
+#paper{padding:26px 21px 48px}
+#read-title{font-size:clamp(22px,5.85vw,26px)}
+#copy-body{font-size:16px;line-height:1.9}
+}
+@media(max-width:420px){.readbar strong span{display:none}}
+body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--rule:#dce2eb;--sans:system-ui,sans-serif;--serif:"Songti SC","Noto Serif CJK SC",serif;font:16px/1.55 var(--sans)}
+#reader,#reader *{box-sizing:border-box}
+#reader{width:min(1040px,94vw)}
+#reader::backdrop{background:rgba(20,32,52,.49);backdrop-filter:blur(2px)}
+#reader.standalone{display:flex;flex-direction:column;height:100vh;height:100dvh;box-shadow:none;border-radius:0}
+#reader a{text-decoration:none;color:var(--accent)}
+#reader button{background:none;border:0;cursor:pointer;font:inherit;color:inherit;padding:0}
+#reader .readbar a{color:var(--soft)}
+#reader .readbar a:hover{text-decoration:underline;text-underline-offset:4px}
+#reader #dismiss{font-size:22px}
+#reader #read-title{margin:0}
+#reader #outline button{padding:7px 10px;border-left:2px solid transparent;font-size:14px;line-height:1.55;color:var(--soft)}
+#reader #outline button.sub{padding-left:19px;font-size:13px}
+#reader #outline button:hover,#reader #outline button[aria-current]{color:var(--accent)}
+#reader #outline button[aria-current]{border-color:var(--accent);background:#f4f7fd;font-weight:600}
+#reader #outline:empty,#reader [hidden]{display:none}
+#reader .read-grid:has(#outline:empty){grid-template-columns:minmax(0,1fr)}
+#reader .read-grid:has(#outline:empty) #paper{padding-inline:max(6%,(100% - 700px)/2)}
+#reader #paper{overflow-anchor:auto}
+#reader .endnote{display:flex;justify-content:space-between;gap:18px;align-items:baseline}
+#reader .endnote a{font-size:15px}
+#reader .failed-image{display:block;margin:18px 0;font-size:14px}
+#reader #copy-body h1{font:650 25px/1.5 var(--serif);letter-spacing:0}
+#reader #copy-body td,#reader #copy-body th{padding:6px;border-bottom:1px solid var(--rule)}
+#reader #copy-body .oi-pair{display:flex;flex-wrap:wrap;gap:10px}
+#reader #copy-body .oi-pair img{max-width:calc(50% - 6px);object-fit:contain}
+#reader #copy-body .oi-pair figcaption{width:100%}
+#reader .readbar strong{min-width:0}
+@media(max-width:620px){#reader{width:100%}}
+@media print{#reader.standalone,#paper,.read-grid{display:block!important;height:auto!important;overflow:visible!important}#reader #outline,.readbar,.endnote{display:none}}
+</style></head><body><div aria-labelledby="read-title" class="standalone" id="reader">
 <div class="readbar">
 <a class="reader-home" href="/zh/" aria-label="hzwer 的博客首页" style="margin-right:auto"><strong><img alt="" height="32" src="data:image/png;base64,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" width="32"/><span>hzwer 的博客</span></strong></a>
 <button aria-controls="outline" aria-expanded="false" id="toc-toggle">目录</button>
@@ -35,7 +121,7 @@
 随后，我们探讨了关于 SFT 和 RL 协同作用的以下问题：（i）更强的 SFT 模型是否在经过大规模 RL 训练后始终能够带来更好的最终性能？（ii）我们如何在 RL 训练期间确定合适的采样温度，以有效平衡给定 SFT 初始化的探索和利用？我们的研究发现，在进行有效的 RL 训练时，（i）这一观点是成立的，尤其是当采样温度被精心选择以保持温度调整后的熵值在 0.3 左右时，这一设置能够在探索和利用之间取得良好的平衡。值得注意的是，初始 SFT 模型之间的性能差距在 RL 过程中显著缩小。<br/>
 凭借强大的 SFT 基础和对 SFT 与 RL 协同作用的洞察，我们的 AceReason-Nemotron-1.1 7B 模型显著优于 AceReason-Nemotron-1.0，并在具有挑战性的数学和代码基准测试中实现了基于 Qwen2.5-7B 的推理模型的新最高性能，从而证明了我们后训练配方的有效性</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-1bcd62242139e70c30f6fcb1b859b5f6_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-1bcd62242139e70c30f6fcb1b859b5f6_r.jpg"/></p>
 <p>直接看宣称贡献：</p>
 <blockquote>
 <p>我们通过收集大量提示、增加每个提示生成的响应数量以及增加训练轮数来扩展 SFT 训练。我们发现：（i）扩展提示数量和每个提示的响应数量都能显著提升数学和代码基准测试中的推理性能，尽管扩展提示数量带来的收益更为显著。（ii）从第一轮到第五轮训练，我们观察到一致的性能提升，而在第五轮和第六轮之间性能趋于平稳。这表明一定程度的“过拟合”实际上可以增强测试准确率，尤其是在长链推理生成中，这可能是由于自回归模型中的暴露偏差。<br/>
@@ -43,7 +129,7 @@
 我们系统性地研究了在 RL 训练期间，当最终答案未在特定响应长度预算内生成（例如 24K）时的最佳策略。我们是应该对截断的生成内容分配负奖励，还是将整个样本屏蔽（即过长过滤）？我们的研究发现，在较短的标记限制（例如 8K 或 16K）下，过长过滤能够带来明显的好处。然而，当标记预算达到 24K 时，这种优势会逐渐减弱，而<strong>在 32K 时，过长过滤甚至可能会降低模型性能</strong>。<br/>
 我们确认，针对数学和代码提示的阶段性 RL 方法在一系列比 DeepSeek-R1-Distill-Qwen 模型更强的 SFT 模型上仍然有效，这证明了该方法的广泛适用性。我们还再次证实，仅在数学提示上进行 RL 训练不仅能够提升数学结果，还能显著提高代码基准测试的性能，即使是从非常强大的 SFT 模型开始，这也突显了 RL 方法的跨领域泛化能力。基于我们强大的 SFT 模型以及对 SFT 和 RL 协同作用的洞察，我们的 AceReason-Nemotron-1.1 7B 模型在具有挑战性的数学和代码推理基准测试中实现了基于 Qwen2.5-7B 的推理模型的最高性能，证明了我们后训练配方的优越性。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-e671cae21221bc4b5d05324c204b9528_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-e671cae21221bc4b5d05324c204b9528_r.jpg"/></p>
 <h3>方法</h3>
 <p>整体训练是上面这张图</p>
 <blockquote>
@@ -56,7 +142,7 @@
 <p>我们希望 SFT 数据集涵盖广泛且具有挑战性的样本。直观上，较长的模型响应通常对应于更难的问题。基于这一观察，我们发现收集到的提示中有很大一部分相对简单，许多响应的长度在 2000 个标记以下。为了在难度级别之间实现更好的平衡，我们随机筛选出一部分较简单的提示，并通过额外的随机抽样调整其他难度级别的比例。最终数据集包含 247K 数学提示和 136K 编程提示，总计 383K 提示。图 3 展示了数学和编程提示的数据统计信息，以及每个提示的平均响应数量。</p>
 </blockquote>
 <p>最后 v7 数据平均每题有 5-6 个回答，token 长度分布：</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-8714321c2c30a53e48614667bcbbb45f_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-8714321c2c30a53e48614667bcbbb45f_r.jpg"/></p>
 <p>这里主要是一些实验背景</p>
 <blockquote>
 <p>3.1.2 SFT 数据扩展<br/>
@@ -101,13 +187,13 @@
 4.2 基线模型<br/>
 由于我们的训练从基础模型 Qwen2.5-Math-7B（Yang et al., 2024）开始，我们主要将其与其他基于 Qwen2.5 或 Llama-3.1（Grattafiori et al., 2024）的 7B 参数规模的最先进推理模型进行比较，以隔离预训练的影响并确保公平比较。我们的基线模型包括通过从更大规模的前沿模型（例如 DeepSeek-R1）蒸馏得到的 SFT 模型，如 Light-R1-7B（Wen et al., 2025）、DeepSeek-R1-Distill-Qwen-7B（Guo et al., 2025）、OpenMathReasoning-7B（Moshkov et al., 2025）和 Llama-Nemotron-Nano-8B（Bercovich et al., 2025），以及仅基于数学的 RL 模型，如 AReal-boba-RL-7B（RL Lab, 2025）、Skywork-OR1-Math-7B（He et al., 2025）和 AceReason-Nemotron-7B（Chen et al., 2025）。我们还将模型与 7B 规模的最先进代码专用 LLM 进行比较，包括 OlympicCoder7B（HuggingFace, 2025）和 OpenCodeReasoning-7B（Ahmad et al., 2025）。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-c45a8bc8220e0f671f02ca8017adf279_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-c45a8bc8220e0f671f02ca8017adf279_r.jpg"/></p>
 <blockquote>
 <p>4.3 主要结果<br/>
 表 1 展示了在数学和编程基准测试上的评估结果。与其他通过蒸馏得到的 SFT 模型相比，我们的 SFT 模型表现略优于 Llama-Nemotron-Nano-8B-v1，并且比 Light-R1 和 DeepSeek-R1-Distill-Qwen-7B 表现更好。值得注意的是，DeepSeek-R1-Distill-Qwen-7B 是从与我们的 SFT 模型相同的 Qwen2.5-Math-7B 训练而来，这表明我们收集的 SFT 样本质量很高。<br/>
 对于 AceReason-Nemotron-1.1-7B，我们观察到，与 Chen et al.（2025）中相同的 RL 训练方法（应用于相同的数据集）显著提升了我们强大的 SFT 模型的性能，在 AIME24 上提升了 10.6%，在 AIME25 上提升了 16.4%，在 LiveCodeBench v5 上提升了 8.4%，在 LiveCodeBench v6 上提升了 8.3%。因此，我们的 RL 模型 AceReason-Nemotron-1.1-7B 在数学和代码推理任务上表现出色，在 7B 规模的模型中，AIME25 和 LiveCodeBench v6 的准确率最高——这些基准测试受到污染的风险较低。作为参考，对于 AceReason-Nemotron-1.0-7B，相同的 RL 训练方法提升了其初始 SFT 模型 DeepSeek-R1-Distill-Qwen-7B，在 AIME24 上提升了 13.5%，在 AIME25 上提升了 14.6%，在 LiveCodeBench v5 上提升了 14.2%，在 LiveCodeBench v6 上提升了 10.0%。这表明，一个精心策划的 RL 训练方案仍然可以大幅提升模型的推理能力，即使是从一个更强的 SFT 模型开始。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-7bea3314dbf73cac72bb375f4e73531c_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-7bea3314dbf73cac72bb375f4e73531c_r.jpg"/></p>
 <p>v1-v4 扩题目，v5及以后同时扩展题目和每个题目的回答数量；很神奇，竟然能找到这么多编程题</p>
 <blockquote>
 <p>4.4 SFT 分析<br/>
@@ -119,14 +205,14 @@
 （回归过程省略）<br/>
 结论：增加独特提示的数量可能对 SFT 模型性能的影响大于增加每个提示的响应数量。鉴于当独特提示的数量达到一定量时，进一步增加会变得较为困难（因为收集更多样化的数据来源存在挑战），增加每个提示的响应数量成为提升 SFT 模型性能的一个实用替代方案。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-fc74b5d7976d8297264548d050870671_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-fc74b5d7976d8297264548d050870671_r.jpg"/></p>
 <p>epoch 选 5-6 比较适合，其它论文也是差不多设置<br/>
 即使数据 v7 为每道题都增加了一倍的回答，依然是学 5-6 epoch 比较好</p>
 <blockquote>
 <p>4.4.3 性能随训练轮数逐步提升<br/>
 图 6 展示了 SFT 数据集 v6 和 v7 在不同训练轮数下的 AIME24 和 LiveCodeBench V5 的准确率。我们观察到，模型的性能从第 1 轮到第 5 轮逐渐提升，并在第 5 轮到第 6 轮之间趋于平稳。这种模式在不同版本的 SFT 数据集中是一致的。这表明一定程度的“过拟合”实际上可能在长链推理生成中增强测试准确率，这可能是由于自回归模型中的暴露偏差。此外，我们发现，在训练过程中，使用数据集 v7 训练的模型始终优于使用数据集 v6 训练的模型。尽管两个版本共享相似的提示集，但数据集 v7 的每个提示平均响应数量几乎是数据集 v6 的两倍。尽管暴露于相同的提示更频繁，但使用 v7 训练的模型也在第 5 轮到第 6 轮之间达到了性能平稳期。这表明，增加每个提示的响应数量的 SFT 数据集也极大地受益于多轮训练。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-cde1b185d719f28b4c66bd9cdefa4b9f_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-cde1b185d719f28b4c66bd9cdefa4b9f_r.jpg"/></p>
 <p>RL可以缩小SFT模型的差异</p>
 <blockquote>
 <p>4.5 RL 分析<br/>
@@ -134,7 +220,7 @@
 图 7 展示了从不同 SFT 模型（包括在我们的 SFT 数据集 v5 和 v7 上训练的模型，以及 DeepSeek-R1-Distill-Qwen-7B）开始的 RL 实验。我们通常在第二阶段（16K）和第三阶段（24K）观察到显著的性能提升。性能在第四阶段（32K）开始趋于平稳，特别是对于从 SFT-7B v7 开始的模型，因为在已经很强的模型基础上进一步提升变得更加困难。值得注意的是，这些性能提升伴随着第二阶段和第三阶段平均响应标记长度的增加，表明模型在处理更复杂的问题时参与了更长的推理过程。<br/>
 有趣的是，尽管一些 SFT 模型之间存在显著的性能差距（例如，SFT-7B v5 和 v7 之间），但在应用更多步骤的 RL 训练后，这些差异变得小得多。例如，性能差距从初始的 6.6% 下降到 1.6%（在 AIME24 上）。这突显了 RL 在有效提升模型性能和弥合不同起点之间差距方面的潜力。此外，当 RL 应用于具有相似初始性能的 SFT 模型时（例如 SFT-7B v5 和 DeepSeek-R1-Distill-Qwen-7B），最终在 AIME24 上的性能达到了相似水平。我们在附录 B 中提供了 AIME25 的结果。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-29aefc9580323c0db9420a16cc00fc40_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-29aefc9580323c0db9420a16cc00fc40_r.jpg"/></p>
 <p>RL 调温度让熵在 0.3～0.4 训练比较有效（和 seed 的论文的观察类似）</p>
 <blockquote>
 <p>4.5.2 训练温度如何影响 RL 训练的进展<br/>
@@ -146,7 +232,7 @@
 相比之下，0.85 的中等温度以大约 0.26 的熵开始，并在训练过程中逐渐增加到大约 0.38。我们推测，与这种设置相关的相对较高的奖励——也在表的右侧反映出来（使用 0.85 进行推理仅略逊于 0.6，但显著优于 1.0）——促进了持续的探索，从而推动了训练过程中熵的稳步增加。这种改进的探索-利用权衡导致了最高的基准测试性能。</p>
 </blockquote>
 <p>对超长的样本如何处理？</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-ad853b8698fb9b315ef0ef217e0596f4_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-ad853b8698fb9b315ef0ef217e0596f4_r.jpg"/></p>
 <p>8K 以下用超长过滤，而 32K 以后不用超长过滤（用负奖励）比较好</p>
 <p>这里有一个影响没有排除，在测 AIME 的时候，模型回答会比训练样本更长，随后作者也解释了这一点</p>
 <blockquote>
@@ -156,7 +242,7 @@
 与先前的研究相比，我们对所有 RL 阶段的过长过滤进行了更系统的研究。图 9 展示了“过长过滤”的效果。与 Skywork-OR1 不同，我们在阶段 1（8K）中观察到应用过长过滤带来了显著的好处。这主要是由于相对较短的 8K 标记限制，在训练开始时，大约 30% 的样本输出超过了这个边界。如果没有过长过滤，对这些截断样本的负奖励将引入显著的噪声。随着标记限制的增加，这种噪声逐渐减少——导致在阶段 2（16K）中过长过滤的收益减少，而在阶段 3（24K）中几乎达到了相同的性能。在阶段 4（32K）中，不应用过长过滤的 RL 训练表现优于另一种选择。这是因为移除过长过滤可以使推理更加标记高效，并允许模型在 32K 标记预算内产生更简洁的输出。<br/>
 表 2 进一步在 64K 最大推理长度下评估模型。有趣的是，即使训练时不应用过长过滤的模型——尽管生成了更简洁的输出——仍然能够优于应用过长过滤的模型，尤其是在编程基准测试上。这些发现与 DeepCoder（Luo et al., 2025）的结论形成对比，后者认为过长过滤可以改善在更长响应长度（例如 64K）下的推理泛化能力。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-b668cdec875f16c147918f2648bc8bec_r.jpg"/><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-a7c08b92798522231ad92391628067f7_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-b668cdec875f16c147918f2648bc8bec_r.jpg"/><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-a7c08b92798522231ad92391628067f7_r.jpg"/></p>
 <blockquote>
 <p>4.5.4 阶段 1（8K）的重要性<br/>
 从图 7 可以看出，在数学 RL 第一阶段（8K）中，模型最初表现出性能下降，随后有所恢复。然而，这一阶段结束时的最终性能可能仍低于初始水平。鉴于阶段 1 缺乏明确的改进，一个自然的问题是：<strong>是否应该省略阶段 1？</strong></p>
@@ -168,19 +254,19 @@
 4.5.5 阶段 1 应该训练多长时间<br/>
 从第 4.5.4 节中，我们了解到阶段 1（8K）在 RL 训练中发挥着重要作用。在此基础上，并注意到模型性能倾向于随着阶段 1 训练的持续而恢复和提升，我们进一步探讨是否延长阶段 1 的训练时间可以进一步增强后续的 RL 阶段。</p>
 </blockquote>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-7f3f96c2816f0d2da2442e5ee3b1987b_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-7f3f96c2816f0d2da2442e5ee3b1987b_r.jpg"/></p>
 <blockquote>
 <p>表 3 展示了这一调查的结果，显示不同阶段 1 训练步数对最终阶段 2 性能的影响。我们观察到，继续阶段 1 训练超过 1200 步可以带来一些额外的改进，模型逐渐在数学和编程基准测试中达到或甚至超过原始 SFT 模型的性能。然而，这些收益并没有一致地转化为阶段 2 的更好结果。具体来说，从阶段 1 的 1200 步、1600 步或 2300 步检查点初始化的模型在阶段 2 中达到了相似的性能。我们还发现，所有阶段 2 的训练都在相似的训练步数上趋于平稳。这表明我们可以提前停止阶段 1 的训练并进入阶段 2，后者带来了更显著的改进。</p>
 </blockquote>
 <p>RL 学到的推理能力一定程度可以跨领域泛化</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-cc97724fe8df4c2d2c4c83848294fae3_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-cc97724fe8df4c2d2c4c83848294fae3_r.jpg"/></p>
 <blockquote>
 <p>4.5.6 数学 RL 显著提升代码推理能力<br/>
 在 AceReason-Nemotron-1.0（Chen et al., 2025）中，我们发现仅在数学提示上进行的 RL 训练显著提升了代码推理基准测试的性能。我们使用比 AceReason-Nemotron-1.0 中使用的 DeepSeek-R1-Distill-Qwen 更强大的 SFT 模型作为初始化，重新确认了这一发现。为了进一步探索这一点，我们检查了每个数学 RL 训练阶段对编程性能的影响。图 11 显示，大部分提升来自阶段 2，而阶段 1 甚至可能有助于提升相对较弱的 SFT 模型的编程能力。与我们在数学基准测试上的观察类似，阶段 4 在编程性能上带来了微小的提升。<br/>
 值得注意的是，随着 RL 训练的进行，编程基准测试上的性能差距显著缩小——从 SFT 起点的初始 5.5% 缩小到阶段 3 的 1.6%。这一趋势与我们在数学基准测试上的观察结果相呼应，进一步强调了 RL 训练在提升模型能力方面的强大作用。</p>
 </blockquote>
 <p>以往有一种说法是 RL 使得 pass at 1 去接近 pass at n，从下图来看有一小部分这种效果，同时 RL 也明显提高了 pass at n</p>
-<p><img alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-05d42081b413bdda37cc7edbeef79e0a_r.jpg"/></p>
+<p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-05d42081b413bdda37cc7edbeef79e0a_r.jpg"/></p>
 <blockquote>
 <p>4.5.7 即使 K 较大，RL 也能在 pass@K 方面超越 SFT 模型<br/>
 AceReason-Nemotron（Chen et al., 2025）的 pass@K 结果表明，RL 可以持续提升 pass@K，随着 K 的增加而增加。如图 12 所示，我们在数学和编程基准测试上的实验表明，RL 训练在 K = 8 到 K = 128 的范围内持续提升了 pass@k 准确率。这些发现与 AceReason-Nemotron 的结果一致，尽管我们的 RL 模型是从一个相对更强的 SFT 基线（例如 SFT-7B v7）开始的，与他们研究中使用的 DeepSeek-R1-Distill-Qwen-7B 模型相比。<br/>
@@ -196,4 +282,79 @@ AceReason-Nemotron（Chen et al., 2025）发现，RL 训练能够解锁一系列
 </div>
 <aside aria-label="文章目录" id="outline"></aside>
 </div>
-</div></body></html>
+</div><script data-article-script="reader">;(()=>{
+  const get=id=>document.getElementById(id)
+  const reader=get('reader'), paper=get('paper'), body=get('copy-body'), outline=get('outline')
+  const modal=reader.tagName==='DIALOG'
+  const title=document.title
+  const listing=[...document.querySelectorAll('.post[data-read], .meta a[data-read]')]
+  const paths=new Set([...document.querySelectorAll('a[data-read]')].map(link=>link.pathname))
+  const originPath=location.pathname
+  const currentUrl=()=>location.pathname+location.search+location.hash
+  let sections=[],active=-1,request
+  function toggleOutline(open){
+    outline.classList.toggle('visible',open)
+    get('toc-toggle').setAttribute('aria-expanded',String(open))
+  }
+  function track(){
+    if(!sections.length) return
+    const distance=paper.scrollHeight-paper.clientHeight
+    get('reading-progress').style.transform=`scaleX(${distance>0?paper.scrollTop/distance:0})`
+    const edge=paper.getBoundingClientRect().top+64
+    let index=sections.length-1
+    while(index>0 && sections[index].heading.getBoundingClientRect().top>edge) index--
+    if(distance>0 && paper.scrollTop>=distance-1) index=sections.length-1
+    if(active===index) return
+    sections[active]?.button.removeAttribute('aria-current')
+    active=index
+    const button=sections[index].button
+    button.setAttribute('aria-current','location')
+    const offset=button.getBoundingClientRect().top-outline.getBoundingClientRect().top
+    if(offset<0 || offset+button.offsetHeight>outline.clientHeight) outline.scrollTop+=offset-outline.clientHeight/3
+  }
+  function setup(){
+    const headings=[...body.querySelectorAll('h1,h2,h3,h4')]
+    const nested=headings.some(heading=>heading.tagName==='H2')
+    outline.replaceChildren()
+    get('toc-toggle').hidden=!headings.length
+    if(headings.length){
+      const label=document.createElement('b')
+      label.textContent='目录'
+      outline.append(label)
+    }
+    sections=[get('read-title'),...headings].map((heading,index)=>{
+      const button=document.createElement('button')
+      button.textContent=index?heading.textContent:'开篇'
+      if(nested && heading.matches('h3,h4')) button.className='sub'
+      button.onclick=()=>{
+        toggleOutline(false)
+        paper.scrollTop=index?paper.scrollTop+heading.getBoundingClientRect().top-paper.getBoundingClientRect().top-24:0
+        paper.focus({preventScroll:true})
+      }
+      if(headings.length) outline.append(button)
+      return {heading,button}
+    })
+    toggleOutline(false)
+    active=-1
+    paper.scrollTop=outline.scrollTop=0
+    if(modal) paper.focus({preventScroll:true})
+    track()
+  }
+  function failed(image){
+    if(image.tagName!=='IMG' || !body.contains(image)) return
+    const link=document.createElement('a')
+    link.href=get('read-source').href
+    link.target='_blank'
+    link.rel='noopener noreferrer'
+    link.className='failed-image'
+    link.textContent='配图未能加载，查看原文 ↗'
+    image.replaceWith(link)
+  }
+  get('toc-toggle').onclick=()=>toggleOutline(!outline.classList.contains('visible'))
+  paper.addEventListener('click',()=>toggleOutline(false))
+  paper.onscroll=track
+  body.addEventListener('load',track,true)
+  body.addEventListener('error',event=>failed(event.target),true)
+  for(const image of body.querySelectorAll('img')) if(image.complete && !image.naturalWidth) failed(image)
+  setup()
+})()</script><script async src="/views.js?v=d13d90bd0f"></script></body></html>
