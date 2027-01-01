@@ -4865,18 +4865,22 @@ body#top .with-sphere + div#writing{margin-top:10px}
     const longitude = slot * Math.PI * (3 - Math.sqrt(5))
     return {anchor, size, x:radius*Math.cos(longitude), y:radius*Math.sin(longitude), z:latitude}
   })
+  const perspective = .18
+  const projection = Math.sqrt(1 - perspective ** 2)
   let width
   function draw() {
     for (const tag of tags) {
-      const depth = (tag.z + 1) / 2
+      const distance = 1 - perspective * tag.z
+      const depth = (1 + (tag.z - perspective) / distance) / 2
+      const spread = projection / distance
       const scale = (.4 + .55 * depth) * width / 300
       const halfWidth = tag.width * scale / 2
-      const left = tag.x * Math.min(width * .46, width * .55 - halfWidth)
-      const top = tag.y * width * .47
+      const left = tag.x * spread * Math.min(width * .46, width * .55 - halfWidth)
+      const top = tag.y * spread * width * .47
       const style = tag.anchor.style
       style.zIndex = String(Math.round(depth * 1000))
-      style.pointerEvents = tag.z > 0 ? 'auto' : 'none'
-      style.opacity = String(.065 + .935 * depth ** 3.5)
+      style.pointerEvents = depth > .5 ? 'auto' : 'none'
+      style.opacity = String(.045 + .955 * depth ** 3.5)
       style.transform = `translate(-50%,-50%) translate(${left}px,${top}px) scale(${scale})`
     }
   }
