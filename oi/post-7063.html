@@ -166,7 +166,27 @@ body#top{--frame:calc(100% - 40px)}
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
-</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style><style id="round-style">
+.round-link{font-size:15px;margin:16px 0}
+#ai-2027{border-top:1px solid var(--line);margin:36px 0 18px;padding-top:20px}
+#ai-2027,#ai-2027 section{scroll-margin-top:64px;overflow-wrap:anywhere}
+#ai-2027:target,#ai-2027 section:target{background:none}
+#ai-2027 .eyebrow,#ai-2027 .refs,#ai-2027 .validation{color:var(--muted);font:14px/1.8 system-ui,sans-serif}
+#ai-2027 h2{font-size:24px;margin:10px 0}
+#ai-2027 h3{font-size:18px;margin:22px 0 6px}
+#ai-2027 section{border-top:1px solid var(--line);margin-top:26px;padding-top:12px}
+#ai-2027 p{margin:12px 0}
+#ai-2027 .validation{border-left:2px solid var(--line);padding-left:12px}
+#ai-2027 .round-menu{display:grid;gap:5px;line-height:1.6;font-size:15px}
+#ai-2027 .code summary{padding-right:84px}
+@media(max-width:600px){#ai-2027 h2{font-size:21px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
+</style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -180,7 +200,7 @@ body#top{--frame:calc(100% - 40px)}
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article><h1>NEERC 2014 填坑计划(7 / 12)</h1><div class="muted">2015-05-15 · 训练 · <a href="/oi/tags/simulation.html">模拟</a> · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/dfs.html">深度优先搜索</a> · <a href="/oi/tags/randomized.html">随机化</a> · <a href="/oi/tags/stl.html">STL</a> · <a href="/oi/tags/construction.html">构造</a><span data-visit data-legacy-pv="5699" title="旧站浏览量，截至 2026-12-31"> · 5,699 次浏览</span></div>
-<div class="prose"><p>7/12</p><p>已弃</p><p>A</p><p>简单贪心</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
+<div class="round-link"><a href="#ai-2027">AI 补记 · C、D、G、H 题 ↓</a></div><div class="prose"><p>7/12</p><p>已弃</p><p>A</p><p>简单贪心</p><details class="code"><summary>展开代码 · 36 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;set&gt;
 #include&lt;map&gt;
 #include&lt;cmath&gt;
 #include&lt;ctime&gt;
@@ -576,7 +596,474 @@ int main()
         printf(&quot;%d\n&quot;,ans);
     }
     return 0;
-}</code></pre></details></div></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
+}</code></pre></details></div><section id="ai-2027" aria-labelledby="round-title">
+<div class="eyebrow">2027-01-01 · AI 补记，非当年原稿</div>
+<h2 id="round-title">补上当年没写的 4 题</h2>
+<p>原帖写的是 7 / 12。核对<a href="https://neerc.ifmo.ru/archive/2014.html">官方赛档</a>，本场实际为 A 至 K 共 11 题。保留当年的标题和进度，以下补 C、D、G、H，思路参考<a href="https://neerc.ifmo.ru/archive/2014/neerc-2014-review.pdf">赛后官方讲解</a>，代码重新实现。</p>
+<p>非交互题统一用标准输入输出；若在原文件制环境运行，请按题面文件名重定向。G 题另附交互策略验证程序。</p>
+<p class="validation">以下程序在本地验证，未在原 OJ 提交。补记不计入当年的通过数。</p>
+<div class="round-menu"><a href="#ai-c">C · Cactus Generator</a><a href="#ai-d">D · Damage Assessment</a><a href="#ai-g">G · Gomoku</a><a href="#ai-h">H · Hidden Maze</a></div>
+<section id="ai-c"><h2>C · Cactus Generator</h2>
+<div class="refs"><a href="https://neerc.ifmo.ru/archive/2014/neerc-2014-statements.pdf#page=3">原题 PDF ↗</a>　<a href="#ai-2027">返回补记目录 ↑</a></div>
+<p>这题有两个独立的部分：把题目给的小语言解释成无向图，再用最少的迹覆盖所有边。题目允许重复经过同一个顶点，不允许重复经过同一条边。</p>
+<h3>先把首尾两个点交给子表达式</h3>
+<p>每次递归展开一个表达式，都把它的首、尾编号作为参数传进去。最外层先分配 1 和 2，后面分配新点。全部展开后再交换编号 2 和 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span>。这样不必真的建立很多小图再合并相同顶点。</p>
+<p>单个 c 就在首尾之间连边。c 列表把子图串起来，前一段的终点交给后一段作起点，最后一段走到指定的尾点。t 列表共用首点，只有第一个子图使用指定的尾点，其他子图各自分配尾点。</p>
+<p>loop 最容易弄反。它的尾点是第一个子图的尾点，而不是最后绕回来的首点。因此第一段先连到指定尾点，最后一段再接回首点。</p>
+<p>先把输入解析成语法树，再用当前变量值解释重复次数。range 两端即使倒着写，也总是从小到大枚举；省略子表达式时默认是一条边。只含一个子图、又不做重复的 c 和 t 可以直接消掉。</p>
+<h3>用一个虚点把所有奇点接起来</h3>
+<p>若有 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>k</mi></mrow></math></span> 个奇度点，每条迹至多提供两个奇度端点，因此至少要 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 条。新建 0 号点，每个奇度点连向它一次。此时所有点度数都是偶数，从 0 出发用 Hierholzer 算法走一条欧拉回路。删掉 0，把回路在每次经过 0 时切开，恰好得到 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 条非空的迹。</p>
+<p>如果没有奇度点，不添加虚点，从 1 开始走一整条回路即可。答案是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>max</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>k</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>。构图耗时与实际展开的语法节点数成正比，求欧拉回路的时间和空间都是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002B;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>。注意题目没有要求把仙人掌的环单独找出来。</p>
+<p class="validation">本地验证：用题面五组样例和额外的嵌套 range、纯环等表达式核对顶点数、最少路径数，并检查每条边恰好出现一次。合法输出不唯一。</p>
+<details class="code"><summary>参考代码 · Python 3.8+ · 133 行</summary>
+<button class="copy" type="button">复制代码</button><pre><code class="language-python">import re
+import sys
+
+sys.setrecursionlimit(5000)
+
+
+def parse(text):
+    tokens = re.findall(r&quot;[a-z]+|[A-Z]|\d+|[(),]&quot;, text) + [&quot;end&quot;]
+    position = 0
+
+    def take():
+        nonlocal position
+        position += 1
+        return tokens[position-1]
+
+    def read():
+        kind = take()
+        if tokens[position] != &quot;(&quot;:
+            return None
+        take()
+        repeat = None
+        parts = []
+        if tokens[position] == &quot;range&quot;:
+            take()
+            take()
+            variable = take()
+            take()
+            low = take()
+            take()
+            high = take()
+            take()
+            repeat = (variable, low, high)
+        elif tokens[position][0].isdigit() or tokens[position].isupper():
+            repeat = (None, &quot;1&quot;, take())
+        else:
+            parts.append(read())
+        while tokens[position] == &quot;,&quot;:
+            take()
+            parts.append(read())
+        take()
+        if repeat == (None, &quot;1&quot;, &quot;1&quot;):
+            repeat = None
+        if kind != &quot;loop&quot; and not repeat and len(parts) &lt;= 1:
+            return parts[0] if parts else None
+        return kind, repeat, parts
+
+    return read()
+
+
+def expand(tree):
+    edges = []
+    total = 2
+    bindings = {}
+
+    def value(token):
+        return int(token) if token.isdigit() else bindings[token]
+
+    def emit(node, first, last):
+        nonlocal total
+        if node is None:
+            edges.append((first, last))
+            return
+        kind, repeat, parts = node
+        if repeat:
+            variable, low, high = repeat
+            low, high = sorted((value(low), value(high)))
+            count = high - low + 1
+        else:
+            count = len(parts)
+        start = first
+        for index in range(count):
+            if repeat:
+                if variable:
+                    bindings[variable] = low + index
+                part = parts[0] if parts else None
+            else:
+                part = parts[index]
+            if kind == &quot;loop&quot; and index == count-1:
+                finish = first
+            elif index == (count-1 if kind == &quot;c&quot; else 0):
+                finish = last
+            else:
+                total += 1
+                finish = total
+            emit(part, start, finish)
+            if kind != &quot;t&quot;:
+                start = finish
+
+    emit(tree, 1, 2)
+    return total, edges
+
+
+def cover(total, edges):
+    graph = [[] for index in range(total+1)]
+
+    def add(first, second):
+        graph[first].append((second, len(used)))
+        graph[second].append((first, len(used)))
+        used.append(False)
+
+    used = []
+    for first, second in edges:
+        add(first, second)
+    for vertex in range(1, total+1):
+        if len(graph[vertex]) % 2:
+            add(0, vertex)
+    stack = [0 if graph[0] else 1]
+    paths, path = [], []
+    while stack:
+        here = stack[-1]
+        if graph[here]:
+            other, edge = graph[here].pop()
+            if not used[edge]:
+                used[edge] = True
+                stack.append(other)
+        else:
+            stack.pop()
+            if here:
+                path.append(total if here == 2 else 2 if here == total else here)
+            elif path:
+                paths.append(path)
+                path = []
+    if path:
+        paths.append(path)
+    return paths
+
+
+if __name__ == &quot;__main__&quot;:
+    total, edges = expand(parse(input()))
+    paths = cover(total, edges)
+    print(total, len(paths))
+    for path in paths:
+        print(len(path), *path)
+</code></pre></details>
+</section>
+<section id="ai-d"><h2>D · Damage Assessment</h2>
+<div class="refs"><a href="https://neerc.ifmo.ru/archive/2014/neerc-2014-statements.pdf#page=6">原题 PDF ↗</a>　<a href="#ai-2027">返回补记目录 ↑</a></div>
+<p>油罐由圆柱和两端球冠组成。沿着倾斜的罐轴切片，每刀仍是一个圆。只需求油面以下的圆段面积，再沿轴积分。</p>
+<h3>油面离切片圆心多远</h3>
+<p>令 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0003D;</mo><mi>d</mi><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span>，<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x0003D;</mo><mi>t</mi><mo>&#x0002F;</mo><mi>l</mi></mrow></math></span>，<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo>&#x0003D;</mo><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>s</mi><mn>2</mn></msup></mrow></msqrt></mrow></math></span>。取低端圆心为轴向坐标 0，另一端为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>l</mi></mrow></math></span>。油面高度从圆柱低端的底点量起，所以切片圆心相对油面的竖直高度差要扣掉 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mi>c</mi></mrow></math></span>，不能直接减去 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math></span>。</p>
+<p>设切片到圆柱区间的轴向距离为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi><mo>&#x0003D;</mo><mo>max</mo><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><mo>&#x02212;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>x</mi><mo>&#x02212;</mo><mi>l</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，球心到连接面的距离为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi><mo>&#x0003D;</mo><msqrt><mrow><msup><mi>r</mi><mn>2</mn></msup><mo>&#x02212;</mo><msup><mi>a</mi><mn>2</mn></msup></mrow></msqrt></mrow></math></span>。切片半径 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>&#x003C1;</mi></mrow></math></span> 满足：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mi>&#x003C1;</mi><mn>2</mn></msup><mo>&#x0003D;</mo><msup><mi>a</mi><mn>2</mn></msup><mo>&#x02212;</mo><mi>u</mi><mo stretchy="false">&#x00028;</mo><mn>2</mn><mi>b</mi><mo>&#x0002B;</mo><mi>u</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>
+<p>这一个式子同时覆盖圆柱和两个球冠。积分范围是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mi>r</mi><mo>&#x02212;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mspace width="0.167em" /><mi>l</mi><mo>&#x0002B;</mo><mi>r</mi><mo>&#x02212;</mo><mi>b</mi><mo stretchy="false">]</mo></mrow></math></span>。</p>
+<h3>一刀里有多少油</h3>
+<p>把圆心到油面的竖直距离除以切片半径在竖直方向的投影，得到 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>h</mi><mo>&#x02212;</mo><mi>a</mi><mi>c</mi><mo>&#x02212;</mo><mi>x</mi><mi>s</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mo stretchy="false">&#x00028;</mo><mi>c</mi><mi>&#x003C1;</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>。若 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x02264;</mo><mo>&#x02212;</mo><mn>1</mn></mrow></math></span>，面积为 0；若 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi><mo>&#x02265;</mo><mn>1</mn></mrow></math></span>，面积是整圆；中间情况用圆段面积：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>S</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>&#x003C1;</mi><mn>2</mn></msup><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><mi>arccos</mi><mo stretchy="false">&#x00028;</mo><mo>&#x02212;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>p</mi><msqrt><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>p</mi><mn>2</mn></msup></mrow></msqrt><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></span>
+<p>当 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo>&#x0003D;</mo><mi>l</mi></mrow></math></span> 时轴线竖直，不能再除以 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi></mrow></math></span>。根据题目保证，低端球冠全满，高端球冠全空，另加高为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi></mrow></math></span> 的圆柱即可。</p>
+<h3>数值积分</h3>
+<p>在两个连接面、油面与圆柱及球冠的相切截面处分段。每段先等分，再用自适应 Simpson；比较一次积分与二等分后两次积分的和，差值足够小时用二者的差除以 15 做修正。积分单位为立方毫米，最后除以一百万才是升。</p>
+<p>这里用的是数值误差估计，不是严格的误差上界。若总共算了 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>K</mi></mrow></math></span> 次切片，时间是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>K</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，递归深度另设上限。</p>
+<p class="validation">本地验证：两组样例算得 50974.555972 和 40728.897944 升。另检查了水平、竖直和两种倾角下，互补油位的体积和是否等于整罐体积。</p>
+<details class="code"><summary>参考代码 · Python 3.8+ · 60 行</summary>
+<button class="copy" type="button">复制代码</button><pre><code class="language-python">from math import acos, pi, sqrt
+
+
+def volume(diameter, length, radius, tilt, height):
+    base = diameter / 2
+    sine = tilt / length
+    cosine = sqrt(1 - sine*sine)
+    offset = sqrt(radius*radius - base*base)
+    cap = radius - offset
+
+    def area(pos):
+        outside = max(-pos, pos-length, 0)
+        square = base*base - outside*(2*offset+outside)
+        if square &lt;= 0:
+            return 0.0
+        level = height - base*cosine - pos*sine
+        reach = cosine*sqrt(square)
+        if level &gt;= reach:
+            return pi*square
+        if level &lt;= -reach:
+            return 0.0
+        ratio = level/reach
+        return square*(acos(-ratio) + ratio*sqrt(1-ratio*ratio))
+
+    def integrate(left, right, start, middle, end, error, depth):
+        mid = (left+right)/2
+        first, second = area((left+mid)/2), area((mid+right)/2)
+        coarse = (right-left)*(start+4*middle+end)/6
+        fine = (right-left)*(start+4*first+2*middle+4*second+end)/12
+        if depth == 0 or abs(fine-coarse) &lt;= 15*error:
+            return fine + (fine-coarse)/15
+        return (integrate(left, mid, start, first, middle, error/2, depth-1)
+                + integrate(mid, right, middle, second, end, error/2, depth-1))
+
+    if tilt == length:
+        return pi*(cap*cap*(radius-cap/3) + base*base*height)/10**6
+    boundaries = [-cap, 0, length, length+cap]
+    for center, left, right in [(offset, -cap, 0), (length-offset, length, length+cap)]:
+        distance = height - base*cosine - center*sine
+        if abs(distance) &lt; radius:
+            half = cosine*sqrt(radius*radius - distance*distance)
+            for pos in (center+sine*distance-half, center+sine*distance+half):
+                if left &lt; pos &lt; right:
+                    boundaries.append(pos)
+    if sine:
+        for pos in ((height-diameter*cosine)/sine, height/sine):
+            if 0 &lt; pos &lt; length:
+                boundaries.append(pos)
+    boundaries.sort()
+    result = 0
+    for start, end in zip(boundaries, boundaries[1:]):
+        for index in range(32):
+            left = start + (end-start)*index/32
+            right = start + (end-start)*(index+1)/32
+            result += integrate(left, right, area(left), area((left+right)/2), area(right), 1.0, 24)
+    return result/10**6
+
+
+if __name__ == &quot;__main__&quot;:
+    print(f&quot;{volume(*map(int, input().split())):.9f}&quot;)
+</code></pre></details>
+</section>
+<section id="ai-g"><h2>G · Gomoku</h2>
+<div class="refs"><a href="https://neerc.ifmo.ru/archive/2014/neerc-2014-statements.pdf#page=9">原题 PDF ↗</a>　<a href="#ai-2027">返回补记目录 ↑</a></div>
+<p>这是交互题。白方只需要赢题目指定的黑方程序，不是要证明普通五子棋后手必胜。下面以官方讲解中的开局为起点，另补了随机分支和一份可复查的本地验证程序。</p>
+<h3>黑方会在哪些格子落子</h3>
+<p>棋盘上只有连续五格的窗口参与打分。比较黑方的不同落点时，不必重算全盘，只看覆盖这个空格的窗口，算落子前后的分差。</p>
+<p>空窗口贡献 50；只有 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 枚黑子的窗口贡献 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>50</mn><mrow><mn>2</mn><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msup><mo>&#x02212;</mo><msup><mn>50</mn><mrow><mn>2</mn><mi>k</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msup></mrow></math></span>；只有 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 枚白子的窗口贡献 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mn>50</mn><mrow><mn>2</mn><mi>k</mi></mrow></msup></mrow></math></span>，因为落下黑子以后这个窗口的负分消失；已有黑白两色则贡献 0。</p>
+<p>把确定性增量的最大值记作 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi></mrow></math></span>。随机附加分的范围是 0 到 2499，因此只要一格的增量小于 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>M</mi><mo>&#x02212;</mo><mn>2499</mn></mrow></math></span>，它就绝不可能被选。验证时把其余所有格子都当成可能的黑方应手，甚至保留了本会因坐标破同分规则而淘汰的候选。</p>
+<h3>白方的路线</h3>
+<p>黑方从中心开局。白方先在远处下 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>5</mn><mo>&#x0002C;</mo><mn>16</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span>、<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>4</mn><mo>&#x0002C;</mo><mn>15</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span>，再封住中央黑三的一端。下一手要看黑方是把另一端接长，还是在另一端跳了一格。接长就封外侧，跳一格就补中间的空位。</p>
+<p>接着在远处斜线的另一端补出白三。两种方向可以关于 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi><mo>&#x0002B;</mo><mi>y</mi><mo>&#x0003D;</mo><mn>20</mn></mrow></math></span> 镜像，只写一份。随后按局面走预先找出的短路线，优先检查能否立即连五。特别要看黑方有没有占住 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>7</mn><mo>&#x0002C;</mo><mn>10</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span>：这枚黑子会影响远处斜线的得分，不能把中央的棋子全都忽略。</p>
+<p>下面第一段是交互程序，每次读完对方落子后输出一步并刷新。第二段不是提交代码，它从中心开始递归枚举黑方应手，逐步检查白方坐标合法、黑方尚未连五、分支最终由白方获胜。把第一段保存为 n14g.py，再在同一目录运行第二段即可复查。</p>
+<p class="validation">本地验证：按题面评分枚举出的 126 条分支全部结束于白方获胜，其中 54 条用 13 手白棋、70 条用 14 手、2 条用 15 手。这个结果只针对题面策略，不是与原交互器实战 100 局的记录。</p>
+<details class="code"><summary>参考代码 · Python 3.8+ · 65 行</summary>
+<button class="copy" type="button">复制代码</button><pre><code class="language-python">import sys
+
+
+def ends(black):
+    first, middle, last = sorted(black)
+    dx, dy = middle[0] - first[0], middle[1] - first[1]
+    return (first[0] - dx, first[1] - dy), (last[0] + dx, last[1] + dy)
+
+
+def move(black, white):
+    turn = len(white)
+    occupied = set(black + white)
+    for col, row in white:
+        for dx, dy in [(1,0), (0,1), (1,1), (1,-1)]:
+            for offset in range(5):
+                line = {(col+step*dx, row+step*dy) for step in range(-offset, 5-offset)}
+                missing = line.difference(white)
+                if len(missing) == 1:
+                    point = missing.pop()
+                    if point not in occupied and min(point) &gt;= 1 and max(point) &lt;= 19:
+                        return point
+    if turn &lt; 2:
+        return [(5, 16), (4, 15)][turn]
+    if turn == 2:
+        return ends(black)[0]
+    if turn == 3:
+        _, right = ends(black[:3])
+        if black[3] == right:
+            return 2 * right[0] - max(black[:3])[0], 2 * right[1] - max(black[:3])[1]
+        return right
+    reflect = black[4] == (6, 17)
+
+    def orient(point):
+        col, row = point
+        return (20 - row, 20 - col) if reflect else point
+
+    dark = set(map(orient, black))
+    light = set(map(orient, white))
+    plan = [(6, 17), (6, 15), (4, 17)]
+    if (7, 10) in dark:
+        if turn &gt;= 7 and orient(black[6]) == (5, 12):
+            plan += [(6, 11), (1, 16), (4, 16), (6, 14), (6, 16), (3, 16)]
+        elif (6, 10) in light:
+            plan += [(4, 13), (9, 8), (4, 16)]
+            plan += [(6, 14), (5, 15), (3, 17)] if (7, 18) in dark else [(5, 14), (5, 15), (5, 17)]
+        else:
+            plan += [(4, 13), (8, 9), (4, 16), (6, 14), (5, 15), (3, 17), (5, 17)]
+    else:
+        plan += [(5, 15), (5, 17)]
+        if (7, 18) in dark and (7, 13) not in light:
+            plan += [(7, 16), (5, 18), (8, 15)]
+        else:
+            plan += [(3, 16), (5, 18), (8, 15), (7, 16)]
+    return orient(plan[turn - 4])
+
+
+if __name__ == &quot;__main__&quot;:
+    black, white = [], []
+    for line in sys.stdin:
+        point = tuple(map(int, line.split()))
+        if point == (-1, -1):
+            break
+        black.append(point)
+        white.append(move(black, white))
+        print(*white[-1], flush=True)
+</code></pre></details>
+<details class="code"><summary>分支验证 · Python 3.8+ · 42 行</summary>
+<button class="copy" type="button">复制代码</button><pre><code class="language-python">from collections import Counter, defaultdict
+from n14g import move
+
+
+cells = {(col,row) for col in range(1,20) for row in range(1,20)}
+lines = []
+for col,row in cells:
+    for dx,dy in [(1,0),(0,1),(1,1),(1,-1)]:
+        line = {(col+step*dx,row+step*dy) for step in range(5)}
+        if line &lt;= cells:
+            lines.append(line)
+
+
+def choices(black,white):
+    gain = defaultdict(int)
+    for line in lines:
+        ours = len(line &amp; white)
+        theirs = len(line &amp; black)
+        if ours and theirs:
+            continue
+        change = 50**(2*ours) if ours else 50**(2*theirs+1)-(50**(2*theirs-1) if theirs else 0)
+        for cell in line-white-black:
+            gain[cell] += change
+    best = max(gain.values())
+    return [point for point,score in gain.items() if score+2499 &gt;= best]
+
+
+def check(black,white):
+    assert not any(line&lt;=set(black) for line in lines),(black,white)
+    point = move(black,white)
+    assert point in cells-set(black)-set(white),(point,black,white)
+    white = white+[point]
+    if any(line&lt;=set(white) for line in lines):
+        return Counter({len(white):1})
+    result = Counter()
+    for reply in choices(set(black),set(white)):
+        result.update(check(black+[reply],white))
+    return result
+
+
+if __name__ == &quot;__main__&quot;:
+    print(check([(10,10)],[]))
+</code></pre></details>
+</section>
+<section id="ai-h"><h2>H · Hidden Maze</h2>
+<div class="refs"><a href="https://neerc.ifmo.ru/archive/2014/neerc-2014-statements.pdf#page=11">原题 PDF ↗</a>　<a href="#ai-2027">返回补记目录 ↑</a></div>
+<p>在树上等概率选一对距离为奇数的点，求路径边权中位数的期望。逐条路径找中位数要枚举太多点对，换一个方向：枚举哪条边是中位数。</p>
+<h3>让每条路径只有一个中位边</h3>
+<p>先把树以 1 为根。按权值排序，若同权，就按边的子节点编号破同分。这样即使有相同权值，也能把一条奇数长度的路径唯一分给一条边，最终加进答案的权值不受影响。</p>
+<p>初始所有边记为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x0002B;</mo><mn>1</mn></mrow></math></span>。按顺序处理每条边，处理完改为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02212;</mo><mn>1</mn></mrow></math></span>。考虑当前边 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>e</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo>&#x0002C;</mo><mi>v</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，其中 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math></span> 是父亲。一条经过它的路径以它为中位边，当且仅当去掉它以后其余边的符号和为零。这也自动保证了路径长度是奇数。</p>
+<h3>在每个祖先处分开计数</h3>
+<p>令 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mi>u</mi></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 统计从 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi></mrow></math></span> 走到其子树内某点、符号和为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></span> 的走法，包含走到自己的空路径。初始时这就是到各个深度的点数，自底向上相加即可。</p>
+<p>路径的一端在 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi></mrow></math></span> 的子树内。枚举两端的最近公共祖先 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math></span>，它依次取 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math></span> 和 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math></span> 的各级祖先。记 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span> 是从 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math></span> 往 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi></mrow></math></span> 走的第一个儿子，<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>s</mi><mi>b</mi></msub></mrow></math></span> 是边 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x0002C;</mo><mi>b</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 的当前符号，<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span> 是从 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math></span> 到 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math></span> 的符号和。</p>
+<p>若从 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi></mrow></math></span> 向下走的符号和为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></span>，另一端需要从 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi></mrow></math></span> 往下走出 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>d</mi><mo>&#x02212;</mo><mi>t</mi></mrow></math></span>。从所有这样的端点中，扣掉走入 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>b</mi></mrow></math></span> 子树的，就不会重复计数：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><munder><mo>&#x02211;</mo><mi>d</mi></munder><msub><mi>B</mi><mi>v</mi></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x00028;</mo><msub><mi>B</mi><mi>a</mi></msub><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><msub><mi>B</mi><mi>b</mi></msub><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo>&#x02212;</mo><msub><mi>s</mi><mi>b</mi></msub><mo stretchy="false">&#x00029;</mo><mo stretchy="true" fence="true" form="postfix">&#x00029;</mo></mrow></mrow></math></span>
+<p>注意取 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mo>&#x0003D;</mo><mi>p</mi></mrow></math></span> 时，当前边还没有翻转。它不算进 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span>，但从 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mi>a</mi></msub></mrow></math></span> 扣除整棵分支时仍要用到它的旧符号。</p>
+<h3>只更新受影响的直方图</h3>
+<p>这条边由正变负时，只有从祖先进入 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi></mrow></math></span> 子树的路径受影响，符号和统一减 2。对每个祖先，把 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>B</mi><mi>v</mi></msub><mo stretchy="false">&#x00028;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 从槽位 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo>&#x0002B;</mo><mi>d</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math></span> 搬到 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo>&#x0002B;</mo><mi>d</mi><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> 即可。必须先把本轮所有计数算完，再统一更新，不能边统计边改。</p>
+<p>设 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>h</mi><mi>v</mi></msub></mrow></math></span> 为子树高度、<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>d</mi><mi>v</mi></msub></mrow></math></span> 为节点深度。时间为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><msub><mo>&#x02211;</mo><mi>v</mi></msub><msub><mi>d</mi><mi>v</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>h</mi><mi>v</mi></msub><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>，空间为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><msub><mo>&#x02211;</mo><mi>v</mi></msub><mo stretchy="false">&#x00028;</mo><msub><mi>h</mi><mi>v</mi></msub><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>。这份解法利用原题规定的随机生成树，官方讲解给出的随机模型时间估计为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><msqrt><mi>n</mi></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>。不能把它当成任意树上的最坏界；若改成专门构造的长链，这份实现并不合适。</p>
+<p class="validation">本地验证：三组样例得到 1、3.5、3.166666666667。另用 100 棵含同权边的小树，逐条枚举奇数长度路径并排序取中位数对拍。</p>
+<details class="code"><summary>参考代码 · C++17 · 90 行</summary>
+<button class="copy" type="button">复制代码</button><pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+#include &lt;numeric&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+struct Histogram {
+    int height=0;
+    vector&lt;int&gt; freq;
+    int get(int balance) const {
+        if (balance &lt; -height || balance &gt; height) return 0;
+        return freq[height+balance];
+    }
+    void add(int balance, int value) {
+        freq[height+balance]+=value;
+    }
+};
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int count;
+    cin &gt;&gt; count;
+    vector&lt;vector&lt;pair&lt;int,int&gt;&gt;&gt; graph(count+1);
+    for (int index=1; index&lt;count; ++index) {
+        int first, second, cost;
+        cin &gt;&gt; first &gt;&gt; second &gt;&gt; cost;
+        graph[first].emplace_back(second,cost);
+        graph[second].emplace_back(first,cost);
+    }
+    vector&lt;int&gt; parent(count+1), weight(count+1), sign(count+1,1);
+    vector&lt;int&gt; order{1};
+    for (int index=0; index&lt;count; ++index) {
+        int here=order[index];
+        for (auto [next,cost] : graph[here]) {
+            if (next==parent[here]) continue;
+            parent[next]=here;
+            weight[next]=cost;
+            order.push_back(next);
+        }
+    }
+    vector&lt;Histogram&gt; hist(count+1);
+    for (int index=count-1; index&gt;=0; --index) {
+        int here=order[index];
+        Histogram &amp;table=hist[here];
+        for (auto [next,cost] : graph[here])
+            if (parent[next]==here) table.height=max(table.height,hist[next].height+1);
+        table.freq.assign(2*table.height+1,0);
+        table.add(0,1);
+        for (auto [next,cost] : graph[here]) {
+            if (parent[next]!=here) continue;
+            for (int level=0; level&lt;=hist[next].height; ++level)
+                table.add(level+1,hist[next].get(level));
+        }
+    }
+    order.erase(order.begin());
+    sort(order.begin(),order.end(),[&amp;](int first,int second) {
+        return make_pair(weight[first],first)&lt;make_pair(weight[second],second);
+    });
+    long long total=0, paths=0;
+    for (int child : order) {
+        const Histogram &amp;below=hist[child];
+        int offset=0;
+        long long ways=0;
+        for (int branch=child; parent[branch]; branch=parent[branch]) {
+            int here=parent[branch];
+            for (int delta=-below.height; delta&lt;=below.height; ++delta) {
+                int amount=below.get(delta);
+                if (!amount) continue;
+                int need=-offset-delta;
+                ways+=1LL*amount*(hist[here].get(need)-hist[branch].get(need-sign[branch]));
+            }
+            offset+=sign[here];
+        }
+        total+=ways*weight[child];
+        paths+=ways;
+        offset=0;
+        for (int here=parent[child]; here; here=parent[here]) {
+            for (int delta=-below.height; delta&lt;=below.height; ++delta) {
+                int amount=below.get(delta);
+                hist[here].add(offset+delta+1,-amount);
+                hist[here].add(offset+delta-1,amount);
+            }
+            offset+=sign[here];
+        }
+        sign[child]=-1;
+    }
+    cout &lt;&lt; fixed &lt;&lt; setprecision(12) &lt;&lt; (long double)total/paths &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre></details>
+</section>
+</section></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
 #comments [hidden]{display:none}
 #comments .thread-head,#comments .editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
 #comments h2{font:600 23px/1.5 "Songti SC",serif;margin:0}
