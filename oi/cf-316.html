@@ -153,6 +153,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
   body pre.source-code::before{padding-inline:8px}
   body pre.source-code>code,#copy-body pre.source-code>code{padding-inline:11px}
 }
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -168,7 +174,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>Codeforces · CF316</h1><div class="muted">2015-07-05 · Codeforces · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="4178" title="旧站浏览量，截至 2026-12-31"> · 4,178 次浏览</span></div><p class="muted"><a href="https://codeforces.com/contest/316">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#d3">D3</a></div>
-<div class="prose"><h2 id="d3">D3. PE Lesson <a class="problem" href="https://codeforces.com/contest/316/problem/D3">原题 ↗</a></h2><small>2015-07-05 · <a href="/oi/tags/dp.html">递推与动态规划</a></small><p>显然，答案与ci中1和2的个数有关，设其分别为a，b</p><p>若b=0，则每个置换群的大小都是1或2，方案简单dp即可</p><p>把这些置换群看成自环和二元环（有向），考虑加入剩下b个元素，每个元素可以插入到一条边中或者独自成环</p><p>所以</p><p>\[f_a=f_{a-1}+(a-1)f_{a-2}\] \[ans=f_a \prod_{i=a+1}^{a+b} i\]</p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<div class="prose"><h2 id="d3">D3. PE Lesson <a class="problem" href="https://codeforces.com/contest/316/problem/D3">原题 ↗</a></h2><small>2015-07-05 · <a href="/oi/tags/dp.html">递推与动态规划</a></small><p>显然，答案与ci中1和2的个数有关，设其分别为a，b</p><p>若b=0，则每个置换群的大小都是1或2，方案简单dp即可</p><p>把这些置换群看成自环和二元环（有向），考虑加入剩下b个元素，每个元素可以插入到一条边中或者独自成环</p><p>所以</p><p><span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>f</mi><mi>a</mi></msub><mo>&#x0003D;</mo><msub><mi>f</mi><mrow><mi>a</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>a</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><msub><mi>f</mi><mrow><mi>a</mi><mo>&#x02212;</mo><mn>2</mn></mrow></msub></mrow></math></span> <span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><mo>&#x0003D;</mo><msub><mi>f</mi><mi>a</mi></msub><munderover><mo>&#x0220F;</mo><mrow><mi>i</mi><mo>&#x0003D;</mo><mi>a</mi><mo>&#x0002B;</mo><mn>1</mn></mrow><mrow><mi>a</mi><mo>&#x0002B;</mo><mi>b</mi></mrow></munderover><mi>i</mi></mrow></math></span></p><details class="code"><summary>展开代码 · 37 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;cstdio&gt;

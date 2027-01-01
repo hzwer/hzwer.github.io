@@ -153,6 +153,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
   body pre.source-code::before{padding-inline:8px}
   body pre.source-code>code,#copy-body pre.source-code>code{padding-inline:11px}
 }
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -168,7 +174,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「codeforces」图论杂题</h1><div class="muted">2016-11-06 · 教程 · <a href="/oi/tags/graphs.html">图论</a> · <a href="/oi/tags/topological-sort.html">拓扑排序</a> · <a href="/oi/tags/shortest-path.html">最短路</a> · <a href="/oi/tags/spfa.html">SPFA</a><span data-visit data-legacy-pv="9592" title="旧站浏览量，截至 2026-12-31"> · 9,592 次浏览</span></div>
-<div class="prose"><p>一些图论简单题：</p><p>500A.New Year Transportation</p><p>437C.The Child and Toy</p><p>510C.Fox And Names</p><p>475B.Strongly Connected City</p><p>639B.Bear and Forgotten Tree 3</p><p>623A.Graph and String</p><p>449B.Jzzhu and Cities</p><p>543B.Destroying Roads</p><p>500A.New Year Transportation</p><p>有n个城市排成1排，从第i个城市可以走到<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mo>&#x0002B;</mo><msub><mi>a</mi><mi>i</mi></msub></mrow></math>号城市，并给定一个城市t，问是否能从1到t？</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></p><p>题解</p><p>将1打个标记，从左往右扫一遍，若i打上标记，则将<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mo>&#x0002B;</mo><msub><mi>a</mi><mi>i</mi></msub></mrow></math>打标记</p><p>最后看t是否有标记。</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<div class="prose"><p>一些图论简单题：</p><p>500A.New Year Transportation</p><p>437C.The Child and Toy</p><p>510C.Fox And Names</p><p>475B.Strongly Connected City</p><p>639B.Bear and Forgotten Tree 3</p><p>623A.Graph and String</p><p>449B.Jzzhu and Cities</p><p>543B.Destroying Roads</p><p>500A.New Year Transportation</p><p>有n个城市排成1排，从第i个城市可以走到<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mo>&#x0002B;</mo><msub><mi>a</mi><mi>i</mi></msub></mrow></math></span>号城市，并给定一个城市t，问是否能从1到t？</p><p><span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></span></p><p>题解</p><p>将1打个标记，从左往右扫一遍，若i打上标记，则将<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi><mo>&#x0002B;</mo><msub><mi>a</mi><mi>i</mi></msub></mrow></math></span>打标记</p><p>最后看t是否有标记。</p><details class="code"><summary>展开代码 · 38 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;
@@ -205,7 +211,7 @@ int main()
     if(mark[t])puts("YES");
     else puts("NO");
     return 0;
-}</code></pre></details><p>437C.The Child and Toy</p><p>n个带权点，m条边的无向图，删除一个点的代价是与这个点相邻的，且没有被删除的点权和。</p><p>求将所有点删除的最小代价。</p><p>题解</p><p>按照从大到小的次序删点。</p><p>发现每条边的贡献是连接的两个点的权值的最小值。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>1000</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mn>2000</mn></mrow></math></p><details class="code"><summary>展开代码 · 19 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+}</code></pre></details><p>437C.The Child and Toy</p><p>n个带权点，m条边的无向图，删除一个点的代价是与这个点相邻的，且没有被删除的点权和。</p><p>求将所有点删除的最小代价。</p><p>题解</p><p>按照从大到小的次序删点。</p><p>发现每条边的贡献是连接的两个点的权值的最小值。</p><p><span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>1000</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mn>2000</mn></mrow></math></span></p><details class="code"><summary>展开代码 · 19 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;iostream&gt;
 using namespace std;
@@ -223,7 +229,7 @@ int main()
     }
     printf("%lld",ans);
     return 0;
-}</code></pre></details><p>510C.Fox And Names</p><p>给定n个字符串，问能否存在这样的字母表，使得字符串的排序满足字典序。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mo stretchy="false">&#x0007C;</mo><mi>S</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x02264;</mo><mn>100</mn></mrow></math></p><p>题解</p><p>建图后拓扑排序</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+}</code></pre></details><p>510C.Fox And Names</p><p>给定n个字符串，问能否存在这样的字母表，使得字符串的排序满足字典序。</p><p><span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mo stretchy="false">&#x0007C;</mo><mi>S</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x02264;</mo><mn>100</mn></mrow></math></span></p><p>题解</p><p>建图后拓扑排序</p><details class="code"><summary>展开代码 · 68 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;ctime&gt;
@@ -290,7 +296,7 @@ int main()
         for(int i=1;i&lt;=tot;i++)printf("%c",b[i]);
     }
     return 0;
-}</code></pre></details><p>475B.Strongly Connected City</p><p>给定n条水平和m条竖直的单向街道，其互相交叉为n*m个结点，问这些结点是否都能互相到达。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo>&#x02264;</mo><mn>20</mn></mrow></math></p><p>题解</p><p>1.从每个结点开始dfs，最后看每个结点是否最终被搜到n*m次。</p><p>2.求强连通图可以直接套用tarjan算法。</p><p>3.实际上只需要判断外环路是否成环即可。</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+}</code></pre></details><p>475B.Strongly Connected City</p><p>给定n条水平和m条竖直的单向街道，其互相交叉为n*m个结点，问这些结点是否都能互相到达。</p><p><span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo>&#x02264;</mo><mn>20</mn></mrow></math></span></p><p>题解</p><p>1.从每个结点开始dfs，最后看每个结点是否最终被搜到n*m次。</p><p>2.求强连通图可以直接套用tarjan算法。</p><p>3.实际上只需要判断外环路是否成环即可。</p><details class="code"><summary>展开代码 · 56 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cmath&gt;
 #include&lt;cstdlib&gt;
@@ -345,7 +351,7 @@ int main()
     }
     puts("YES");
     return 0;
-}</code></pre></details><p>639B.Bear and Forgotten Tree 3</p><p>构造一棵n个点，深度h，最长链为d的树。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>h</mi><mo>&#x0002C;</mo><mi>d</mi><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></p><p>题解</p><p>首先构造一个长度为d的链，然后把其中一个距离边上为h的点变为根。</p><p>把剩下的点全都接在根上。</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+}</code></pre></details><p>639B.Bear and Forgotten Tree 3</p><p>构造一棵n个点，深度h，最长链为d的树。</p><p><span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>h</mi><mo>&#x0002C;</mo><mi>d</mi><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></span></p><p>题解</p><p>首先构造一个长度为d的链，然后把其中一个距离边上为h的点变为根。</p><p>把剩下的点全都接在根上。</p><details class="code"><summary>展开代码 · 48 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;stack&gt;
@@ -392,7 +398,7 @@ int main()
     for(int i=2;i&lt;=n;i++)
         printf("%d %d\n",i,fa[i]);
     return 0;
-}</code></pre></details><p>623A.Graph and String</p><p>n个结点的无向图，每个结点标号"abc"三个字母其中一个。</p><p>将标号为相同字母的结点连边，将所有标号为b的结点与其它标号的结点连边。</p><p>给出图的m个连边，求一种合法的标号方案，不存在输出'NO'。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>500</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></p><p>题解</p><p>如果有一个点和其它点都有连边，将其标号b。</p><p>然后选择一个未被标号的点，标号为a，二分图染色。</p><p>最后验证一下即可。</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+}</code></pre></details><p>623A.Graph and String</p><p>n个结点的无向图，每个结点标号"abc"三个字母其中一个。</p><p>将标号为相同字母的结点连边，将所有标号为b的结点与其它标号的结点连边。</p><p>给出图的m个连边，求一种合法的标号方案，不存在输出'NO'。</p><p><span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>500</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span></p><p>题解</p><p>如果有一个点和其它点都有连边，将其标号b。</p><p>然后选择一个未被标号的点，标号为a，二分图染色。</p><p>最后验证一下即可。</p><details class="code"><summary>展开代码 · 67 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;stack&gt;
@@ -458,7 +464,7 @@ int main()
     for(int i=1;i&lt;=n;i++)
         printf("%c",'a'+v[i]-1);
     printf("\n");
-    return 0;</code></pre></details><p>449B.Jzzhu and Cities</p><p>n个点，m条带权边的无向图，另外还有k条特殊边，每条边连接1和i。</p><p>求可以删除这k条边中的多少条，使得每个点到1的最短距离不变。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo>&#x0002C;</mo><mi>K</mi><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></p><p>题解</p><p>求1到所有结点的最短路，对于每条特殊边1到x:</p><p>若其长度大于dis(x)，删除。</p><p>否则考察所有非特殊边x-y,若dis(y)+w=dis(x)，删除。</p><p>否则需要保存一条长度为dis(x)的边。</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+    return 0;</code></pre></details><p>449B.Jzzhu and Cities</p><p>n个点，m条带权边的无向图，另外还有k条特殊边，每条边连接1和i。</p><p>求可以删除这k条边中的多少条，使得每个点到1的最短距离不变。</p><p><span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo>&#x0002C;</mo><mi>K</mi><mo>&#x02264;</mo><msup><mn>10</mn><mn>5</mn></msup></mrow></math></span></p><p>题解</p><p>求1到所有结点的最短路，对于每条特殊边1到x:</p><p>若其长度大于dis(x)，删除。</p><p>否则考察所有非特殊边x-y,若dis(y)+w=dis(x)，删除。</p><p>否则需要保存一条长度为dis(x)的边。</p><details class="code"><summary>展开代码 · 84 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #define ll long long 
@@ -541,7 +547,7 @@ int main()
     }
     printf("%d",ans);
     return 0;
-}</code></pre></details><p>543B.Destroying Roads</p><p>n个结点,m条边的无向图(边权全为1),问最多能删掉多少条边使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>500</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></p><p>题解</p><p>其实就是问，至少需要多少条边，才能使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p>如果这两条路径不相交，那么答案为dis(s1,t1)+dis(s2,t2)。</p><p>如果相交部分为(p1,p2)，答案为p1,p2的最短路，加上p1,p2到其它4个点的最短路。</p><p>预处理任意点对距离，枚举两条路径重叠部分。</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+}</code></pre></details><p>543B.Destroying Roads</p><p>n个结点,m条边的无向图(边权全为1),问最多能删掉多少条边使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p><span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>500</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span></p><p>题解</p><p>其实就是问，至少需要多少条边，才能使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p>如果这两条路径不相交，那么答案为dis(s1,t1)+dis(s2,t2)。</p><p>如果相交部分为(p1,p2)，答案为p1,p2的最短路，加上p1,p2到其它4个点的最短路。</p><p>预处理任意点对距离，枚举两条路径重叠部分。</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;cmath&gt;
 #include&lt;queue&gt;
 #include&lt;cstdio&gt;

@@ -153,6 +153,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
   body pre.source-code::before{padding-inline:8px}
   body pre.source-code>code,#copy-body pre.source-code>code{padding-inline:11px}
 }
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -212,7 +218,7 @@ int main()
 		ans=(ans+f[m][k])%mod;
 	printf(&quot;%d\n&quot;,ans);
 	return 0;
-}</code></pre></details><h2 id="b">B. Destroying Roads <a class="problem" href="https://codeforces.com/contest/543/problem/B">原题 ↗</a></h2><p>n个结点,m条边的无向图(边权全为1),问最多能删掉多少条边使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>500</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></p><p>题解</p><p>其实就是问，至少需要多少条边，才能使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p>如果这两条路径不相交，那么答案为dis(s1,t1)+dis(s2,t2)。</p><p>如果相交部分为(p1,p2)，答案为p1,p2的最短路，加上p1,p2到其它4个点的最短路。</p><p>预处理任意点对距离，枚举两条路径重叠部分。</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+}</code></pre></details><h2 id="b">B. Destroying Roads <a class="problem" href="https://codeforces.com/contest/543/problem/B">原题 ↗</a></h2><p>n个结点,m条边的无向图(边权全为1),问最多能删掉多少条边使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p><span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>n</mi><mo>&#x02264;</mo><mn>500</mn><mo>&#x0002C;</mo><mn>1</mn><mo>&#x02264;</mo><mi>m</mi><mo>&#x02264;</mo><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x02212;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span></p><p>题解</p><p>其实就是问，至少需要多少条边，才能使得s1到t1距离不超过l1,s2到t2距离不超过l2。</p><p>如果这两条路径不相交，那么答案为dis(s1,t1)+dis(s2,t2)。</p><p>如果相交部分为(p1,p2)，答案为p1,p2的最短路，加上p1,p2到其它4个点的最短路。</p><p>预处理任意点对距离，枚举两条路径重叠部分。</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;cmath&gt;
 #include&lt;queue&gt;
 #include&lt;cstdio&gt;

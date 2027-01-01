@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -200,7 +206,7 @@ The last test case is followed by two zeros.</div>
 0 0
 </pre>
 <div class="problem-label">Sample Output</div>
-<pre>8</pre></div></details><div class="prose"><p>复习了一下点分治，准确的说上次学的时候根本没有学会T T</p><p>发现确实比链分治简单不少</p><p>所谓点分治 对于一条树路径 只有经过或不经过一个点的情况</p><p>对于不经过的情况 把一棵树按这个点拆成好几棵分治就行了</p><p>考虑经过这个点的情况</p><p>对于这题 可以对这个点延伸出的几棵子树各做一次dfs</p><p>记录子树中出现的距离值</p><p>对于一棵树的距离值数组</p><p>把它排序求一次ans1</p><p>再对每棵子树分别求一个自己对自己的ans2</p><p><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><mn>1</mn><mo>&#x02212;</mo><mo>&#x02211;</mo><mi>a</mi><mi>n</mi><mi>s</mi><mn>2</mn></mrow></math>即为最后的ans</p><p>也可以用平衡树来维护信息</p><p>考虑经过根的路径，依次处理其子树，维护平衡树，对于第S棵子树其每个结点x，在平衡树中查询出发点为根，终点在S-1子树中，小于K-dis[x]+1的路径数量num，ans+=num</p><p>再用S更新平衡树</p><p>1.点分治+排序</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<pre>8</pre></div></details><div class="prose"><p>复习了一下点分治，准确的说上次学的时候根本没有学会T T</p><p>发现确实比链分治简单不少</p><p>所谓点分治 对于一条树路径 只有经过或不经过一个点的情况</p><p>对于不经过的情况 把一棵树按这个点拆成好几棵分治就行了</p><p>考虑经过这个点的情况</p><p>对于这题 可以对这个点延伸出的几棵子树各做一次dfs</p><p>记录子树中出现的距离值</p><p>对于一棵树的距离值数组</p><p>把它排序求一次ans1</p><p>再对每棵子树分别求一个自己对自己的ans2</p><p><span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><mn>1</mn><mo>&#x02212;</mo><mo>&#x02211;</mo><mi>a</mi><mi>n</mi><mi>s</mi><mn>2</mn></mrow></math></span>即为最后的ans</p><p>也可以用平衡树来维护信息</p><p>考虑经过根的路径，依次处理其子树，维护平衡树，对于第S棵子树其每个结点x，在平衡树中查询出发点为根，终点在S-1子树中，小于K-dis[x]+1的路径数量num，ans+=num</p><p>再用S更新平衡树</p><p>1.点分治+排序</p><details class="code"><summary>展开代码 · 92 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;algorithm&gt;

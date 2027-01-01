@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -226,7 +232,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 <p>对于30%的数据，满足N, M&lt;=100；</p>
 <p>对于60%的数据，满足min(N,M)&lt;=100；</p>
 <p>对于100%的数据，满足0&lt;=N, M&lt;=10^12，N*M&lt;=10^12。</p>
-<p></p></div></div></div></details><div class="prose"><p>很容易发现代价是组合数，然后贪心</p><p>\[ans=max(n,m)+\sum_{d=1}^{min(n,m)}C_{n+m}^{d}\]</p><p>\[ans=max(n,m)+C_{n+m+1}^{min(n,m)}\]</p><p>这个数据范围比较怪T T</p><p>用lucas的话极限数据在我的机子也要十几秒。。。</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<p></p></div></div></div></details><div class="prose"><p>很容易发现代价是组合数，然后贪心</p><p><span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><mo>&#x0003D;</mo><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><munderover><mo>&#x02211;</mo><mrow><mi>d</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></munderover><msubsup><mi>C</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mi>m</mi></mrow><mrow><mi>d</mi></mrow></msubsup></mrow></math></span></p><p><span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><mo>&#x0003D;</mo><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msubsup><mi>C</mi><mrow><mi>n</mi><mo>&#x0002B;</mo><mi>m</mi><mo>&#x0002B;</mo><mn>1</mn></mrow><mrow><mi>m</mi><mi>i</mi><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002C;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></msubsup></mrow></math></span></p><p>这个数据范围比较怪T T</p><p>用lucas的话极限数据在我的机子也要十几秒。。。</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;algorithm&gt;
 #include&lt;cmath&gt;

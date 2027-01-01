@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -199,7 +205,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 <div>
 <div>
 <div>「数据说明」 <br/>对于30% 的数据，1 &lt; n≤ 100 ； <br/>对于60% 的数据，1 &lt; n≤ 2000； <br/>对于100%的数据，1 &lt; n≤ 200 , 000 ，0 &lt; wi≤ 10, 000 。</div>
-<div></div></div></div></div></details><div class="prose"><p>让我来yy下暴力。。。枚举树上两点，然后如果它们的深度相同或者相差2，然后通过走父亲甚至lca什么的判断他们的距离是否为2，再考虑贡献答案</p><p>如果将所有点的深度排序一下再枚举会有啥效果我也不知道</p><p>考虑树形dp：</p><p>一个结点距离相差2的点要不然是儿子的儿子，不然是兄弟</p><p>先考虑第一部分</p><p>只要记录一个结点儿子的权值和sum[x]，以及权值的最大值mx[x]</p><p>\[ans1_x = max \{mx_{y_i}*w_x \}\]</p><p>\[ans2_x = \sum{sum_{y_i}*w_x}\]</p><p>考虑第二部分</p><p>如果枚举一个结点的儿子两两计算的话，会被菊花图卡成n^2</p><p>只要再用前缀和/最大值维护一下即可</p><p>具体看代码，很简单，在考场上我写了个比较丑的bfs，因为据说dfs可能爆栈</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<div></div></div></div></div></details><div class="prose"><p>让我来yy下暴力。。。枚举树上两点，然后如果它们的深度相同或者相差2，然后通过走父亲甚至lca什么的判断他们的距离是否为2，再考虑贡献答案</p><p>如果将所有点的深度排序一下再枚举会有啥效果我也不知道</p><p>考虑树形dp：</p><p>一个结点距离相差2的点要不然是儿子的儿子，不然是兄弟</p><p>先考虑第一部分</p><p>只要记录一个结点儿子的权值和sum[x]，以及权值的最大值mx[x]</p><p><span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><msub><mn>1</mn><mi>x</mi></msub><mo>&#x0003D;</mo><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">&#x0007B;</mo><mi>m</mi><msub><mi>x</mi><mrow><msub><mi>y</mi><mi>i</mi></msub></mrow></msub><mo>&#x0002A;</mo><msub><mi>w</mi><mi>x</mi></msub><mo stretchy="false">&#x0007D;</mo></mrow></math></span></p><p><span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>a</mi><mi>n</mi><mi>s</mi><msub><mn>2</mn><mi>x</mi></msub><mo>&#x0003D;</mo><mo>&#x02211;</mo><mrow><mi>s</mi><mi>u</mi><msub><mi>m</mi><mrow><msub><mi>y</mi><mi>i</mi></msub></mrow></msub><mo>&#x0002A;</mo><msub><mi>w</mi><mi>x</mi></msub></mrow></mrow></math></span></p><p>考虑第二部分</p><p>如果枚举一个结点的儿子两两计算的话，会被菊花图卡成n^2</p><p>只要再用前缀和/最大值维护一下即可</p><p>具体看代码，很简单，在考场上我写了个比较丑的bfs，因为据说dfs可能爆栈</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;stack&gt;

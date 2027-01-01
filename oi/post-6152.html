@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -216,7 +222,7 @@ daabbccaa
 #</pre>
 <div class="problem-label">Sample Output</div>
 <pre>Case 1: ababab
-Case 2: aa</pre></div></details><div class="prose"><p>先穷举长度L，然后求长度为L 的子串最多能连续出现几次。首先连续出现1 次是肯定可以的，所以这里只考虑至少2 次的情况。假设在原字符串中连续出现2 次，记这个子字符串为S，那么S 肯定包括了字符r[0], r[L], r[L*2],r[L*3], ……中的某相邻的两个。所以只须看字符r[L*i]和r[L*(i+1)]往前和往后各能匹配到多远，记这个总长度为K，那么这里连续出现了K/L+1 次。</p><p>以上来自罗穗骞论文</p><p>往后匹配多远 r 用ST表求lcp即可。。。往前 l 就把串反过来再做一下。。</p><p>但是有可能求出来的最长串可以前移/后移几位</p><p>即开头可以在落在<math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>i</mi><mo>&#x02212;</mo><mi>l</mi><mo>&#x0002C;</mo><mi>i</mi><mo>&#x02212;</mo><mi>l</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>l</mi><mo>&#x0002B;</mo><mi>r</mi><mo stretchy="false">&#x00029;</mo><mi>m</mi><mi>o</mi><mi>d</mi><mtext>&#x000A0;</mtext><mi>L</mi><mo stretchy="false">]</mo></mrow></math></p><p>区间内字典序最小的还要用ST表找rank区间最值</p><p>ps：此题数据很水，发现我代码若有漏洞请留言</p><details class="code"><summary>展开代码 · 131 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+Case 2: aa</pre></div></details><div class="prose"><p>先穷举长度L，然后求长度为L 的子串最多能连续出现几次。首先连续出现1 次是肯定可以的，所以这里只考虑至少2 次的情况。假设在原字符串中连续出现2 次，记这个子字符串为S，那么S 肯定包括了字符r[0], r[L], r[L*2],r[L*3], ……中的某相邻的两个。所以只须看字符r[L*i]和r[L*(i+1)]往前和往后各能匹配到多远，记这个总长度为K，那么这里连续出现了K/L+1 次。</p><p>以上来自罗穗骞论文</p><p>往后匹配多远 r 用ST表求lcp即可。。。往前 l 就把串反过来再做一下。。</p><p>但是有可能求出来的最长串可以前移/后移几位</p><p>即开头可以在落在<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">[</mo><mi>i</mi><mo>&#x02212;</mo><mi>l</mi><mo>&#x0002C;</mo><mi>i</mi><mo>&#x02212;</mo><mi>l</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><mi>l</mi><mo>&#x0002B;</mo><mi>r</mi><mo stretchy="false">&#x00029;</mo><mi>m</mi><mi>o</mi><mi>d</mi><mtext>&#x000A0;</mtext><mi>L</mi><mo stretchy="false">]</mo></mrow></math></span></p><p>区间内字典序最小的还要用ST表找rank区间最值</p><p>ps：此题数据很水，发现我代码若有漏洞请留言</p><details class="code"><summary>展开代码 · 131 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

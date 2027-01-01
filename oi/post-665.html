@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -217,7 +223,7 @@ Ural大学有N个职员，编号为1~N。他们有从属关系，也就是说他
 3 5
 0 0
 <div class="problem-label">样例输出</div>
-<div>5</div></div></details><div class="prose"><p>一道树形dp入门题，首先找出树根，即入度为0的结点</p><p>然后从根结点开始遍历整棵子树</p><p>用f(x,0)表示子树x，当根节点x的价值r[x]不加入时的最大价值</p><p>用f(x,1)表示子树x，当根节点x的价值r[x]加入时的最大价值</p><p>设x的儿子为yi，遍历时先递归遍历yi，获得信息之后考虑转移</p><p>若不取根节点价值，那么yi两种选择都可以，显然取个价值大的</p><p>\[ f(x,0)=\sum max \{ f(y_i,0),f(y_i,1) \}\]</p><p>若取根节点价值，那么儿子的权值只能放弃</p><p>\[ f(x,1)=r_x + \sum f(y_i,0)\]</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+<div>5</div></div></details><div class="prose"><p>一道树形dp入门题，首先找出树根，即入度为0的结点</p><p>然后从根结点开始遍历整棵子树</p><p>用f(x,0)表示子树x，当根节点x的价值r[x]不加入时的最大价值</p><p>用f(x,1)表示子树x，当根节点x的价值r[x]加入时的最大价值</p><p>设x的儿子为yi，遍历时先递归遍历yi，获得信息之后考虑转移</p><p>若不取根节点价值，那么yi两种选择都可以，显然取个价值大的</p><p><span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x02211;</mo><mi>m</mi><mi>a</mi><mi>x</mi><mo stretchy="false">&#x0007B;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><msub><mi>y</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002C;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><msub><mi>y</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007D;</mo></mrow></math></span></p><p>若取根节点价值，那么儿子的权值只能放弃</p><p><span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mi>r</mi><mi>x</mi></msub><mo>&#x0002B;</mo><mo>&#x02211;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><msub><mi>y</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span></p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;stack&gt;
