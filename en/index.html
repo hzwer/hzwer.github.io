@@ -11,7 +11,13 @@
 <script>
 (() => {
   const key = 'hzwer.language'
-  if (location.hostname === 'hzwer.github.io' && (location.pathname === '/' || location.pathname === '/index.html')) {
+  const rootPage = ['/', '/index.html', '/index.php'].includes(location.pathname)
+  const post = rootPage && new URLSearchParams(location.search).get('p')
+  if (post && /^[1-9][0-9]{0,3}$/.test(post)) {
+    location.replace('/' + post + '.html' + location.hash)
+    return
+  }
+  if (location.hostname === 'hzwer.github.io' && rootPage) {
     let preferred
     try { preferred = localStorage.getItem(key) } catch {}
     const languages = navigator.languages?.length ? navigator.languages : [navigator.language]
@@ -1166,7 +1172,7 @@ if (location.hash === '#projects') location.replace('/about.html#projects')
     const content=doc.querySelector(legacy?'article':'#copy-body')
     if(!content) throw new Error('Missing article')
     get('read-title').textContent=doc.querySelector(legacy?'article h1':'#read-title').textContent
-    get('read-meta').textContent=legacy?'黄哲威 · 2015 年发表 · 2016 年修订':doc.querySelector('#read-meta').textContent
+    get('read-meta').textContent=legacy?'hzwer · 2015 年发表 · 2016 年修订':doc.querySelector('#read-meta').textContent
     if(legacy){
       content.querySelector('h1').remove()
       content.querySelector('.byline').remove()

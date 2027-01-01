@@ -12,7 +12,13 @@
 <script>
 (() => {
   const key = 'hzwer.language'
-  if (location.hostname === 'hzwer.github.io' && (location.pathname === '/' || location.pathname === '/index.html')) {
+  const rootPage = ['/', '/index.html', '/index.php'].includes(location.pathname)
+  const post = rootPage && new URLSearchParams(location.search).get('p')
+  if (post && /^[1-9][0-9]{0,3}$/.test(post)) {
+    location.replace('/' + post + '.html' + location.hash)
+    return
+  }
+  if (location.hostname === 'hzwer.github.io' && rootPage) {
     let preferred
     try { preferred = localStorage.getItem(key) } catch {}
     const languages = navigator.languages?.length ? navigator.languages : [navigator.language]
@@ -1771,7 +1777,7 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
 <button id="next" type="button">下一页</button></div>
 </section>
 </main>
-<footer><a href="about.html">© 黄哲威</a><a href="https://github.com/hzwer">GitHub ↗</a><a href="#top">回到顶部 ↑</a></footer>
+<footer><a href="about.html">© hzwer</a><a href="https://github.com/hzwer">GitHub ↗</a><a href="#top">回到顶部 ↑</a></footer>
 <script>const get = id => document.getElementById(id)
 const search = get('search')
 const year = get('year')
@@ -2076,7 +2082,7 @@ if(location.hash==='#projects') location.replace('/zh/about.html#projects')
     const content=doc.querySelector(legacy?'article':'#copy-body')
     if(!content) throw new Error('Missing article')
     get('read-title').textContent=doc.querySelector(legacy?'article h1':'#read-title').textContent
-    get('read-meta').textContent=legacy?'黄哲威 · 2015 年发表 · 2016 年修订':doc.querySelector('#read-meta').textContent
+    get('read-meta').textContent=legacy?'hzwer · 2015 年发表 · 2016 年修订':doc.querySelector('#read-meta').textContent
     if(legacy){
       content.querySelector('h1').remove()
       content.querySelector('.byline').remove()
