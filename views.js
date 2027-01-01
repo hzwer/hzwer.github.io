@@ -1,62 +1,89 @@
-(() => {
-  const origin = 'https://hzwer.github.io'
-  const hasArchive = document.querySelector('[data-legacy-pv]')
-  if (location.origin !== origin && !(hasArchive && location.origin === 'https://hzwer.com')) return
+;(() => {
+  const primary = 'https://hzwer.com'
+  const legacy = 'https://hzwer.github.io'
+  if (![primary, legacy, 'https://www.hzwer.com'].includes(location.origin)) return
   if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return
   const endpoint = 'https://events.vercount.one/api/v2/log'
-  const visit = document.querySelector('[data-visit]')
-
-  async function count(element, url, record) {
-    if (url.origin !== origin || !/^\/(?:oi\/)?[a-z0-9-]+\.html$/.test(url.pathname)) return
-    const address = origin + url.pathname
-    const request = record ? endpoint : `${endpoint}?url=${encodeURIComponent(address)}`
-    const options = { credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store' }
-    if (record) {
-      options.method = 'POST'
-      options.headers = { 'Content-Type': 'application/json' }
-      options.body = JSON.stringify({ url: address, isNewUv: false })
-      options.keepalive = true
+  const pending = new Map()
+  function render(element, path, views, record) {
+    const base = Number(element.dataset.legacyPv || 0)
+    if (!Number.isSafeInteger(base + views) || base < 0) return
+    let label
+    if (element.hasAttribute('data-legacy-pv')) {
+      label = `${(base + views).toLocaleString('zh-CN')} 次浏览`
+      element.title = `旧站 ${base.toLocaleString('zh-CN')} 次 · 新站 ${views.toLocaleString('zh-CN')} 次`
+    } else if (path.startsWith('/zh/read/')) {
+      label = `${views.toLocaleString('zh-CN')} 次阅读`
+    } else {
+      label = `${views.toLocaleString('en-US')} ${views === 1 ? 'view' : 'views'}`
     }
+    element.textContent = (record ? ' · ' : '') + label
+    element.hidden = false
+  }
+  async function count(element, path, record) {
+    if (!/^\/(?:zh\/read\/\d+|(?:oi\/)?[a-z0-9-]+)\.html$/.test(path)) return
+    const address = (path.startsWith('/zh/read/') ? primary : legacy) + path
+    const request = record ? endpoint : `${endpoint}?url=${encodeURIComponent(address)}`
+    const options = {credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store'}
+    if (record) Object.assign(options, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({url:address,isNewUv:false}), keepalive:true
+    })
     try {
       const response = await fetch(request, options)
       if (!response.ok) return
       const result = await response.json()
       const views = result.data?.page_pv
       if (result.status !== 'success' || !Number.isSafeInteger(views) || views < 0) return
-      const base = Number(element.dataset.legacyPv || 0)
-      if (!Number.isSafeInteger(base + views) || base < 0) return
-      const label = element.hasAttribute('data-legacy-pv')
-        ? `${(base + views).toLocaleString('zh-CN')} 次浏览`
-        : document.documentElement.lang.startsWith('zh')
-        ? `${views.toLocaleString('zh-CN')} 次阅读`
-        : `${views.toLocaleString('en-US')} ${views === 1 ? 'view' : 'views'}`
-      if (element.hasAttribute('data-legacy-pv')) {
-        element.title = `旧站 ${base.toLocaleString('zh-CN')} 次 · 新站 ${views.toLocaleString('zh-CN')} 次`
+      if (element.isConnected) render(element, path, views, record)
+      if (record) {
+        for (const badge of document.querySelectorAll('[data-count]')) {
+          if (new URL(badge.dataset.count,primary).pathname === path) render(badge,path,views,false)
+        }
       }
-      element.textContent = `${record ? ' · ' : ''}${label}`
-      element.hidden = false
     } catch {
       return
     }
   }
-
-  if (visit) {
-    const record = () => {
-      if (document.visibilityState !== 'visible') return
-      document.removeEventListener('visibilitychange', record)
-      count(visit, new URL(document.querySelector('link[rel="canonical"]').href), true)
+  function record(element, path) {
+    if (document.visibilityState !== 'visible') pending.set(element,path)
+    else count(element,path,true)
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return
+    for (const [element,path] of pending) {
+      if (element.isConnected && !element.closest('dialog:not([open])')) count(element,path,true)
     }
-    document.addEventListener('visibilitychange', record)
-    record()
-  } else if ('IntersectionObserver' in window) {
+    pending.clear()
+  })
+  document.addEventListener('article-open', event => record(event.target,event.detail))
+  let visit = document.querySelector('[data-visit]')
+  const meta = document.querySelector('#reader.standalone #read-meta')
+  if (!visit && meta) {
+    visit = document.createElement('span')
+    visit.hidden = true
+    meta.append(visit)
+  }
+  if (visit) record(visit,location.pathname)
+  if ('IntersectionObserver' in window) {
+    for (const post of document.querySelectorAll('article a.post[href^="/zh/read/"]')) {
+      const meta = post.parentElement.querySelector('.meta')
+      if (!meta || meta.querySelector('[data-count]')) continue
+      const badge = document.createElement('span')
+      badge.dataset.count = post.pathname
+      badge.hidden = true
+      meta.querySelector('.topic').after(badge)
+    }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue
         observer.unobserve(entry.target)
         const element = entry.target.querySelector('[data-count]')
-        count(element, new URL(element.dataset.count, origin), false)
+        if (element.hidden || element.hasAttribute('data-legacy-pv')) {
+          count(element,new URL(element.dataset.count,primary).pathname,false)
+        }
       }
-    }, { rootMargin: '120px' })
+    }, {rootMargin:'120px'})
     document.querySelectorAll('[data-count]').forEach(element => observer.observe(element.parentElement))
   }
 })()
