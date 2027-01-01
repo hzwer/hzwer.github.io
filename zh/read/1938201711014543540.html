@@ -121,7 +121,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <blockquote>
 <p>摘要：推理语言模型在测试时通过“思考更长时间”展现出了提升性能的奇特能力，即通过生成更长的推理链（chain-of-thought sequences）来使用更多的计算资源。然而，这些模型的推理链长度是不可控的，这使得人们无法在测试时分配计算资源以达到预期的性能水平。我们提出了 Length Controlled Policy Optimization（LCPO），这是一种简单的基于强化学习的方法，能够优化模型的准确性和对用户指定长度约束的遵循程度。我们使用 LCPO 训练了 L1，这是一个能够生成符合提示中长度约束的输出的推理语言模型。L1 的长度控制功能使得在各种任务中能够灵活地在计算成本和准确率之间进行权衡，并且在长度控制方面超越了现有的最先进的 S1 方法。此外，我们还发现通过 LCPO 训练的模型具有一种意想不到的短推理链能力。例如，我们的 1.5B 参数的 L1 模型在推理长度相等的情况下超过了 GPT-4o 的性能。总体而言，LCPO 实现了对推理长度的精确控制，使得人们能够在测试时灵活地分配计算资源和准确率。</p>
 </blockquote>
-<h3>介绍</h3>
+<h2 style="font-size:20px">介绍</h2>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-04c235a25a46f3beed4c9b8794a093d2_r.jpg"/></p>
 <p>作者的两个主要实验：LCPO-Exact（生成长度必须等于目标长度）和 LCPO-Max（生成长度不超过目标长度）</p>
 <p>不控制推理长度时，有两种极端现象，即思维链过于冗余，或者思维链过早终止使得复杂任务推理失败</p>
@@ -140,7 +140,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 我们展示了 L1 的长度控制能力能够泛化到数学推理任务之外的多样化分布外任务，包括逻辑推理和通用领域基准测试（MMLU）。<br/>
 我们证明了经过 LCPO 训练的模型可以作为强大的短-CoT 模型，在相同 token 预算下显著优于其非推理对应模型以及像 GPT-4o 这样的更大模型。</p>
 </blockquote>
-<h3>相关工作总结</h3>
+<h2 style="font-size:20px">相关工作总结</h2>
 <p>干预推理路径其实越来越困难，特别是 R1 以后 LongCoT 其实非常难人工解读，连模型思考过程实质在干什么都不太清楚</p>
 <blockquote>
 <p>2.1 测试时扩展在大型语言模型中的应用<br/>
@@ -168,7 +168,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 提出 LCPO 方法，通过强化学习使模型能够根据提示中的长度约束动态分配推理计算。<br/>
 LCPO 在长度控制的精确度和不同长度预算下的性能方面显著超越了现有方法。</p>
 </blockquote>
-<h3>方法</h3>
+<h2 style="font-size:20px">方法</h2>
 <p>其实只经过 sft 的模型，已经能对长度控制指令有一定的响应</p>
 <p>这种响应可以通过专门的 RL 训练来强化</p>
 <p>这里介绍了两种最容易想到的设计，即训练的时候在 prompt 里提示长度约束（准确使用一定的预算，或者给定预算上界），然后设计对应的奖励函数</p>
@@ -184,7 +184,7 @@ LCPO 在长度控制的精确度和不同长度预算下的性能方面显著超
 <span class="formula display"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>r</mi><mo stretchy="false">(</mo><mi>y</mi><mo>,</mo><msub><mi>y</mi><mrow><mtext>gold</mtext></mrow></msub><mo>,</mo><msub><mi>n</mi><mrow><mtext>gold</mtext></mrow></msub><mo stretchy="false">)</mo><mo>=</mo><mi>I</mi><mo stretchy="false">(</mo><mi>y</mi><mo>=</mo><msub><mi>y</mi><mrow><mtext>gold</mtext></mrow></msub><mo stretchy="false">)</mo><mo>·</mo><mtext>clip</mtext><mo stretchy="false">(</mo><mi class="greek" mathvariant="normal">α</mi><mo>·</mo><mo stretchy="false">(</mo><msub><mi>n</mi><mrow><mtext>gold</mtext></mrow></msub><mo>−</mo><msub><mi>n</mi><mi>y</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi class="greek" mathvariant="normal">δ</mi><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false">)</mo><mo>,</mo></mrow></math></span><br/>
 其中<span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">α</mi></mrow></math></span>用于控制长度违规的惩罚。这种公式化应用了一个软约束，(1) 逐渐惩罚超出目标长度的输出，而不是强制硬截止（这对于 GRPO 目标中的梯度传播是必要的），并且 (2) 激励模型在可能的情况下使用更少的标记，同时不牺牲正确性。 <span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi class="greek" mathvariant="normal">α</mi></mrow></math></span> 项确保即使有轻微的预算违规，正确的答案也优于错误的答案。此外，L1-Max 在训练时采用双重目标：当提示请求确切长度时，模型使用方程 1；否则，它默认使用最大约束模式，使用方程 2。</p>
 </blockquote>
-<h3>实验设置</h3>
+<h2 style="font-size:20px">实验设置</h2>
 <p>这个工作的实验规模实在太小了，训练的时候最长长度只有 4k</p>
 <blockquote>
 <p><strong>模型和数据集。</strong> 我们在 DeepScaleR-Preview-Dataset（Luo et al., 2025）上进行训练，这是一个包含 40K 个问题-答案对的数学数据集，数据来源于 AIME、AMC、Omni-Math（Gao et al., 2024）和 STILL（Min et al., 2024）。我们在 4 个不同的推理数据集的测试集上评估我们的模型：AIME 2025、MATH（Hendrycks et al., 2021b）、AMC、Olympiad-Bench（He et al., 2024），以及额外的 GPQA（Rein et al., 2023）、LSAT（Zhong et al., 2023）和 MMLU（Hendrycks et al., 2021a）。我们的基础模型是 DeepScaleR-1.5B-Preview，这是一个 1.5B 参数的模型，最初是基于 DeepSeekR1-Distill-Qwen-1.5B（DeepSeek-AI et al., 2025）通过强化学习微调的，上下文长度为 24K 标记。由于计算限制，我们在训练时将最大上下文长度限制为 4K 标记，而在评估时扩展到 8K 标记。该模型进一步通过 LCPO-Exact 目标（方程 1）微调了 700 步，得到的模型称为 L1-Exact。然后，该模型又通过方程 2 中提到的目标进行了 120 步的强化学习微调，得到的模型称为 L1-Max。<br/>
@@ -196,7 +196,7 @@ LCPO 在长度控制的精确度和不同长度预算下的性能方面显著超
 <strong>评估协议。</strong> 我们从两个维度评估我们的方法。首先，我们通过报告生成标记长度 <em>ny</em>​ 与目标 <em>n</em>gold​ 之间的平均偏差来评估模型对目标长度的遵循能力。其次，我们在不同目标长度下生成响应时评估整体性能（即问题解决的准确性）。在我们的实验中，目标长度从 {512, 1024, 2048, 3600} 标记中选择。<br/>
 <strong>超参数和实现细节。</strong> 对于 GRPO 训练，我们采用了与 DeepScaleR-1.5B-Preview 相同的超参数。具体来说，我们使用了 1e-6 的学习率和 128 的批量大小。训练时的最大上下文长度设置为 4K 标记，而在评估时扩展到 8K 标记。训练使用 VeRL 框架（MLSys, 2025）进行了 700 步。在训练期间，目标长度 <em>n</em>gold​ 从 <em>U</em>(<em>n</em>min​,<em>n</em>max​) 中均匀采样，其中我们设置 <em>n</em>min​=100 和 <em>n</em>max​=4000。方程 1 中的平衡参数 <em>α</em> 固定为 0.0003。请注意，我们没有进行广泛的超参数调整，因此通过进一步优化可以期待更多的改进。</p>
 </blockquote>
-<h3>结果与分析</h3>
+<h2 style="font-size:20px">结果与分析</h2>
 <blockquote>
 <p>在本节中，我们报告并分析了所提出方法（LCPO）在各种设置和基准测试中的有效性。我们评估了该方法的相对性能、在域外任务上的泛化能力、对长度约束的控制能力以及在短推理链（Short Chain-of-Thought, CoT）设置中的竞争力，并考察了学习到的推理行为。<br/>
 <strong>L1 在保持强性能的同时显著优于其他长度控制模型。</strong> 图 2 比较了 L1-Exact 和 L1-Max 与其他基线在不同生成长度下的性能。L1 的两种变体在所有标记预算下均实现了卓越的性能，同时保持了精确的长度控制。与 S1（唯一专门设计用于长度控制的其他方法）相比，L1 显示出显著的改进，在 512 和 1024 标记预算下分别实现了超过 100-150% 的相对性能提升和 20-25% 的绝对性能提升。这种显著差异可以归因于两个关键因素：(1) L1 能够智能地调整其推理链以适应指定的长度约束，而不会破坏推理过程，而 S1 则常常在推理中途截断；(2) L1 明确地训练以生成各种长度的高质量推理链，有效地将较长推理链中的推理模式提炼到较短的推理链中。</p>

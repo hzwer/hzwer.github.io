@@ -108,7 +108,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <h1 id="read-title">[大模型 42] 后训练 SFT 的艰难探索 OpenThoughts3</h1>
 <div id="read-meta">hzwer  ·  2025.06.10</div>
 <div id="copy-body"><p class="series">专栏上文：<a data-read="" href="/zh/read/1913997943402401852.html">[大模型 41] 强化学习学推理分支，不学低熵 token 性能更优</a>，下一篇 <a href="https://zhuanlan.zhihu.com/p/1916526271317378534" rel="noopener noreferrer" target="_blank">[大模型43] 从合成的强化学习任务中学点推理</a></p>
-<h3>背景</h3>
+<h2 style="font-size:20px">背景</h2>
 <p>当前大部分大模型训练的算法研究的痛苦来源是做不起实验</p>
 <p>举例说一个全量实验如果是集一个组的资源，千卡跑一个月；团队中日常把卡分成五份，对比实验的忍受时间上限是三到五天</p>
 <p>那这里小实验到大实验，至少有两个数量级的算力差距</p>
@@ -121,7 +121,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <blockquote>
 <p>摘要：推理模型在涉及数学、代码和科学的许多基准上取得了快速进展。然而，关于推理的最佳训练配方仍存在许多开放问题，因为最先进的模型往往依赖于专有数据集，几乎没有公开信息可用。为了解决这个问题，OpenThoughts项目的的目标是为训练推理模型创建开源数据集。经过初步探索，我们的OpenThoughts2-1M数据集促成了OpenThinker2-32B模型，这是第一个基于公共推理数据训练的模型，在标准推理基准如AIME和LiveCodeBench上与DeepSeek-R1-Distill-32B相匹配。随后，通过系统地调查数据生成管道的每一步，进行了1000多项控制实验，进一步改进了数据集，得到了OpenThoughts3。将管道扩展到1.2M个示例，并使用QwQ-32B作为教师模型，训练出了OpenThinker3-7B模型，该模型在多个推理基准上取得了最先进的结果：AIME 2025上53%，LiveCodeBench 06/24-01/25上51%，GPQA Diamond上54%——与DeepSeek-R1-Distill-Qwen-7B相比，分别提高了15.3、17.2和20.5个百分点。所有数据集和模型均可在openthoughts.ai上获取。</p>
 </blockquote>
-<h3>论文介绍</h3>
+<h2 style="font-size:20px">论文介绍</h2>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-a8260129f8ed2dd30b71930513a35d55_r.jpg"/></p>
 <p>后训练的背景介绍省略，看论文介绍最后一段：</p>
 <blockquote>
@@ -133,7 +133,7 @@ c. 从少量（前1或2）的高质量来源中选择问题，与优化多样性
 d. 通过LLM标记的难度或LLM响应长度过滤问题，与使用嵌入或fastText的典型预训练数据过滤相比，会产生更好的结果。</p>
 </blockquote>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-406a4fef3bd88e6371091f936c83dec8_r.jpg"/></p>
-<h3>OpenThoughts <strong>项目</strong></h3>
+<h2 style="font-size:20px">OpenThoughts <strong>项目</strong></h2>
 <blockquote>
 <p>我们启动了OpenThoughts项目，旨在通过探索丰富的设计空间，创建最先进的开放性推理数据集，特别是关注如何识别出最佳的问题和相应的答案，以鼓励推理。从BespokeStratos-17K开始，我们已经经历了四个版本的发布，最终达到了OpenThoughts3-1.2M和OpenThinker3-7B。我们通过openthoughts.ai与社区共享开放的成果。</p>
 </blockquote>
@@ -143,7 +143,7 @@ d. 通过LLM标记的难度或LLM响应长度过滤问题，与使用嵌入或fa
 OpenThoughts2-1M（OpenThoughts-Team，2025）是我们首次尝试扩展到1M行，通过引入新的来源如AutoMathText（Zhang等人，2024）、OpenR1（Face，2025）和CodeFeedback（Chaudhary，2023）来改善问题来源的多样性。结果数据集导致了一个最先进的模型，与R1-Distill-32B竞争，甚至在AIME25（Guo等人，2025）上以6%的优势超过了它。OpenThoughts2-1M数据集利用了600K个经过验证的样本，来自OpenR1-Math（Face，2025），以及200K个未经验证的样本，来自更广泛的数学和代码问题来源。我们通过扫描26个问题来源并从表现最好的来源中采样来选择这些来源。<br/>
 OpenThoughts3-1.2M是本文的重点，它是从先前的OpenThoughts数据集中获得的见解以及我们对数据管道设计空间的系统性探索（第4节）的结晶。以下部分详细介绍了这个管道以及最终的数据集组成。</p>
 </blockquote>
-<h3>OpenThoughts3 数据管道</h3>
+<h2 style="font-size:20px">OpenThoughts3 数据管道</h2>
 <p><strong>数据来源</strong></p>
 <p>对于几十种数据来源，各抽32k数据来做实验比较质量</p>
 <p>这部分我觉得很有价值，完整的表在附录（论文第65页后）里，至少可以当做一个黑名单来查表用</p>
@@ -190,7 +190,7 @@ OpenThoughts3-1.2M是本文的重点，它是从先前的OpenThoughts数据集�
 <p>但是最近 R1-0528 出来以后，大家马上又去蒸馏 R1 了，可见蒸馏更强的教师模型是长期趋势</p>
 <p>我自己的实验感觉，首先更强的教师模型有更强的上限，但是 R1 太大了，幻觉会比较多，要对答案做更严的过滤</p>
 <p>还有一个因素就是 R1 的回答非常长，蒸馏长回答见效比蒸馏短回答慢，还有实验初期模型回答停不下来的问题</p>
-<h3>Scale up!</h3>
+<h2 style="font-size:20px">Scale up!</h2>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-9236633513a437bdecfee03ab56ff842_r.jpg"/></p>
 <blockquote>
 <p>扩展每个管道步骤中的顶级策略。在数据集规模上，由管道中连续阶段创建的数据集将扩展曲线向上移动。最大的收益来自于选择问题来源、问题过滤策略和教师模型选择。数学和代码的平均性能比科学的性能有更清晰的扩展趋势——最终的“教师模型”曲线不是科学表现最好的，这是我们设计选择的结果，我们根据所有领域中的平均性能选择获胜策略。</p>
@@ -199,7 +199,7 @@ OpenThoughts3-1.2M是本文的重点，它是从先前的OpenThoughts数据集�
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-2b1ffeebc3ddae7376a2aed06fbce567_r.jpg"/></p>
 <p>这样的话，在完整的实验 5epoch 中，一个题会见 80 次，我觉得对于更大尺寸的模型这样做还是太过拟合了一些</p>
 <p>另一个系统性的问题是，选出来的题，很可能 32B 模型在其中的一大部分已经做的非常好了，在过于简单的题上蒸馏能突破能力上限吗？</p>
-<h3>结论</h3>
+<h2 style="font-size:20px">结论</h2>
 <blockquote>
 <p>通过迭代实验，我们的管道揭示了关于有效 SFT 推理数据策划的几个关键见解。这些发现共同塑造了我们的最终管道，使我们能够构建 OpenThoughts3-1.2M，这是一个最先进的开放数据 SFT 推理数据集，由科学、数学和代码数据组成。我们最终的模型，OpenThinker3-7B，在我们的数据上训练，是其模型规模上最先进的开放数据推理模型。这项工作有几个局限性。我们没有探索用于强化学习的数据集，这是构建推理模型的标准训练方案。在 SFT 领域内，我们没有探索使用分阶段 SFT 或课程学习来进一步提高性能。然而，我们相信这项工作为社区在开放推理模型方面的持续进步提供了宝贵的基础。<br/>
 这个项目还提出了几个有待进一步研究的开放方向：<br/>

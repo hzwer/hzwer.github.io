@@ -217,7 +217,7 @@ document.addEventListener('keydown', event => {
 <article><h1>How we won the ML4CO Dual Track at NeurIPS 2021</h1>
 <p class="byline">Zhewei Huang · Originally published <time datetime="2022-03-08">Mar 08, 2022</time> · AI-assisted English translation<span data-visit hidden></span><br>
 <a data-read aria-haspopup="dialog" href="/zh/read/477522044.html" lang="zh-CN">[科(xuan)学炼丹] NIPS2021-ML4CO Dual 赛道冠军方案总结</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2022-03-08%20%5B%E7%A7%91%28xuan%29%E5%AD%A6%E7%82%BC%E4%B8%B9%5D%20NIPS2021-ML4CO%20Dual%20%E8%B5%9B%E9%81%93%E5%86%A0%E5%86%9B%E6%96%B9%E6%A1%88%E6%80%BB%E7%BB%93.md">Source on GitHub</a></p>
-<h3 id="the-team">The team</h3>
+<h2 id="the-team" style="font-size:1.17em;font-weight:bold;line-height:inherit;color:inherit;margin:1em 0">The team</h2>
 <p>Zixuan Cao, who did most of the coding, and Yang Xu, a math major who kept us honest on the theory, were both students at Peking University and interns in our group. There was <a href="https://scholar.google.com/citations?user=zJEkaG8AAAAJ&amp;hl=zh-CN&amp;oi=sra">me</a>, providing support in the dark arts of training neural nets, and our group leader, <a href="https://zsc.github.io/">Dr. Shuchang Zhou</a>. Here’s <a href="https://www.bilibili.com/video/BV1nG411W71Y?spm_id_from=333.999.0.0&amp;vd_source=7b27810c765723ac19f7bec457e85478">the video of our NeurIPS workshop talk on Bilibili</a>.</p>
 <p>Our group took on quite a few interns last summer. We found an interesting competition for them to get some practice in. <a href="https://www.ecole.ai/2021/ml4co-competition/">Competition website</a></p>
 <p><strong>In one sentence: start with science, add a little black magic, and sometimes a flurry of wild punches will knock out an old master.</strong></p>
@@ -225,13 +225,13 @@ document.addEventListener('keydown', event => {
 <p>The dual track was the easiest one to understand and get started on. The prerequisite was some knowledge of branch and bound (see <a href="https://www.gurobi.com/resource/mip-basics/">Gurobi’s introduction</a>). Even by the end, our own grasp of the framework was pretty superficial.</p>
 <p>In plain English, the track involved solving a few real-world problems formulated as mixed-integer linear programs, based on things like scheduling and resource allocation on servers. The solver uses a kind of heuristic search. At each node of the search tree, you choose a variable to branch on. The solver’s policy assigns each candidate a score. A high score doesn’t necessarily mean the choice is good for the search as a whole.</p>
 <p>We wanted to train a model to take over the branching decisions from the solver. In the end, the faster we could search the tree and the better the solution we found, the better. There were three real-world datasets. For simplicity I’ll call them A, B and C.</p>
-<h3 id="july-to-september-imitation-learning-and-infrastructure">July to September: imitation learning and infrastructure</h3>
+<h2 id="july-to-september-imitation-learning-and-infrastructure" style="font-size:1.17em;font-weight:bold;line-height:inherit;color:inherit;margin:1em 0">July to September: imitation learning and infrastructure</h2>
 <p>The organizers gave us a graph convolutional network. We ended up making only minor changes to the architecture (see <a href="https://proceedings.mlr.press/v80/xu18c/xu18c.pdf">JKNet</a>) and adding dropout for regularization.</p>
 <p>The obvious first step was to use the solver to generate lots of branching decisions, then train the network to learn from the expert.</p>
 <p>The data was fairly easy to fit. Top-1 classification accuracy for the branching decision at each step was around 80%, sometimes with hundreds of candidates.</p>
 <p>Accuracy was lower when we deployed the model. This is a textbook problem. Teach an AI to drive on nothing but examples of normal driving and it won’t know what to do in an extreme situation when it’s about to crash.</p>
 <p>The classic solution is <a href="http://proceedings.mlr.press/v15/ross11a">dataset aggregation</a>. Let the AI make most of the decisions, collect data online and have the expert weigh in so the AI can correct its behavior. In practice, you might train the AI for a while, collect another round of data, train again and so on. Hence the name.</p>
-<h3 id="october-a-little-ensemble-black-magic">October: a little ensemble black magic</h3>
+<h2 id="october-a-little-ensemble-black-magic" style="font-size:1.17em;font-weight:bold;line-height:inherit;color:inherit;margin:1em 0">October: a little ensemble black magic</h2>
 <p>Normally, once you’ve built the infrastructure and it’s time to climb the leaderboard, you start throwing bigger and bigger models at the problem. But this competition put a time limit on solving each instance. Bigger models made better decisions but slowed things down enough to make our final scores worse. After some tweaking we were first on C, but still far behind on A and B.</p>
 <p>Our experience in other competitions was that if you couldn’t train one model well, you could train a bunch and use them together. (<a href="https://arxiv.org/abs/1712.08987">That’s how I beat the old hands when I was just getting into deep learning.</a>) Brute force works wonders. But what if you’re on a compute budget?</p>
 <p>We thought of a slightly odd way to combine models. Mean Teacher! Or rather, weight averaging. There are quite a few papers on it, but Mean Teacher was where we’d come across the idea. Train n models and average their parameters to get a better model. In our setup we averaged the parameters of models trained on different data during dataset aggregation. We called it KIDA.</p>
@@ -239,7 +239,7 @@ document.addEventListener('keydown', event => {
 <p><a href="images/selected/ml4co-9.jpg"><img loading="lazy" decoding="async" width="1388" height="816" alt="Estimated reward on three benchmark datasets in the dual track" src="images/selected/ml4co-9.jpg" /></a></p>
 <p>Cross-model weight averaging (CWA)</p>
 <p>On dataset A we went from sixth to first.</p>
-<h3 id="november-bug-or-feature">November: bug or feature?</h3>
+<h2 id="november-bug-or-feature" style="font-size:1.17em;font-weight:bold;line-height:inherit;color:inherit;margin:1em 0">November: bug or feature?</h2>
 <p>We were in good shape on A and C by then, but we were still a long way behind on B. Nothing new we tried made a difference. In desperation, we decided to draw on our group’s experience in model compression and try speeding things up with float16. Maybe that would get us a few points. That’s when our engineering colleagues discovered that the model we’d submitted for B hadn’t loaded the weights for some of its layers. Those layers were random.</p>
 <p>A glimmer of hope! As the saying goes, put in enough bugs and you’ll always have room for improvement.</p>
 <p>A weekend of experiments later, we had our answer. Replace the random layers with the trained ones and performance actually got worse? We checked all the details again and arrived at an astonishing conclusion. To say there was a gap between model accuracy and performance in deployment would be an understatement. Were they completely unrelated?! That gave us quite a scare.</p>
@@ -248,7 +248,7 @@ document.addEventListener('keydown', event => {
 <p>We verified this over and over. We couldn’t make sense of the dataset by inspecting it ourselves. All we could do was force ourselves to accept reality.</p>
 <p>With two or three days left in the competition, we were kicking ourselves. Why on earth had we taken it for granted that the expert was right?</p>
 <p>We decided to throw in the towel on B and submit the random policy. Our group leader was stunned. Half a year’s work and you’re submitting <em>random</em>? I half expected him to make us all sign a pledge, thumbprints and all, taking personal responsibility for the outcome.</p>
-<h3 id="finally-a-miracle">Finally, a miracle</h3>
+<h2 id="finally-a-miracle" style="font-size:1.17em;font-weight:bold;line-height:inherit;color:inherit;margin:1em 0">Finally, a miracle</h2>
 <p>Our final ranks on the three datasets were 1, 6 and 1. Multiply them together for an overall score of 6. Even our random solution on B beat a lot of teams.</p>
 <p>The runners-up placed 2, 1 and 4, for a product of 8. We won by a whisker. It was especially close on C. When I read their <a href="https://arxiv.org/abs/2112.12251">technical report</a> afterward, I could practically feel the resentment seeping out of the page. (Really sorry, guys.)</p>
 <p>So on B our carefully designed algorithm lost to random branching. On C, random branching beat the baseline too. And on A, KIDA was in a league of its own.</p>
@@ -261,7 +261,7 @@ document.addEventListener('keydown', event => {
 <li>Accuracy at imitating the expert is no way to judge the model’s performance. We found that classification loss correlated better with the final result.</li>
 <li>KIDA can outperform the expert. Our guess is that if you regularize a model fairly heavily while it’s learning a policy, it may extract something more general. That’s an intuition of mine. It still needs theoretical work.</li>
 </ol>
-<h3 id="further-reading-and-viewing">Further reading and viewing</h3>
+<h2 id="further-reading-and-viewing" style="font-size:1.17em;font-weight:bold;line-height:inherit;color:inherit;margin:1em 0">Further reading and viewing</h2>
 <p>Company announcement: <a href="https://zhuanlan.zhihu.com/p/440726459">MEGVII Research wins the dual track of the NeurIPS 2021 ML4CO competition</a></p>
 <p>NeurIPS talk: <a href="https://www.youtube.com/watch?v=aFTkMKf77eU">Zixuan Cao — ML4CO 2021 Dual Task, first-place solution</a></p>
 <p>Technical report: <a href="https://arxiv.org/abs/2201.10328">Knowledge Inheritance in Dataset Aggregation</a></p>

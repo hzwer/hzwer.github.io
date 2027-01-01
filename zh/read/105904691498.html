@@ -110,12 +110,12 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <div id="copy-body"><p>我参与了 Step-Audio 设计，部分写作和歌曲生成的训练</p>
 <p>Step-Audio 项目主要就是想发挥大数据、大模型的类似大语言模型结构威力</p>
 <p><strong>暴论：自此以后没有十万小时音频数据的论文咱都不看</strong></p>
-<p>希望大家多多支持开源：<a href="https://github.com/stepfun-ai/Step-Audio" rel="noopener noreferrer" target="_blank">https://github.com/stepfun-ai/Step-Audio</a>，我们也在积极和社区朋友们一起继续完善项目。效果可以下载跃问 APP 体验，在努力打磨中。</p>
+<p>希望大家多多支持开源：<a href="https://github.com/stepfun-ai/Step-Audio" rel="noopener noreferrer" target="_blank">https://github.com/stepfun-ai/Step-Audio</a>，我们也在积极和社区朋友们一起继续完善项目。效果可以下载<a href="https://studio.stepfun.com/" title="StepFun AI Studio" rel="noopener noreferrer" target="_blank">跃问</a> APP 体验，在努力打磨中。</p>
 <p>做这个项目的时候其实大家也不知道上限能做到多高，但是越是堆料越是有意外收获</p>
 <p>模型开始能对话能唱歌的时候感觉非常再也不想跟它打字了</p>
 <p>技术报告链接：<a href="https://arxiv.org/abs/2502.11946" rel="noopener noreferrer" target="_blank">https://arxiv.org/abs/2502.11946</a></p>
 <p>彩蛋：作者列表第一位是我老婆（其实是字母顺序</p>
-<h3>介绍</h3>
+<h2 style="font-size:20px">介绍</h2>
 <p>人们会希望和 AI 交互的方式越来越便利，从不想写提示词到不想打字</p>
 <p>语音交互的鲁棒性非常重要，而且为了实现自然的交互，要把语音模态变成像文本类似的 token 送给大模型</p>
 <blockquote>
@@ -137,7 +137,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <blockquote>
 <p>在开源基准上，Step-Audio表现出了出色的性能。它在开放域问答和复杂指令任务上取得了最先进的结果，验证了其在一般深度语义理解能力上的优势。此外，为了解决当前缺乏全面的端到端语音对话评估系统的问题，我们引入了多维度的StepEval-Audio-360评估框架，涵盖了9个维度，包括逻辑推理、创造能力、语言能力、理解控制等关键能力。Step-Audio在主观比较中，在所有维度上都取得了最先进的结果，特别是在生成控制维度上，如情绪理解、语音速度控制、RAP人声和角色扮演，强调了其在复杂语音交互场景中的领先地位。</p>
 </blockquote>
-<h3>结构</h3>
+<h2 style="font-size:20px">结构</h2>
 <p>这里的结构我们经过比较长时间的实验探索，收敛到一个 AQTA（音频输入，文本输出）+ TTS框架进行实时语音对话</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-c7dbc155c062eb239412499f887f6438_r.jpg"/></p>
 <blockquote>
@@ -183,7 +183,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <strong>上下文管理</strong>：我们的系统使用文本转录而不是原始音频标记作为历史上下文，因为它提供了更紧凑的表示（平均文本到音频标记比率为1:14），提高了性能，并使更长的对话成为可能，对质量的影响最小。ASR异步地将用户语音转录为文本，保持准确和最新的对话历史记录。<br/>
 <strong>流式音频标记器</strong>：输入音频流通过两个并行的标记器管道进行处理，每个管道采用固定持续时间的分段。生成的标记被无缝地合并到一个单一的序列中，以2:3的交错比率进行。没有流式音频标记器，推理时间将显著减慢，具体取决于音频输入的长度。</p>
 </blockquote>
-<h3>预训练</h3>
+<h2 style="font-size:20px">预训练</h2>
 <p>这里其实就是在阶跃 130B 文本模型的基础上继续训练，数据收集是一整个组在支持的</p>
 <blockquote>
 <p>4.1 数据集<br/>
@@ -214,7 +214,7 @@ Step-Audio是Step-Omni的一部分，旨在训练一个统一的预训练模型�
 此外，以2:3的比例对语言学离散令牌和语义离散令牌进行分组和交错，促进了训练损失的更快收敛。更重要的是，通过添加语言学令牌来扩展CosyVoice语义令牌，增强了模型理解和遵循多轮历史指令的能力，并减轻了诸如发音不清和发音模糊等问题，显著提高了CosyVoice单码的性能。</p>
 </blockquote>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-ef04aef1c4ad70ba6107e9dfd92aaff3_r.jpg"/></p>
-<h3>后训练</h3>
+<h2 style="font-size:20px">后训练</h2>
 <p>依赖一个强的大语言模型去合成文本内容，然后用预训练的音频模型在此基础上生成能用的数据</p>
 <blockquote>
 <p>5.1 TTS<br/>
@@ -280,7 +280,7 @@ Step-Audio是Step-Omni的一部分，旨在训练一个统一的预训练模型�
 在获得奖励模型后，我们使用PPO算法训练语音大型语言模型。在RLHF训练阶段，批评者模型在初始的80个训练步骤中进行预热。我们使用PPO剪辑阈值ε=0.2和初始学习率1e-6，该学习率使用余弦策略进行衰减，最小学习率为2e-7。此外，我们将KL惩罚系数设置为β=0.05。<br/>
 与在TQTA模型的RLHF训练中观察到的奖励黑客行为不同，我们发现，一个仅基于人类注释的AQTA偏好数据进行训练的奖励模型表现出了“聋子黑客”现象（即，奖励模型对包含诸如“我没有听清楚”等短语的响应给予了高奖励，而不管输入音频的清晰度如何，无意中在RLHF训练中加强了聋子黑客模式）。我们将这个问题归因于奖励模型训练数据中的模式偏差，该数据仅包含“聋子黑客”对：模型对不清晰或语义不完整的提示响应为“我没有听清楚”，作为选择的响应，但缺乏对清晰且语义完整的提示的此类响应作为被拒绝的响应。为了减轻这种偏差，我们如第5.2.3节所述构建了相应的数据。我们还计划在未来的工作中引入基于规则的奖励，以消除“聋子黑客”行为。</p>
 </blockquote>
-<h3>评估</h3>
+<h2 style="font-size:20px">评估</h2>
 <blockquote>
 <p>6.1 基准设计<br/>
 我们创建了一个新的基准，名为StepEval-Audio-360[1]，遵循一系列规则。在设计原则上，该基准旨在填补多模态语音交互评估的空白，系统地识别模型的优缺点，并重视用户体验和安全性。在数据收集方面，结合使用了真实用户录音和公共语料库。同时，对音频质量和语义注释进行了严格控制，以确保符合隐私要求。<br/>
@@ -323,7 +323,7 @@ Moshi、Freeze-Omni、LUCY和MinMo的性能数据取自各自的出版物。Step
 所提出的Step-Audio系统允许在语音交互期间进行实时工具调用。由于实时文本响应和其对应的音频流之间存在巨大的比特率差异，我们的框架在保持无缝语音交互的同时，实现了异步工具调用。如图7所示，该架构将基于文本的工具处理与音频生成管道解耦，允许并行执行外部服务查询（如知识检索）和语音合成。这种设计消除了在需要工具调用时等待音频渲染的时间，显著提高了交互的流畅性。</p>
 </blockquote>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-6d86a643738ac538e3bd10f5deedf189_r.jpg"/></p>
-<h3>总结与未来工作</h3>
+<h2 style="font-size:20px">总结与未来工作</h2>
 <blockquote>
 <p>在本文中，我们介绍了Step-Audio，一个用于实时语音交互的创新框架。在预训练阶段，我们的双码本语音标记器使用3.3万亿个多模态数据令牌，建立了文本和音频模态之间的跨模态对齐。在后训练阶段，我们对TTS和ASR任务进行了特定任务的SFT，同时结合多样化的高质量数据集和RLHF对AQTA任务进行了SFT，以增强响应质量，并实现对情感调节、方言适应和韵律模式生成的细粒度控制。通过工程创新，包括具有切片延迟补偿的推测性流式处理和高效的全双工协调，Step-Audio实现了流畅的对话动态。在包括ASR、TTS和AQTA在内的各种任务的基准评估中，性能指标展示了Step-Audio在语音对话方面的卓越能力。<br/>
 我们展示了Step-Audio在语音和文本之间的跨模态集成方面的当前能力，这是Step-Audio初始实现的一部分，旨在实现三模态系统。展望未来，有三个关键领域值得进一步探索：<br/>

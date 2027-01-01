@@ -119,12 +119,12 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>希望能比 deep research 自动生成的水平高一些</p>
 <p>论文链接：<a href="https://arxiv.org/abs/2401.14718" rel="noopener noreferrer" target="_blank">https://arxiv.org/abs/2401.14718</a></p>
 <p>摘要：未来帧合成（Future Frame Synthesis, FFS）的目标是基于现有内容生成未来的帧序列，强调合成方面，扩展了视频帧预测的范围。本综述全面回顾了FFS领域的现有研究，涵盖了常用的基准数据集和代表性算法。我们讨论了该领域的关键挑战，并追溯了FFS在计算机视觉中的演变，特别是从确定性方法向生成性方法的转变。我们的分类法概述了主要进展和方法论转变，强调了生成模型在产生逼真和多样化预测中的重要性日益增加。本综述不仅提供了对当前研究的全面分析，还提出了在这一不断发展的领域中未来探索的有希望的方向。</p>
-<h3>1. 介绍</h3>
+<h2 style="font-size:20px">1. 介绍</h2>
 <p>未来帧合成（Future Frame Synthesis, FFS）的任务目标是从一系列历史帧（Srivastava et al., 2015）中生成未来的帧，或者甚至从单个上下文帧（Xue et al., 2016）中生成，可选择通过补充控制信号进行引导。FFS的学习目标也被视为构建世界模型（Ha &amp; Schmidhuber, 2018a; Hafner et al., 2023）的核心。FFS与低级计算机视觉技术密切相关，尤其是在合成时间上相邻的帧时（Liu et al., 2017; Wu et al., 2022b; Hu et al., 2023b）。然而，FFS与其他低级任务的区别在于，它隐含地要求对场景动态和时间连贯性有更复杂、更高级的理解——这些特质通常与高级视觉任务相关。关键挑战在于设计能够高效实现这种平衡的模型，使用适中的参数数量以减少推理延迟和资源消耗，从而使FFS能够适用于实际部署。</p>
 <p>早期的FFS方法主要遵循两种设计方法，这些算法通常被称为视频预测方法。第一种方法涉及从现有帧中引用像素——通常是最后观察到的帧——以合成未来内容。然而，这些方法本质上难以建模对象的出现和消失。这些方法倾向于产生准确的短期预测，但随着时间范围的延长，性能会逐渐下降。第二种方法侧重于从零开始生成未来帧。尽管这些方法有可能建模对象的出现和消失，但它们主要在像素级别上运行。因此，它们通常无法捕捉到对真实感和创造性生成至关重要的高级语义上下文。</p>
 <p>在我们的工作之前，2020年发布的两项综述（Oprea et al., 2020; Rasouli, 2020）提供了对视频预测早期技术发展的全面概述。最近，也出现了一些关于文本到视频生成模型（Liu et al., 2024b）和长视频生成（Li et al., 2024; Sun et al., 2024b）的综述。与之相比，我们的综述强调了最近的进展，并探讨了预测方法与生成方法之间的相互作用。我们认为，长期FFS的未来在于预测技术和生成技术的协同整合。这种统一的方法将上下文约束与语义理解相结合，能够实现更稳健、更连贯的合成。</p>
 <p>FFS领域正在迅速从传统的确定性预测转向大规模生成方法，随着最新的视频生成模型不断涌现，这些模型在参数规模、生成长度、控制能力和训练策略等方面取得了重要进展，注入了新的活力。作为基础，我们在第2节介绍了问题的定义和核心挑战。我们的分类法围绕建模方法的随机性程度进行组织。在第3节中，我们介绍了旨在基于固定目标帧进行像素级拟合的确定性算法。然而，像素级指标往往会促使模型对多个可能的未来进行平均，通常导致模糊的预测。在第4节中，我们考察了能够实现随机运动预测的算法。这些方法包括将随机变量注入确定性模型的方法，以及基于显式概率建模的方法。这些方法能够从运动分布中进行采样，产生多样化且合理的预测，而不仅仅是目标帧。鉴于当前FFS算法在生成能力上的有限性，尤其是在涉及对象出现和消失的高分辨率视频方面，我们在第5节讨论了生成性FFS方法。这些方法优先考虑生成连贯的长期序列，而不是像素级的准确性。在第6节中，我们探讨了FFS在世界模型、自动驾驶、机器人技术、电影制作、气象学和异常检测等领域的广泛应用。这些用例展示了FFS在动态场景理解和交互中的作用。在第7节中，我们回顾了关于视频预测和基于扩散的视频生成的先前综述。我们还澄清了我们独特的关注点：对FFS的全面分析，从确定性范式到生成性范式，强调生成模型在产生真实和多样化未来预测中的日益增长的作用。</p>
-<h3>2. <strong>未来帧合成</strong></h3>
+<h2 style="font-size:20px">2. <strong>未来帧合成</strong></h2>
 <h3><strong>2.1 问题定义</strong></h3>
 <p>未来帧合成（FFS）任务涉及基于先前观察到的视频内容预测未来帧。其主要目标是开发能够准确捕捉未来视觉动态的模型。形式上，该任务可以被表述为一个条件生成建模问题：给定观察到的帧 <span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><mi>t</mi><mn>1</mn><mi>:</mi><mi>t</mi><mn>2</mn></mrow></msub></mrow></math></span> ，目标是生成未来帧 <span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><mi>t</mi><mn>2</mn><mo>+</mo><mn>1</mn><mi>:</mi><mi>t</mi><mn>3</mn></mrow></msub></mrow></math></span> 。这种关系可以表示为条件概率分布：</p>
 <p><span class="formula"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>X</mi><mrow><msub><mi>t</mi><mn>2</mn></msub><mo>+</mo><mn>1</mn><mi>:</mi><msub><mi>t</mi><mn>3</mn></msub></mrow></msub><mi>~</mi><mi>ℙ</mi><mo stretchy="false">(</mo><msub><mi>X</mi><mrow><msub><mi>t</mi><mn>2</mn></msub><mo>+</mo><mn>1</mn><mi>:</mi><msub><mi>t</mi><mn>3</mn></msub></mrow></msub><mo>∣</mo><msub><mi>X</mi><mrow><msub><mi>t</mi><mn>1</mn></msub><mi>:</mi><msub><mi>t</mi><mn>2</mn></msub></mrow></msub><mo stretchy="false">)</mo></mrow></math></span></p>
@@ -162,7 +162,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 </ol>
 <p>我们按数据来源的丰富程度分两栏列了一下相关数据集（表1）：</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-fc5c90ae93716c3c220dc058372e17d2_r.jpg"/></p>
-<h3><strong>3. 确定性合成</strong></h3>
+<h2 style="font-size:20px"><strong>3. 确定性合成</strong></h2>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-db211136f9eee6c912d67e6fb7c4b512_r.jpg"/></p>
 <p>在短期未来帧合成（FFS）中，基于原始像素空间的方法取得了有希望的成果。本节回顾了代表性方法，并讨论了相关挑战。</p>
 <h3><strong>3.1 原始像素空间</strong></h3>

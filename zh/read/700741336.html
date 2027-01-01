@@ -110,19 +110,19 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <div id="copy-body"><p>接上文：<a data-read="" href="/zh/read/697225500.html">一些基础模型老 paper 阅读 (ResNext, RegNet, ACNet, RepVGG, RepSR, DBB, OREPA, NAFNet)</a>，下文 <a data-read="" href="/zh/read/705793016.html">CVPR24 一些视频插帧新 paper 阅读 SGM、IQ-VFI、SportsSloMo、PerVFI</a></p>
 <p>远古科技，可能未来只有写 Related work 的时候能用到了</p>
 <p>插帧的基础任务是输入两个视频帧 I0, I1，输出 I0.5，后续的工作会扩展 t 到 0.5 以外的值，也有很多不是输入单帧而是输入多帧的工作</p>
-<h3>2017 - AdaConv</h3>
+<h2 style="font-size:20px">2017 - AdaConv</h2>
 <p><a href="https://scholar.google.com/citations?view_op=view_citation&amp;hl=zh-CN&amp;user=ySHBXyAAAAAJ&amp;sortby=pubdate&amp;citation_for_view=ySHBXyAAAAAJ:u5HHmVD_uO8C" rel="noopener noreferrer" target="_blank">Video Frame Interpolation via Adaptive Convolution</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-540324b9c317dfe8ab01d74150863bfc_r.jpg"/></p>
 <p>这篇是 Simon Niklaus 的第一篇论文，受到 15 年全卷积模型席卷一切的影响，做了一个端到端优化的插帧模型</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-d3b05365bbaeba8c7c15e33806fff0a6_r.jpg"/></p>
 <p>为了求 I0.5 的一个像素，输入是 I0，I1 空间上邻近的两个 K*K 的补丁，很粗暴，整个网络卷完就出一个像素</p>
 <p>对标的主要是那些直接拿计算好的光流直接去取像素的方法</p>
-<h3>2017 - SepConv</h3>
+<h2 style="font-size:20px">2017 - SepConv</h2>
 <p><a href="https://openaccess.thecvf.com/content_iccv_2017/html/Niklaus_Video_Frame_Interpolation_ICCV_2017_paper.html" rel="noopener noreferrer" target="_blank">Video Frame Interpolation via Adaptive Separable Convolution</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-3020e34c74b0ca26db8f77f6d2cb8967_r.jpg"/><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-e32e59769d4be0fb8ef02d3465c7793d_r.jpg"/></p>
 <p>Simon Niklaus 在上一篇的基础上，把网络做成图进图出的 UNet，输出预测每一个像素是由原图邻近像素如何加权来的</p>
 <p>本来加权的维度是 K x K x 2，把它做一个低秩约束，类似于 <a href="https://openaccess.thecvf.com/content_cvpr_2018/html/Mildenhall_Burst_Denoising_With_CVPR_2018_paper.html" rel="noopener noreferrer" target="_blank">Kernel Prediction Networks</a>，把 K x K 的矩阵分解成 K x 1 和 1 x K，这样 K 能设置到 51</p>
-<h3>2017 - DVF</h3>
+<h2 style="font-size:20px">2017 - DVF</h2>
 <p><a href="https://arxiv.org/pdf/1702.02463" rel="noopener noreferrer" target="_blank">Video Frame Synthesis using Deep Voxel Flow</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-f5d61ffbe1f1e50b3ff3d17213fa3eea_r.jpg"/></p>
 <p>这篇是 Ziwei Liu 老师的代表作之一，设计非常现代，我写 <a href="https://arxiv.org/abs/2303.09875" rel="noopener noreferrer" target="_blank">DMVFN</a> 的时候就借用了 Voxel Flow 的定义</p>
@@ -131,7 +131,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-9f7d8f649dd9fb10539006b8a04f8658_r.jpg"/></p>
 <p>而且这篇不仅做了 0.5 的内插，还把外插也做了</p>
 <p>我后来发现这篇的性能其实很能打，如果有 Vimeo90K 大数据集加持，性能不输 DAIN，是真的 Simple yet Efficient</p>
-<h3>2018 - SuperSlomo</h3>
+<h2 style="font-size:20px">2018 - SuperSlomo</h2>
 <p><a href="https://arxiv.org/abs/1712.00080" rel="noopener noreferrer" target="_blank">Super SloMo: High Quality Estimation of Multiple Intermediate Frames for Video Interpolation</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-0831fad97bcbe57e4c275c55856add05_r.jpg"/></p>
 <p>这篇论文比前两篇稍晚一点，做法上可以和 Deep Voxel Flow 比较：</p>
@@ -140,7 +140,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>然后光流的部分是用了一般的 0-&gt;1, 1-&gt;0 光流估计，再把它们数值合并</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-ee3723b9cfd897d0cb923489bc2e59f3_r.jpg"/></p>
 <p>这样最主要的好处是可以把 t 作为一个在二阶段的变量，从而实现帧率比较高的插帧（比如设置 t=1/8, 2/8... 7/8)</p>
-<h3>2019 - DAIN</h3>
+<h2 style="font-size:20px">2019 - DAIN</h2>
 <p><a href="https://arxiv.org/pdf/1904.00830v1" rel="noopener noreferrer" target="_blank">Depth-Aware Video Frame Interpolation</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-b0cdc80de5fb0adfcaf93fb29236d1d8_r.jpg"/></p>
 <p>本文的主要创新是在用光流图插帧的时候，考虑图片的深度，即显式地建模遮挡。</p>
@@ -152,7 +152,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>因为大家设计的网络越来越小了，训练的开销其实可能还比原来低</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-46a659b5b320c764f27938ef79c23a2b_r.jpg"/></p>
 <p>从消融实验看，Depth 的引进涨点不算非常大，但是据说实测加 depth 对很多场景的主观感觉还是有提升的</p>
-<h3>2019 - QVI</h3>
+<h2 style="font-size:20px">2019 - QVI</h2>
 <p><a href="https://arxiv.org/pdf/1911.00627" rel="noopener noreferrer" target="_blank">Quadratic Video Interpolation</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-8e40c4959b255aece0aafde4a404f34c_r.jpg"/></p>
 <p>我印象中最早在 NeurIPS 见到的插帧论文，作者有 Xiangyu Xu 和 Siyao Li</p>
@@ -170,7 +170,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>这里我比较困惑的点：前向映射本身在很多区域已经有严重的 artifact，指导光流逆转感觉很怪。</p>
 <p>复杂建模和多帧输入带来更高上限：</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-1f26ad475d1096ff9d6c83dac5ccaa9c_r.jpg"/></p>
-<h3>2020 - CAIN</h3>
+<h2 style="font-size:20px">2020 - CAIN</h2>
 <p><a href="https://ojs.aaai.org/index.php/AAAI/article/view/6693" rel="noopener noreferrer" target="_blank">Channel Attention Is All You Need for Video Frame Interpolation</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-042f48c4bd691c670d58ad3f34fa151a_r.jpg"/></p>
 <p>本文提出在插帧任务中，用 pixelshift + channel attention 来替代 光流 warp，是一个有趣的思路</p>
@@ -178,7 +178,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>比起 DAIN 是快很多的</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-f44b237ccab8ff55264f5a787a0acea0_r.jpg"/></p>
 <p>但多做实验会发现，这种非映射生成像素的方法，上限非常有限，基本上 CAIN 就做到头了</p>
-<h3>2020 - SoftSplat</h3>
+<h2 style="font-size:20px">2020 - SoftSplat</h2>
 <p><a href="https://arxiv.org/pdf/2003.05534" rel="noopener noreferrer" target="_blank">Softmax Splatting for Video Frame Interpolation</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-be52b5205fa5cf9cddac0fa2ad40b8da_r.jpg"/></p>
 <p>Simon Niklaus 的一篇卷死同行的论文，在 vimeo-90k 和 Middlebury benchmark 数据集吊打其他 paper。主要是提出了 softmax splatting，实现一种 forward-warp。</p>
@@ -189,7 +189,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-77ac79df95dccd14906bb8f933fd0beb_r.jpg"/></p>
 <p>注意消融实验，大部分涨点其实来自于 warp context (用光流去映射多层特征)，把它们加入到最后帧融合的 GridNet 里（可以看成高级 UNet）</p>
 <p>但是这篇的复现在 2020-2022 年都让社区非常困扰，因为作者当时只开源了一个 warping 算子，回过头看论文性能是真的，但是确实要堆很多 trick 才能刷出来</p>
-<h3>2020 - AdaCoF</h3>
+<h2 style="font-size:20px">2020 - AdaCoF</h2>
 <p><a href="https://arxiv.org/abs/1907.10244" rel="noopener noreferrer" target="_blank">AdaCoF: Adaptive Collaboration of Flows for Video Frame Interpolation</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-d11afb56136ffeba5e600f1ec1fc12b9_r.jpg"/></p>
 <p>这篇的名字容易和 AdaConv 搞混</p>
@@ -204,11 +204,11 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>消融实验可以看出，kernel = 1 ，AdaCoF 退化成单个光流的时候，会显著掉点，然后核越大点越高</p>
 <p>这篇文章还塞了 perceptual，wgan 这些的实验，显得实验比较充实，而且这个算子速度还挺快</p>
 <p>CVPR21 有一个 <a href="https://github.com/tding1/CDFI" rel="noopener noreferrer" target="_blank">CDFI 插帧</a>，是基于这篇文章做的压缩，看起来性能会更好</p>
-<h3>2021 - EDSC</h3>
+<h2 style="font-size:20px">2021 - EDSC</h2>
 <p><a href="https://arxiv.org/abs/2006.08070" rel="noopener noreferrer" target="_blank">Multiple Video Frame Interpolation via Enhanced Deformable Separable Convolution</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-6dffb8a1627f28fa76a7bcecfbe2b6d2_r.jpg"/></p>
 <p>这篇我觉得实验和 survey 做的很扎实，毕竟 pami，但我发现我没写过 paper reading，先欠着。。。</p>
-<h3>2022 - RIFE</h3>
+<h2 style="font-size:20px">2022 - RIFE</h2>
 <p><a href="https://arxiv.org/pdf/2011.06294" rel="noopener noreferrer" target="_blank">Real-Time Intermediate Flow Estimation for Video Frame Interpolation</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-980879017d926872d6a767bc75eb8767_r.jpg"/></p>
 <p>这篇我挂 arXiv 是 20 年底，但是磨到 22 年才投中，中间加了一些新东西也大改了很多</p>

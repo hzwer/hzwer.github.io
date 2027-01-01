@@ -109,8 +109,8 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <div id="read-meta">hzwer  ·  2024.05.21</div>
 <div id="copy-body"><p>接上一篇文章 <a data-read="" href="/zh/read/698772852.html">[大模型 11] 从开源模型观察扩展定律</a>，下一篇 <a data-read="" href="/zh/read/700076035.html">[大模型 13] 偏好学习新作，ODPO 和 SimPO</a></p>
 <p>我曾有篇做动态网络的论文 <a data-read="" href="/zh/read/617680461.html">DMVFN-视频预测</a>，如果再给我一次机会，我会改名 MoE Video Prediction</p>
-<p>现在找几篇论文补补 MoE 知识，相关 AI 总结由 <a href="https://yuewen.cn/chats/new" rel="noopener noreferrer" target="_blank">跃问</a> 生成。</p>
-<h3>背景知识</h3>
+<p>现在找几篇论文补补 MoE 知识，相关 AI 总结由 <a href="https://studio.stepfun.com/" title="StepFun AI Studio" rel="noopener noreferrer" target="_blank">跃问</a> 生成。</p>
+<h2 style="font-size:20px">背景知识</h2>
 <p>关于基础部分，推荐阅读：<a href="https://zhuanlan.zhihu.com/p/675216281" rel="noopener noreferrer" target="_blank">Verlocksss：Mixture of Experts（MoE）学习笔记</a> 或 <a href="https://www.zhihu.com/question/634844209/answer/3364787819" rel="noopener noreferrer" target="_blank">MoE(Mixture-of-Experts)大模型架构的优势是什么？为什么？</a>，稍微概括如下：</p>
 <p>23 年 12 月 Mixtral 发布的 7B x 8 的 MoE 模型在多项指标超越 Llama2，而且它推理计算量只相当于 13B 模型，MoE 架构的优势是可以快速堆参数量但是不显著增加推理成本。据说 GPT4 是 8 个 GPT3 级别的模型组成一个 220B x 8 的 MoE 模型。最近的 DeepSeekMoE 145B，只需要 28.5% 的计算量匹配 67B dense 的性能。</p>
 <p>MoE 类似于将 Ensemble 方法（多个的推理结果）的平均改成加权平均，Ensemble 可以结合不同的权重，不同结构，甚至不同方法的结果。13 年 12 月 Ilya 团队在神经网络上做了 Deep MoE，每一层有多个权重矩阵，通过一个独立的分配网络来给出平均的加权，训练过程中约束单个权重被选中的概率不要过高。这篇做的模型参数量还比较小，而且推理时所有专家都要参与。</p>
@@ -121,7 +121,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>以下讨论的 MoE，指 Sparse Activated MoE，和推荐系统的术语有所区别。</p>
 <p>一般认为 MoE 的优点是多任务学习能力强（可能脑容量大），相同参数推理成本低</p>
 <p>缺点是模型复杂性提高，稳定训练的工艺更复杂，训练需要额外通信，而且下游任务微调手感和 dense 模型会有差异</p>
-<h3>从 Dense 升级到 MoE</h3>
+<h2 style="font-size:20px">从 Dense 升级到 MoE</h2>
 <p>ICLR23 - <a href="https://openreview.net/forum?id=T5nUQDrM4u" rel="noopener noreferrer" target="_blank">Sparse Upcycling: Training Mixture-of-Experts from Dense Checkpoints</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-a67e25d3bf233975e30fc2d19ad1c668_r.jpg"/></p>
 <p>从头训一个 MoE 可能有更多的工程问题（冷启动问题），比如 warmup 的时候超参数要手工调整，最麻烦的是训的好不好不能很快知道</p>
@@ -148,7 +148,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>还有一些有意义的失败尝试：比如直觉上我们在初始化每个专家的时候，可以加一些 noise 使得它们的初值不太一样，但是作者发现这样做没有任何收益。还有改变模型的学习率、为路由 softmax 增加改变温度，探索路由的不同初始化方法等，都没有明显提升。</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-28eb8b899bc6db649ef5d75ef8cd6390_r.jpg"/></p>
 <p>MoE 多少层也是一个可以调优的点，改造的层太多会降低模型训练推理速度，导致性价比下降。实验发现把最浅层转成 MoE 会有训练问题，把 12 层网络的后 6 层转成 MoE 比较好。</p>
-<h3>MoE 指令微调</h3>
+<h2 style="font-size:20px">MoE 指令微调</h2>
 <p>ICLR24 - <a href="https://openreview.net/forum?id=6mLjDwYte5" rel="noopener noreferrer" target="_blank">Mixture-of-Experts Meets Instruction Tuning: A Winning Combination for Large Language Models</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-ed336e30ae3f9b152cf824e267e0934b_r.jpg"/></p>
 <p>这篇论文发现，没有大规模指令微调时，MoE 在下游任务的效果不如一般 dense 模型，而经过 FLAN 的大规模指令微调后，MoE 模型很强（不管是 few-shot 还是 zero-shot）</p>
@@ -164,7 +164,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>当只有一个下游任务时，以 FLAN-MoE 为起点比预训练 MoE 起点显著好，说明大规模的指令微调的重要性。</p>
 <p>随着 MoE 模型变大，专家的专业化程度提升（我的理解是对于一类数据，激活的专家数会更少），但是没说指标具体怎么算的（rebuttal 作者说在之后版本补充，不知道打算什么时候更新出来）</p>
 <p>FLAN-MoE 在英语以外的语言表现不好，可能说明在预训练和微调时需要纳入更多其他语言的数据。</p>
-<h3>MoE 合并</h3>
+<h2 style="font-size:20px">MoE 合并</h2>
 <p><a href="https://arxiv.org/pdf/2404.15247" rel="noopener noreferrer" target="_blank">XFT: Unlocking the Power of Code Instruction Tuning by Simply Merging Upcycled Mixture-of-Experts</a></p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-336f6e8b68444b42d45a5a885f622413_r.jpg"/></p>
 <p>论文先说 Sparse Upcycling（Dense-&gt;MoE）有两个缺点：1. 要比较大的算力才能看到相对 Dense 模型的提升 2. 推理开销会增加。而这篇论文做了一个新的训练框架：</p>

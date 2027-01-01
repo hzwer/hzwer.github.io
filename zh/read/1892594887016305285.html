@@ -112,7 +112,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>论文链接：<a href="https://arxiv.org/pdf/2504.01943" rel="noopener noreferrer" target="_blank">OpenCodeReasoning: Advancing Data Distillation for Competitive Coding</a></p>
 <p>最近 deepseekv3-0324 出来以后我玩了好几天，算法题水平已经可以达到不错的初中生了，在数论题/冷门算法/大模拟上的表现更是出众。虽然做国内高中省队选拔/acm金牌难度题基本不行，但已经很超预期了，吊打 qwen-72B-instruct / llama3，deepseek 可见是在这方面下了工夫</p>
 <p>这篇放出来的结果和数据很值得看看，一个比较 SoTA 的 Code-32B 全开源</p>
-<h3>介绍</h3>
+<h2 style="font-size:20px">介绍</h2>
 <p>这篇给了一个超大编程题相关数据集，并且做了各种实验来给出 insight，虽然训的只是 32B 模型，公开榜单和 R1 的性能差距很小</p>
 <blockquote>
 <p>大型语言模型（LLMs）在各种编码能力上表现出了显著的能力。通过在代码问题-解决方案对上进行微调，这些模型的性能得到了显著提升。然而，高质量的人工标注数据有限且昂贵，因此为了克服这一瓶颈，许多研究利用LLMs生成高质量的合成代码数据。<br/>
@@ -127,7 +127,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 我们通过使用OPENCODEREASONING对Qwen2.5模型（7B、14B和32B）进行微调，验证了其有效性，并在LiveCodeBench和CodeContests基准上实现了最先进的性能，超过了相同规模的仅使用监督微调的模型。<br/>
 我们进行了深入的消融和分析，提供了关于执行基于过滤、混合多种语言的解决方案、推理长度和微调模型的推理模式的见解。我们还通过详细说明我们的数据来源和过滤方法，为未来的数据集提供了可复制的配方。</p>
 </blockquote>
-<h3>OPENCODEREASONING：数据集的构建与优化</h3>
+<h2 style="font-size:20px">OPENCODEREASONING：数据集的构建与优化</h2>
 <p>各个来源的问题经过去重得到 29K 个题，主要生成了 python 解，简单去掉了没有按规定格式回答的样本</p>
 <blockquote>
 <p>本节概述了OPENCODEREASONING数据集的构建过程，包括以下三个步骤：首先，我们从各种来源收集了一组多样化的竞争性编程问题。其次，我们利用一个具备推理能力的大语言模型（LLM）来生成这些问题的解决方案。最后，我们对这些生成的解决方案进行后处理，验证推理过程并提取解决方案的代码片段。为了进一步了解我们的构建选择的影响，我们在最后进行了消融研究，为未来数据集的发展提供了有价值的见解。<br/>
@@ -141,7 +141,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 我们在不同的阶段逐步扩展数据集，从25k到736k样本，以研究数据规模对模型性能的影响。我们发现，增加训练数据与改进的结果之间存在正相关关系。特别是，我们观察到，通过增加独特、多样和困难的问题的数量，可以获得最显著的基准分数提升。这表明，为了在未来取得显著的性能提升，研究社区可能需要找到方法来构建或挖掘更大规模的问题。</p>
 </blockquote>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-736b7488c303c27e72310db8a74517aa_r.jpg"/></p>
-<h3>主要评估</h3>
+<h2 style="font-size:20px">主要评估</h2>
 <p>学习率 5e-5 训 3epoch，生成长度 30K</p>
 <blockquote>
 <p>3.1 训练和推理超参数<br/>
@@ -156,7 +156,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 </blockquote>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-7d062d5b9932c953beb0d6e0358118fb_r.jpg"/></p>
 <p>32B 只略差于 R1，整体效果比较好，14B 的 LCB 都快 60 了</p>
-<h3>消融实验</h3>
+<h2 style="font-size:20px">消融实验</h2>
 <p>首先随着编程题难度的提升，R1 的错误率也会升高很快</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-ba3469d82b303708c1e511f15b2e08af_r.jpg"/></p>
 <p>14B 上的消融实验发现，用对的题训正确率竟然低于错的题，当然这里另一个原因就是错题和难题有相关性</p>

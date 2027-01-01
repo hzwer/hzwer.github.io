@@ -107,7 +107,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <div id="paper" tabindex="0">
 <h1 id="read-title">如何评价 DeepSeek 的 DeepSeek-V3 模型？</h1>
 <div id="read-meta">hzwer  ·  2024.12.27</div>
-<div id="copy-body"><h3>国产大模型又信仰充值了</h3>
+<div id="copy-body"><h2 style="font-size:20px">国产大模型又信仰充值了</h2>
 <p>deepseek 找到了一个弯道超车海外 LLM 的方法，作为友商员工我都愿意粉一下，真产业升级</p>
 <p>我觉得把刷榜看成是模型能力增强带来的副产品，效果是好于 1. 对着榜去刷过拟合 2.急着用赶超战略复刻新技术的</p>
 <p>比方说我们发现 GPT4 某些榜表现好，专门加这类数据并不本质，反而污染了一个原本很好的评价指标</p>
@@ -118,7 +118,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>等别人开源模型完再动工新产品或者研究，再退一步就是等着 copy huggingface 开源社区 demo 了</p>
 <p><a href="https://github.com/deepseek-ai/DeepSeek-V3/blob/main/DeepSeek_V3.pdf" rel="noopener noreferrer" target="_blank">https://github.com/deepseek-ai/DeepSeek-V3/blob/main/DeepSeek_V3.pdf</a></p>
 <p>作为近期必读的技术报告，我也来瞅瞅，当然工程上我有很多不了解的地方，欢迎大家指正</p>
-<h3>主要贡献</h3>
+<h2 style="font-size:20px">主要贡献</h2>
 <ol>
 <li><strong>架构改进</strong>: 在 DeepSeek-V2 的高效架构基础上，我们引入了一种无辅助损失的负载均衡策略，以最小化负载均衡对模型性能的负面影响。</li>
 <li><strong>多令牌预测</strong>: 我们研究了多令牌预测（MTP）目标，并证明了它在模型性能方面的益处。MTP 目标可以用于推测性解码，以加速推理。</li>
@@ -127,7 +127,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <li><strong>核心评估结果总结</strong>: DeepSeek-V3 在知识、代码、数学和推理等多个领域表现出色。在教育基准测试（如 MMLU、MMLU-Pro 和 GPQA）上，它超越了所有其他开源模型，并表现出与领先封闭源代码模型（如 GPT-4o 和 Claude-Sonnet-3.5）相当的性能。在数学相关基准测试上，DeepSeek-V3 取得了最先进的性能，甚至在某些基准测试上超过了 o1-preview。在编码相关任务上，DeepSeek-V3 在编码竞赛基准测试（如 LiveCodeBench）上表现出色，成为该领域的领先模型。</li>
 </ol>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-37d8ca750f91eeb7c3fa69b58a9cf6f7_r.jpg"/></p>
-<h3>预训练</h3>
+<h2 style="font-size:20px">预训练</h2>
 <p>14.8T数据，2048 H卡，训了56天（2.788M GPU hours），算力开销是四千万人民币，很值的感觉。这就能烧一个 GPT4 水平的基础模型，大佬们应该都蠢蠢欲动了。</p>
 <ul>
 <li><strong>14.8T 训练</strong>:</li>
@@ -159,17 +159,17 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <li>16 PP（并行）/ 64 EP（专家并行）/ Zero-1 DP（数据并行）#优化了全对全通信内核，而不是昂贵的 TP（张量并行）。</li>
 <li>在 CPU 上进行 EMA</li>
 </ul>
-<h3>超参数</h3>
+<h2 style="font-size:20px">超参数</h2>
 <ul>
 <li>初始的学习率和优化器配置，都是继承 deepseek v1 的结论，batchsize 也是按缩放定律从 v1 的 3072 到 15,360。</li>
 <li>WSD 学习率调度器：0 → 2.2e-4（2k steps）→ 常数直到 10T → 2.2e-5（在 4.3T tokens 时余弦衰减）→ 2.2e-5（在剩余的 167B tokens 时常数）。</li>
 </ul>
-<h3>长文本能力</h3>
+<h2 style="font-size:20px">长文本能力</h2>
 <ul>
 <li>用 YaRN 方法 (arXiv:2309.00071)</li>
 <li><strong>上下文窗口扩展</strong>: 每 1000 steps，从 4k 逐步扩展到 32k，然后到 128k。</li>
 </ul>
-<h3>RLHF 部分</h3>
+<h2 style="font-size:20px">RLHF 部分</h2>
 <blockquote>
 <p>奖励构建：</p>
 <ol>
@@ -182,13 +182,13 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <li>训练了 2epoch，余弦学习率衰减</li>
 <li>提到了 constitutional AI approach 和 self-rewarding，显然有模型打分造数据的部分了</li>
 </ul>
-<h3>评测</h3>
+<h2 style="font-size:20px">评测</h2>
 <p>我圈出了一些比较有亮点的数字</p>
 <p>我个人觉得如果一个榜 qwen-dense 也能做得不错，可能就不是做超大 MoE 模型应该关注的点了</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-754e2b199e642c3abf3904dbd4dedd4d_r.jpg"/></p>
 <p>比较有亮点的是数学能力，Coding 看这个榜不好说提升是不是非常大，因为 Codeforces 漏题还是比较严重的，从论文字面上没看出来有没有排除相关影响</p>
 <p>无所谓，训出来了，自有大儒会讲经的</p>
-<h3>论文讨论部分</h3>
+<h2 style="font-size:20px">论文讨论部分</h2>
 <p>蒸馏好像很重要，但是主要在这部分描述</p>
 <blockquote>
 <p>从 DeepSeek-R1 蒸馏<br/>

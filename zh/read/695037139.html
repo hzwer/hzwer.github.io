@@ -111,14 +111,14 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>下一篇：<a data-read="" href="/zh/read/696588130.html">[大模型 06] 大模型强化学习面试题学习笔记</a></p>
 <p>本文主要内容</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-3c581c2c81e6eb41bfded39dad7b98e8_r.jpg"/></p>
-<p>跃问 stepchat.cn</p>
+<p><a href="https://studio.stepfun.com/" title="StepFun AI Studio" rel="noopener noreferrer" target="_blank">跃问</a></p>
 <p>发现一篇还在投稿的论文，<a href="https://arxiv.org/pdf/2403.04706" rel="noopener noreferrer" target="_blank">Common 7B Language Models Already Possess Strong Math Capabilities</a>，提出 llama2-7B 模型也具有很强的潜力，可以通过喂大量合成数据大幅提高性能，GSM8K 达到 80%+</p>
 <p>另一篇是早一些的 ICLR24 的高分 Spotlight 论文 <a href="https://openreview.net/forum?id=N8N0hgNDRt" rel="noopener noreferrer" target="_blank">MetaMath: Bootstrap Your Own Mathematical Questions for Large Language Models</a>，把 GSM8K 和 math 的训练集，一道题增广成十道，提出的模型是 MetaMath-7B，gsm8k 66.5%，相比基线涨 12 个点</p>
 <p>ChatGPT 等闭源模型做数学题做的挺好，LLaMA-2 相对有差距，特别是小尺寸的模型。10B 左右小模型一直以来给我的印象是说话还不错（比起更小的模型），但是逻辑水平偏低，GSM8K (小学题) 的水平只是 25%。</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-f1a527696bb3dcf6f3393ae93c7bc8b0_r.jpg"/></p>
 <p>随便找的一个图</p>
 <p>提高模型做数学题的表现，当前流行的两类方法是 prompt-based 和 finetuning-based，前者以 COT 为代表，这两篇论文都属于后一类。我的认识：首先 7B 模型可以特化成计算器，但是在应用题场景上计算经常出错。还有就是因为模型太小，指令遵循能力不够强，所以 CoT 不能被很好的激发出来。即使让 7B 模型只做数学题，比起 100B 大模型，水平还是差得很远。</p>
-<h3>Xwin-Math: 小模型的潜力</h3>
+<h2 style="font-size:20px">Xwin-Math: 小模型的潜力</h2>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-ce487240f0c65db78300f6a55e509eee_r.jpg"/></p>
 <p>当合成数据是 50w 级别的时候，MATH 的水平接近早期 GPT4，随着微调数据的指数级增加，准确率呈现出线性提升</p>
 <p>作者开篇说了两个不令人意外的观察，自然引出后文的解法（我比较喜欢这种风格的写法）</p>
@@ -126,19 +126,19 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>第二是模型从现有的 7.5k 训练集中的收益，看起来还远远没有饱和</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-72ff2f9804f8877f222339f04397ee3e_r.jpg"/></p>
 <p>综上来说，增加微调数据感觉是很值得做的</p>
-<h3>Xwin-Math: 数据合成</h3>
+<h2 style="font-size:20px">Xwin-Math: 数据合成</h2>
 <p>调用 GPT4，进行三步数据合成 a. 给一道现有的题，让 GPT4 编一道新题 b. 对题目进行校验 c. 让 GPT4 生成 CoT 式的解答</p>
 <p>校验的方式：</p>
-<blockquote>
-<h1>确保新问题只要求一件事，合理，基于给定问题，并且只能用数字（浮点数或整数）来回答。 例如，不要问“A、B 和 C 的数量是多少？”。</h1>
-<h1>确保新问题符合生活常识。 例如，某人拥有或支付的金额必须是正数，人数必须是整数。</h1>
-<h1>确保您的学生可以在没有给定问题的情况下回答新问题。 如果您想在给定问题中使用某些数字、条件或背景，请重申它们以确保新问题中不会遗漏任何信息。</h1>
-<h1>请不要在您的问题中包含解决方案。</h1>
-<h1>如果您验证后创建的问题已经遵循这些原则。 保持不变即可。</h1>
-</blockquote>
+<blockquote><ol>
+<li>确保新问题只要求一件事，合理，基于给定问题，并且只能用数字（浮点数或整数）来回答。 例如，不要问“A、B 和 C 的数量是多少？”。</li>
+<li>确保新问题符合生活常识。 例如，某人拥有或支付的金额必须是正数，人数必须是整数。</li>
+<li>确保您的学生可以在没有给定问题的情况下回答新问题。 如果您想在给定问题中使用某些数字、条件或背景，请重申它们以确保新问题中不会遗漏任何信息。</li>
+<li>请不要在您的问题中包含解决方案。</li>
+<li>如果您验证后创建的问题已经遵循这些原则。 保持不变即可。</li>
+</ol></blockquote>
 <p>为 math 和 gsm8k 各增广训练集，在不同的基准上观察实验效果，看起来在提升域内表现的同时，泛化性也有一定的保证</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-7e05e73d02ca62a2c50e6ec48711c911_r.jpg"/></p>
-<h3>Xwin-Math: 合成数据带来了什么？</h3>
+<h2 style="font-size:20px">Xwin-Math: 合成数据带来了什么？</h2>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-f327c805c8b4e4e9b56fb6c52b8a74a2_r.jpg"/></p>
 <p>首先作者通过 Pass@256（256次对一次就行） 和 PassRatio@256（平均正确率）试图说明，模型的上限提升有限，主要是稳定性提高较多。不过因为 Pass@256 本来就太高了，所以平了也很正常。</p>
 <p>然后这里有一些很有 insight 的发现，第一个是根据最终正确率和推理步数，估计每一步的推理正确率，发现当推理步数多了以后，模型正确率比预期下降得快；第二个是如果采样的时候能多采一些难题，那么训练出的模型正确率会提高</p>
@@ -148,13 +148,13 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>从错误类型上看，在 GSM8K 上，模型的计算错误的比例会下降，推理错误的比例会上升，作者说这里说明模型学计算学得快</p>
 <p>我个人认为这里可以细致一点，对模型多做出来的题再进行一些统计分析，或者采用外挂计算器的方式，把推理能力提升和计算能力提升分开再研究一下</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-c2adacdc0cdeee2cafbbeeec8d26ab4d_r.jpg"/></p>
-<h3>Xwin-Math: 对比实验</h3>
+<h2 style="font-size:20px">Xwin-Math: 对比实验</h2>
 <p>更简单的合成数据方式，也能带来涨点，不过涨幅就没那么明显了，特别是当数据集很大的时候，差距就会显现出来</p>
 <p>这里的方法都是偏向数据增广类的，和后文 metamath 比较像</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-3d120fad97ea7ad849f3fd4c9eccef05_r.jpg"/></p>
 <p>作者提出的方法中，检验题目是有好处的</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-ef223318164a423d089621e2367ab9f9_r.jpg"/></p>
-<h3>MetaMath: 总述</h3>
+<h2 style="font-size:20px">MetaMath: 总述</h2>
 <p>感觉和上文的观点有很多相似，我感觉基于训练集做增广比较容易控制测试集泄露的问题，也不用太依赖于闭源模型，我个人更喜欢一些</p>
 <p>研究动机：</p>
 <ol>
@@ -162,14 +162,14 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <li>自举方法能扩大训练集的多样性，使得模型泛化效果更好（此处 diversity gain 是前人提的一个度量方法）</li>
 </ol>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-ac82afe7e5944cd6408457e92aad8c86_r.jpg"/></p>
-<h3>MetaMath: 数据增广大法</h3>
+<h2 style="font-size:20px">MetaMath: 数据增广大法</h2>
 <ol>
 <li>AnsAug：先 few-shot 让模型做训练集，检验正确性，这样得到了一些可能比 gt 更适合 LLM 学习的推理路径</li>
 <li>QuestionAug：1）让 LLM 重写出一个同义题目，因为 ChatGPT 做 GSM8K 级别题的正确率在 80 左右，所以可以让 chatGPT 来做几次，看一下题目重写是不是复合原意</li>
 </ol>
 <p>2）把条件中的一个数字变成变量 x，给出最终答案，让模型推断 x 是什么。这里有两种格式上稍微不同的包装形式，分别命名为 SV 方法和 FOBAR 方法。</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-24059c956fd54b538dbff4a32f9ad645_r.jpg"/></p>
-<h3>MetaMath: 实验结果</h3>
+<h2 style="font-size:20px">MetaMath: 实验结果</h2>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-29acc251bfacb89d5cde33bc40e8dbb7_r.jpg"/></p>
 <p>我感觉 AnsAug 类似于模型蒸馏。<br/>
 在 AusAug 80k - 59.6 的基础上，增加 20k 数据的效果：</p>

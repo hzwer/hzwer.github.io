@@ -122,7 +122,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>我们把连续特征按符号量化成量化特征（二进制），变成 token index 时，如果直接看成十进制，就会把本来两个相近的特征，看得特别远；换句话说，传统分词方法在特征上的微小扰动会导致 token index 的急剧变化</p>
 <p>如果我们用 n 个二进制位表示一个 token index，词表空间就会是 2^n</p>
 <p>这里感觉是把 Magvit-v2 的 Lookup-Free 找个容易理解的视角说一下，这样得到了一个所谓了无限大词表 (2^64)</p>
-<h3>Infinity 架构</h3>
+<h2 style="font-size:20px">Infinity 架构</h2>
 <p>在训练阶段，一个样本由一个文本提示t和一个真实图像I组成。视觉分词器首先将图像I编码为一个特征图，然后，将特征图F量化为K个多尺度残差图（分辨率逐渐增大）。预测的时候，要得到所有残差图结果累加在一起，恢复出一个特征图</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-8b7c4460998198913ffad2b0a3a00d3f_r.jpg"/></p>
 <p>这部分看起来是一个 VAR + Magvit-v2，原文也说 “与VAR不同，Infinity 使用位标签进行下一尺度的预测”</p>
@@ -166,7 +166,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 </li>
 </ul>
 <p>总之就是在数据构建上考虑不同尺度，并且在结构上选择能适应不同分辨率的位置编码</p>
-<h3>实验</h3>
+<h2 style="font-size:20px">实验</h2>
 <p>**数据：**预训练数据集是通过收集和清理开源学术数据集（如 LAION、COYO、OpenImages）构建的。利用光学 OCR 模型和水印检测模型来过滤掉那些文本过多或有水印的不理想图像。此外，还使用 Aesthetic-V2 来过滤掉那些美学分数低的图像。</p>
 <p>**实现：**Infinity 将文本到图像的任务重新定义为一个从粗到细的、下一步尺度预测任务。与它的架构相一致，本文提出了一种渐进式的训练策略。具体来说，首先在 256 分辨率的预训练数据集上，使用 2B 参数的 Infinity 进行训练，共进行 150k 次迭代，批大小为 4096，学习率为 6e-5。然后，切换到 512 分辨率，使用相同的超参数进行 110k 次迭代。接下来，在 1024 分辨率下，使用一个更小、更高质量的数据集对 Infinity 进行微调。在这个阶段，使用批大小为 2048、学习率为 2e-5 的参数，对 Infinity 进行 60k 次迭代的训练。所有训练阶段都使用了具有不同长宽比的图像。</p>
 <p>定性评价上，特别考虑指令跟随和美学特性</p>
@@ -184,7 +184,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>视觉效果提升，就不展开细说了</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-39e1d9395f9cc8d263f37284ec579190_r.jpg"/></p>
 <p>消融实验还有一些 BSC 和推理超参数配置</p>
-<h3>思考</h3>
+<h2 style="font-size:20px">思考</h2>
 <p>VAR 和把 VAR 改造成适应任意长宽这部分好理解</p>
 <p>把词表搞成无限大的并且基于此构建二进制学习 loss 和 BSC 增广的学习方式，这部分感觉像是在发明一种 int 表示浮点数的方法，这样就可以直接套自回归框架</p>
 <p>一个无限大的词表感觉就是浮点诶，或者至少和延长序列长度很等价，在图像生成任务上为什么需要特别研究这个呢</p>

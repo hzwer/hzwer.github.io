@@ -111,7 +111,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p><a href="https://zhuanlan.zhihu.com/p/690640864?utm_psn=1759281660028465152" rel="noopener noreferrer" target="_blank">Anlin：笑死我了，用弱智吧数据训练的 AI 爆杀了所有中文平台</a></p>
 <p>上周就看到这篇论文了，一眼就是占位的技术报告（约等于 Github 的 README），数据扫了一遍只收下了弱智吧子集，没想到今天量子位阅读 10w+</p>
 <p>正好来聊聊大模型微调，接上一篇文章 <a href="https://www.zhihu.com/question/587177332/answer/3452217335" rel="noopener noreferrer" target="_blank">[大模型 02] GPT 大模型的能力突现</a>，下一篇 <a data-read="" href="/zh/read/690824731.html">[大模型 04] 一句话应付面试，大模型微调对齐面试题整理</a></p>
-<h3>智慧之源弱智吧</h3>
+<h2 style="font-size:20px">智慧之源弱智吧</h2>
 <p>CQIA 出圈的主要是这一张图，左边的模型名标错了</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-84e717311b0964cc9d08b938d744f600_r.jpg"/></p>
 <p>Xhs 虽然网友都知道是小红书，但是前文也没提这个缩写。LogiQA 怎么造的我也不太能看明白，Finance 提都没提。很担心作者精神状态</p>
@@ -127,7 +127,7 @@ A：如果这四个橘子一样大的话，你可以把四个橘子放在桌子�
 </blockquote>
 <p>这个数据质量确实还行，但仔细一看“暗箱操作”有点多：首先弱智吧问题是吧友们的智慧结晶，已经点赞筛选过，GPT4 回答质量挺高还人肉挑一半学，相对其它下功夫不够的数据集，涨生成水平很自然</p>
 <p>如何验证这个数据质量不错呢？我的一个朴素的想法是，如果一个数据现在的模型不会，那让模型学学应该没错</p>
-<p>考验一下国产模型 <a href="https://stepchat.cn/" rel="noopener noreferrer" target="_blank">跃问</a> 和 <a href="https://kimi.moonshot.cn/" rel="noopener noreferrer" target="_blank">Kimi</a>：</p>
+<p>考验一下国产模型 <a href="https://studio.stepfun.com/" title="StepFun AI Studio" rel="noopener noreferrer" target="_blank">跃问</a> 和 <a href="https://kimi.moonshot.cn/" rel="noopener noreferrer" target="_blank">Kimi</a>：</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-4c802e51522027fa1d5cb0a6659c9e95_r.jpg"/><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-fd98c1fa31210a609a0b455d7e89b3c2_r.jpg"/></p>
 <p>确实可以接受弱智吧再教育来提升一下智商，但是就是这个量实在太少了，这些题已经进跃问训练可能过两周大家就发现它学会了 :)</p>
 <p>对比收集的小红书数据：</p>
@@ -146,7 +146,7 @@ A：在数学上，最早将 function 一词翻译成函数，是清朝数学家
 <p>应该和 <a href="https://arxiv.org/abs/2305.07759" rel="noopener noreferrer" target="_blank">TinyStories</a> 类似的工作进行区分，论文直接说"ruozhiba may enhance the model’s logical reasoning ability"，不令人信服，从实验结果看，说模型从 GPT4 生成的内容学会了好好说话更靠谱，很可能随便学 GPT4 说点中文就会好很多</p>
 <p>以上这篇路子看起来是想效仿 Meta 的工作 <a href="https://arxiv.org/abs/2305.11206" rel="noopener noreferrer" target="_blank">LIMA</a>，接下来聊点正经学术，几百条数据真的能有奇效吗？</p>
 <p>以下主要观点：<strong>如果模型预训练已经大量见过某一类任务的类似语料，则小数据量微调激发比较划算，如果预训练见的比较少，我们还是可以灌大量数据微调提升</strong></p>
-<h3>Less is More Alignment？</h3>
+<h2 style="font-size:20px">Less is More Alignment？</h2>
 <p>LIMA 论文是 23 年 5 月出现在 ArXiv 上，它的观点主要是：认为预训练已经学到了绝大部分知识，只需要有限的调整数据就足以教会模型产生高质量的输出</p>
 <p>这个数据集的合成方式：1. 从两个国外社区（Reddit 和 Stack Exchange）上收集了问题，加上 wikiHow 文章的 200 个主题；2. 文章作者结合自己和朋友的兴趣手写数百个问题 3. 从传统 NLP 任务 Super-Natural Instructions 中选取一些。然后作者努力手工调整了回答的风格和语气。</p>
 <p>这样得到了 1000 个很有多样性的问题和高质量的回答， 用这些数据对 Llama65B（Meta 的一个预训练模型）进行微调，将结果和当时流行的模型进行比较：</p>
@@ -158,7 +158,7 @@ A：在数学上，最早将 function 一词翻译成函数，是清朝数学家
 <p>左图是说 Stack Exchange（质量不够高) &lt; WikiHow（高质量，格式多样性差）&lt; 过滤的 Stack Exchange（质量高一些，问题多样性好），以此说明多样性和质量重要性</p>
 <p>而右图展示了在过滤的 Stack Exchange 数据上，继续加量并没有显著的收益，说明践行扩展原则时，仅仅堆数量效果不好</p>
 <p>那为什么很多人还在堆数据？</p>
-<h3>More is Necessary？</h3>
+<h2 style="font-size:20px">More is Necessary？</h2>
 <p>有很多支持用大数据的论文，代表的一系是 Google 的 FLAN，还有微软的 Orca</p>
 <p>我一直以来的困惑，虽说小数据量比较容易提高质量，但是毕竟大模型有那么各怀目的的用户，我们仅靠几百几千条数据集真的能覆盖他们的需求吗？如果他们的用法和微调指令集完全无关，我们微调的收益岂不是就拿不到了</p>
 <p>FLAN 系的工作提出：数据多样性、模型参数量、数据质量三者都要有</p>
@@ -172,7 +172,7 @@ A：在数学上，最早将 function 一词翻译成函数，是清朝数学家
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-4160c51a918d9d171eae19a37e8c11c6_r.jpg"/></p>
 <p>可以看到当减少数据量时，哪怕用重复数据来填充训练时间，模型性能也呈现迅速退化。论文提出 "SFT improves in a log-linear manner with the increase of supervised data amount. The benefits of increasing data amount diminish as the pre-trained model gets better." 当预训练还不够好的时候，SFT 数据增加能持续拿到收益。加几万条数据比买预训练机器还是划算的。</p>
 <p>当预训练变好的时候，可能 GSM8K 数据集显得过于简单了，或者说模型在预训练过程中见到的类似的东西就变多了，因此“激活能力”就变成了微调的主要目的</p>
-<h3>总结</h3>
+<h2 style="font-size:20px">总结</h2>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-05d2fff53d8f032746ebbdf862325219_r.jpg"/></p>
 </div>
 </div>

@@ -109,7 +109,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <div id="read-meta">hzwer  ·  2025.02.27</div>
 <div id="copy-body"><p class="series">专栏上文：<a data-read="" href="/zh/read/25424722419.html">hzwer：[大模型 29] ORZ：开源的 Qwen32B-R1 长推理 PPO 实现</a>，下一篇 <a data-read="" href="/zh/read/28160498933.html">[大模型 31] 通过 R1 强化学习激发认知行为以解决复杂问题</a></p>
 <p>这篇写的不太好，本来想写个 paper reading 在组里讲，但是看完发现能讲的 insight 非常少</p>
-<h3>介绍</h3>
+<h2 style="font-size:20px">介绍</h2>
 <p>这篇论文研究的是软件工程（SE）中的 RL。随着 Deepseek R1 的发布，基于规则奖励的强化学习成为增强 LLM 在下游任务的关键技术。SE 任务中定义和应用奖励是需要进一步研究的。很大一部分先有研究是基于有监督学习（SFT）的，上限并不高。</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic2.zhimg.com/v2-80c3f263d53ca606ec6d9b848531b979_r.jpg"/></p>
 <p>SWE-RL 是首个通过直接使用基于规则的奖励和软件进化数据（包括所有代码快照、更改和事件，如PR和问题）来改进LLM在SE任务中的RL方法。如上图所示，从 GitHub Pull Request（PR）数据开始，将其转换为RL的种子数据集。每个数据项包括一个问题、相应的代码上下文和由 PR 合并的Oracle补丁。在RL期间，策略LLM被要求通过推理来解决给定的问题并生成代码更改。然后，将代码更改转换为一致的补丁格式以进行奖励计算。如果响应的格式不正确，奖励将为-1；否则，奖励是预测补丁和Oracle补丁之间的相似性得分（0到1之间），由 Python 的difflib.SequenceMatcher 计算。值得注意的是，我们在输入提示中提供了每个文件的完整内容，这隐式地教导模型在提出修复编辑之前对故障位置进行推理。</p>
@@ -123,7 +123,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <li>开发了Llama3-SWE-RL-70B，它使用SWE-RL在Llama-3.3-70B-Instruct上进行训练，在SWE-bench Verified上实现了41.0%的成绩，这是中型语言模型（&lt;100B）中最好的表现，甚至可以与领先的专有模型相媲美。</li>
 <li>首次展示了，仅通过在真实世界的SE任务（如问题解决）上应用RL，就可以增强LLM的一般推理能力，使其在非相关任务（如数学、代码生成和一般语言理解）上表现出改进。</li>
 </ul>
-<h3>SWE-RL</h3>
+<h2 style="font-size:20px">SWE-RL</h2>
 <p>在数据处理过程中，排除了所有被 SWE-bench 使用的 repo 以防止泄露。</p>
 <p>2.1 章节描述了原始拉取请求（PR）数据的整理过程，挺长的，主要包括以下步骤：</p>
 <ol>
@@ -141,7 +141,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>2.3 节截取了一些有意思的模型行为</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic3.zhimg.com/v2-efa5ec8269a3334aba66ce0af9d00c2c_r.jpg"/></p>
 <p><strong>自我反思</strong>、<strong>探索多种方法</strong> 和 <strong>分治</strong> 的策略在 Llama3-SWE-RL-70B 中得到了体现，而且这些推理泛化能力可以在其它领域观察到</p>
-<h3>评估</h3>
+<h2 style="font-size:20px">评估</h2>
 <p><strong>实验设置</strong></p>
 <blockquote>
 <p>训练配置。Llama3-SWE-RL-70B在Llama-3.3-70B-Instruct的基础上，使用SWE-RL进行了1,600步的训练，使用16k的上下文窗口。我们使用全局批大小为512，从每个批次的32个问题中采样16个rollout。对于每个全局步骤，执行单个优化步骤。<br/>
@@ -173,7 +173,7 @@ SFT基线。为了理解SWE-RL的优势，我们还在§3.3、§3.4和§3.5中�
 <p>SWE-RL的奖励设计允许不同的compare函数实例化。在整篇论文中，我们采用预测补丁和Oracle补丁之间的序列相似性作为连续值（0到1）。我们将这种类型的奖励称为连续。自然地，我们将其与离散奖励进行比较，其中compare函数输出1，如果预测补丁和Oracle补丁完全匹配，否则输出0。我们使用与连续奖励情况相同的训练设置来训练Llama3-SWE-RL的离散奖励函数变体。<br/>
 如图6所示，虽然离散和连续奖励函数导致相似的格式准确性，但连续奖励在增强修复性能方面更有效。从训练动态来看，我们可以看到离散奖励增长速度较慢，并且平均离散奖励在训练完成时仍保持在大约零，这意味着它难以获得与Oracle完全匹配的补丁。这是因为真实世界的补丁非常多样化，通常无法轻松匹配。连续奖励函数更好地捕捉了部分正确性和增量改进，使模型能够学习更细致和有效的修复策略。</p>
 </blockquote>
-<h3>总结</h3>
+<h2 style="font-size:20px">总结</h2>
 <blockquote>
 <p>我们提出了SWE-RL，这是首个利用强化学习（RL）和软件进化数据（如PR）以及基于规则的奖励来改进语言模型（LLM）在软件工程任务上表现的方法。通过这种方法得到的模型Llama3-SWE-RL-70B在SWE-bench Verified上实现了41.0%的解决率，这是一个包含高质量GitHub问题的人类验证集合。这个性能在中型模型中是最先进的，并且可以与许多专有LLM（如GPT-4o）相媲美。虽然SWE-RL是专门应用于问题解决任务的，但Llama3-SWE-RL已经通过RL发展出了泛化的推理技能，在非相关任务（如代码推理、数学和一般语言理解）上表现出了改进的性能。总体而言，SWE-RL为通过RL改进LLM的软件工程能力开辟了新的方向。<br/>
 <strong>局限性</strong>。尽管结果很有前景，但我们的方法有几个局限性。首先，我们的奖励实现比较了预测补丁和Oracle补丁之间的序列相似性，而不是它们的语义等价性。这可能阻止了策略LLM探索替代的、功能等效的解决方案。此外，在Agentless Mini中，定位过程被简化为将存储库结构映射到文件路径，这缺乏全面的上下文。此外，作为流水线式方法，Agentless Mini将所有步骤分为不同的推理阶段。这种“外部结构”阻止了模型通过交互反馈进行学习，并阻碍了它全面考虑整个问题的能力。此外，我们的方法需要大量的采样预算来实现最佳结果，这对于具有高执行成本的项目可能不切实际。<br/>

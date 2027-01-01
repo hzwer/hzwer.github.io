@@ -111,9 +111,9 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>项目主页：<a href="https://github.com/megvii-research/WACV2024-SAFA" rel="noopener noreferrer" target="_blank">GitHub - megvii-research/WACV2024-SAFA</a></p>
 <p>作者和他们的主页：<a href="https://github.com/hzwer" rel="noopener noreferrer" target="_blank">Zhewei Huang</a>, <a href="https://github.com/P2Oileen" rel="noopener noreferrer" target="_blank">Ailin Huang</a>, <a href="https://scholar.google.com/citations?user=PRcnqk4AAAAJ" rel="noopener noreferrer" target="_blank">Xiaotao Hu</a>, Chen Hu, <a href="https://csjunxu.github.io/" rel="noopener noreferrer" target="_blank">Jun Xu</a>, <a href="https://zsc.github.io/" rel="noopener noreferrer" target="_blank">Shuchang Zhou</a></p>
 <p>**TLDR：**时空超分任务通常输入两帧 RGB，插出中间的若干帧，并且要把所有的帧以长宽四倍的分辨率输出，SAFA 在推理时根据输入会调整模型的处理分辨率，实验基准跟随 <a href="https://github.com/Picsart-AI-Research/VideoINR-Continuous-Space-Time-Super-Resolution" rel="noopener noreferrer" target="_blank">VideoINR</a>，用仅 1/3 计算量取得平均 0.5dB 的提升。</p>
-<h3>背景：</h3>
+<h2 style="font-size:20px">背景：</h2>
 <p>本来其实是刷了一个插帧的涨点后，再把技术搬到视频时空超分上的。因为插帧这边竞争太多了，把对比实验做扎实不容易。时空超分的训练测试代码调试好大概单独花了两三周，主要是一些细节上对齐麻烦。Zooming Slomo 一系的工作训练时间长达一周，VideoINR 设的基准训练会简便一些（训练集不一样）。好在这个领域大部分作者都能联系到，特别感谢 <a href="https://scholar.google.com/citations?user=iVLZexoAAAAJ&amp;hl=zh-CN&amp;oi=sra" rel="noopener noreferrer" target="_blank">Gang Xu</a>，<a href="https://scholar.google.com/citations?user=dvplAJkAAAAJ&amp;hl=zh-CN&amp;oi=sra" rel="noopener noreferrer" target="_blank">Zeyuan Chen</a>, <a href="https://scholar.google.com/citations?user=UlPRpmMAAAAJ&amp;hl=zh-CN&amp;oi=ao" rel="noopener noreferrer" target="_blank">Mengshun Hu</a> 在我刷实验的时候提供的讨论意见，<a href="https://csjunxu.github.io/" rel="noopener noreferrer" target="_blank">Jun Xu</a> 老师是 <a href="https://github.com/CS-GangXu/TMNet" rel="noopener noreferrer" target="_blank">TMNet</a> 的作者，帮我们改了很多。</p>
-<h3>介绍：</h3>
+<h2 style="font-size:20px">介绍：</h2>
 <p>视频插帧和时空超分的联系：</p>
 <p>在视频插帧中，对于帧 I0 和 I1，给定时间 t，目标是出一个中间帧 It。我们把视频时空超分也写成类似的形式：对于低分辨率的帧 I0{LR} 和 I1{LR}，给定时间 t，输出四倍分辨率的 It{HR}。</p>
 <p>在时空超分中，除了 I0.5{HR}, 我们还要得到 I0{HR}, I1{HR}，如果把它们看成三次类似的推理，即 t=0, 0.5, 1 的情况各推理一次，这样就和视频插帧非常像了。对于升分辨率的问题，考虑把插帧做到特征图上，即 低分辨率帧 -&gt; 编码成特征 -&gt; 特征图上插帧 -&gt; 解码得到高分辨率帧。</p>
@@ -122,14 +122,14 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-8bc820869bfa2cdf66c5699a10df904c_r.jpg"/></p>
 <p>在推理 4K 视频的时候，把视频先缩放再估计光流可能更准</p>
 <p>即使 <a href="https://github.com/megvii-research/ECCV2022-RIFE/tree/main" rel="noopener noreferrer" target="_blank">RIFE 模型</a> 中做了多尺度设计，但是我们发现每个视频都要手动指定一个光流推理尺度：即要把原始帧先缩小，推理光流，再把光流放大，光流结果才会更准。这启发我们去设计自适应的动态网络来缓解推理尺度问题。</p>
-<h3>主体结构：</h3>
+<h2 style="font-size:20px">主体结构：</h2>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-34d5fbec7a0dc85f817f69f7f1fd0930_r.jpg"/></p>
 <p>主要结构</p>
 <p>(a) 是整个网络结构：用了类似 RAFT 的迭代试错方式来估计光流 Ft-&gt;0, Ft-&gt;1，用光流插帧特征图，然后解码。</p>
 <p>比较有意思的是 (b)：我们刚才提到一种做法，把视频帧缩小，在小图上估计光流，再把光流放大可能可以更准。那这里就给网络设计三条路，即 1x, 0.5x, 0,25x 的处理分辨率，具体选哪条让尺度选择器（一个计算量很小的网络来决定）。全选 1x 就是在原始分辨率上处理，0.5x 和 0.25x 在小图上处理（会更快）。</p>
 <p>(c) 尺度选择器是两个 conv1x1、池化、全连接加上一个 STE。这里 STE 的技术是为了让路径选择过程变成可微分的。我们在前一个工作 <a href="https://www.zhihu.com/question/585474435/answer/2946859435" rel="noopener noreferrer" target="_blank">DMVFN</a> 中用 STE 构建了双分支选择，这里构建了多分支选择：实验发现比较有效的做法是把 K 分支选择看成 K-1 次双分支选择，具体见论文。</p>
 <p>(d) 强调一下，每个迭代块都会给自己选处理尺度。</p>
-<h3>实验：</h3>
+<h2 style="font-size:20px">实验：</h2>
 <p>论文里所有实验，在空间上做的都是四倍超分，主要实验结果：</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://picx.zhimg.com/v2-d305631914e580c732b3661cfb24d47d_r.jpg"/></p>
 <p>2x时间4x空间实验</p>
@@ -154,10 +154,10 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <p>可以看到对于 4K 视频，模型就会选更多的 scale=1/4。</p>
 <p>d1-d3: 这里是想提一下，如果把特征提取器做的更好是能涨点的，比如换成 ImageNet 训练过的提取器或者无监督方法训练的提取器。</p>
 <p>e1-e4: 学习率太小会掉点；因为设计很规整，所以改通道数 nc 能很方便地控制设计出的网络的计算量。</p>
-<h3>方法限制：</h3>
+<h2 style="font-size:20px">方法限制：</h2>
 <p>首先因为沿用 VideoINR 的实验基准，这里没做多帧输入，像 BasicVSR 类似的作品在离线处理的时候是可以用非常多的帧来提高性能的，我们还是想探索一下这种穷人版的视频超分；做论文的时候因为都比 PSNR、SSIM，感知损失相关的探索没有做，加个 vgg loss 等肯定视觉效果会更好一些</p>
 <p>还有就是实验环境下，低分辨率图片是直接把高分辨率图片 bicubic 下采样得到的，因此它和带有复杂退化的真实视频是很不一样的，这里肯定是需要加入 Real-ESRGAN 等方法的退化模拟和更多的数据集才能真正把这项工作推向实用的。我最近也在训练这样的模型，希望不久以后能整合进我们的 <a href="https://github.com/hzwer/Practical-RIFE" rel="noopener noreferrer" target="_blank">插帧应用</a> 里。</p>
-<h3>部分附录：</h3>
+<h2 style="font-size:20px">部分附录：</h2>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic1.zhimg.com/v2-5a48bd8a2b6959bc8723e4d094757a32_r.jpg"/></p>
 <p>特征提取的具体结构</p>
 <p>和 ZoomingSlomo、VideoINR 的对比，希望能让读者感受到 SAFA 概念上的简化：</p>

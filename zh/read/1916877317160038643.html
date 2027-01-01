@@ -119,7 +119,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 研究表明，在相同的TPR和TNR阈值下，CodeContests+可以产生比CodeContests多两倍的有效问题数量，从而验证了CodeContests+的测试用例质量明显优于CodeContests。<br/>
 论文还比较了CodeContests+与其他代码数据集和基准测试，并指出CodeContests+在训练过程中具有明显优势。</p>
 </blockquote>
-<h3>介绍</h3>
+<h2 style="font-size:20px">介绍</h2>
 <p>竞赛平台不会轻易把测试数据公开出去，所以要训强化学习就只能想一些办法来造测例</p>
 <blockquote>
 <p>竞赛编程被广泛认为是评估LLMs推理和编码能力的重要基准[5]。解决复杂的竞赛编程问题需要强大的推理能力，以及掌握广泛的算法、数据结构和数学知识。更重要的是，竞赛编程问题是客观可验证的任务；因此，它们不仅被广泛用于基准测试，而且还可以为强化学习提供准确的奖励，并成为训练大型推理模型的重要数据基础[2, 6]。<br/>
@@ -152,7 +152,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <strong>研究</strong>：在相同的TPR和TNR阈值下比较，CodeContests+可以产生比CodeContests多两倍的有效问题数量，从而验证了CodeContests+的测试用例质量明显优于CodeContests。我们分别使用CodeContests+和CodeContests训练了一个32B推理模型，并在训练过程中观察到CodeContests+具有明显优势。</p>
 </blockquote>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pic4.zhimg.com/v2-3ccd0b4889ddb31fa440b17471946a07_r.jpg"/></p>
-<h3>The Generator-Validator Agent System</h3>
+<h2 style="font-size:20px">The Generator-Validator Agent System</h2>
 <p>生成器先出20个命令行参数，以覆盖从小到大的数据规模和特殊类型（比如说 n 的 20 种取值）</p>
 <p>然后接着用一个经过改造的 testlib （Codeforces为比赛出题者开发的工具库）实现生成器</p>
 <blockquote>
@@ -179,7 +179,7 @@ body:has(.standalone){margin:0;--ink:#172238;--accent:#284fc0;--soft:#526075;--r
 <strong>监督机制</strong><br/>
 尽管验证器代理犯错的概率远低于生成器代理，但错误仍可能发生。根据我们的观察，常见错误分为两类：第一类是代理正确理解了约束条件，但在编写验证器程序时出错；第二类是<strong>代理忽略了问题描述中的某些约束</strong>。第一类错误可能导致程序无法编译或运行，或者导致有效输入数据无法通过验证。因此，对于第一类错误，我们将问题描述中的示例输入输入验证器，检查这些数据是否能通过验证。如果未通过，则表明验证器存在错误。此时，示例数据、验证器输出和错误信息会被反馈给验证器代理，代理根据反馈进行反思和修正。此外，验证器还会接收编译失败、运行时错误和超时等常见问题的特定错误信息。这种监督机制可以检测到代理的大部分错误。然而，目前仍缺乏自动监督方法来解决第二类错误，这可能导致少量错误数据被生成。详细的统计数据和案例分析将在4.4节中展示。</p>
 </blockquote>
-<h3>CodeContests+: A Competitive Coding Dataset with Verified Test Cases</h3>
+<h2 style="font-size:20px">CodeContests+: A Competitive Coding Dataset with Verified Test Cases</h2>
 <p>数据清洗，把 CodeContests 的 13,610 题清洗到 11,690 题</p>
 <blockquote>
 <p>我们对 CodeContests 数据集中的题目进行了检查，发现部分题目存在错误或不适合用于训练，因此进行了清理。具体移除了以下类型的题目：<br/>
@@ -224,7 +224,7 @@ Checker Agent 接收问题描述，判断题目是否允许多种正确答案。
 如果检查器失败，则将错误反馈给 Checker Agent 进行修正。<br/>
 尽管如此，仍有少数题目的检查器无法正确实现，具体案例将在 4.4 节分析。</p>
 </blockquote>
-<h3>测试用例质量验证</h3>
+<h2 style="font-size:20px">测试用例质量验证</h2>
 <p>主旨就是说比原来的 CodeContests 强，然后造越多测例能测的越准</p>
 <p>准不准可以把 codeforces 过往提交拿下来回测</p>
 <p>当然因为人特别会骗分，“虽然我不会做，但是AC还是没有问题的”，可能大模型并不需要如此强的测例</p>
@@ -242,7 +242,7 @@ Checker Agent 接收问题描述，判断题目是否允许多种正确答案。
 </blockquote>
 <p>最后还附赠了一个 RL 对比实验，感觉 LCB 太弱了体现不出来呀，应该测测最新的 Codeforces 题</p>
 <p><img decoding="async" alt="文章配图" loading="lazy" referrerpolicy="no-referrer" src="https://pica.zhimg.com/v2-36a0aa6c53db20aad25fe13566b582ca_r.jpg"/></p>
-<h3>总结</h3>
+<h2 style="font-size:20px">总结</h2>
 <p>很期待后续工作，这篇搞了 10K 编程题，如果能继续扩充到 100K，应该会更有用</p>
 <blockquote>
 <p>在本文中，我们提出了一个基于大型语言模型（LLM）的生成器-验证器（Generator-Validator）代理系统，该系统能够利用公开的问题数据构建高质量的竞赛编程问题测试用例。这一系统有助于扩大高质量代码数据集的规模。通过使用该代理系统，我们开发了 <strong>CodeContests+</strong>，通过改进测试用例增强了原始的 <strong>CodeContests</strong> 数据集。实验结果表明，<strong>CodeContests+</strong> 中的测试用例质量显著优于 <strong>CodeContests</strong>，并且在强化学习（RL）训练中也表现出显著优势。<br/>
