@@ -15,8 +15,14 @@
 </nav>
 </header><main>
 <a href="/oi/" class="back">← 作品集</a>
-<div class="timeline-title"><h1>旧站评论</h1><small>共 3,304 条</small>
+<div class="timeline-title"><h1>旧站评论</h1><small id="total" aria-live="polite">共 3,304 条</small>
 <select id="order" aria-label="时间顺序" hidden><option value="new">最新在前</option><option value="old">最早在前</option></select></div>
+<div id="user-filter" hidden>
+<input type="search" id="user" aria-label="按用户名搜索" placeholder="搜索用户名" autocomplete="off">
+<label><input type="checkbox" id="exact"> 完全匹配</label>
+<button id="clear" hidden>清除</button>
+</div>
+<p id="empty" hidden>没有找到该用户名的评论。</p>
 <div id="timeline"><article id="comment-53517"><div><strong>Demo*</strong><a class="stamp" href="#comment-53517">2026-02-12 22:32</a></div><p>考古，黄学长orz
 小学六年级就开始学了，初一就CSP_J一等奖，初二CSJ_S二等奖，三中向我伸出橄榄枝，由于学业原因在压力下去了八中重点班，后来就没走信竞了</p><small><a href="/7492.html#comment-53517">再见，OI</a></small></article>
 <article id="comment-47285"><div><strong>juruo</strong><a class="stamp" href="#comment-47285">2025-05-12 11:50</a></div><p>%%%，太强了。</p><small><a href="/oi/post-2793.html#comment-47285">「BZOJ2453」维护队列</a></small></article>
@@ -4353,6 +4359,14 @@ from dp 沙茶</p><small><a href="/oi/post-709.html#comment-70">牛奶容器</a>
 #timeline article:target{background:#fff9e6}
 #timeline article>div{font-size:14px}
 #timeline strong{font-size:16px}
+#timeline strong button{color:inherit;text-align:left;font-weight:inherit;overflow-wrap:anywhere}
+#timeline strong button:hover{color:var(--blue)}
+#user-filter{display:flex;align-items:center;gap:12px;margin:4px 0 20px;font-size:14px;color:var(--muted)}
+#user-filter label{display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
+#user-filter input[type=checkbox]{flex:none;accent-color:var(--blue)}
+#user-filter #user{border:1px solid #b3c1d5;border-radius:5px;padding:7px 12px;font-size:16px;width:100%}
+#user-filter #user:focus{border-color:var(--blue);box-shadow:0 0 0 2px #e1e9ff}
+#empty{color:var(--muted)}
 #timeline article>div small{color:var(--blue)}
 #timeline p{margin:6px 0;white-space:pre-wrap;tab-size:4}
 #timeline .stamp,#timeline small a{color:var(--muted)}
@@ -4363,47 +4377,86 @@ from dp 沙茶</p><small><a href="/oi/post-709.html#comment-70">牛奶容器</a>
 <script>
 const timeline=document.getElementById('timeline')
 const rows=[...timeline.children]
+const user=document.getElementById('user')
+const exact=document.getElementById('exact')
+const clear=document.getElementById('clear')
+const normalize=value=>value.normalize('NFKC').trim().toLowerCase()
+const names=new Map(rows.map(row=>[row,normalize(row.querySelector('strong').textContent)]))
 const indexes=new Map()
-rows.forEach((row,index)=>{
-  indexes.set(row.id,index)
+rows.forEach(row=>{
+  indexes.set(row.id,row)
   const alias=row.querySelector('span[id]')
-  if(alias) indexes.set(alias.id,index)
+  if(alias) indexes.set(alias.id,row)
 })
 const order=document.getElementById('order')
 const page=document.getElementById('page')
 const previous=document.getElementById('previous')
 const next=document.getElementById('next')
 const size=40
-const pages=Math.ceil(rows.length/size)
-for(let number=1;number<=pages;number++) page.add(new Option(`第 ${number} / ${pages} 页`,number))
 function show(){
   const url=new URL(location.href)
   const reverse=url.searchParams.get('order')==='old'
   order.value=reverse?'old':'new'
-  const index=indexes.get(url.hash.slice(1))
-  const position=reverse?rows.length-1-index:index
-  const requested=index===undefined?parseInt(url.searchParams.get('page'),10)||1:Math.floor(position/size)+1
+  const value=url.searchParams.get('user')||''
+  if(user.value!==value) user.value=value
+  exact.checked=url.searchParams.get('exact')==='1'
+  const term=normalize(value)
+  let matches=rows.filter(row=>!term||(exact.checked?names.get(row)===term:names.get(row).includes(term)))
+  const target=indexes.get(url.hash.slice(1))
+  if(target&&!matches.includes(target)){
+    user.value=''
+    exact.checked=false
+    url.searchParams.delete('user')
+    url.searchParams.delete('exact')
+    url.searchParams.delete('page')
+    history.replaceState(null,'',url)
+    matches=rows.slice()
+  }
+  if(reverse) matches.reverse()
+  clear.hidden=!user.value&&!exact.checked
+  document.getElementById('total').textContent=(normalize(user.value)?'匹配 ':'共 ')+matches.length.toLocaleString('zh-CN')+' 条'
+  document.getElementById('empty').hidden=matches.length>0
+  const pages=Math.ceil(matches.length/size)
+  document.querySelector('.pager').hidden=pages<2
+  page.replaceChildren(...Array.from({length:pages},(_,index)=>new Option(`第 ${index+1} / ${pages} 页`,index+1)))
+  const requested=target?Math.floor(matches.indexOf(target)/size)+1:parseInt(url.searchParams.get('page'),10)||1
   const current=Math.max(1,Math.min(pages,requested))
   const start=(current-1)*size
-  const visible=reverse?rows.slice(Math.max(0,rows.length-start-size),rows.length-start).reverse():rows.slice(start,start+size)
+  const visible=matches.slice(start,start+size)
+  for(const row of visible){
+    const name=row.querySelector('strong')
+    if(name.firstElementChild) continue
+    const button=document.createElement('button')
+    button.textContent=name.textContent
+    button.title='只看这个人的评论'
+    button.onclick=()=>{user.value=button.textContent;exact.checked=true;turn(1)}
+    name.replaceChildren(button)
+  }
   timeline.replaceChildren(...visible)
   page.value=current
   previous.disabled=current===1
   next.disabled=current===pages
-  if(index!==undefined) rows[index].scrollIntoView()
+  if(target) target.scrollIntoView()
 }
-function turn(number){
+function turn(number,typing=false){
   const url=new URL(location.href)
   url.hash=''
   if(number>1) url.searchParams.set('page',number)
   else url.searchParams.delete('page')
   if(order.value==='old') url.searchParams.set('order','old')
   else url.searchParams.delete('order')
-  history.pushState(null,'',url)
+  if(user.value) url.searchParams.set('user',user.value)
+  else url.searchParams.delete('user')
+  if(exact.checked) url.searchParams.set('exact','1')
+  else url.searchParams.delete('exact')
+  history[typing?'replaceState':'pushState'](null,'',url)
   show()
-  document.querySelector('.timeline-title').scrollIntoView()
+  if(!typing) document.querySelector('.timeline-title').scrollIntoView()
 }
-order.hidden=document.querySelector('.pager').hidden=false
+order.hidden=document.getElementById('user-filter').hidden=false
+user.oninput=()=>turn(1,true)
+exact.onchange=()=>turn(1,true)
+clear.onclick=()=>{user.value='';exact.checked=false;turn(1,true);user.focus()}
 order.onchange=()=>turn(1)
 previous.onclick=()=>turn(Number(page.value)-1)
 next.onclick=()=>turn(Number(page.value)+1)
