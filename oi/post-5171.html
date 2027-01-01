@@ -166,6 +166,21 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="gap-style">
+#ai-2027{border-top:1px solid var(--line);margin-top:32px;padding-top:20px;scroll-margin-top:20px;font-size:17px;line-height:1.9;overflow-wrap:anywhere}
+#ai-2027:target{background:transparent}
+#ai-2027 .stamp{font:14px/1.7 system-ui;color:var(--muted)}
+#ai-2027 h2{font-size:24px;margin:8px 0 14px}
+#ai-2027 h3{font-size:19px;margin:24px 0 8px}
+#ai-2027 p{margin:10px 0}
+#ai-2027 .verification{padding-left:14px;border-left:2px solid var(--line);color:var(--muted);font-size:15px}
+@media(max-width:640px){#ai-2027{font-size:16px}#ai-2027 h2{font-size:21px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -433,7 +448,56 @@ int main(){
 		print(ans+flag);
 	}
 	return 0;
-}</code></pre></details></div></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
+}</code></pre></details></div><section id="ai-2027" aria-labelledby="gap-title">
+<div class="stamp"><a href="#ai-2027">AI 补记</a> · 2027-01-01 · 以下为新增解法和参考代码，非当年原稿</div>
+<h2 id="gap-title">GC 转移：最少步数只差一次判断</h2>
+<p>原来的瓶颈是高精度除法。换个坐标系以后，只要做两次整除，剩下是加减和比较。下面用 Python 的整数处理 500 位数据，不用浮点数。</p>
+<h3>把坐标轴转过来</h3>
+<p>令 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi><mo>&#x0003D;</mo><mi>L</mi><mo>&#x02212;</mo><mn>1</mn></mrow></math></span>。十字咒语让盒子沿对角线走 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>&#x000B1;</mi><mi>a</mi><mo>&#x0002C;</mo><mi>&#x000B1;</mi><mi>a</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，X 咒语让盒子沿一条坐标轴走 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>a</mi></mrow></math></span>，其中 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x02264;</mo><mi>a</mi><mo>&#x02264;</mo><mi>R</mi></mrow></math></span>。这是因为盒子绕中心转了 90 度，而题目的长度把中心也算在内。</p>
+<p>两种操作都不改变两坐标之和的奇偶性。先利用对称性取 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>x</mi><mo>&#x0003D;</mo><mo>max</mo><mo stretchy="false">&#x00028;</mo><mo stretchy="false">&#x0007C;</mo><mi>X</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0002C;</mo><mo stretchy="false">&#x0007C;</mo><mi>Y</mi><mo stretchy="false">&#x0007C;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>、<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>y</mi><mo>&#x0003D;</mo><mo>min</mo><mo stretchy="false">&#x00028;</mo><mo stretchy="false">&#x0007C;</mo><mi>X</mi><mo stretchy="false">&#x0007C;</mo><mo>&#x0002C;</mo><mo stretchy="false">&#x0007C;</mo><mi>Y</mi><mo stretchy="false">&#x0007C;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>。若一奇一偶则无解。否则换成整数坐标：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>u</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>x</mi><mo>&#x0002B;</mo><mi>y</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><mi>v</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>x</mi><mo>&#x02212;</mo><mi>y</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>&#x0002C;</mo><mspace width="2em" /><mi>u</mi><mo>&#x02265;</mo><mi>v</mi><mo>&#x02265;</mo><mn>0</mn></mrow></math></span>
+<p>此时一步可以沿横、竖或任一斜方向走 1 到 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math></span> 格。至少要 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><mi>&#x02308;</mi><mi>u</mi><mo>&#x0002F;</mo><mi>R</mi><mi>&#x02309;</mi></mrow></math></span> 步。先沿斜线走到 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>v</mi><mo>&#x0002C;</mo><mi>v</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，再横走到终点，至多用：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mo stretchy="true" fence="true" form="prefix">&#x02308;</mo><mfrac><mrow><mi>v</mi></mrow><mrow><mi>R</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x02309;</mo></mrow><mo>&#x0002B;</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x02308;</mo><mfrac><mrow><mi>u</mi><mo>&#x02212;</mo><mi>v</mi></mrow><mrow><mi>R</mi></mrow></mfrac><mo stretchy="true" fence="true" form="postfix">&#x02309;</mo></mrow><mo>&#x02264;</mo><mi>k</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math></span>
+<p>所以只要判断能不能恰好走 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 步。原点直接是 0 步。</p>
+<h3>把每一步看成走满以后再缩短</h3>
+<p>令 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi><mo>&#x0003D;</mo><mi>k</mi><mi>R</mi><mo>&#x02212;</mo><mi>u</mi></mrow></math></span>，则 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn><mo>&#x02264;</mo><mi>D</mi><mo>&#x0003C;</mo><mi>R</mi></mrow></math></span>。如果只走 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi></mrow></math></span> 步，每一步在第一维都必须前进，否则其余步全部走满也不够。因此每步只有右上、水平向右、右下三种方向，所有步长合计只允许比走满少 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span>。</p>
+<p>设 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi><mo>&#x0003D;</mo><mi>q</mi><mi>R</mi><mo>&#x0002B;</mo><mi>t</mi></mrow></math></span>，其中 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>0</mn><mo>&#x02264;</mo><mi>t</mi><mo>&#x0003C;</mo><mi>R</mi></mrow></math></span>。假设先把所有步都走满，第二维的终点一定是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi></mrow></math></span> 的整数倍。缩短步长后它至多偏移 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi></mrow></math></span>，所以只需考虑相邻的两个倍数。</p>
+<p>当 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span> 时，直接走 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math></span> 次满长的右上步，剩余用水平步。若所有步都是右上步，则由 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi><mo>&#x02265;</mo><mi>v</mi></mrow></math></span> 可知此时 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi><mo>&#x0003D;</mo><mn>0</mn></mrow></math></span>。</p>
+<p>第一种，从 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo><mi>R</mi></mrow></math></span> 往下调。需要 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi><mo>&#x02212;</mo><mi>t</mi><mo>&#x02264;</mo><mi>D</mi></mrow></math></span>。走 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math></span> 次右上步，其中一步缩短 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>R</mi><mo>&#x02212;</mo><mi>t</mi></mrow></math></span>，剩下的亏量放到水平步上。若没有水平步，<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi><mo>&#x02265;</mo><mi>v</mi></mrow></math></span> 和上述条件恰好保证没有剩余亏量。</p>
+<p>第二种，从 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mi>R</mi></mrow></math></span> 往上调。需要 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi><mo>&#x02264;</mo><mi>D</mi></mrow></math></span>，还必须至少有一次右下步，缩短它才能让第二维变大。满长时右上步要比右下步多 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math></span> 次，因而至少需要 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0002B;</mo><mn>2</mn></mrow></math></span> 步。</p>
+<p>如果 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x02265;</mo><mi>q</mi><mo>&#x0002B;</mo><mn>3</mn></mrow></math></span>，安排 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></math></span> 次右上、一次右下，其余水平。右下步缩短 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>t</mi></mrow></math></span>，多余亏量放到水平步上。</p>
+<p>如果 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x0003D;</mo><mi>q</mi><mo>&#x0002B;</mo><mn>2</mn></mrow></math></span>，没有水平步。设右上步共缩短 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi></mrow></math></span>，右下步缩短 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi></mrow></math></span>，必须同时满足：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0002B;</mo><mi>B</mi><mo>&#x0003D;</mo><mi>D</mi><mo>&#x0002C;</mo><mspace width="2em" /><mi>B</mi><mo>&#x02212;</mo><mi>A</mi><mo>&#x0003D;</mo><mi>t</mi></mrow></math></span>
+<p>这要求 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi><mo>&#x02212;</mo><mi>t</mi></mrow></math></span> 为偶数。反过来，若它是偶数，取 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>A</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo>&#x02212;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span>、<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>D</mi><mo>&#x0002B;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span> 就行。因为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>D</mi><mo>&#x0003C;</mo><mi>R</mi></mrow></math></span>，不会把任何一步缩短到 0。</p>
+<p>例如目标 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>8</mn><mo>&#x0002C;</mo><mn>6</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span>、<span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>L</mi><mo>&#x0003D;</mo><mn>5</mn></mrow></math></span>，换坐标后是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>7</mn><mo>&#x0002C;</mo><mn>1</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span>。两步最多只剩 1 格亏量。右上走 4 格，右下走 3 格正好到达。这也解释了为什么只考虑向右上和水平向右会漏解。</p>
+<p>每组只做常数次大整数运算，耗时随位数增长，与答案的数值大小无关。无解时沿用当年程序的半角感叹号。</p>
+<p class="verification">本地验证：样例输出 4、5、Poor F!。另在原坐标系用 BFS 对照了 L 从 2 到 13、两个坐标从 −24 到 24 的全部组合，并检查了 10 的 500 次方量级的输入。未在原 OJ 提交。</p>
+<details class="code"><summary>Python 3.8+ · 25 行</summary><button class="copy" type="button">复制代码</button><pre><code class="language-python">import sys
+
+
+def minimum(horizontal, vertical, length):
+    major, minor = sorted((abs(horizontal), abs(vertical)), reverse=True)
+    if (major + minor) % 2:
+        return &quot;Poor F!&quot;
+    forward = (major + minor) // 2
+    sideways = (major - minor) // 2
+    radius = length - 1
+    steps = (forward + radius - 1) // radius
+    slack = steps * radius - forward
+    whole, tail = divmod(sideways, radius)
+    if tail == 0 or radius - tail &lt;= slack:
+        return steps
+    spare = steps - whole
+    if tail &lt;= slack and (spare &gt;= 3 or (spare == 2 and (slack - tail) % 2 == 0)):
+        return steps
+    return steps + 1
+
+
+if __name__ == &quot;__main__&quot;:
+    data = iter(map(int, sys.stdin.buffer.read().split()))
+    for case in range(next(data)):
+        print(minimum(next(data), next(data), next(data)))
+</code></pre></details></section></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
 #comments [hidden]{display:none}
 #comments .thread-head,#comments .editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
 #comments h2{font:600 23px/1.5 "Songti SC",serif;margin:0}

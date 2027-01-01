@@ -153,6 +153,21 @@ body pre.source-code>code,#copy-body pre.source-code>code{
   body pre.source-code::before{padding-inline:8px}
   body pre.source-code>code,#copy-body pre.source-code>code{padding-inline:11px}
 }
+</style><style id="gap-style">
+#ai-2027{border-top:1px solid var(--line);margin-top:32px;padding-top:20px;scroll-margin-top:20px;font-size:17px;line-height:1.9;overflow-wrap:anywhere}
+#ai-2027:target{background:transparent}
+#ai-2027 .stamp{font:14px/1.7 system-ui;color:var(--muted)}
+#ai-2027 h2{font-size:24px;margin:8px 0 14px}
+#ai-2027 h3{font-size:19px;margin:24px 0 8px}
+#ai-2027 p{margin:10px 0}
+#ai-2027 .verification{padding-left:14px;border-left:2px solid var(--line);color:var(--muted);font-size:15px}
+@media(max-width:640px){#ai-2027{font-size:16px}#ai-2027 h2{font-size:21px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -249,7 +264,60 @@ int main()
 	for(int i=1;i&lt;=n;i++)cal(i);
 	printf(&quot;%d&quot;,ans);
 	return 0;
-}</code></pre></details></div></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
+}</code></pre></details></div><section id="ai-2027" aria-labelledby="gap-title">
+<div class="stamp"><a href="#ai-2027">AI 补记</a> · 2027-01-01 · 以下为新增解法和参考代码，非当年原稿</div>
+<h2 id="gap-title">CF425D · Sereja and Squares：从点少的方向枚举</h2>
+<p>原来的程序枚举同一列中的两个点作为左边，再向右找另外两个顶点。如果十万个点都在同一列，答案是 0，却要枚举将近五十亿对点。</p>
+<h3>只固定左下角</h3>
+<p>把每一行的横坐标、每一列的纵坐标分别存起来，再把所有点放入哈希表。对每个左下角 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，设这一行有 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>r</mi><mi>y</mi></msub></mrow></math></span> 个点，这一列有 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>c</mi><mi>x</mi></msub></mrow></math></span> 个点。</p>
+<p>若行里点少，就枚举右下角，得到边长 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi><mo>&#x0003E;</mo><mn>0</mn></mrow></math></span>，查 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo>&#x0002B;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 和 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002B;</mo><mi>d</mi><mo>&#x0002C;</mo><mi>y</mi><mo>&#x0002B;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>。若列里点少，则枚举左上角，查 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002B;</mo><mi>d</mi><mo>&#x0002C;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 和 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002B;</mo><mi>d</mi><mo>&#x0002C;</mo><mi>y</mi><mo>&#x0002B;</mo><mi>d</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>。两者一样多时固定选行。</p>
+<p>每个正方形的左下角唯一。在这个点选哪个方向都能找到它，但只选一个方向，所以不用再除以 2 或 4。</p>
+<h3>为什么不会枚举太多</h3>
+<p>实际不需要给行列打上轻重标记。只在证明时取 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi><mo>&#x0003D;</mo><mi>&#x02308;</mi><msqrt><mi>n</mi></msqrt><mi>&#x02309;</mi></mrow></math></span>，把点分成两类。</p>
+<p>第一类所在行不超过 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi></mrow></math></span> 个点，每个点最多枚举 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi></mrow></math></span> 次。第二类所在行超过 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>B</mi></mrow></math></span> 个点，这种行最多有 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x0002F;</mo><mi>B</mi></mrow></math></span> 条。固定其中一行，枚举次数不超过这一行各点所在列的大小之和。因为这些列互不相同，这个和至多是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi></mrow></math></span>。</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><munder><mo>&#x02211;</mo><mrow><mo stretchy="false">&#x00028;</mo><mi>x</mi><mo>&#x0002C;</mo><mi>y</mi><mo stretchy="false">&#x00029;</mo></mrow></munder><mo>min</mo><mo stretchy="false">&#x00028;</mo><msub><mi>r</mi><mi>y</mi></msub><mo>&#x0002C;</mo><msub><mi>c</mi><mi>x</mi></msub><mo stretchy="false">&#x00029;</mo><mo>&#x02264;</mo><mi>n</mi><mi>B</mi><mo>&#x0002B;</mo><mfrac><mrow><msup><mi>n</mi><mn>2</mn></msup></mrow><mrow><mi>B</mi></mrow></mfrac><mo>&#x0003D;</mo><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><msqrt><mi>n</mi></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>
+<p>哈希查询按期望常数时间算。设坐标上界为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>U</mi></mrow></math></span>，含初始化的期望时间为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>U</mi><mo>&#x0002B;</mo><mi>n</mi><msqrt><mi>n</mi></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>，空间为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>U</mi><mo>&#x0002B;</mo><mi>n</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>。坐标编码用 64 位，查表前先判越界，避免把过大的纵坐标编码成下一列的点。</p>
+<p class="verification">本地验证：两个原题样例答案为 1、5。另对拍了 80 组小点集；316×316 整点网格得到 10,468,290，与逐边长求和一致。未在原 OJ 提交。</p>
+<details class="code"><summary>C++17 · 39 行</summary><button class="copy" type="button">复制代码</button><pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;unordered_set&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    const int limit = 100000;
+    int count;
+    cin &gt;&gt; count;
+    vector&lt;vector&lt;int&gt;&gt; rows(limit+1), columns(limit+1);
+    unordered_set&lt;long long&gt; points;
+    points.reserve(2*count);
+    auto key = [](int col, int row) { return 100001LL * col + row; };
+    for (int index = 0; index &lt; count; ++index) {
+        int col, row;
+        cin &gt;&gt; col &gt;&gt; row;
+        rows[row].push_back(col);
+        columns[col].push_back(row);
+        points.insert(key(col, row));
+    }
+    long long answer = 0;
+    for (int row = 0; row &lt;= limit; ++row) {
+        for (int col : rows[row]) {
+            bool alongRow = rows[row].size() &lt;= columns[col].size();
+            const auto &amp;line = alongRow ? rows[row] : columns[col];
+            for (int end : line) {
+                int length = end - (alongRow ? col : row);
+                if (length &lt;= 0 || max(row, col) + length &gt; limit) continue;
+                int right = col + length, top = row + length;
+                if (!points.count(alongRow ? key(col, top) : key(right, row))) continue;
+                if (points.count(key(right, top))) ++answer;
+            }
+        }
+    }
+    cout &lt;&lt; answer &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre></details></section></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
 #comments [hidden]{display:none}
 #comments .thread-head,#comments .editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
 #comments h2{font:600 23px/1.5 "Songti SC",serif;margin:0}

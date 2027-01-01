@@ -166,6 +166,21 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="gap-style">
+#ai-2027{border-top:1px solid var(--line);margin-top:32px;padding-top:20px;scroll-margin-top:20px;font-size:17px;line-height:1.9;overflow-wrap:anywhere}
+#ai-2027:target{background:transparent}
+#ai-2027 .stamp{font:14px/1.7 system-ui;color:var(--muted)}
+#ai-2027 h2{font-size:24px;margin:8px 0 14px}
+#ai-2027 h3{font-size:19px;margin:24px 0 8px}
+#ai-2027 p{margin:10px 0}
+#ai-2027 .verification{padding-left:14px;border-left:2px solid var(--line);color:var(--muted);font-size:15px}
+@media(max-width:640px){#ai-2027{font-size:16px}#ai-2027 h2{font-size:21px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -377,7 +392,79 @@ int main()
     search(1,1,0);
     printf(&quot;%d&quot;,ans);
 	return 0;
-}</code></pre></details><p>正解状压以后写</p></div></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
+}</code></pre></details><p>正解状压以后写</p></div><section id="ai-2027" aria-labelledby="gap-title">
+<div class="stamp"><a href="#ai-2027">AI 补记</a> · 2027-01-01 · 以下为新增解法和参考代码，非当年原稿</div>
+<h2 id="gap-title">飘飘乎数独：把一整行当作一个状态</h2>
+<p>原来的搜索在填下一行时，只需要知道上一行各列填了什么。更早的行只影响已经拿到的分数。所以两种填法只要最后一行相同，就只留得分高的那一种。</p>
+<h3>先筛掉横向冲突</h3>
+<p>枚举 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn></mrow></math></span> 到 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi></mrow></math></span> 的排列，删掉存在 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><msub><mi>p</mi><mi>j</mi></msub><mo>&#x02212;</mo><msub><mi>p</mi><mrow><mi>j</mi><mo>&#x0002B;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x0003D;</mo><mn>1</mn></mrow></math></span> 的排列。即使 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>m</mi><mo>&#x0003D;</mo><mn>7</mn></mrow></math></span>，也只剩 646 个。给每个排列编一个号，这个编号就是一行的压缩状态。只用一个“哪些数字用过了”的集合不够，因为还得知道它们分别在哪一列。</p>
+<p>每个状态的得分只算一次。列号从 1 开始：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>w</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><munderover><mo>&#x02211;</mo><mrow><mi>j</mi><mo>&#x0003D;</mo><mn>1</mn></mrow><mrow><mi>m</mi></mrow></munderover><mi>j</mi><mspace width="0.167em" /><msub><mi>p</mi><mi>j</mi></msub></mrow></math></span>
+<p>把两个排列上下叠起来，若每一列都满足 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x0007C;</mo><msub><mi>p</mi><mi>j</mi></msub><mo>&#x02212;</mo><msub><mi>q</mi><mi>j</mi></msub><mo stretchy="false">&#x0007C;</mo><mo>&#x02260;</mo><mn>1</mn></mrow></math></span>，就把 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>q</mi></mrow></math></span> 放进 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math></span> 的前驱表。注意同一列上下相等是合法的，甚至可以连续使用同一行。</p>
+<h3>逐行取最大值</h3>
+<p>令 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>D</mi><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 表示填完前 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></span> 行且第 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>i</mi></mrow></math></span> 行为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>p</mi></mrow></math></span> 时的最大得分。与本行已填数字冲突的状态直接跳过。首行可用的状态取 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，其余各行：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>D</mi><mi>i</mi></msub><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mi>w</mi><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><msub><mo>max</mo><mrow><mi>q</mi><mo>&#x02208;</mo><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>p</mi><mo stretchy="false">&#x00029;</mo></mrow></msub><msub><mi>D</mi><mrow><mi>i</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>q</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>
+<p>没有可达前驱时仍然不可达。每个合法方案都对应前驱表中的一条路径，反过来这些转移也检查了所有相邻关系。答案是最后一层的最大值。</p>
+<p>设合法排列数为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi></mrow></math></span>，兼容的有序对数为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>E</mi></mrow></math></span>。时间为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo>&#x00021;</mo><mspace width="0.167em" /><mi>m</mi><mo>&#x0002B;</mo><msup><mi>S</mi><mn>2</mn></msup><mi>m</mi><mo>&#x0002B;</mo><mi>n</mi><mo stretchy="false">&#x00028;</mo><mi>S</mi><mi>m</mi><mo>&#x0002B;</mo><mi>E</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>，保存排列、前驱表、输入和两层得分需要 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>S</mi><mi>m</mi><mo>&#x0002B;</mo><mi>E</mi><mo>&#x0002B;</mo><mi>n</mi><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 空间。</p>
+<p class="verification">本地验证：样例得到 95。另用逐行穷举对拍了 48 组带固定数字的棋盘，并检查了 7×7 全空棋盘。未在原 OJ 提交。</p>
+<details class="code"><summary>C++17 · 57 行</summary><button class="copy" type="button">复制代码</button><pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cstdlib&gt;
+#include &lt;iostream&gt;
+#include &lt;numeric&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+int main() {
+    int rows, width;
+    cin &gt;&gt; rows &gt;&gt; width;
+    vector&lt;vector&lt;int&gt;&gt; grid(rows, vector&lt;int&gt;(width));
+    for (auto &amp;row : grid)
+        for (int &amp;cell : row) cin &gt;&gt; cell;
+
+    vector&lt;vector&lt;int&gt;&gt; states;
+    vector&lt;int&gt; score, perm(width);
+    iota(perm.begin(), perm.end(), 1);
+    do {
+        bool valid = true;
+        int value = 0;
+        for (int col = 0; col &lt; width; ++col) {
+            if (col &amp;&amp; abs(perm[col] - perm[col-1]) == 1) valid = false;
+            value += (col+1) * perm[col];
+        }
+        if (valid) {
+            states.push_back(perm);
+            score.push_back(value);
+        }
+    } while (next_permutation(perm.begin(), perm.end()));
+
+    int count = states.size();
+    vector&lt;vector&lt;int&gt;&gt; compatible(count);
+    for (int top = 0; top &lt; count; ++top) {
+        for (int bottom = 0; bottom &lt; count; ++bottom) {
+            bool ok = true;
+            for (int col = 0; col &lt; width; ++col)
+                if (abs(states[top][col] - states[bottom][col]) == 1) ok = false;
+            if (ok) compatible[bottom].push_back(top);
+        }
+    }
+    vector&lt;int&gt; best(count, -1);
+    for (int row = 0; row &lt; rows; ++row) {
+        vector&lt;int&gt; nextRow(count, -1);
+        for (int state = 0; state &lt; count; ++state) {
+            bool fits = true;
+            for (int col = 0; col &lt; width; ++col)
+                if (grid[row][col] &amp;&amp; grid[row][col] != states[state][col]) fits = false;
+            if (!fits) continue;
+            int previous = row ? -1 : 0;
+            if (row)
+                for (int top : compatible[state]) previous = max(previous, best[top]);
+            if (previous &gt;= 0) nextRow[state] = previous + score[state];
+        }
+        best.swap(nextRow);
+    }
+    cout &lt;&lt; *max_element(best.begin(), best.end()) &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre></details></section></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
 #comments [hidden]{display:none}
 #comments .thread-head,#comments .editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
 #comments h2{font:600 23px/1.5 "Songti SC",serif;margin:0}

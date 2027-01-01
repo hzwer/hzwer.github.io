@@ -166,7 +166,22 @@ body#top{--frame:calc(100% - 40px)}
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
-</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style><style id="gap-style">
+#ai-2027{border-top:1px solid var(--line);margin-top:32px;padding-top:20px;scroll-margin-top:20px;font-size:17px;line-height:1.9;overflow-wrap:anywhere}
+#ai-2027:target{background:transparent}
+#ai-2027 .stamp{font:14px/1.7 system-ui;color:var(--muted)}
+#ai-2027 h2{font-size:24px;margin:8px 0 14px}
+#ai-2027 h3{font-size:19px;margin:24px 0 8px}
+#ai-2027 p{margin:10px 0}
+#ai-2027 .verification{padding-left:14px;border-left:2px solid var(--line);color:var(--muted);font-size:15px}
+@media(max-width:640px){#ai-2027{font-size:16px}#ai-2027 h2{font-size:21px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
+</style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -280,7 +295,229 @@ int main()
 			printf(&quot;%d %lld\n&quot;,i,f[n][i]);break;
 		}
 	return 0;
-}</code></pre></details><p>「UR #1」跳蚤国王下江南</p><p>什么。。仙人掌毁灭世界。？</p><p>这个大坑估计不会填了</p></div></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
+}</code></pre></details><p>「UR #1」跳蚤国王下江南</p><p>什么。。仙人掌毁灭世界。？</p><p>这个大坑估计不会填了</p></div><section id="ai-2027" aria-labelledby="gap-title">
+<div class="stamp"><a href="#ai-2027">AI 补记</a> · 2027-01-01 · 以下为新增解法和参考代码，非当年原稿</div>
+<h2 id="gap-title">跳蚤国王下江南：把仙人掌拆成带多项式的树</h2>
+<p>从 1 号点出发，对每个长度分别统计简单路径条数。普通树上每个终点只有一条路，按深度计数即可。仙人掌多出来的选择是：走进一个环以后，到同一个出口可以走两边。</p>
+<h3>先把一个环换成一颗星</h3>
+<p>从 1 开始 DFS。遇到一条由后代连向祖先的非树边，就沿父链回溯出一个环。记入口为祖先 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi></mrow></math></span>，环长为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi></mrow></math></span>。对环上除入口外的每个点 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi></mrow></math></span>，假设沿树边走过去需要 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>d</mi></mrow></math></span> 步，就从 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi></mrow></math></span> 向 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>v</mi></mrow></math></span> 连一条新树边，权值为：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>P</mi><mrow><mi>u</mi><mo>&#x0002C;</mo><mi>v</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msup><mi>z</mi><mi>d</mi></msup><mo>&#x0002B;</mo><msup><mi>z</mi><mrow><mi>c</mi><mo>&#x02212;</mo><mi>d</mi></mrow></msup></mrow></math></span>
+<p>原图中不在环上的桥也保留，权值为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi></mrow></math></span>。每条原边至多属于一个环，所以回溯所有父链一共只走线性次。找环时必须跳过父边的编号，不能跳过所有连向父节点的边。两条平行边就是一个长度为 2 的环，权值是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><mi>z</mi></mrow></math></span>，不是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi></mrow></math></span>。</p>
+<p>新树边不是在说原图里只经过了两个点。它表示这条路最后从环上的哪个点离开，或者停在哪个点。中间路过的点不会再被访问；不同环只会在割点相接。因此固定终点后，各环的两种走法可以独立选择，沿新树路径把边权乘起来即可。</p>
+<h3>把所有终点一起统计</h3>
+<p>令 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mi>u</mi></msub><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 表示从 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>u</mi></mrow></math></span> 向其新树子树出发的路径计数多项式。常数 1 表示停在自己：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>F</mi><mi>u</mi></msub><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002B;</mo><munder><mo>&#x02211;</mo><mrow><mi>v</mi><mtext>&#x000A0;是&#x000A0;</mtext><mi>u</mi><mtext>&#x000A0;的儿子</mtext></mrow></munder><msub><mi>P</mi><mrow><mi>u</mi><mo>&#x0002C;</mo><mi>v</mi></mrow></msub><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo><msub><mi>F</mi><mi>v</mi></msub><mo stretchy="false">&#x00028;</mo><mi>z</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>
+<p>最后输出 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>F</mi><mn>1</mn></msub></mrow></math></span> 的第 1 至 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> 次项系数。三角形的两个非根节点权值都是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>z</mi><mo>&#x0002B;</mo><msup><mi>z</mi><mn>2</mn></msup></mrow></math></span>，所以根的多项式为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>1</mn><mo>&#x0002B;</mo><mn>2</mn><mi>z</mi><mo>&#x0002B;</mo><mn>2</mn><msup><mi>z</mi><mn>2</mn></msup></mrow></math></span>。</p>
+<p>直接从叶子向上转移会超时。哪怕原图只是一条链，每个点都重新复制一次儿子的系数，也要处理平方级别的项。</p>
+<h3>把一条重链当作一串函数</h3>
+<p>按新树子树大小选重儿子 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>h</mi></mrow></math></span>。轻儿子的答案递归算好，乘以一条边权只需把系数平移一次或两次，累加到 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>A</mi><mi>u</mi></msub></mrow></math></span>。重儿子先留空：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>F</mi><mi>u</mi></msub><mo>&#x0003D;</mo><msub><mi>A</mi><mi>u</mi></msub><mo>&#x0002B;</mo><msub><mi>B</mi><mi>u</mi></msub><msub><mi>F</mi><mi>h</mi></msub><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>A</mi><mi>u</mi></msub><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002B;</mo><munder><mo>&#x02211;</mo><mrow><mi>v</mi><mo>&#x02260;</mo><mi>h</mi></mrow></munder><msub><mi>P</mi><mrow><mi>u</mi><mo>&#x0002C;</mo><mi>v</mi></mrow></msub><msub><mi>F</mi><mi>v</mi></msub><mo>&#x0002C;</mo><mspace width="2em" /><msub><mi>B</mi><mi>u</mi></msub><mo>&#x0003D;</mo><msub><mi>P</mi><mrow><mi>u</mi><mo>&#x0002C;</mo><mi>h</mi></mrow></msub></mrow></math></span>
+<p>这里求和只取轻儿子。叶子用 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo></mrow></math></span>。现在每个点都表示一个函数 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>X</mi><mo>&#x021A6;</mo><mi>A</mi><mo>&#x0002B;</mo><mi>B</mi><mi>X</mi></mrow></math></span>。若上半段的函数是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002C;</mo><mi>B</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，下半段是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo stretchy="false">&#x00028;</mo><mi>C</mi><mo>&#x0002C;</mo><mi>D</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，合起来就是：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0002B;</mo><mi>B</mi><mo stretchy="false">&#x00028;</mo><mi>C</mi><mo>&#x0002B;</mo><mi>D</mi><mi>X</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>A</mi><mo>&#x0002B;</mo><mi>B</mi><mi>C</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>B</mi><mi>D</mi><mi>X</mi></mrow></math></span>
+<p>这就是程序里的 join。顺序不能反：从上面出发，要先穿过上半段才能进入下半段。整条重链合并完，第一项就是链顶的答案。长多项式用 NTT 相乘，短的直接乘。</p>
+<h3>为什么按权重分治</h3>
+<p>一条链上某个点可能挂着很大的轻子树。若只按链上点数对半切，这个点带来的长多项式就会被重复合并很多次。给链上每个点一个权重：</p>
+<span class="formula display"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>w</mi><mi>u</mi></msub><mo>&#x0003D;</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>u</mi><mo stretchy="false">&#x00029;</mo><mo>&#x02212;</mo><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>h</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mn>1</mn><mo>&#x0002B;</mo><munder><mo>&#x02211;</mo><mrow><mi>v</mi><mo>&#x02260;</mo><mi>h</mi></mrow></munder><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>v</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>
+<p>没有重儿子时把它的大小当作 0。每次取累计权重的中点所在的点，左右两段分别递归，再按顺序合并三段。左右两段各不超过当前总权重的一半。</p>
+<p>环长也要计入复杂度。长度为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi></mrow></math></span> 的环给入口增加了 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>c</mi><mo>&#x02212;</mo><mn>1</mn></mrow></math></span> 个儿子，至多一个是重儿子，所以任一边的次数不超过入口的权重。轻子树内的简单路径长度又小于该子树大小。因此一段链的两个多项式长度都是这段总权重的线性量级。累加轻儿子时只遍历儿子自身的系数，不为每个儿子单独复制一整段前导零。</p>
+<p>设链顶子树大小为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>S</mi></mrow></math></span>，其中某点权重为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>w</mi></mrow></math></span>，它参加的合并层数是 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>log</mi><mo stretchy="false">&#x00028;</mo><mi>S</mi><mo>&#x0002F;</mo><mi>w</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x00029;</mo></mrow></math></span>。进入大小为 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi></mrow></math></span> 的轻子树时，有 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x02264;</mo><mi>w</mi></mrow></math></span> 且 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>s</mi><mo>&#x02264;</mo><mi>S</mi><mo>&#x0002F;</mo><mn>2</mn></mrow></math></span>。沿途的对数项相加可以抵消，轻边也至多经过对数条。因此每个点总共被计费 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>log</mi><mi>n</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> 次，乘上 NTT 的对数因子，总时间 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><msup><mi>log</mi><mn>2</mn></msup><mi>n</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，额外空间 <span class="formula"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>。</p>
+<p>实现里原图 DFS 使用显式栈，重链逐点循环，只在轻边和带权分治处递归，避免十万点长链把调用栈撑满。</p>
+<p class="verification">本地验证：通过 UOJ 官方附件的 4 组样例，与枚举简单路径对拍了 110 个小仙人掌。另测了 99,999 点的长链、重边链和三角形链。未在原 OJ 提交。</p>
+<p><a href="https://uoj.ac/problem/23">UOJ #23 原题</a> · <a href="https://vfleaking.blog.uoj.ac/blog/33">原帖所引的 vfleaking 赛后题解</a></p>
+<details class="code"><summary>C++17 · 193 行</summary><button class="copy" type="button">复制代码</button><pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+using namespace std;
+
+const int mod = 998244353;
+using Poly = vector&lt;int&gt;;
+
+int power(int base, int exponent) {
+    int result = 1;
+    while (exponent) {
+        if (exponent &amp; 1) result = 1LL * result * base % mod;
+        base = 1LL * base * base % mod;
+        exponent &gt;&gt;= 1;
+    }
+    return result;
+}
+
+void transform(Poly &amp;values) {
+    static Poly roots{0, 1};
+    int length = values.size();
+    for (int half = roots.size(); half &lt; length; half *= 2) {
+        roots.resize(2 * half);
+        int step = power(3, (mod - 1) / (2 * half));
+        for (int pos = half; pos &lt; 2 * half; ++pos)
+            roots[pos] = pos &amp; 1 ? 1LL * roots[pos/2] * step % mod : roots[pos/2];
+    }
+    for (int pos = 1, rev = 0; pos &lt; length; ++pos) {
+        int bit = length &gt;&gt; 1;
+        while (rev &amp; bit) {
+            rev ^= bit;
+            bit &gt;&gt;= 1;
+        }
+        rev ^= bit;
+        if (pos &lt; rev) swap(values[pos], values[rev]);
+    }
+    for (int half = 1; half &lt; length; half *= 2) {
+        for (int start = 0; start &lt; length; start += 2 * half) {
+            for (int pos = start; pos &lt; start + half; ++pos) {
+                int first = values[pos];
+                int second = 1LL * values[pos+half] * roots[half+pos-start] % mod;
+                values[pos] = first + second;
+                if (values[pos] &gt;= mod) values[pos] -= mod;
+                values[pos+half] = first - second;
+                if (values[pos+half] &lt; 0) values[pos+half] += mod;
+            }
+        }
+    }
+}
+
+Poly multiply(Poly left, Poly right) {
+    if (left.empty() || right.empty()) return {};
+    int need = left.size() + right.size() - 1;
+    if (min(left.size(), right.size()) &lt;= 24) {
+        Poly result(need);
+        for (int first = 0; first &lt; int(left.size()); ++first) {
+            if (!left[first]) continue;
+            for (int second = 0; second &lt; int(right.size()); ++second) {
+                int &amp;value = result[first+second];
+                value = (value + 1LL * left[first] * right[second]) % mod;
+            }
+        }
+        return result;
+    }
+    int length = 1;
+    while (length &lt; need) length *= 2;
+    left.resize(length);
+    right.resize(length);
+    transform(left);
+    transform(right);
+    int scale = power(length, mod-2);
+    for (int pos = 0; pos &lt; length; ++pos)
+        left[pos] = 1LL * left[pos] * right[pos] % mod * scale % mod;
+    reverse(left.begin()+1, left.end());
+    transform(left);
+    left.resize(need);
+    return left;
+}
+
+void addShift(Poly &amp;target, const Poly &amp;source, int shift) {
+    if (target.size() &lt; source.size()+shift) target.resize(source.size()+shift);
+    for (int pos = 0; pos &lt; int(source.size()); ++pos) {
+        int &amp;value = target[pos+shift];
+        value += source[pos];
+        if (value &gt;= mod) value -= mod;
+    }
+}
+
+struct Arc {
+    int child, first, second;
+};
+vector&lt;vector&lt;Arc&gt;&gt; children;
+vector&lt;int&gt; subtree;
+
+void makeTree(int nodes, int edges) {
+    vector&lt;vector&lt;pair&lt;int,int&gt;&gt;&gt; graph(nodes+1);
+    for (int id = 1; id &lt;= edges; ++id) {
+        int from, to;
+        cin &gt;&gt; from &gt;&gt; to;
+        graph[from].emplace_back(to,id);
+        graph[to].emplace_back(from,id);
+    }
+    children.resize(nodes+1);
+    subtree.assign(nodes+1,1);
+    vector&lt;int&gt; parent(nodes+1), incoming(nodes+1), depth(nodes+1), cursor(nodes+1);
+    vector&lt;int&gt; onCycle(nodes+1), stack{1};
+    depth[1] = 1;
+    while (!stack.empty()) {
+        int here = stack.back();
+        if (cursor[here] == int(graph[here].size())) {
+            if (here != 1 &amp;&amp; !onCycle[here])
+                children[parent[here]].push_back({here,1,0});
+            for (Arc arc : children[here]) subtree[here] += subtree[arc.child];
+            stack.pop_back();
+            continue;
+        }
+        auto edge = graph[here][cursor[here]++];
+        int next = edge.first;
+        if (edge.second == incoming[here]) continue;
+        if (!depth[next]) {
+            parent[next] = here;
+            incoming[next] = edge.second;
+            depth[next] = depth[here]+1;
+            stack.push_back(next);
+        } else if (depth[next] &lt; depth[here]) {
+            int length = depth[here]-depth[next]+1;
+            for (int vertex = here; vertex != next; vertex = parent[vertex]) {
+                onCycle[vertex] = 1;
+                int distance = depth[vertex]-depth[next];
+                children[next].push_back({vertex,distance,length-distance});
+            }
+        }
+    }
+}
+
+struct Segment {
+    Poly stop, pass;
+};
+
+Segment join(Segment upper, Segment lower) {
+    Poly stop = multiply(upper.pass, move(lower.stop));
+    addShift(stop,upper.stop,0);
+    return {move(stop),multiply(move(upper.pass),move(lower.pass))};
+}
+
+Segment divide(vector&lt;Segment&gt; &amp;chain, const vector&lt;int&gt; &amp;prefix, int begin, int end) {
+    if (end-begin == 1) return move(chain[begin]);
+    int middle = (prefix[begin]+prefix[end])/2;
+    int pivot = upper_bound(prefix.begin()+begin,prefix.begin()+end,middle)-prefix.begin()-1;
+    Segment result = move(chain[pivot]);
+    if (pivot+1 &lt; end) result = join(move(result),divide(chain,prefix,pivot+1,end));
+    if (begin &lt; pivot) result = join(divide(chain,prefix,begin,pivot),move(result));
+    return result;
+}
+
+Poly solve(int vertex) {
+    vector&lt;Segment&gt; chain;
+    vector&lt;int&gt; prefix{0};
+    while (vertex) {
+        int heavy = 0;
+        for (Arc arc : children[vertex])
+            if (!heavy || subtree[arc.child] &gt; subtree[heavy]) heavy = arc.child;
+        Segment step{{1},{}};
+        for (Arc arc : children[vertex]) {
+            if (arc.child == heavy) {
+                step.pass.resize(max(arc.first,arc.second)+1);
+                ++step.pass[arc.first];
+                if (arc.second) ++step.pass[arc.second];
+            } else {
+                Poly branch = solve(arc.child);
+                addShift(step.stop,branch,arc.first);
+                if (arc.second) addShift(step.stop,branch,arc.second);
+            }
+        }
+        prefix.push_back(prefix.back()+subtree[vertex]-(heavy ? subtree[heavy] : 0));
+        chain.push_back(move(step));
+        vertex = heavy;
+    }
+    return divide(chain,prefix,0,chain.size()).stop;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int nodes, edges;
+    cin &gt;&gt; nodes &gt;&gt; edges;
+    makeTree(nodes,edges);
+    Poly answer = solve(1);
+    answer.resize(nodes);
+    for (int length = 1; length &lt; nodes; ++length)
+        cout &lt;&lt; answer[length] &lt;&lt; &#x27;\n&#x27;;
+}
+</code></pre></details></section></article><style data-article-style="oi/discussion.css">#comments{margin:44px auto 0;border-top:1px solid #dce2eb;color:#172238;font:15px/1.8 system-ui,sans-serif;overflow-wrap:anywhere;scroll-margin-top:20px}
 #comments [hidden]{display:none}
 #comments .thread-head,#comments .editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
 #comments h2{font:600 23px/1.5 "Songti SC",serif;margin:0}
