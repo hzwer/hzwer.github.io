@@ -166,7 +166,13 @@ body#top{--frame:calc(100% - 40px)}
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
-</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
+</style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -180,7 +186,7 @@ body#top{--frame:calc(100% - 40px)}
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「数位动规练习」准考证</h1><div class="muted">2014-12-13 · 题解 · <a href="/oi/tags/digit-dp.html">数位 DP</a><span data-visit data-legacy-pv="4151" title="旧站浏览量，截至 2026-12-31"> · 4,151 次浏览</span></div>
-<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><b>escription</b></p>
+<div class="prose" data-oi-notation=""><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><b>escription</b></p>
 <p><span>蒟蒻hzwer NOIP2014惨跪，他依稀记得他的准考证号是37，现在hzwer又将要面临一场比赛，他希望准考证号不出现37（连续），同时他又十分讨厌4，所以也不希望4出现在准考证号中。。。现在他想知道在A和B之间有多少合法的准考证号</span></p>
 <p><span><b>Input</b></span></p>
 <p><span>包含两个整数，A B</span></p>
@@ -199,7 +205,7 @@ body#top{--frame:calc(100% - 40px)}
 </span><span>「数据规模和约定」</span><span>
 20%</span><span>的数据，满足 1 &lt;= A &lt;= B &lt;= 1000000 。</span><span>
 100%</span><span>的数据，满足 1 &lt;= A &lt;= B &lt;= 2000000000 。</span></p>
-<p></p></div></details><p>f(i,j)表示长度i，开头为j的合法方案</p><p>则f(i,j)= ∑ f(i-1,k) （k≠4,j≠4,k≠7 or j≠3）</p><p>套数位dp模板</p><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<p></p></div></details><p>f(i,j)表示长度i，开头为j的合法方案</p><p>则<span class="formula" title="f(i,j)= ∑ f(i-1,k)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>j</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><mo>&#x02211;</mo><mi>f</mi><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x02212;</mo><mn>1</mn><mo>&#x0002C;</mo><mi>k</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span> （<span class="formula" title="k≠4,j≠4,k≠7 or j≠3"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>k</mi><mo>&#x02260;</mo><mn>4</mn><mo>&#x0002C;</mo><mspace width="0.167em" /><mi>j</mi><mo>&#x02260;</mo><mn>4</mn><mo>&#x0002C;</mo><mspace width="0.167em" /><mi>k</mi><mo>&#x02260;</mo><mn>7</mn><mtext>&#x000A0;</mtext><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">r</mi></mrow><mtext>&#x000A0;</mtext><mi>j</mi><mo>&#x02260;</mo><mn>3</mn></mrow></math></span>）</p><p>套数位dp模板</p><details class="code"><summary>展开代码 · 74 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

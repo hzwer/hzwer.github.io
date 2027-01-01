@@ -166,7 +166,13 @@ body#top{--frame:calc(100% - 40px)}
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
-</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
+</style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -180,7 +186,7 @@ body#top{--frame:calc(100% - 40px)}
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「泉七培训 - 杨国烨」图</h1><div class="muted">2014-12-26 · 题解 · <a href="/oi/tags/min-cut.html">最小割</a><span data-visit data-legacy-pv="5984" title="旧站浏览量，截至 2026-12-31"> · 5,984 次浏览</span></div>
-<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><span>「题目描述」</span></p>
+<div class="prose" data-oi-notation=""><details class="statement"><summary>题面与样例</summary><div class="problem-body"><p><span>「题目描述」</span></p>
 <p><span>给一张联通无向图，定义Dist[i][j]表示点i到点j之间的最短路。当前已经有了若干条的边，再给定N个A[i]，要求添加若干条无向边，使得Σ(a[i] - Dist[1][i])^2最小。输出最小的答案。</span></p>
 <p><span>「输入格式」</span></p>
 <p><span>第一行是整数N，表示节点数。</span></p>
@@ -202,7 +208,7 @@ body#top{--frame:calc(100% - 40px)}
 <p><span>「数据规模和约定」</span></p>
 <p><span>对于10%的数据，N&lt;=4。</span></p>
 <p><span>对于100%的数据，2&lt;=N&lt;=40。</span></p>
-<p></p></div></details><p>orz cxjyxx_me</p><p>最短路满足|Dist[i] - Dist[j]| &lt;= 1，0号节点的Dist一定是0。其他的一定&gt;=1。</p><p>因为可以任意添加边，所以任意一组满足上面的条件的dist都是合法的。←自己证明吧，不算难。所以我们现在的问题就是，我们要给每一个节点指定一个dist，满足对于原图的任意一条边，|Dist[i]-Dist[j]|&lt;=1。要求最小化Σ(Dist[i]-A[i])^2。</p><p>拆开绝对值，就是Dist[i]-Dist[j]&lt;=1，并且Dist[j]-Dist[i]&lt;=1。每一个限制都可以理解为:如果i取了Dist[i]的话，j至少得取Dist[i]-1以上。</p><p>我们用网络流模型来刻画这个东西。</p><p>因为dist的取值只有N种，我们对于每个点，拆成N个点。</p><p>(i, j) -&gt; (i, j + 1) 容量为(A[i] - j)^2，</p><p>对于原图的一条边(u, v)</p><p>对于所有的j，</p><p>连接(u, j) -&gt; (v, j - 1), (v, j) -&gt;(u, j - 1)，容量均为正无穷。</p><p>考虑这个图的割，很显然它只可能割在第一种的边上。</p><p>因为我们连接了(u, j) -&gt;(v, j - 1)，那么很显然如果u这个点割在了(u, j)-&gt;(u, j+1)的话，v至少得割一条&gt;=j-1的边才能满足没有增广路。所以构图成立，直接跑最小割即可。</p><p>注意特判0号节点的情况。</p><p>以前做过的，忘记发出来</p><details class="code"><summary>展开代码 · 108 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<p></p></div></details><p>orz cxjyxx_me</p><p>最短路满足|Dist[i] - Dist[j]| &lt;= 1，0号节点的Dist一定是0。其他的一定&gt;=1。</p><p>因为可以任意添加边，所以任意一组满足上面的条件的dist都是合法的。←自己证明吧，不算难。所以我们现在的问题就是，我们要给每一个节点指定一个dist，满足对于原图的任意一条边，|Dist[i]-Dist[j]|&lt;=1。要求最小化<span class="formula" title="Σ(Dist[i]-A[i])^2"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mo>&#x02211;</mo><mo stretchy="false">&#x00028;</mo><msub><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mi>i</mi></msub><mo>&#x02212;</mo><msub><mi>A</mi><mi>i</mi></msub><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow></math></span>。</p><p>拆开绝对值，就是Dist[i]-Dist[j]&lt;=1，并且Dist[j]-Dist[i]&lt;=1。每一个限制都可以理解为:如果i取了Dist[i]的话，j至少得取Dist[i]-1以上。</p><p>我们用网络流模型来刻画这个东西。</p><p>因为dist的取值只有N种，我们对于每个点，拆成N个点。</p><p>(i, j) -&gt; (i, j + 1) 容量为(A[i] - j)^2，</p><p>对于原图的一条边(u, v)</p><p>对于所有的j，</p><p>连接(u, j) -&gt; (v, j - 1), (v, j) -&gt;(u, j - 1)，容量均为正无穷。</p><p>考虑这个图的割，很显然它只可能割在第一种的边上。</p><p>因为我们连接了(u, j) -&gt;(v, j - 1)，那么很显然如果u这个点割在了(u, j)-&gt;(u, j+1)的话，v至少得割一条&gt;=j-1的边才能满足没有增广路。所以构图成立，直接跑最小割即可。</p><p>注意特判0号节点的情况。</p><p>以前做过的，忘记发出来</p><details class="code"><summary>展开代码 · 108 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

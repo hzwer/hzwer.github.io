@@ -166,7 +166,13 @@ body#top{--frame:calc(100% - 40px)}
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
-</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
+</style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -180,7 +186,7 @@ body#top{--frame:calc(100% - 40px)}
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「NOI考前欢乐赛」小奇遐想</h1><div class="muted">2016-06-26 · 题解 · <a href="/oi/tags/fenwick.html">树状数组</a><span data-visit data-legacy-pv="6335" title="旧站浏览量，截至 2026-12-31"> · 6,335 次浏览</span></div>
-<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
+<div class="prose" data-oi-notation=""><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div>
 <div>「题目背景」
 
 撷来一缕清风飘渺
@@ -237,7 +243,7 @@ body#top{--frame:calc(100% - 40px)}
 
 </div>
 </div>
-<p></p></div></details><p>这题是ctsc图腾弱化版。。。「数据结构练习」图腾</p><p>本来想给学弟出原题的，但是考虑原题太难</p><p>本题只需要求出1243个数</p><p>转化一下变成求12xx-1234</p><p>暴力n^3枚举2，1的个数预处理，43暴力</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<p></p></div></details><p>这题是ctsc图腾弱化版。。。「数据结构练习」图腾</p><p>本来想给学弟出原题的，但是考虑原题太难</p><p>本题只需要求出1243个数</p><p>转化一下变成求12xx-1234</p><p>暴力<span class="formula" title="n^3"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msup><mi>n</mi><mn>3</mn></msup></mrow></math></span>枚举2，1的个数预处理，43暴力</p><details class="code"><summary>展开代码 · 32 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
@@ -268,7 +274,7 @@ int main()
 						ans=(ans+l[a2])&amp;16777215;
 	printf(&quot;%d\n&quot;,ans);
 	return 0;
-}</code></pre></details><p>正解是树状数组。。。</p><p>处理出每个数左边/右边比它小的个数</p><p>12xx就解决了</p><p>统计1234类似的再做一次树状数组，统计sigma l[j] (a[j]&lt;a[i] j&lt;i)</p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+}</code></pre></details><p>正解是树状数组。。。</p><p>处理出每个数左边/右边比它小的个数</p><p>12xx就解决了</p><p>统计1234类似的再做一次树状数组，统计<span class="formula" title="sigma l[j] (a[j]&lt;a[i] j&lt;i)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mo>&#x02211;</mo><mrow><msub><mi>a</mi><mi>j</mi></msub><mo>&#x0003C;</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mspace width="0.167em" /><mi>j</mi><mo>&#x0003C;</mo><mi>i</mi></mrow></msub><msub><mi>l</mi><mi>j</mi></msub></mrow></math></span></p><details class="code"><summary>展开代码 · 70 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -237,7 +243,7 @@ doc 希望在之后的 3n 天中选出一些日子来陪学姐逛街, 要求在�
 对于 20% 的数据, 1 &lt;= n &lt;= 12 , k = 3.
 对于 70% 的数据, 1 &lt;= n &lt;= 40 .
 对于 100% 的数据, 1 &lt;= n &lt;= 200 , 1 &lt;= k &lt;= 10.
-</div></div></div></details><div class="prose"><p>设a[i]为第i天是否去逛街，v[i]为第i天智商</p><p>对于第i个不等式，添加辅助变量y[i]</p><p>设p[i]=a[i]+a[i+1]+...a[i+n-1]</p><p>则</p><p>a[1]+a[2]+...+a[n]+y[1]=k</p><p>a[2]+a[3]+...+a[n+1]+y[2]=k</p><p>...</p><p>a[2n+1]+a[2n+2]+...+a[3n]+y[2n+1]=k</p><p>ans=max{∑ a[i]*v[i]}</p><p>将相邻两式相减</p><p>得</p><p>a[1]+a[2]+...+a[n]+y[1]=k  ---------&gt; 1</p><p>y[1]+a[1]=a[n+1]+y[2]  ---------&gt; 2</p><p>y[2]+a[2]=a[n+2]+y[3]  ---------&gt; 3</p><p>...</p><p>y[n+1]+a[n+1]=a[2n+1]+y[n+1]  ---------&gt; n+1</p><p>...</p><p>y[2n]+a[2n]=a[3n]+y[2n+1]  ---------&gt; 2n</p><p>a[2n+1]+a[2n+2]+...+a[3n]+y[2n+1]=k  ---------&gt; 2n+1</p><p>然后把等式当做点，变量当做边</p><p>等号左右两边为流出/流入流量</p><p>最大费用最大流。。。</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+</div></div></div></details><div class="prose" data-oi-notation=""><p>设a[i]为第i天是否去逛街，v[i]为第i天智商</p><p>对于第i个不等式，添加辅助变量y[i]</p><p>设p[i]=a[i]+a[i+1]+...a[i+n-1]</p><p>则</p><p>a[1]+a[2]+...+a[n]+y[1]=k</p><p>a[2]+a[3]+...+a[n+1]+y[2]=k</p><p>...</p><p>a[2n+1]+a[2n+2]+...+a[3n]+y[2n+1]=k</p><p><span class="formula display" title="ans=max{∑ a[i]*v[i]}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi></mrow><mo>&#x0003D;</mo><mo>max</mo><mrow><mo stretchy="true" fence="true" form="prefix">&#x0007B;</mo><mo>&#x02211;</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>v</mi><mi>i</mi></msub><mo stretchy="true" fence="true" form="postfix">&#x0007D;</mo></mrow></mrow></math></span></p><p>将相邻两式相减</p><p>得</p><p>a[1]+a[2]+...+a[n]+y[1]=k  ---------&gt; 1</p><p>y[1]+a[1]=a[n+1]+y[2]  ---------&gt; 2</p><p>y[2]+a[2]=a[n+2]+y[3]  ---------&gt; 3</p><p>...</p><p>y[n+1]+a[n+1]=a[2n+1]+y[n+1]  ---------&gt; n+1</p><p>...</p><p>y[2n]+a[2n]=a[3n]+y[2n+1]  ---------&gt; 2n</p><p>a[2n+1]+a[2n+2]+...+a[3n]+y[2n+1]=k  ---------&gt; 2n+1</p><p>然后把等式当做点，变量当做边</p><p>等号左右两边为流出/流入流量</p><p>最大费用最大流。。。</p><details class="code"><summary>展开代码 · 105 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

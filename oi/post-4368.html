@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -212,7 +218,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 数据范围
 对于100%的数据，1&lt;=n&lt;=50000
 
-</div></div></details><div class="prose"><p>这道题原题数据范围是100w。。。</p><p>用f[i]表示前i个，且最后一段与i-1相同的最小代价</p><p>可以得到一些性质。。</p><p>仅当一个楼房两边都比它高，或者一个楼房处于边界，那么将它向上调整才有可能使代价减小</p><p>如果一个楼房两边都高于它，且最后它向上调整了，则两侧的楼房高度都应与它相同，直到有比它更高的为止</p><p>那么只要维护一个单调递减，每个为止x仅能从x-上一个比x高的楼房y之间转移</p><p>f[x]=min { f[i]+cal（i,x）}</p><p>而cal（i，x）这是个二次函数求极值问题。。。</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+</div></div></details><div class="prose" data-oi-notation=""><p>这道题原题数据范围是100w。。。</p><p>用f[i]表示前i个，且最后一段与i-1相同的最小代价</p><p>可以得到一些性质。。</p><p>仅当一个楼房两边都比它高，或者一个楼房处于边界，那么将它向上调整才有可能使代价减小</p><p>如果一个楼房两边都高于它，且最后它向上调整了，则两侧的楼房高度都应与它相同，直到有比它更高的为止</p><p>那么只要维护一个单调递减，每个为止x仅能从x-上一个比x高的楼房y之间转移</p><p><span class="formula display" title="f[x]=min { f[i]+cal（i,x）}"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>f</mi><mi>x</mi></msub><mo>&#x0003D;</mo><mo>min</mo><mo stretchy="false">&#x0007B;</mo><msub><mi>f</mi><mi>i</mi></msub><mo>&#x0002B;</mo><mrow><mi mathvariant="normal">c</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow><mo stretchy="false">&#x00028;</mo><mi>i</mi><mo>&#x0002C;</mo><mi>x</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007D;</mo></mrow></math></span></p><p>而cal（i，x）这是个二次函数求极值问题。。。</p><details class="code"><summary>展开代码 · 71 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

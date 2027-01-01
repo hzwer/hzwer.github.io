@@ -166,7 +166,13 @@ body#top{--frame:calc(100% - 40px)}
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
-</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style></head>
+</style><style>.legacy-body{white-space:pre-line;line-height:1.85}.legacy-body pre{white-space:pre}.legacy-body img{max-width:100%}.legacy-body details{white-space:normal}.legacy-body .problem-body{white-space:pre-wrap}</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
+</style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
 <nav aria-label="主导航">
@@ -180,7 +186,7 @@ body#top{--frame:calc(100% - 40px)}
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ1978」[BJ2010] 取数游戏 game</h1><div class="muted">2014-11-12 · 题解 · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="4373" title="旧站浏览量，截至 2026-12-31"> · 4,373 次浏览</span></div>
-<div class="prose"><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
+<div class="prose" data-oi-notation=""><details class="statement"><summary>题面与样例</summary><div class="problem-body"><div class="problem-label">Description</div>
 <div>小 C 刚学了辗转相除法，正不亦乐乎，这小 P 又出来捣乱，给小 C 留了个 难题。 给 N 个数，用 a1,a2…an来表示。现在小 P 让小 C 依次取数，第一个数可以 随意取。假使目前取得 aj，下一个数取ak(k&gt;j)，则ak必须满足gcd(aj,ak)≥L。 到底要取多少个数呢？自然是越多越好！ 不用多说，这不仅是给小 C 的难题，也是给你的难题。</div>
 <div class="problem-label">Input</div>
 <div>第一行包含两个数N 和 L。 接下来一行，有 N 个数用空格隔开，依次是 a1,a2…an。</div>
@@ -201,7 +207,7 @@ body#top{--frame:calc(100% - 40px)}
 100% 的数据 N≤50 000
 
 </div>
-<div class="problem-label">Source</div></div></details><p>f[i]=max{f[last[x]]+1} x|a[i] &amp;&amp; x&gt;=L</p><p>last[x]=max{j} x|a[j] j&lt;i</p><p>就是记每个约数x最后在哪个位置上TAT 好像表述不清啊</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<div class="problem-label">Source</div></div></details><p><span class="formula display" title="f[i]=max{f[last[x]]+1} x|a[i] &amp;&amp; x&gt;=L"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msub><mo>max</mo><mrow><mi>x</mi><mo>&#x02223;</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&#x0002C;</mo><mspace width="0.167em" /><mi>x</mi><mo>&#x02265;</mo><mi>L</mi></mrow></msub><mo stretchy="false">&#x0007B;</mo><msub><mi>f</mi><mrow><msub><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mi>x</mi></msub></mrow></msub><mo>&#x0002B;</mo><mn>1</mn><mo stretchy="false">&#x0007D;</mo></mrow></math></span></p><p>last[x]=max{j} x|a[j] j&lt;i</p><p>就是记每个约数x最后在哪个位置上TAT 好像表述不清啊</p><details class="code"><summary>展开代码 · 42 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;

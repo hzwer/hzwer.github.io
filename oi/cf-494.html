@@ -153,6 +153,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
   body pre.source-code::before{padding-inline:8px}
   body pre.source-code>code,#copy-body pre.source-code>code{padding-inline:11px}
 }
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -168,7 +174,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>Codeforces · CF494</h1><div class="muted">2014-12-14 · Codeforces · <a href="/oi/tags/kmp.html">KMP</a> · <a href="/oi/tags/greedy.html">贪心</a> · <a href="/oi/tags/dp.html">递推与动态规划</a><span data-visit data-legacy-pv="9565" title="旧站浏览量，截至 2026-12-31"> · 9,565 次浏览</span></div><p class="muted"><a href="https://codeforces.com/contest/494">Codeforces 比赛页 ↗</a></p><div class="jump"><a href="#a">A</a><a href="#b">B</a></div>
-<div class="prose"><h2 id="a">A. Treasure <a class="problem" href="https://codeforces.com/contest/494/problem/A">原题 ↗</a></h2><small>2014-12-14 · <a href="/oi/tags/greedy.html">贪心</a></small><p>除了最后一个#，其余的都取1，最后补全，然后判断合法性即可</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+<div class="prose" data-oi-notation=""><h2 id="a">A. Treasure <a class="problem" href="https://codeforces.com/contest/494/problem/A">原题 ↗</a></h2><small>2014-12-14 · <a href="/oi/tags/greedy.html">贪心</a></small><p>除了最后一个#，其余的都取1，最后补全，然后判断合法性即可</p><details class="code"><summary>展开代码 · 40 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;
@@ -207,7 +213,7 @@ int main()
     for(int i=1;i&lt;x;i++)puts(&quot;1&quot;);
     printf(&quot;%d\n&quot;,l-r-x+1);
     return 0;
-}</code></pre></details><h2 id="b">B. Obsessive String <a class="problem" href="https://codeforces.com/contest/494/problem/B">原题 ↗</a></h2><small>2014-12-14 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/kmp.html">KMP</a></small><p>kmp预处理匹配点。。。</p><p>f[i]表示前i个的合法划分数。。</p><p>f[i]=f[i-1] （表示将最后一个舍弃）</p><p>sum[i]=∑ f[k] (k&lt;=i)</p><p>设上一个匹配点为last</p><p>f[i]+=sum[last-1]+last</p><p>即有两种情况</p><p>[1....L-1(这部分任意，只要合法，允许舍弃末尾）] [L...i] 这样划分</p><p>或者直接 k=1 即只有一个划分[L...i]</p><p>L&lt;=last</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+}</code></pre></details><h2 id="b">B. Obsessive String <a class="problem" href="https://codeforces.com/contest/494/problem/B">原题 ↗</a></h2><small>2014-12-14 · <a href="/oi/tags/dp.html">递推与动态规划</a> · <a href="/oi/tags/kmp.html">KMP</a></small><p>kmp预处理匹配点。。。</p><p>f[i]表示前i个的合法划分数。。</p><p><span class="formula" title="f[i]=f[i-1]"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>&#x0003D;</mo><msub><mi>f</mi><mrow><mi>i</mi><mo>&#x02212;</mo><mn>1</mn></mrow></msub></mrow></math></span> （表示将最后一个舍弃）</p><p><span class="formula display" title="sum[i]=∑ f[k] (k&lt;=i)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">m</mi></mrow><mi>i</mi></msub><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mrow><mi>k</mi><mo>&#x02264;</mo><mi>i</mi></mrow></munder><msub><mi>f</mi><mi>k</mi></msub></mrow></math></span></p><p>设上一个匹配点为last</p><p><span class="formula display" title="f[i]+=sum[last-1]+last"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>&#x0002B;</mo><mo>&#x0003D;</mo><msub><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">m</mi></mrow><mrow><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow><mo>&#x02212;</mo><mn>1</mn></mrow></msub><mo>&#x0002B;</mo><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">t</mi></mrow></mrow></math></span></p><p>即有两种情况</p><p>[1....L-1(这部分任意，只要合法，允许舍弃末尾）] [L...i] 这样划分</p><p>或者直接 k=1 即只有一个划分[L...i]</p><p>L&lt;=last</p><details class="code"><summary>展开代码 · 54 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -233,7 +239,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 
 8-10组n,m=50000，80000，100000，c=100000
 
-数据保证随机生成</div></details><div class="prose"><p>算法1：n^2暴力</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+数据保证随机生成</div></details><div class="prose" data-oi-notation=""><p>算法1：n^2暴力</p><details class="code"><summary>展开代码 · 44 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;
@@ -412,7 +418,7 @@ int main()
         printf(&quot;%d\n&quot;,que(l,r));
     }
     return 0;
-}</code></pre></details><p>算法3：离线+树状数组</p><p>按照所有询问的左端点排序</p><p>一开始建树状数组，记录1-x的答案</p><p>now=1，从左往右扫</p><p>如果now&lt;q[i].l，考虑删除a[now]对于答案的影响，若a[now]值为v</p><p>显然v1-v2即now到下一个v出现的位置，答案+1，</p><p>v2-v3答案-1，以此类推，用树状数组依次维护</p><p>now=q[i].l时记录下q[i].ana，即在树状数组中查询q[i].l-q[i].r的答案</p><p>询问每次是logn的，但是now指针向右移动时，花费的时间为a[now]在now之后中出现次数x*logn</p><p>但是由于数据是完全随机的，我们可以认为某一个数字出现次数是比较少的</p><p>算法4：同上</p><p>对于算法3，可以构造数据，某个数字出现次数很多使得其复杂度为n^2logn</p><p>所以我们可以采取一些办法使得算法变得“靠谱”</p><p>以√n为界，出现次数大于√n的数字不超过√n个</p><p>出现次数小于√n的可能有n个</p><p>每次查询q[i].l-q[i].r的时候，答案由两部分构成</p><p>1.出现次数小于√n的我们依然维护这些数对答案贡献的树状数组，直接在树状数组中查询 logn</p><p>2.出现次数大于√n的数，每一个数维护树状数组，我们可以得出q[i].l-q[i].r每一个数出现的次数，是偶数就将答案+1 √nlogn</p><p>总询问复杂度nlogn+n√nlogn</p><p>考虑删去一个数，它出现次数小于√n，则直接在答案树状数组上操作√nlogn</p><p>否则就在以这个数为次数建立的树状数组上操作logn</p><p>俩种操作最多都是n次，总复杂度nlogn+n√nlogn</p><p>复杂度和分块差不多</p><p>算法5：莫队算法</p><p>这个没学过的话自行百度，会的话应该分分钟水过的吧，复杂度n√n，常数小</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+}</code></pre></details><p>算法3：离线+树状数组</p><p>按照所有询问的左端点排序</p><p>一开始建树状数组，记录1-x的答案</p><p>now=1，从左往右扫</p><p>如果now&lt;q[i].l，考虑删除a[now]对于答案的影响，若a[now]值为v</p><p>显然v1-v2即now到下一个v出现的位置，答案+1，</p><p>v2-v3答案-1，以此类推，用树状数组依次维护</p><p>now=q[i].l时记录下q[i].ana，即在树状数组中查询q[i].l-q[i].r的答案</p><p>询问每次是logn的，但是now指针向右移动时，花费的时间为a[now]在now之后中出现次数x*logn</p><p>但是由于数据是完全随机的，我们可以认为某一个数字出现次数是比较少的</p><p>算法4：同上</p><p>对于算法3，可以构造数据，某个数字出现次数很多使得其复杂度为n^2logn</p><p>所以我们可以采取一些办法使得算法变得“靠谱”</p><p>以<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>为界，出现次数大于<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>的数字不超过<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>个</p><p>出现次数小于<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>的可能有n个</p><p>每次查询q[i].l-q[i].r的时候，答案由两部分构成</p><p>1.出现次数小于<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>的我们依然维护这些数对答案贡献的树状数组，直接在树状数组中查询 logn</p><p>2.出现次数大于<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>的数，每一个数维护树状数组，我们可以得出q[i].l-q[i].r每一个数出现的次数，是偶数就将答案+1 <span class="formula" title="√nlogn"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt><mi>log</mi><mi>n</mi></mrow></math></span></p><p>总询问复杂度<span class="formula" title="nlogn+n√nlogn"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mi>log</mi><mi>n</mi><mo>&#x0002B;</mo><mi>n</mi><msqrt><mrow><mi>n</mi></mrow></msqrt><mi>log</mi><mi>n</mi></mrow></math></span></p><p>考虑删去一个数，它出现次数小于<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>，则直接在答案树状数组上操作<span class="formula" title="√nlogn"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt><mi>log</mi><mi>n</mi></mrow></math></span></p><p>否则就在以这个数为次数建立的树状数组上操作logn</p><p>俩种操作最多都是n次，总复杂度<span class="formula" title="nlogn+n√nlogn"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><mi>log</mi><mi>n</mi><mo>&#x0002B;</mo><mi>n</mi><msqrt><mrow><mi>n</mi></mrow></msqrt><mi>log</mi><mi>n</mi></mrow></math></span></p><p>复杂度和分块差不多</p><p>算法5：莫队算法</p><p>这个没学过的话自行百度，会的话应该分分钟水过的吧，复杂度<span class="formula" title="n√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>，常数小</p><details class="code"><summary>展开代码 · 82 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;

@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -217,7 +223,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 n &lt;= 40000, m &lt;= 50000
 
 </div>
-</div></div></div></div></div></div></div></div></div></details><div class="prose"><p>在线区间众数的分块做法比较多，这里提供一个思路：</p><p>首先离散化一下比较方便。</p><p>最初可能会有一个想法，是不是众数只可能是完整的块的众数，或者不完整的块出现的数呢？显然很容易得出反例。</p><p>应该是完整的所有块的众数，和不完整块中出现的数。</p><p>所以我们可以预处理f(i,j)表示第 i 块到第 j 块的众数（枚举 i 开个桶扫一遍）。</p><p>那么只要能快速得出一个数在某个区间内出现次数即可，每次只要比较至多2√n+1个元素的出现次数，这题就解决了。</p><p>由于没有修改，只要离散化以后，给每个数 x 开个vector，按顺序存下 x 出现的位置，每次询问 x 时把区间的左右端点放进对应 vector 二分一下即可。</p><p>根据均值不等式，可以算出分块大小大概是√(n/logn)</p><details class="code"><summary>展开代码 · 93 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
+</div></div></div></div></div></div></div></div></div></details><div class="prose" data-oi-notation=""><p>在线区间众数的分块做法比较多，这里提供一个思路：</p><p>首先离散化一下比较方便。</p><p>最初可能会有一个想法，是不是众数只可能是完整的块的众数，或者不完整的块出现的数呢？显然很容易得出反例。</p><p>应该是完整的所有块的众数，和不完整块中出现的数。</p><p>所以我们可以预处理f(i,j)表示第 i 块到第 j 块的众数（枚举 i 开个桶扫一遍）。</p><p>那么只要能快速得出一个数在某个区间内出现次数即可，每次只要比较至多<span class="formula" title="2√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>+1个元素的出现次数，这题就解决了。</p><p>由于没有修改，只要离散化以后，给每个数 x 开个vector，按顺序存下 x 出现的位置，每次询问 x 时把区间的左右端点放进对应 vector 二分一下即可。</p><p>根据均值不等式，可以算出分块大小大概是<span class="formula" title="√(n/logn)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi><mo>&#x0002F;</mo><mi>log</mi><mi>n</mi></mrow></msqrt></mrow></math></span></p><details class="code"><summary>展开代码 · 93 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;map&gt;
 #include&lt;set&gt;
 #include&lt;cmath&gt;
 #include&lt;stack&gt;

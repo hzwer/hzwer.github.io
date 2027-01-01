@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -222,7 +228,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 </span></div>
 <div class="problem-label">Sample Output</div>
 <div><span>11
-</span></div></div></details><div class="prose"><p>不会做T T看了半天题解</p><p>这题首先可以发现最差情况是将数列a分成n段，代价为n</p><p>那么一定不能有划分出的一段超过√n个</p><p>这样一来每次的转移就是在√n个内了f[i]=min{f[b[j]]+j*j}，j&lt;=√n</p><p>其中b[j]表示的是从i开始到b[j]+1，共有j个不同的数字</p><p>对于b数组的维护，可以随意脑补一下</p><p>比如用pre[a[i]]记录a[i]上次出现的位置，c[j]记录b[j]+1到i的不同数字个数</p><p>这样每次i++时，先更新c数组，即如果pre[a[i]]&lt;=b[i]，那就无视，不然c[j]++</p><p>如果c[j]++了，那么就要从b[i]+1开始找一个只在b[j]+1到i出现一次的，删到它为止</p><p>复杂度好像应该是n√n了吧</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
+</span></div></div></details><div class="prose" data-oi-notation=""><p>不会做T T看了半天题解</p><p>这题首先可以发现最差情况是将数列a分成n段，代价为n</p><p>那么一定不能有划分出的一段超过<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>个</p><p>这样一来每次的转移就是在<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>个内了f[i]=min{f[b[j]]+j*j}，j&lt;=<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span></p><p>其中b[j]表示的是从i开始到b[j]+1，共有j个不同的数字</p><p>对于b数组的维护，可以随意脑补一下</p><p>比如用pre[a[i]]记录a[i]上次出现的位置，c[j]记录b[j]+1到i的不同数字个数</p><p>这样每次i++时，先更新c数组，即如果pre[a[i]]&lt;=b[i]，那就无视，不然c[j]++</p><p>如果c[j]++了，那么就要从b[i]+1开始找一个只在b[j]+1到i出现一次的，删到它为止</p><p>复杂度好像应该是<span class="formula" title="n√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>n</mi><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>了吧</p><details class="code"><summary>展开代码 · 51 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cmath&gt;

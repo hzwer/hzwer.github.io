@@ -166,6 +166,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 .statement .problem-body p{margin:.45em 0}
 .statement .problem-body blockquote{margin:0}
 @media(max-width:600px){.statement .problem-body{font-size:15px;padding:10px 12px}}
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -201,7 +207,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 40%的数据中，1 &lt;= N &lt;= 100000；
 100%的数据中，1 &lt;= G &lt;= 1000000000，1 &lt;= N &lt;= 1000000000。
 
-</div></div></details><div class="prose"><p>真是神题啊</p><p>求G^M mod P</p><p>M=∑ i|N C(N,i)</p><p>P=999911659</p><p>好像大概是这样，至于做法么。。。</p><p>G^M  mod P = G^(M mod (P-1) ) ( G != P)</p><p>所以只要得出 M mod (P-1) 即可用快速幂求出答案</p><p>N的约数可以在√n的时间内求出</p><p>所以问题转化为求C(N,i) mod (P-1)</p><p>发现p-1不是一个质数，P-1=2*3*4679*35617</p><p>只能求出C(N,i) mod 每个因数的值</p><p>得到4个取模方程，最后用合并模线性方程组</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
+</div></div></details><div class="prose" data-oi-notation=""><p>真是神题啊</p><p>求G^M mod P</p><p><span class="formula display" title="M=∑ i|N C(N,i)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>M</mi><mo>&#x0003D;</mo><munder><mo>&#x02211;</mo><mrow><mi>i</mi><mo>&#x02223;</mo><mi>N</mi></mrow></munder><mi>C</mi><mo stretchy="false">&#x00028;</mo><mi>N</mi><mo>&#x0002C;</mo><mi>i</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span></p><p>P=999911659</p><p>好像大概是这样，至于做法么。。。</p><p>G^M  mod P = G^(M mod (P-1) ) ( G != P)</p><p>所以只要得出 M mod (P-1) 即可用快速幂求出答案</p><p>N的约数可以在<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>的时间内求出</p><p>所以问题转化为求C(N,i) mod (P-1)</p><p>发现p-1不是一个质数，P-1=2*3*4679*35617</p><p>只能求出C(N,i) mod 每个因数的值</p><p>得到4个取模方程，最后用合并模线性方程组</p><details class="code"><summary>展开代码 · 81 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;cstdio&gt;
 #include&lt;cstring&gt;
 #include&lt;cstdlib&gt;
 #include&lt;algorithm&gt;

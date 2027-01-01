@@ -153,6 +153,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
   body pre.source-code::before{padding-inline:8px}
   body pre.source-code>code,#copy-body pre.source-code>code{padding-inline:11px}
 }
+</style><style id="article-math">@font-face{font-family:ArticleMath;src:local("STIX Two Math"),local("Cambria Math"),url("/stix-math-v1.woff2") format("woff2");font-display:swap}
+.formula{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;line-height:normal;scrollbar-width:thin;overscroll-behavior-x:contain}
+.formula.display{display:block;margin:.65em 0}
+.formula math,#copy-body .formula math{font-family:ArticleMath,math,serif;font-size:1.08em;font-weight:400;max-width:none;width:max-content;margin:0 auto;padding:.16em .08em;overflow:visible}
+.formula math[display="block"]{display:block math}
+#copy-body .formula math .greek{font-family:ArticleMath,serif}
 </style></head>
 <body id="top"><header class="blog-header">
 <a class="wordmark" href="/zh/">hzwer 的博客</a>
@@ -168,7 +174,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 </nav>
 </header><main><a class="back" href="/oi/">← 作品集</a><article>
 <h1>「分块」数列分块入门1 - 9 by hzwer</h1><div class="muted">2018-02-01 · 教程 · <a href="/oi/tags/blocks.html">分块</a><span data-visit data-legacy-pv="128562" title="旧站浏览量，截至 2026-12-31"> · 128,562 次浏览</span></div><details class="contents"><summary>目录</summary><div><a href="#section-1">分块入门 1 by hzwer</a><a href="#section-2">分块入门 2 by hzwer</a><a href="#section-3">分块入门 3 by hzwer</a><a href="#section-4">分块入门 4 by hzwer</a><a href="#section-5">分块入门 5 by hzwer</a><a href="#section-6">分块入门 6 by hzwer</a><a href="#section-7">分块入门 7 by hzwer</a><a href="#section-8">分块入门 8 by hzwer</a><a href="#section-9">分块入门 9 by hzwer</a><a href="#section-10">程序</a></div></details>
-<div class="prose"><p>由于 CH 回档导致原题面丢失，感谢诸暨海亮高级中学帮助重写了题面</p>
+<div class="prose" data-oi-notation=""><p>由于 CH 回档导致原题面丢失，感谢诸暨海亮高级中学帮助重写了题面</p>
 <p>已上传至 <a href="https://loj.ac/problems?page=13">LOJ</a></p>
 <p>由于每道题题面太长，限于篇幅，只给出大意，具体题目见小组内赛题，代码附在文末</p>
 <p>可能涉及的几个词语解释：</p>
@@ -184,15 +190,15 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 <p>以此题为例，如果我们把每m个元素分为一块，共有n/m块，每次<strong>区间加的操作会涉及O(n/m)个整块，以及区间两侧两个不完整的块中至多2m个元素。</strong></p>
 <p>我们给每个块设置一个加法标记（就是记录这个块中元素一起加了多少），每次操作对每个整块直接O(1)标记，而不完整的块由于元素比较少，暴力修改元素的值。</p>
 <p>每次询问时返回元素的值加上其所在块的加法标记。</p>
-<p>这样每次操作的复杂度是O(n/m)+O(m)，根据均值不等式，当m取√n时总复杂度最低，为了方便，我们都默认下文的分块大小为√n。</p>
+<p>这样每次操作的复杂度是<span class="formula" title="O(n/m)+O(m)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mo>&#x0002F;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>m</mi><mo stretchy="false">&#x00029;</mo></mrow></math></span>，根据均值不等式，当m取<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>时总复杂度最低，为了方便，我们都默认下文的分块大小为<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>。</p>
 <h2 id="section-2">分块入门 2 by hzwer</h2>
 <p><strong>给出一个长为n的数列，以及n个操作，操作涉及区间加法，询问区间内小于某个值x的元素个数。</strong></p>
 <p>有了上一题的经验，我们可以发现，数列简单分块问题实际上有三项东西要我们思考：</p>
 <p>对于每次区间操作：</p>
-<p>1.<strong>不完整的块</strong>的O(√n)个元素怎么处理？</p>
-<p>2.O(√n)个 <strong>整块</strong>怎么处理？</p>
+<p>1.<strong>不完整的块</strong>的<span class="formula" title="O(√n)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><msqrt><mrow><mi>n</mi></mrow></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>个元素怎么处理？</p>
+<p>2.<span class="formula" title="O(√n)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><msqrt><mrow><mi>n</mi></mrow></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>个 <strong>整块</strong>怎么处理？</p>
 <p>3.要预处理什么信息（复杂度不能超过后面的操作）？</p>
-<p>我们先来思考只有询问操作的情况，不完整的块枚举统计即可；而要在每个整块内寻找小于一个值的元素数，于是我们不得不要求块内元素是有序的，这样就能使用二分法对块内查询，需要预处理时每块做一遍排序，复杂度O(nlogn)，每次查询在√n个块内二分，以及暴力2√n个元素，总复杂度O(nlogn + n√nlog√n)。</p>
+<p>我们先来思考只有询问操作的情况，不完整的块枚举统计即可；而要在每个整块内寻找小于一个值的元素数，于是我们不得不要求块内元素是有序的，这样就能使用二分法对块内查询，需要预处理时每块做一遍排序，复杂度O(nlogn)，每次查询在<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>个块内二分，以及暴力<span class="formula" title="2√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>个元素，总复杂度<span class="formula" title="O(nlogn + n√nlog√n)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><mi>n</mi><mi>log</mi><mi>n</mi><mo>&#x0002B;</mo><mi>n</mi><msqrt><mrow><mi>n</mi></mrow></msqrt><mi>log</mi><msqrt><mrow><mi>n</mi></mrow></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>。</p>
 <p><strong>可以通过均值不等式计算出更优的分块大小，就不展开讨论了</strong></p>
 <p>那么区间加怎么办呢？</p>
 <p>套用第一题的方法，维护一个加法标记，略有区别的地方在于，不完整的块修改后可能会使得该块内数字乱序，所以头尾两个不完整块需要重新排序，复杂度分析略。</p>
@@ -212,7 +218,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 <p><strong>给出一个长为n的数列，以及n个操作，操作涉及区间开方，区间求和。</strong></p>
 <p>稍作思考可以发现，开方操作比较棘手，主要是对于整块开方时，必须要知道每一个元素，才能知道他们开方后的和，也就是说，难以快速对一个块信息进行更新。</p>
 <p>看来我们要另辟蹊径。不难发现，这题的修改就只有下取整开方，而一个数经过几次开方之后，它的值就会变成 0 或者 1。</p>
-<p>如果每次区间开方只不涉及完整的块，意味着不超过2√n个元素，直接暴力即可。</p>
+<p>如果每次区间开方只不涉及完整的块，意味着不超过<span class="formula" title="2√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mn>2</mn><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>个元素，直接暴力即可。</p>
 <p>如果涉及了一些完整的块，这些块经过几次操作以后就会都变成 0 / 1，于是我们采取一种分块优化的暴力做法，只要每个整块暴力开方后，记录一下元素是否都变成了 0 / 1，区间修改时跳过那些全为 0 / 1 的块即可。</p>
 <p>这样每个元素至多被开方不超过4次，显然复杂度没有问题。</p>
 <h2 id="section-6">分块入门 6 by hzwer</h2>
@@ -221,9 +227,9 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 <p>之前提到过，如果我们块内用数组以外的数据结构，能够支持其它不一样的操作，比如此题每块内可以放一个动态的数组，每次插入时先找到位置所在的块，再暴力插入，把块内的其它元素直接向后移动一位，当然用链表也是可以的。</p>
 <p>查询的时候类似，复杂度分析略。</p>
 <p>但是这样做有个问题，如果数据不随机怎么办？</p>
-<p>如果先在一个块有大量单点插入，这个块的大小会大大超过√n，那块内的暴力就没有复杂度保证了。</p>
+<p>如果先在一个块有大量单点插入，这个块的大小会大大超过<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>，那块内的暴力就没有复杂度保证了。</p>
 <p>还需要引入一个操作：重新分块（重构）</p>
-<p>每根号n次插入后，重新把数列平均分一下块，重构需要的复杂度为O(n)，重构的次数为√n，所以重构的复杂度没有问题，而且保证了每个块的大小相对均衡。<br/>
+<p>每根号n次插入后，重新把数列平均分一下块，重构需要的复杂度为O(n)，重构的次数为<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>，所以重构的复杂度没有问题，而且保证了每个块的大小相对均衡。<br/>
 当然，也可以当某个块过大时重构，或者只把这个块分成两半。</p>
 <h2 id="section-7">分块入门 7 by hzwer</h2>
 <p><strong>给出一个长为n的数列，以及n个操作，操作涉及区间乘法，区间加法，单点询问。</strong></p>
@@ -237,8 +243,8 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 <p>模拟一些数据可以发现，询问后一整段都会被修改，几次询问后数列可能只剩下几段不同的区间了。</p>
 <p>我们思考这样一个暴力，还是分块，维护每个分块是否只有一种权值，区间操作的时候，对于同权值的一个块就O(1)统计答案，否则暴力统计答案，并修改标记，不完整的块也暴力。</p>
 <p>这样看似最差情况每次都会耗费O(n)的时间，但其实可以这样分析：</p>
-<p>假设初始序列都是同一个值，那么查询是O(√n)，如果这时进行一个区间操作，它最多破坏首尾2个块的标记，所以只能使后面的询问至多多2个块的暴力时间，所以均摊每次操作复杂度还是O(√n)。</p>
-<p>换句话说，要想让一个操作耗费O(n)的时间，要先花费√n个操作对数列进行修改。</p>
+<p>假设初始序列都是同一个值，那么查询是<span class="formula" title="O(√n)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><msqrt><mrow><mi>n</mi></mrow></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>，如果这时进行一个区间操作，它最多破坏首尾2个块的标记，所以只能使后面的询问至多多2个块的暴力时间，所以均摊每次操作复杂度还是<span class="formula" title="O(√n)"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><mi>O</mi><mo stretchy="false">&#x00028;</mo><msqrt><mrow><mi>n</mi></mrow></msqrt><mo stretchy="false">&#x00029;</mo></mrow></math></span>。</p>
+<p>换句话说，要想让一个操作耗费O(n)的时间，要先花费<span class="formula" title="√n"><math xmlns="http://www.w3.org/1998/Math/MathML" display="inline"><mrow><msqrt><mrow><mi>n</mi></mrow></msqrt></mrow></math></span>个操作对数列进行修改。</p>
 <p>初始序列不同值，经过类似分析后，就可以放心的暴力啦。</p>
 <h2 id="section-9">分块入门 9 by hzwer</h2>
 <p><strong>给出一个长为n的数列，以及n个操作，操作涉及询问区间的最小众数。</strong></p>
