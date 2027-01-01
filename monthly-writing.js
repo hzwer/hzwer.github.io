@@ -1,27 +1,30 @@
 (() => {
   const host = document.getElementById('monthly-writing')
   if (!host) return
-  const counts = {"2023": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1], "2024": [0, 0, 2, 8, 11, 1, 3, 2, 1, 3, 15, 10], "2025": [3, 5, 2, 2, 2, 20, 4, 9, 1, 0, 0, 3], "2026": [2, 2, 6, 1, 6, 1, 0, 0, 2, 6, 5, 5], "2027": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+  const counts = {"2014": [[0, 71], [0, 53], [0, 119], [0, 99], [0, 109], [0, 51], [0, 91], [0, 61], [0, 80], [0, 95], [0, 71], [0, 113]], "2015": [[0, 50], [0, 29], [0, 21], [0, 66], [0, 29], [0, 26], [1, 18], [0, 1], [0, 1], [0, 3], [0, 3], [0, 5]], "2016": [[0, 3], [1, 1], [0, 4], [0, 0], [0, 6], [0, 18], [0, 5], [1, 2], [0, 2], [0, 3], [0, 5], [0, 1]], "2017": [[1, 0], [0, 5], [0, 5], [1, 3], [1, 1], [0, 2], [0, 1], [0, 2], [0, 0], [0, 1], [1, 0], [1, 1]], "2018": [[3, 0], [0, 2], [2, 1], [2, 1], [1, 0], [0, 0], [1, 0], [2, 0], [0, 0], [0, 0], [0, 1], [0, 0]], "2019": [[0, 0], [0, 0], [0, 0], [2, 2], [0, 0], [0, 0], [0, 0], [1, 0], [1, 3], [3, 8], [0, 2], [0, 9]], "2020": [[5, 1], [7, 1], [0, 0], [0, 0], [0, 0], [1, 0], [1, 0], [0, 0], [0, 0], [1, 0], [0, 0], [0, 0]], "2021": [[0, 0], [0, 0], [0, 0], [1, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [1, 0]], "2022": [[1, 0], [2, 0], [3, 0], [1, 0], [0, 0], [1, 0], [1, 0], [1, 0], [0, 0], [0, 0], [1, 0], [1, 0]], "2023": [[0, 0], [0, 0], [2, 0], [0, 0], [1, 0], [0, 0], [0, 0], [0, 0], [0, 0], [1, 0], [1, 0], [1, 0]], "2024": [[0, 0], [0, 0], [2, 0], [8, 0], [11, 0], [1, 0], [3, 0], [2, 0], [1, 0], [3, 0], [15, 0], [10, 0]], "2025": [[3, 0], [5, 0], [2, 0], [2, 0], [2, 0], [20, 0], [4, 0], [9, 0], [1, 0], [0, 0], [0, 0], [3, 0]], "2026": [[2, 0], [2, 0], [6, 0], [1, 0], [6, 0], [1, 0], [0, 0], [0, 0], [2, 0], [6, 0], [5, 0], [5, 0]], "2027": [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]}
   const chinese = document.documentElement.lang.startsWith('zh')
   const root = host.attachShadow({mode: 'open'})
-  const levels = [0, 1, 2, 4, 6, 10, 15]
+  const levels = [0, 1, 3, 6, 12, 30, 75]
   const colors = ['#ebeff2','#c6eed1','#8add9e','#4ac573','#28a655','#14773e','#084c2a']
-  const months = [6,7,8,9,10,11,0,1,2,3,4,5]
+  const yearList = Object.keys(counts)
+  const split = Math.ceil(yearList.length / 2)
   root.innerHTML = `
     <style>
       :host{display:block;margin:0 0 34px;color:#526075;font:13px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
       header,.scale,.summary{display:flex;align-items:center;gap:6px}
       header{justify-content:space-between;border-top:1px solid #dce2eb;padding:17px 0 10px}
       h2{margin:0;font:600 17px/1.4 system-ui,sans-serif;color:#172238}
-      .years{display:grid;grid-template-columns:62px repeat(12,minmax(0,1fr));gap:4px;align-items:center;text-align:center;font-size:12px}
+      .charts{display:grid;grid-template-columns:1fr 1fr;gap:4%}
+      .years{display:grid;grid-template-columns:38px repeat(12,minmax(0,1fr));gap:4px;align-content:start;align-items:center;text-align:center;font-size:12px}
       .year{text-align:left}
       button,i{display:block;background:var(--fill);border-radius:3px;box-shadow:inset 0 0 0 1px #17223809}
       i{width:12px;height:12px}
-      button{border:none;padding:0;height:24px;cursor:pointer}
+      button{border:none;padding:0;height:18px;cursor:pointer}
       button:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid #284fc0;outline-offset:1px}
       .summary{height:20px;margin-top:6px}
       @media(max-width:760px){
-        .years{grid-template-columns:46px repeat(12,minmax(0,1fr));gap:3px;font-size:11px}
+        .charts{grid-template-columns:1fr;gap:12px}
+        .years{grid-template-columns:34px repeat(12,minmax(0,1fr));gap:3px;font-size:12px}
         button{height:22px}
         .scale{gap:4px}
         i{width:10px;height:10px}
@@ -31,24 +34,26 @@
     <header><h2>${chinese ? '历年写作热力图' : 'All posts by month'}</h2>
     <div class="scale">${chinese ? '少' : 'Less'}${colors.map((color,index) =>
       `<i style="--fill:${color}" title="${levels[index]}${index ? '+' : ''}"></i>`).join('')}${chinese ? '多' : 'More'}</div></header>
-    <div class="years"></div><div class="summary" aria-live="polite"></div>`
+    <div class="charts"></div><div class="summary" aria-live="polite"></div>`
   const summary = root.querySelector('.summary')
   const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
   let selected
-  const grid = root.querySelector('.years')
-  grid.innerHTML = '<span></span>' + months.map(month =>
-    `<span>${chinese ? month+1 : names[month]}</span>`).join('')
-  for (let start = 2023; start <= 2026; start++) {
+  for (const years of [yearList.slice(0,split), yearList.slice(split)]) {
+    const grid = document.createElement('div')
+    grid.className = 'years'
+    grid.innerHTML = '<span></span>' + names.map((name,index) =>
+      `<span>${chinese ? index + 1 + '月' : name}</span>`).join('')
+    root.querySelector('.charts').append(grid)
+    for (const year of years) {
       const label = document.createElement('span')
       label.className = 'year'
-      label.textContent = `${start}–${String(start+1).slice(-2)}`
+      label.textContent = year
       grid.append(label)
-      for (const month of months) {
-        const year = month >= 6 ? start : start+1
-        const total = counts[year]?.[month] ?? 0
+      counts[year].forEach(([blog,oi],month) => {
+        const total = blog + oi
         const cell = document.createElement('button')
-        const detail = chinese ? `${year} 年 ${month+1} 月 · ${total} 篇` :
-          `${names[month]} ${year} · ${total} ${total === 1 ? 'entry' : 'entries'}`
+        const detail = chinese ? `${year} 年 ${month+1} 月 · ${total} 篇（博客 ${blog}，OI ${oi}）` :
+          `${names[month]} ${year} · ${total} ${total === 1 ? 'entry' : 'entries'} (Blog: ${blog}, OI: ${oi})`
         cell.type = 'button'
         cell.style.setProperty('--fill',colors[levels.filter(min => total >= min).length-1])
         cell.setAttribute('aria-label', detail)
@@ -64,6 +69,7 @@
           summary.textContent = selected ? detail : ''
         }
         grid.append(cell)
-      }
+      })
+    }
   }
 })()
