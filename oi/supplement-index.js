@@ -1,12 +1,13 @@
 const get = id => document.getElementById(id)
 const course=get('course')
+const sort=get('sort')
 const query = get('query'), year = get('year'), group = get('group'), page = get('page')
 const buttons = [...document.querySelectorAll('[data-kind]')]
 const norm = value => value.normalize('NFKC').toLowerCase().replace(/\s+/g,'')
 const rows = [...document.querySelectorAll('.records li')].map(node => ({
   node, type:node.dataset.type, groups:node.dataset.group.split('|'),
   year:node.querySelector('time').textContent.slice(0,4),
-  text:norm(node.textContent+' '+node.dataset.search+' '+node.dataset.group),
+  text:norm(node.textContent.replace(node.querySelector('.legacy-pv')?.textContent||'','')+' '+node.dataset.search+' '+node.dataset.group),
   links:[...node.querySelectorAll('.jump a')]
 }))
 for(const value of [...new Set(rows.flatMap(row=>row.groups))].sort()) group.add(new Option(value,value))
@@ -17,6 +18,15 @@ query.value=params.get('q')||''
 year.value=params.get('year')||''
 group.value=params.get('group')||''
 course.value=params.get('course')||''
+sort.value=params.get('sort')==='popular'?'popular':'date'
+function sortRows(){
+  const sorted=sort.value==='popular'
+    ? [...rows].sort((left,right)=>Number(right.node.dataset.pv)-Number(left.node.dataset.pv))
+    : rows
+  document.querySelector('.records').replaceChildren(...sorted.map(row=>row.node))
+  return sorted
+}
+let ordered=sortRows()
 let current=1
 function show(request=1) {
   const inCourse=kind==='北大课程'
@@ -27,7 +37,7 @@ function show(request=1) {
   const problem=needle.match(/^(?:cf)?(?:gym)?(\d+)([a-z]\d?)$/)
   const terms=query.value.trim().split(/\s+/).map(norm)
   const matches=[]
-  for (const row of rows) {
+  for (const row of ordered) {
     let hit=false
     for(const link of row.links) {
       const active=!!problem && norm(link.getAttribute('aria-label'))===`cf${problem[1]}${problem[2]}`
@@ -51,7 +61,7 @@ function show(request=1) {
   get('next').disabled=current>=pages
   document.querySelector('.pager').hidden=pages<=1
   const url=new URL(location.href)
-  for(const [name,value] of Object.entries({q:query.value,type:kind,course:course.value,year:year.value,group:group.value,page:current>1?current:''})) {
+  for(const [name,value] of Object.entries({q:query.value,type:kind,course:course.value,year:year.value,group:group.value,sort:sort.value==='popular'?'popular':'',page:current>1?current:''})) {
     if(value) url.searchParams.set(name,value)
     else url.searchParams.delete(name)
   }
@@ -63,6 +73,7 @@ function turn(number) {
 }
 for(const button of buttons) button.onclick=()=>{kind=button.dataset.kind;show()}
 query.oninput=course.onchange=year.onchange=group.onchange=()=>show()
+sort.onchange=()=>{ordered=sortRows();show()}
 get('clear').onclick=()=>{year.value=group.value=query.value=kind='';show()}
 get('prev').onclick=()=>turn(current-1)
 get('next').onclick=()=>turn(current+1)
