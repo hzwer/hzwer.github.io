@@ -365,19 +365,28 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
   const root = host.attachShadow({mode: 'open'})
   const levels = [0, 1, 3, 6, 12, 30, 75]
   const colors = ['#ebeff2','#c6eed1','#8add9e','#4ac573','#28a655','#14773e','#084c2a']
+  const ranges = levels.map((min,index) => {
+    if(index === levels.length-1) return `${min}+`
+    const max = levels[index+1]-1
+    return min === max ? String(min) : `${min}–${max}`
+  })
   const yearList = Object.keys(counts)
   const split = Math.ceil(yearList.length / 2)
   root.innerHTML = `
     <style>
       :host{display:block;margin:0 0 34px;color:#526075;font:13px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
       header,.scale,.summary{display:flex;align-items:center;gap:6px}
-      header{justify-content:space-between;border-top:1px solid #dce2eb;padding:17px 0 10px}
+      header{justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid #dce2eb;padding:17px 0 12px}
       h2{margin:0;font:600 17px/1.4 system-ui,sans-serif;color:#172238}
+      .scale{font-size:12px;gap:10px}
+      .bands{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:322px;gap:4px;text-align:center;white-space:nowrap}
+      .bands span::before{content:"";display:block;background:var(--fill);height:10px;border-radius:3px;margin-bottom:3px;box-shadow:inset 0 0 0 1px #1722380c}
+      .bands .active{color:#172238;font-weight:650}
+      .bands .active::before{outline:1px solid #284fc0;outline-offset:1px}
       .charts{display:grid;grid-template-columns:1fr 1fr;gap:4%}
       .years{display:grid;grid-template-columns:38px repeat(12,minmax(0,1fr));gap:4px;align-content:start;align-items:center;text-align:center;font-size:12px}
       .year{text-align:left}
-      button,i{display:block;background:var(--fill);border-radius:3px;box-shadow:inset 0 0 0 1px #17223809}
-      i{width:12px;height:12px}
+      button{display:block;background:var(--fill);border-radius:3px;box-shadow:inset 0 0 0 1px #17223809}
       button{border:none;padding:0;height:18px;cursor:pointer}
       button:is(:hover,:focus-visible,[aria-pressed=true]){outline:2px solid #284fc0;outline-offset:1px}
       .summary{height:20px;margin-top:6px}
@@ -385,18 +394,27 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
         .charts{grid-template-columns:1fr;gap:12px}
         .years{grid-template-columns:34px repeat(12,minmax(0,1fr));gap:3px;font-size:12px}
         button{height:22px}
-        .scale{gap:4px}
-        i{width:10px;height:10px}
         :host{font-size:12px;margin-bottom:24px}
       }
+      @media(max-width:640px){
+        .scale{display:grid;width:100%;gap:5px}
+        .bands{width:100%;gap:3px}
+      }
+      @media(max-width:370px){.bands{font-size:11px}}
     </style>
     <header><h2>${chinese ? '历年写作热力图' : 'All posts by month'}</h2>
-    <div class="scale">${chinese ? '少' : 'Less'}${colors.map((color,index) =>
-      `<i style="--fill:${color}" title="${levels[index]}${index ? '+' : ''}"></i>`).join('')}${chinese ? '多' : 'More'}</div></header>
+    <div class="scale">${chinese ? '每月篇数（博客 + OI）' : 'Posts per month (blog + OI)'}
+    <div class="bands">${colors.map((color,index) =>
+      `<span style="--fill:${color}">${ranges[index]}</span>`).join('')}</div></div></header>
     <div class="charts"></div><div class="summary" aria-live="polite"></div>`
   const summary = root.querySelector('.summary')
+  const bands = root.querySelectorAll('.bands span')
   const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
   let selected
+  function show(cell){
+    summary.textContent = cell?.getAttribute('aria-label') || ''
+    bands.forEach((band,index) => band.classList.toggle('active',cell?.dataset.level===String(index)))
+  }
   for (const years of [yearList.slice(0,split), yearList.slice(split)]) {
     const grid = document.createElement('div')
     grid.className = 'years'
@@ -414,18 +432,18 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
         const detail = chinese ? `${year} 年 ${month+1} 月 · ${total} 篇（博客 ${blog}，OI ${oi}）` :
           `${names[month]} ${year} · ${total} ${total === 1 ? 'entry' : 'entries'} (Blog: ${blog}, OI: ${oi})`
         cell.type = 'button'
-        cell.style.setProperty('--fill',colors[levels.filter(min => total >= min).length-1])
+        const level = levels.filter(min => total >= min).length-1
+        cell.dataset.level = level
+        cell.style.setProperty('--fill',colors[level])
         cell.setAttribute('aria-label', detail)
         cell.setAttribute('aria-pressed','false')
-        cell.onfocus = cell.onmouseenter = () => { summary.textContent = detail }
-        cell.onblur = cell.onmouseleave = () => {
-          summary.textContent = selected?.getAttribute('aria-label') || ''
-        }
+        cell.onfocus = cell.onmouseenter = () => show(cell)
+        cell.onblur = cell.onmouseleave = () => show(selected)
         cell.onclick = () => {
           selected?.setAttribute('aria-pressed','false')
           selected = selected === cell ? null : cell
           selected?.setAttribute('aria-pressed','true')
-          summary.textContent = selected ? detail : ''
+          show(selected)
         }
         grid.append(cell)
       })
