@@ -486,13 +486,16 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
     return notes.sort(newest).slice(0,limit)
   }
 
+  function cached(path) {
+    try { return JSON.parse(localStorage.getItem('hzwer.recent.v1:' + path)) } catch { return null }
+  }
+
   async function load(path) {
     const key = 'hzwer.recent.v1:' + path
-    let cache
-    try { cache = JSON.parse(localStorage.getItem(key)) } catch {}
+    const cache = cached(path)
     const age = Date.now() - cache?.time
     if (age >= 0 && age < ttl && Array.isArray(cache.notes)) return cache.notes
-    for (const prefix of ['https://raw.githubusercontent.com/hzwer/hzwer.github.io/main/', '/']) {
+    for (const prefix of ['/', 'https://raw.githubusercontent.com/hzwer/hzwer.github.io/main/']) {
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), 4000)
       try {
@@ -535,14 +538,27 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
     Array.from(list.children).forEach((item,index) => { item.hidden = !open && index >= preview })
   }
   toggle.onclick = () => expand(toggle.getAttribute('aria-expanded') !== 'true')
-  async function refresh() {
-    const groups = await Promise.all([load('guestbook-data.json'),load('oi/live-comments.json')])
+  const paths = ['guestbook-data.json','oi/live-comments.json']
+  const groups = paths.map(path => {
+    const cache = cached(path)
+    return Date.now()-cache?.time < 86400000 && Array.isArray(cache.notes) ? cache.notes : []
+  })
+  function render() {
     const notes = groups.flat().concat(archive).sort(newest).slice(0,limit)
     list.replaceChildren(...notes.map(entry))
     toggle.hidden = notes.length <= preview
     expand(!toggle.hidden && toggle.getAttribute('aria-expanded') === 'true')
     host.hidden = !notes.length
   }
+  function refresh() {
+    paths.forEach(async (path,index) => {
+      const notes = await load(path)
+      if (JSON.stringify(groups[index]) === JSON.stringify(notes)) return
+      groups[index] = notes
+      render()
+    })
+  }
+  render()
   refresh()
   window.addEventListener('pageshow', event => { if (event.persisted) refresh() })
 })()
@@ -2042,6 +2058,16 @@ if(location.hash==='#projects') location.replace('/zh/about.html#projects')
   async function count(element, path, record) {
     if (!/^\/(?:zh\/read\/\d+|(?:oi\/)?[a-z0-9-]+)\.html$/.test(path)) return
     const address = (path.startsWith('/zh/read/') ? primary : legacy) + path
+    const key = 'hzwer.views:' + path
+    if (!record) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key))
+        if (saved && Date.now()-saved.time < 300000 && Number.isSafeInteger(saved.views) && saved.views >= 0) {
+          render(element,path,saved.views,false)
+          return
+        }
+      } catch {}
+    }
     const request = record ? endpoint : `${endpoint}?url=${encodeURIComponent(address)}`
     const options = {credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store'}
     if (record) Object.assign(options, {
@@ -2054,6 +2080,7 @@ if(location.hash==='#projects') location.replace('/zh/about.html#projects')
       const result = await response.json()
       const views = result.data?.page_pv
       if (result.status !== 'success' || !Number.isSafeInteger(views) || views < 0) return
+      try { sessionStorage.setItem(key,JSON.stringify({time:Date.now(),views})) } catch {}
       if (element.isConnected) render(element, path, views, record)
       if (record) {
         for (const badge of document.querySelectorAll('[data-count]')) {
@@ -2186,19 +2213,54 @@ if(location.hash==='#projects') location.replace('/zh/about.html#projects')
   }
   if(!reader.showModal) return
   const recent=new Map()
-  async function article(path,signal){
+  let warming, hoverTimer, budget=6
+  async function article(path,signal,preload=false){
     const saved=recent.get(path)
-    if(saved && Date.now()-saved.time<300000) return saved.html
-    const response=await fetch(path,{signal})
+    if(saved && Date.now()-saved.time<600000) return saved.html
+    if(!preload && warming?.path===path){
+      const html=await warming.promise
+      if(html) return html
+    }
+    const response=await fetch(path,{signal,priority:preload?'low':'auto'})
     if(!response.ok) throw new Error('Article unavailable')
     const html=await response.text()
-    if(!signal.aborted && html.length<500000){
+    if(!signal.aborted && html.length<500000 && (path==='/7492.html' || html.includes('id="copy-body"'))){
       recent.delete(path)
-      if(recent.size>=5) recent.delete(recent.keys().next().value)
+      if(recent.size>=8) recent.delete(recent.keys().next().value)
       recent.set(path,{time:Date.now(),html})
     }
     return html
   }
+  function warm(link){
+    const network=navigator.connection
+    if(!budget || warming || request || document.hidden || network?.saveData ||
+       /2g|3g/.test(network?.effectiveType) || link.origin!==location.origin ||
+       !paths.has(link.pathname) || Date.now()-recent.get(link.pathname)?.time<600000) return
+    budget--
+    const controller=new AbortController()
+    const timeout=setTimeout(()=>controller.abort(),4000)
+    const path=link.pathname
+    const promise=article(path,controller.signal,true).catch(()=>null).finally(()=>{
+      clearTimeout(timeout)
+      warming=null
+    })
+    warming={path,promise}
+  }
+  document.addEventListener('pointerover',event=>{
+    if(event.pointerType!=='mouse') return
+    const link=event.target.closest('a[data-read]')
+    if(!link || link.contains(event.relatedTarget)) return
+    clearTimeout(hoverTimer)
+    hoverTimer=setTimeout(()=>warm(link),130)
+  })
+  document.addEventListener('pointerout',event=>{
+    const link=event.target.closest('a[data-read]')
+    if(link && !link.contains(event.relatedTarget)) clearTimeout(hoverTimer)
+  })
+  document.addEventListener('pointerdown',event=>{
+    const link=event.target.closest('a[data-read]')
+    if(link && event.pointerType==='touch') warm(link)
+  },{passive:true})
   function render(doc,path){
     const legacy=path==='/7492.html'
     const content=doc.querySelector(legacy?'article':'#copy-body')
@@ -2272,7 +2334,10 @@ if(location.hash==='#projects') location.replace('/zh/about.html#projects')
     }finally{
       clearTimeout(pending)
       notice.remove()
-      if(request===controller) document.body.style.cursor=''
+      if(request===controller){
+        request=null
+        document.body.style.cursor=''
+      }
     }
   }
   function close(){

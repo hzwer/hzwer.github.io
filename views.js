@@ -23,6 +23,16 @@
   async function count(element, path, record) {
     if (!/^\/(?:zh\/read\/\d+|(?:oi\/)?[a-z0-9-]+)\.html$/.test(path)) return
     const address = (path.startsWith('/zh/read/') ? primary : legacy) + path
+    const key = 'hzwer.views:' + path
+    if (!record) {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(key))
+        if (saved && Date.now()-saved.time < 300000 && Number.isSafeInteger(saved.views) && saved.views >= 0) {
+          render(element,path,saved.views,false)
+          return
+        }
+      } catch {}
+    }
     const request = record ? endpoint : `${endpoint}?url=${encodeURIComponent(address)}`
     const options = {credentials:'omit', referrerPolicy:'no-referrer', cache:'no-store'}
     if (record) Object.assign(options, {
@@ -35,6 +45,7 @@
       const result = await response.json()
       const views = result.data?.page_pv
       if (result.status !== 'success' || !Number.isSafeInteger(views) || views < 0) return
+      try { sessionStorage.setItem(key,JSON.stringify({time:Date.now(),views})) } catch {}
       if (element.isConnected) render(element, path, views, record)
       if (record) {
         for (const badge of document.querySelectorAll('[data-count]')) {
