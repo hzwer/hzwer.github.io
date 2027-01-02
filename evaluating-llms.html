@@ -218,7 +218,7 @@ document.addEventListener('keydown', event => {
 <article><h1>The science and pitfalls of evaluating large language models</h1>
 <p class="byline">Zhewei Huang · Originally published <time datetime="2026-05-18">May 18, 2026</time> · AI-assisted English translation<span data-visit hidden></span><br>
 <a data-read aria-haspopup="dialog" href="/zh/read/2039737306895087076.html" lang="zh-CN">[大模型 62] 大模型评测的科学与踩坑</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2026-05-18%20%5B%E5%A4%A7%E6%A8%A1%E5%9E%8B%2062%5D%20%E5%A4%A7%E6%A8%A1%E5%9E%8B%E8%AF%84%E6%B5%8B%E7%9A%84%E7%A7%91%E5%AD%A6%E4%B8%8E%E8%B8%A9%E5%9D%91.md">Source on GitHub</a></p>
-<p>Previously in this column: <a href="https://zhuanlan.zhihu.com/p/1982045414728427021">PaCoRe: Give My Little 8B Model 2 Million Reasoning Tokens</a></p>
+<p>Previously in this column: <a href="/pacore.html">PaCoRe: Give My Little 8B Model 2 Million Reasoning Tokens</a></p>
 <p>This article started out as a talk <a href="https://www.zhihu.com/people/0fbe614a3556d49de6ffa650d2e83867">@P2oileen</a> and <a href="https://www.zhihu.com/people/f643dd67f1c3a09b48f4d5e409a47f8a">@AlanSP</a> gave to our team at 阶跃星辰, mostly on the basics of evaluation and some pitfalls they’d run into. I edited and organized the material into this post.</p>
 <p>Evaluation is essentially about using performance on a range of benchmarks to get an approximate quantitative picture of a model’s aptitude or capabilities. Each stage of model training—pretraining, mid-training, and post-training—has its own set of metrics to monitor.</p>
 <p>How LLMs think is something of a black box to us humans, and the boundaries of their capabilities shift in complex ways. Every LLM research team needs comprehensive, accurate evaluations to guide iteration.</p>
@@ -591,9 +591,7 @@ MIA_BENCH — Multimodal instruction-following evaluation</li>
     }catch(error){
       if(controller.signal.aborted || currentUrl()!==origin) return
       recent.delete(path)
-      const original=listing.find(link=>link.pathname===path)?.parentNode.querySelector('.meta a[href*="zhihu.com"]')
-      if(original && confirm('本站正文暂时无法载入。要打开知乎原文吗？')) location.assign(original.href)
-      else if(!original) location.assign(path)
+      location.assign(path)
     }finally{
       clearTimeout(pending)
       notice.remove()

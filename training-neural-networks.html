@@ -210,7 +210,7 @@ document.addEventListener('keydown', event => {
 <a data-read aria-haspopup="dialog" href="/zh/read/367004782.html" lang="zh-CN">新手炼丹经验总结</a> · <a href="https://github.com/hzwer/hzwer.github.io/blob/fc3442c1831d44b62b2059926440b7d7bc2ba882/writings/articles/2021-04-22%20%E6%96%B0%E6%89%8B%E7%82%BC%E4%B8%B9%E7%BB%8F%E9%AA%8C%E6%80%BB%E7%BB%93.md">Source on GitHub</a></p>
 <p>The following was written between 2019 and 2021. For my 2025 update, see <a href="gpu-experiments.html">Deep learning when GPUs cost more than researchers</a>.</p>
 <p>It’s been over three years since I got into the alchemy of training neural nets, so I thought I’d share some of what I’ve learned. This post is meant to help beginners avoid a few detours. Veterans, go easy on me:</p>
-<p>This post grew out of an old answer of mine: <a href="https://www.zhihu.com/question/41631631/answer/859040970">What tips do you have for tuning hyperparameters in deep learning (RNNs, CNNs)?</a> You can check out my work on <a href="https://github.com/hzwer">my GitHub</a>. It’s got hyperparameter tuning written all over it, so I do have a bit of experience in that department.</p>
+<p>This post grew out of an old answer of mine: <a data-read="" href="/zh/read/859040970.html">What tips do you have for tuning hyperparameters in deep learning (RNNs, CNNs)?</a> You can check out my work on <a href="https://github.com/hzwer">my GitHub</a>. It’s got hyperparameter tuning written all over it, so I do have a bit of experience in that department.</p>
 <h2 id="1-getting-started">1. Getting Started</h2>
 <p>Most of the time, we should be standing on the shoulders of giants. Don’t build castles in the air or reinvent the wheel from scratch. In practice, I’d suggest thinking through two questions: a. Is the problem at hand something a neural network could learn to solve? b. Has anyone done similar work before?</p>
 <p>a. Even if you have data, neural networks aren’t universal problem solvers. A rule of thumb in computer vision is that neural networks generally outperform the average person but fall short of experts. It’s hard to get a feel for what kinds of tasks neural networks <em>can’t</em> learn, but you can usually break a problem down and reduce it to familiar ones. For example, since neural networks can classify images into a thousand categories, training a classifier to tell whether someone is wearing a face mask should be quite doable. And since getting a neural network to generate a single high-resolution image is pretty hard, getting one to generate short Douyin videos end to end is going to be very hard indeed.</p>
@@ -414,9 +414,7 @@ document.addEventListener('keydown', event => {
     }catch(error){
       if(controller.signal.aborted || currentUrl()!==origin) return
       recent.delete(path)
-      const original=listing.find(link=>link.pathname===path)?.parentNode.querySelector('.meta a[href*="zhihu.com"]')
-      if(original && confirm('本站正文暂时无法载入。要打开知乎原文吗？')) location.assign(original.href)
-      else if(!original) location.assign(path)
+      location.assign(path)
     }finally{
       clearTimeout(pending)
       notice.remove()

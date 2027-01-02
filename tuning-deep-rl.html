@@ -190,7 +190,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
 <p>Second, get data to the model faster. This is usually the bottleneck in RL training. Try interacting with environments in parallel or using data offline. Check whether you’ve written something inefficient. You might have picked a slow function by mistake; try profiling with <code>cProfile</code>. Once you’re feeding data ten or a hundred times faster, the task gets substantially easier.</p>
 <p>After you’ve fixed a pile of bugs, fed the model the wrong data, forgotten to update the model, written the evaluation script incorrectly and so on, you’re probably ready to start iterating.</p>
 <p>First you need a metric you trust and can improve, so you can compare experiments. Then figure out how to make your experiments more reproducible. Otherwise you might as well get out early. You can use the crudest possible form of code management: for every new experiment, copy the old code and edit the copy.</p>
-<p>For the deep learning part, see <a href="https://www.zhihu.com/question/41631631/answer/859040970">What have you learned about tuning RNNs and CNNs?</a>. For RL, too, start with controlled comparisons to see which hyperparameters matter. Pick reasonable defaults first and tune them gradually. For instance, learning rate generally matters more than weight decay, and noise generally matters more than replay buffer size or the discount factor. Find one bottleneck at a time, keep good records, and slowly do gradient descent by hand.</p>
+<p>For the deep learning part, see <a data-read="" href="/zh/read/859040970.html">What have you learned about tuning RNNs and CNNs?</a>. For RL, too, start with controlled comparisons to see which hyperparameters matter. Pick reasonable defaults first and tune them gradually. For instance, learning rate generally matters more than weight decay, and noise generally matters more than replay buffer size or the discount factor. Find one bottleneck at a time, keep good records, and slowly do gradient descent by hand.</p>
 <p>May your scores go up!</p></article>
 <footer><a href="/en/#writing">More writing</a> · <a data-read aria-haspopup="dialog" href="/zh/read/995032858.html">Read in Chinese</a></footer>
 <dialog lang="zh-CN" id="reader" aria-labelledby="read-title">
@@ -373,9 +373,7 @@ body pre.source-code>code,#copy-body pre.source-code>code{
     }catch(error){
       if(controller.signal.aborted || currentUrl()!==origin) return
       recent.delete(path)
-      const original=listing.find(link=>link.pathname===path)?.parentNode.querySelector('.meta a[href*="zhihu.com"]')
-      if(original && confirm('本站正文暂时无法载入。要打开知乎原文吗？')) location.assign(original.href)
-      else if(!original) location.assign(path)
+      location.assign(path)
     }finally{
       clearTimeout(pending)
       notice.remove()

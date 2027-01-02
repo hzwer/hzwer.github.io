@@ -217,7 +217,7 @@ document.addEventListener('keydown', event => {
 (That summary sounds like a bunch of platitudes, but I really did try to put some substance into this post. I’d love to hear your thoughts and additions in the comments.)</p>
 </blockquote>
 <p><strong>“Do not be deceived by appearances. Look into the essence of things.” — Attributed to Aristotle</strong></p>
-<p>A few years ago I wrote <a href="https://zhuanlan.zhihu.com/p/367004782">Notes on Training Neural Networks for Beginners</a>. Back then we had plenty of GPUs, the tasks were small, and the idea was to keep up a certain throughput of experiments every day.</p>
+<p>A few years ago I wrote <a href="/training-neural-networks.html">Notes on Training Neural Networks for Beginners</a>. Back then we had plenty of GPUs, the tasks were small, and the idea was to keep up a certain throughput of experiments every day.</p>
 <p>Over the past couple of years we’ve all got more GPUs. But where a few GPUs used to give us a result in a few hours, now we get to see a result every few days on hundreds of GPUs.</p>
 <p>So we need some new ways of running experiments.</p>
 <p>My earlier advice boiled down to standing on the shoulders of giants and making experiments reproducible, efficient and foolproof.</p>
@@ -229,7 +229,7 @@ document.addEventListener('keydown', event => {
 <p>Pick the wrong metrics and you may spend your days making headlines about beating GPT-4 while forever playing catch-up with OpenAI.</p>
 <p>A good metric should give you an objective measure of how well you’re doing, and a more precise indication of where to take the model next.</p>
 <p>Something to be especially wary of: concentrating on improving a metric can render it useless. It stops telling you what you actually need to know.</p>
-<p>Showing the results of qualitative experiments isn’t a gimmick or a way of fooling people. See my earlier post, <a href="https://zhuanlan.zhihu.com/p/14170281797">Deep Learning Research: From Chasing SOTA to Discovering New Phenomena</a>.</p>
+<p>Showing the results of qualitative experiments isn’t a gimmick or a way of fooling people. See my earlier post, <a href="/beyond-sota.html">Deep Learning Research: From Chasing SOTA to Discovering New Phenomena</a>.</p>
 <p>Lately there have been rumors of trouble training models on the scale of GPT-5. Meanwhile, long chains of thought have taken off with o1 and R1. These are new developments worth observing. Fundamental improvements start with using experiments to dispel our own preconceptions, looking closely at what’s different about the way models behave, and putting those differences to use.</p>
 <p>Besides, if an experiment takes days to run, it makes sense to spend more time on evaluation to improve the odds of success.</p>
 <p>There’s a lot that automation can help with here. When we release a model internally, it gets evaluated automatically on dozens of benchmarks. The person who trained it may or may not look at the results. I really have made quite a few discoveries just by stumbling across the evaluation results of other people’s experiments.</p>
@@ -434,9 +434,7 @@ document.addEventListener('keydown', event => {
     }catch(error){
       if(controller.signal.aborted || currentUrl()!==origin) return
       recent.delete(path)
-      const original=listing.find(link=>link.pathname===path)?.parentNode.querySelector('.meta a[href*="zhihu.com"]')
-      if(original && confirm('本站正文暂时无法载入。要打开知乎原文吗？')) location.assign(original.href)
-      else if(!original) location.assign(path)
+      location.assign(path)
     }finally{
       clearTimeout(pending)
       notice.remove()
