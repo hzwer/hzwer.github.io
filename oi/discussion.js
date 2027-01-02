@@ -8,8 +8,64 @@
     picks.textContent = '评论精选'
     guestbook.before(picks)
   }
-  const get=id=>document.getElementById(id)
-  const section=get('comments')
+  const existing=document.getElementById('comments')
+  if(existing){
+    mount(existing)
+    return
+  }
+  const reader=document.getElementById('reader')
+  if(!reader) return
+  const paper=reader.querySelector('#paper')
+  const meta=reader.querySelector('#read-meta')
+  let dispose
+  function reset(){
+    dispose?.()
+    dispose=null
+    paper.querySelector('#comments')?.remove()
+    meta.querySelector('.comment-jump')?.remove()
+  }
+  function open(path){
+    reset()
+    const match=/^\/zh\/read\/(\d+)\.html$/.exec(path)
+    if(!match && path!=='/7492.html') return
+    if(!document.querySelector('link[href="/oi/discussion.css"]')){
+      const style=document.createElement('link')
+      style.rel='stylesheet'
+      style.href='/oi/discussion.css'
+      document.head.append(style)
+    }
+    const section=document.createElement('section')
+    section.id='comments'
+    section.className='discussion'
+    section.dataset.term='hzwer OI / '+(match?'blog-'+match[1]:'post-7492')
+    section.setAttribute('aria-label','评论')
+    section.innerHTML=`
+      <div class="thread-head"><h2>评论 <small id="thread-count"></small></h2>
+      <button type="button" id="thread-write">写评论</button></div>
+      <div id="thread-editor" hidden>
+        <div class="editor-head"><span id="thread-label"></span><button type="button" id="thread-close">取消</button></div>
+        <div class="giscus" id="giscus"></div>
+        <small>使用 GitHub 账号。评论会公开同步到本站和 GitHub，请勿填写私人联系方式。</small>
+      </div>
+      <div id="thread-status" role="status"></div><div id="thread-list"></div>`
+    paper.append(section)
+    const jump=document.createElement('button')
+    jump.type='button'
+    jump.className='comment-jump'
+    jump.textContent='评论 ↓'
+    jump.onclick=()=>section.scrollIntoView({block:'start'})
+    meta.append(jump)
+    dispose=mount(section)
+    if(location.hash==='#comments') jump.click()
+  }
+  if(reader.classList.contains('standalone') || reader.open) open(location.pathname)
+  if(reader.tagName==='DIALOG'){
+    reader.addEventListener('article-open',event=>open(event.detail))
+    reader.addEventListener('close',()=>{if(!reader.open) reset()})
+  }
+
+function mount(section){
+  const get=id=>section.querySelector('#'+id)
   const list=get('thread-list')
   const editor=get('thread-editor')
   const box=get('giscus')
@@ -19,6 +75,9 @@
   const slug=section.dataset.term.split(' / ')[1]
   const storageKey='oi-reply:'+slug
   const nodes=new Map()
+  const lifecycle=new AbortController()
+  const signal=lifecycle.signal
+  let observer
   let selected, previousTotal, refreshTimer, loadingTimer, savedTarget
   const parentName=node=>node.querySelector('strong').textContent
 
@@ -102,6 +161,7 @@
     const raw=`https://raw.githubusercontent.com/${repo}/main/oi/live-comments.json`
     const notes=fresh ? await read(api+'&t='+Date.now()).catch(()=>read(raw))
       : await read(raw).catch(()=>read(api)).catch(()=>read('/oi/live-comments.json'))
+    if(signal.aborted) return []
     merge(notes)
     return notes
   }
@@ -130,7 +190,7 @@
     try {sessionStorage.setItem(storageKey,selected)} catch {}
     editor.hidden=false
     if(status.textContent==='还没有留言。') status.textContent=''
-    get('thread-label').textContent=node?'回复 '+parentName(node):'写留言'
+    get('thread-label').textContent=node?'回复 '+parentName(node):write.textContent
     if(node) node.querySelector('p').after(editor)
     else status.before(editor)
     box.textContent='正在连接 GitHub…'
@@ -163,8 +223,10 @@
   async function refresh(parent,number,attempt){
     const known=new Set(nodes.keys())
     const notes=await load(true).catch(()=>[])
+    if(signal.aborted) return
     const added=notes.find(note=>!known.has('github-'+note.id) && (note.parent||'')===parent)
     if(added){
+      try{localStorage.removeItem('hzwer.recent.v1:oi/live-comments.json')}catch{}
       const link=document.createElement('a')
       link.href='#github-'+added.id
       link.textContent='查看新留言 →'
@@ -185,8 +247,17 @@
       refresh(selected,data.discussion?.number,0)
     }
     previousTotal=count
-  })
+  },{signal})
 
+  if(section.closest('dialog')){
+    section.addEventListener('click',event=>{
+      const link=event.target.closest('a[href^="#github-"]')
+      if(!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      history.replaceState(history.state,'',link.hash)
+      nodes.get(link.hash.slice(1))?.scrollIntoView()
+    },{signal})
+  }
   write.hidden=false
   write.onclick=()=>compose(null)
   get('thread-close').onclick=closeEditor
@@ -202,13 +273,13 @@
   async function start(){
     try {
       await load()
-      if(location.hash.startsWith('#github-')) nodes.get(location.hash.slice(1))?.scrollIntoView()
+      if(!signal.aborted && location.hash.startsWith('#github-')) nodes.get(location.hash.slice(1))?.scrollIntoView()
     }catch{
       fallback('暂时无法同步新留言。')
     }
   }
   if('IntersectionObserver' in window && !savedTarget && !location.hash.startsWith('#github-')){
-    const observer=new IntersectionObserver(entries=>{
+    observer=new IntersectionObserver(entries=>{
       if(entries.some(entry=>entry.isIntersecting)){
         observer.disconnect()
         start()
@@ -216,4 +287,12 @@
     },{rootMargin:'600px'})
     observer.observe(section)
   }else start()
+  return ()=>{
+    lifecycle.abort()
+    observer?.disconnect()
+    clearTimeout(refreshTimer)
+    clearTimeout(loadingTimer)
+    box.replaceChildren()
+  }
+}
 })()

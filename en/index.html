@@ -448,11 +448,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
     try { return JSON.parse(localStorage.getItem('hzwer.recent.v1:' + path)) } catch { return null }
   }
 
-  async function load(path) {
+  async function load(path, show) {
     const key = 'hzwer.recent.v1:' + path
     const cache = cached(path)
     const age = Date.now() - cache?.time
     if (age >= 0 && age < ttl && Array.isArray(cache.notes)) return cache.notes
+    let snapshot
     for (const prefix of ['/', 'https://raw.githubusercontent.com/hzwer/hzwer.github.io/main/']) {
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), 4000)
@@ -460,23 +461,34 @@ body pre.source-code>code,#copy-body pre.source-code>code{
         const response = await fetch(prefix+path, {signal:controller.signal, credentials:'omit'})
         if (!response.ok) continue
         const notes = collect(await response.json(), path==='guestbook-data.json')
+        if (prefix === '/') {
+          snapshot = notes
+          if (!cache) show(notes)
+          continue
+        }
         try { localStorage.setItem(key, JSON.stringify({time:Date.now(),notes})) } catch {}
         return notes
       } catch {} finally { clearTimeout(timer) }
     }
-    return age >= 0 && age < 24*60*60*1000 && Array.isArray(cache.notes) ? cache.notes : []
+    if (age >= 0 && age < 24*60*60*1000 && Array.isArray(cache.notes)) return cache.notes
+    if (snapshot) {
+      try { localStorage.setItem(key, JSON.stringify({time:Date.now(),notes:snapshot})) } catch {}
+    }
+    return snapshot || []
   }
 
   function entry(note) {
     const item = document.createElement('li')
     const link = document.createElement('a')
     const legacy = note.slug === 'post-7492'
-    const path = !note.slug ? '/guestbook.html' : legacy ? '/7492.html' : `/oi/${encodeURIComponent(note.slug)}.html`
+    const blog = /^blog-(\d+)$/.exec(note.slug)
+    const path = blog ? `/zh/read/${blog[1]}.html` : !note.slug ? '/guestbook.html' : legacy ? '/7492.html' : `/oi/${encodeURIComponent(note.slug)}.html`
     link.href = `${path}#${note.archived?'comment':'github'}-${note.id}`
     const author = document.createElement('strong')
     author.textContent = note.name
     const source = document.createElement('small')
-    source.textContent = !note.slug ? guestbook : legacy ? '再见，OI' : 'OI · '+note.slug.replace(/^post-/, '#')
+    source.textContent = blog ? (document.querySelector(`a.post[href="${path}"] h2`)?.textContent || (chinese?'博客':'Blog')) :
+      !note.slug ? guestbook : legacy ? '再见，OI' : 'OI · '+note.slug.replace(/^post-/, '#')
     const stamp = document.createElement('time')
     stamp.dateTime = note.date
     stamp.textContent = note.date.slice(0,10)
@@ -510,10 +522,12 @@ body pre.source-code>code,#copy-body pre.source-code>code{
   }
   function refresh() {
     paths.forEach(async (path,index) => {
-      const notes = await load(path)
-      if (JSON.stringify(groups[index]) === JSON.stringify(notes)) return
-      groups[index] = notes
-      render()
+      function show(notes) {
+        if (JSON.stringify(groups[index]) === JSON.stringify(notes)) return
+        groups[index] = notes
+        render()
+      }
+      show(await load(path,show))
     })
   }
   render()
@@ -1526,5 +1540,5 @@ if (location.hash === '#projects') location.replace('/about.html#projects')
   const reader=document.getElementById('copy-body')
   if(reader) new MutationObserver(()=>scan(reader)).observe(reader,{childList:true})
 })()
-</script></body>
+</script><script async src="/oi/discussion.js?v=blog1"></script></body>
 </html>
