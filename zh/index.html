@@ -426,6 +426,123 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
   }
 })()
 </script>
+<div id="recent-comments" hidden></div>
+<script data-recent-comments>;(() => {
+  const host = document.getElementById('recent-comments')
+  const chinese = document.documentElement.lang.startsWith('zh')
+  const guestbook = chinese ? '留言板' : 'Guestbook'
+  const root = host.attachShadow({mode:'open'})
+  root.innerHTML = `
+    <style>
+      :host{display:block;margin:0 0 32px;border-top:1px solid var(--rule);color:var(--ink);font:14px/1.5 var(--sans)}
+      :host([hidden]),[hidden]{display:none}
+      header,div{display:flex;align-items:baseline;gap:12px}
+      header{padding:16px 0 12px}
+      h2{font-size:17px;margin:0 auto 0 0}
+      a,button{color:inherit;text-decoration:none}
+      button{border:0;background:none;cursor:pointer;padding:0}
+      header a,button,small,time{font:13px/1.5 var(--sans);color:var(--soft)}
+      a:hover,button:hover,a:focus-visible,button:focus-visible{color:var(--accent)}
+      ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 3%;list-style:none;margin:0;padding:0}
+      li a{display:block}
+      strong,small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      time{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+      p{margin:5px 0 0;font:16px/1.55 var(--serif);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+      @media(max-width:720px){ol{grid-template-columns:1fr;gap:12px}p{margin:1px 0 0}header{gap:10px}}
+    </style>
+    <header><h2>${chinese?'最新评论':'Latest comments'}</h2>
+      <button hidden aria-controls="notes" aria-expanded="false"></button>
+      <a href="/guestbook.html">${guestbook} →</a>
+    </header><ol id="notes"></ol>`
+  const list = root.querySelector('ol')
+  const toggle = root.querySelector('button')
+  const ttl = 10 * 60 * 1000
+  const limit = 12
+  const newest = (left,right) => Date.parse(right.date)-Date.parse(left.date) || right.id-left.id
+
+  function collect(data, guest) {
+    const notes = []
+    function add(note, slug) {
+      if (!Number.isSafeInteger(note?.id) || !Number.isFinite(Date.parse(note.date)) ||
+          typeof note.name !== 'string' || typeof note.text !== 'string' || !note.text.trim()) return
+      notes.push({id:note.id, slug, name:note.name, date:note.date, text:note.text.slice(0,200)})
+    }
+    if (guest) {
+      for (const note of data) {
+        add(note, '')
+        for (const reply of note.replies || []) add(reply, '')
+      }
+    } else {
+      for (const [slug,thread] of Object.entries(data)) {
+        if (!/^[a-z0-9-]+$/.test(slug)) continue
+        for (const note of thread) add(note, slug)
+      }
+    }
+    return notes.sort(newest).slice(0,limit)
+  }
+
+  async function load(path) {
+    const key = 'hzwer.recent.v1:' + path
+    let cache
+    try { cache = JSON.parse(localStorage.getItem(key)) } catch {}
+    const age = Date.now() - cache?.time
+    if (age >= 0 && age < ttl && Array.isArray(cache.notes)) return cache.notes
+    for (const prefix of ['https://raw.githubusercontent.com/hzwer/hzwer.github.io/main/', '/']) {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 4000)
+      try {
+        const response = await fetch(prefix+path, {signal:controller.signal, credentials:'omit'})
+        if (!response.ok) continue
+        const notes = collect(await response.json(), path==='guestbook-data.json')
+        try { localStorage.setItem(key, JSON.stringify({time:Date.now(),notes})) } catch {}
+        return notes
+      } catch {} finally { clearTimeout(timer) }
+    }
+    return age >= 0 && age < 24*60*60*1000 && Array.isArray(cache.notes) ? cache.notes : []
+  }
+
+  function entry(note) {
+    const item = document.createElement('li')
+    const link = document.createElement('a')
+    const legacy = note.slug === 'post-7492'
+    const path = !note.slug ? '/guestbook.html' : legacy ? '/7492.html' : `/oi/${encodeURIComponent(note.slug)}.html`
+    link.href = `${path}#github-${note.id}`
+    const meta = document.createElement('div')
+    const author = document.createElement('strong')
+    author.textContent = note.name
+    const source = document.createElement('small')
+    source.textContent = !note.slug ? guestbook : legacy ? '再见，OI' : 'OI · '+note.slug.replace(/^post-/, '#')
+    const stamp = document.createElement('time')
+    stamp.dateTime = note.date
+    stamp.textContent = note.date.slice(5,16).replace('T',' ')
+    stamp.title = note.date.slice(0,16).replace('T',' ')+' UTC+8'
+    const text = document.createElement('p')
+    text.dir = 'auto'
+    text.textContent = note.text
+    meta.append(author,source,stamp)
+    link.append(meta,text)
+    item.append(link)
+    return item
+  }
+
+  function expand(open) {
+    toggle.setAttribute('aria-expanded', String(open))
+    toggle.textContent = open ? (chinese?'收起':'Show less') : (chinese?'展开更多':'Show more')
+    Array.from(list.children).forEach((item,index) => { item.hidden = !open && index >= 3 })
+  }
+  toggle.onclick = () => expand(toggle.getAttribute('aria-expanded') !== 'true')
+  async function refresh() {
+    const groups = await Promise.all([load('guestbook-data.json'),load('oi/live-comments.json')])
+    const notes = groups.flat().sort(newest).slice(0,limit)
+    list.replaceChildren(...notes.map(entry))
+    toggle.hidden = notes.length <= 3
+    expand(!toggle.hidden && toggle.getAttribute('aria-expanded') === 'true')
+    host.hidden = !notes.length
+  }
+  refresh()
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh() })
+})()
+</script>
 <section aria-label="文章" id="writing">
 <div class="tools">
 <div class="collections" role="group" aria-label="文章分区">
