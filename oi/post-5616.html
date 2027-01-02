@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>「BZOJ4016」[FJOI2014] 最短路径树问题 · 洛谷 P2993 · hzwer OI</title><link rel="canonical" href="https://hzwer.com/oi/post-5616.html">
+<title>「BZOJ4016 / 洛谷 P2993」[FJOI2014] 最短路径树问题 · hzwer OI</title><link rel="canonical" href="https://hzwer.com/oi/post-5616.html">
 <style data-article-style="oi/site.css">:root{--blue:#244fa6;--ink:#18283e;--muted:#596b80;--line:#dce3eb;--paper:#f5f8fc;--serif:Georgia,"Songti SC","Noto Serif CJK SC",serif}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -179,7 +179,7 @@ body#top{--frame:calc(100% - 40px)}
 <a aria-label="搜索题解" class="find-oi" href="/oi/#query" title="搜索题解">
 <svg fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="21"><circle cx="10.5" cy="10.5" r="7.5"></circle><path d="m16 16 5 5"></path></svg></a>
 </nav>
-</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ4016」[FJOI2014] 最短路径树问题</h1><div class="muted">2014-12-15 · 题解 · <a href="/oi/tags/dijkstra.html">Dijkstra</a> · <a href="/oi/tags/centroid-decomposition.html">点分治</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="9779" title="旧站浏览量，截至 2026-12-31"> · 9,779 次浏览</span> · <a class="luogu" href="https://www.luogu.com.cn/problem/P2993" title="[FJOI2014]最短路径树问题" target="_blank" rel="noopener">洛谷 P2993 ↗</a></div>
+</header><main><a class="back" href="/oi/">← 作品集</a><article><h1>「BZOJ4016 / 洛谷 P2993」[FJOI2014] 最短路径树问题</h1><div class="muted">2014-12-15 · 题解 · <a href="/oi/tags/dijkstra.html">Dijkstra</a> · <a href="/oi/tags/centroid-decomposition.html">点分治</a> · <a href="/oi/tags/stl.html">STL</a><span data-visit data-legacy-pv="9779" title="旧站浏览量，截至 2026-12-31"> · 9,779 次浏览</span> · <a class="luogu" href="https://www.luogu.com.cn/problem/P2993" title="[FJOI2014]最短路径树问题" target="_blank" rel="noopener">洛谷 P2993 ↗</a></div>
 <div class="prose"><p>cxjyxx_me:</p><p>先求一个最短路图 然后再这个图上dfs 对于一个点的所有出点 按编号从小到大dfs</p><p>这样可以保证dfs树就是题目要求的树</p><p>然后在这棵树上跑树分治 f[i][j][2]表示前i棵子树 从根出发链长为j [0：最长长度][1:这个长度条件下的方案数]</p><p>对于第i+1棵子树 单独跑一个f’[i][j][2]意义一样 枚举这颗子树上链长 和f一起更新答案 然后用f‘更新f</p><details class="code"><summary>展开代码 · 161 行</summary><button class="copy" type="button">复制代码</button><pre><code>#include&lt;iostream&gt;
 #include&lt;cstdio&gt;
 #include&lt;cstdlib&gt;
