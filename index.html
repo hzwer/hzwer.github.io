@@ -500,7 +500,7 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
       const controller = new AbortController()
       const timer = setTimeout(() => controller.abort(), 4000)
       try {
-        const response = await fetch(prefix+path, {signal:controller.signal, credentials:'omit'})
+        const response = await fetch(prefix+path, {signal:controller.signal, credentials:'omit', priority:'low'})
         if (!response.ok) continue
         const notes = collect(await response.json(), path==='guestbook-data.json')
         if (prefix === '/') {
@@ -573,7 +573,18 @@ body#top div#writing{border-bottom:1.5px solid #8d9aaf;padding:0 0 14px;margin-t
     })
   }
   render()
-  refresh()
+  function schedule() {
+    if ('requestIdleCallback' in window) requestIdleCallback(refresh, {timeout:2000})
+    else setTimeout(refresh, 150)
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return
+      observer.disconnect()
+      schedule()
+    }, {rootMargin:'160px'})
+    observer.observe(host)
+  } else window.addEventListener('load',schedule,{once:true})
   window.addEventListener('pageshow', event => { if (event.persisted) refresh() })
 })()
 </script>
@@ -2126,24 +2137,26 @@ if(location.hash==='#projects') location.replace('/zh/about.html#projects')
   }
   if (visit) record(visit,location.pathname)
   if ('IntersectionObserver' in window) {
-    for (const post of document.querySelectorAll('article a.post[href^="/zh/read/"]')) {
-      const meta = post.parentElement.querySelector('.meta')
-      if (!meta || meta.querySelector('[data-count]')) continue
-      const badge = document.createElement('span')
-      badge.dataset.count = post.pathname
-      badge.hidden = true
-      meta.querySelector('.topic').after(badge)
-    }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue
         observer.unobserve(entry.target)
-        const element = entry.target.querySelector('[data-count]')
+        let element = entry.target.querySelector('[data-count]')
+        if (!element) {
+          const post = entry.target.parentElement.querySelector('a.post[href^="/zh/read/"]')
+          const topic = entry.target.querySelector('.topic')
+          if (!post || !topic) continue
+          element = document.createElement('span')
+          element.dataset.count = post.pathname
+          element.hidden = true
+          topic.after(element)
+        }
         if (element.hidden || element.hasAttribute('data-legacy-pv')) {
           count(element,new URL(element.dataset.count,primary).pathname,false)
         }
       }
     }, {rootMargin:'120px'})
+    document.querySelectorAll('#writing article .meta').forEach(meta => observer.observe(meta))
     document.querySelectorAll('[data-count]').forEach(element => observer.observe(element.parentElement))
   }
 })()
@@ -2451,5 +2464,13 @@ if(location.hash==='#projects') location.replace('/zh/about.html#projects')
   const reader=document.getElementById('copy-body')
   if(reader) new MutationObserver(()=>scan(reader)).observe(reader,{childList:true})
 })()
-</script><script async src="/oi/discussion.js?v=blog1"></script></body>
+</script><script>
+document.addEventListener('article-open',function loadDiscussion(){
+  document.removeEventListener('article-open',loadDiscussion)
+  const client=document.createElement('script')
+  client.src='/oi/discussion.js?v=blog1'
+  client.onerror=()=>document.addEventListener('article-open',loadDiscussion)
+  document.head.append(client)
+})
+</script></body>
 </html>

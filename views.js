@@ -77,24 +77,26 @@
   }
   if (visit) record(visit,location.pathname)
   if ('IntersectionObserver' in window) {
-    for (const post of document.querySelectorAll('article a.post[href^="/zh/read/"]')) {
-      const meta = post.parentElement.querySelector('.meta')
-      if (!meta || meta.querySelector('[data-count]')) continue
-      const badge = document.createElement('span')
-      badge.dataset.count = post.pathname
-      badge.hidden = true
-      meta.querySelector('.topic').after(badge)
-    }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue
         observer.unobserve(entry.target)
-        const element = entry.target.querySelector('[data-count]')
+        let element = entry.target.querySelector('[data-count]')
+        if (!element) {
+          const post = entry.target.parentElement.querySelector('a.post[href^="/zh/read/"]')
+          const topic = entry.target.querySelector('.topic')
+          if (!post || !topic) continue
+          element = document.createElement('span')
+          element.dataset.count = post.pathname
+          element.hidden = true
+          topic.after(element)
+        }
         if (element.hidden || element.hasAttribute('data-legacy-pv')) {
           count(element,new URL(element.dataset.count,primary).pathname,false)
         }
       }
     }, {rootMargin:'120px'})
+    document.querySelectorAll('#writing article .meta').forEach(meta => observer.observe(meta))
     document.querySelectorAll('[data-count]').forEach(element => observer.observe(element.parentElement))
   }
 })()
